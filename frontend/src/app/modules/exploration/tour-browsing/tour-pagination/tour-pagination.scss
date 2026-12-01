@@ -1,0 +1,13 @@
+.pages {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  justify-content: center;
+}
+
+// A page number is a square button
+.number {
+  min-width: var(--control-height);
+  padding: 0;
+}

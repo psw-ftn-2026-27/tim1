@@ -23,9 +23,10 @@ public sealed class TourAuthoringController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<TourDto>> Create(CreateTourDto dto)
+    public async Task<ActionResult> Create(CreateTourDto dto)
     {
-        return await _authoringService.CreateAsync(User.GetUserId(), dto);
+        await _authoringService.CreateAsync(User.GetUserId(), dto);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/transport-times")]
@@ -36,9 +37,23 @@ public sealed class TourAuthoringController : ControllerBase
     }
 
     [HttpPost("{id:guid}/publish")]
-    public async Task<ActionResult> Publish(Guid id)
+    public async Task<ActionResult> Publish(Guid id, PublishTourDto dto)
     {
-        await _authoringService.PublishAsync(id, User.GetUserId());
+        await _authoringService.PublishAsync(id, User.GetUserId(), dto);
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/archive")]
+    public async Task<ActionResult> Archive(Guid id)
+    {
+        await _authoringService.ArchiveAsync(id, User.GetUserId());
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/reactivate")]
+    public async Task<ActionResult> Reactivate(Guid id)
+    {
+        await _authoringService.ReactivateAsync(id, User.GetUserId());
         return NoContent();
     }
 
@@ -46,5 +61,11 @@ public sealed class TourAuthoringController : ControllerBase
     public async Task<ActionResult<List<TourDto>>> GetMine()
     {
         return await _authoringQueries.GetByAuthorAsync(User.GetUserId());
+    }
+
+    [HttpGet("mine/{id:guid}")]
+    public async Task<ActionResult<TourDto>> GetMineById(Guid id)
+    {
+        return await _authoringQueries.GetByIdAsync(id, User.GetUserId());
     }
 }

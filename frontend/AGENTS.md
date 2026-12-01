@@ -28,12 +28,15 @@ frontend/src/
     _layout.scss             page container, stack, grid helpers
     _components.scss         global classes: button, card, form field, table
   app/
-    core/                    auth (state, interceptor, login, register), home,
+    core/                    auth (state, interceptor, login, register), consent (state, banner),
+                             analytics (service, event catalog, README), home,
                              app.routes.ts                                    [platform]
     shared/
       util/
       api/                   shared types (PageResult, ProblemDetails),
                              mirror the server, no client-only fields          [platform]
+      ui/                    shared components any module may use: image-upload,
+                             protected-image, map; additions need a decision    [platform]
     modules/
       <name>/
         api/                 this module's DTO types, mirror the server, no client-only fields
@@ -76,8 +79,9 @@ nothing.
 
 ## Rules
 
-- A module may import from its own folder, from `shared/`, and from `core/auth` (the
-  current user). Nothing else, and never anything from another module.
+- A module may import from its own folder, from `shared/`, from `core/auth` (the
+  current user) and from `core/analytics` (the `Analytics` service and the event catalog).
+  Nothing else, and never anything from another module.
 - Enforced by `no-restricted-imports` in `eslint.config.js` (`angular-eslint`, flat
   config), one block per module whose regex names the sibling modules. It runs locally with `npm run lint` and in CI on every push to
   `main` or `development` and every pull request. This is a lint rule, not a compiler guarantee. Unlike
@@ -93,8 +97,10 @@ nothing.
   another module's endpoints, and never shares state with it.
 - A module's route paths are its only surface toward other modules. Renaming or
   removing a path another module links to is a cross-team change; flag it.
-- The one legitimately shared state is the current user (identity, roles) in `core/`.
-  Modules read it; only the platform team writes it.
+- The one legitimately shared state modules read is the current user (identity, roles) in
+  `core/`; only the platform team writes it. The visitor's analytics consent lives in
+  `core/consent` and is read only by the shell and the analytics service in `core/`; modules
+  never import from `core/consent`.
 
 ## The Angular subset
 
@@ -116,10 +122,30 @@ construct means adding a lesson, so treat it as a platform decision.
   `firstValueFrom` in the group's service for writes. Functional interceptors
   (`HttpInterceptorFn`, `withInterceptors`) in `core/`.
 - Forms: Signal Forms (`form()`, `FormField`, validators from
-  `@angular/forms/signals`). No Reactive Forms, no template-driven forms.
-- Routing: `router-outlet`, `routerLink`, `loadChildren`, route parameters bound as
+  `@angular/forms/signals`). No Reactive Forms, no template-driven forms. A search field
+  whose value drives an `httpResource` address may delay the update with
+  `debounce(path, 300)` from the same package, so the server is not asked on every key.
+- Routing: `router-outlet`, `routerLink`, `routerLinkActive` (marks the current section
+  in the navigation), `loadChildren`, route parameters bound as
   signal inputs via `withComponentInputBinding`; `inject(Router)` only for navigation
   after a command.
+- Platform decision, only for `shared/ui/`: `URL.createObjectURL` / `revokeObjectURL`
+  (local preview, protected image), `ngOnDestroy` (to revoke what the component created)
+  and one `effect()` in `protected-image`. Feature modules use the components, not the
+  constructs.
+- In `shared/ui/map/`, `ElementRef` and `afterNextRender` hand the rendered map container to
+  Leaflet, `DestroyRef` releases the map, and an `effect()` keeps Leaflet markers in sync
+  with the pin input. A second effect synchronizes routing with the optional route input.
+  The map may inject its adjacent routing service, which uses browser `fetch` and
+  `AbortController` for direct public routing requests without application credentials.
+  Consumers use the Angular component's inputs and outputs.
+- Platform decision, only for `core/analytics/`: one `effect()` in the analytics service sends
+  `page_view` when the consent choice or `Router.lastSuccessfulNavigation` (a signal) changes,
+  and a second one sets the user role in GA when the signed-in user or the consent choice
+  changes. The analytics service injects `Router` to read `lastSuccessfulNavigation` and to
+  call `serializeUrl`, because the rule otherwise allows `Router` only for navigation.
+  Also only for `core/analytics/`: `track` is generic over `keyof EventParams`, so the compiler
+  ties each event name to its parameters; modules call it and never write such types.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
   writes, immediately awaited. No NgRx, no facades.
 
@@ -139,8 +165,8 @@ Where a style goes, in order:
 3. Everything else: the component's own `.scss`, under default (emulated) encapsulation.
    Never `::ng-deep`.
 
-Do not hand-roll a design system, do not add utility-class frameworks, do not introduce
-`shared/ui` wrappers unprompted. Visual consistency across modules is an open problem
+Do not hand-roll a design system, do not add utility-class frameworks, do not add styling
+wrappers to `shared/ui/` unprompted. Visual consistency across modules is an open problem
 assigned to the platform team, and misalignment is an accepted learning experience.
 
 ## Conventions
@@ -158,5 +184,14 @@ assigned to the platform team, and misalignment is an accepted learning experien
 - A page component owns the interaction: it declares its read resource, injects its
   group's service for commands, and passes plain values down to presentational
   components, which take `input()`s and raise `output()`s and inject nothing.
+- A presentational component may take a function input that runs a command of the page's
+  group service: `[upload]="uploadImage"`, with `uploadImage = (file: File) =>
+  this.blogAuthoring.uploadImage(file)` in the page. The command stays in the module; the
+  component only calls it.
+- Exceptions to "inject nothing" in `shared/ui/` include the DOM access, cleanup and
+  routing service scoped to the Leaflet map above. A shared component that reads
+  protected content (`protected-image`) fetches it itself with `httpResource`, because a
+  plain `<img src>` sends no token. The page passes only the address; the server decides
+  who may see it. These exceptions apply only to the named shared components.
 - Do not produce Vitest tests unless specifically instructed. Frontend testing is not
   taught; it is a platform-team assignment.

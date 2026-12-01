@@ -1,12 +1,38 @@
 import { Routes } from '@angular/router';
 import { CreateBlog } from './blog-authoring/create-blog/create-blog';
+import { EditBlog } from './blog-authoring/edit-blog/edit-blog';
 import { MyBlogs } from './blog-authoring/my-blogs/my-blogs';
+import { FollowRequests } from './follow-requesting/follow-requests/follow-requests';
+import { ReceivedRequests } from './follow-requesting/received-requests/received-requests';
+import { Followers } from './follow-management/followers/followers';
+import { Following } from './follow-management/following/following';
+import { People } from './follow-requesting/people/people';
 import { BlogDetail } from './blog-reading/blog-detail/blog-detail';
 import { BlogList } from './blog-reading/blog-list/blog-list';
+import { ClubDetail } from './club-browsing/club-detail/club-detail';
+import { ClubList } from './club-browsing/club-list/club-list';
+import { ClubInvitations } from './club-inviting/club-invitations/club-invitations';
+import { MyInvitations } from './club-inviting/my-invitations/my-invitations';
+import { MembershipRequests } from './club-membership/membership-requests/membership-requests';
+import { CreateClub } from './club-management/create-club/create-club';
+import { MyClubs } from './club-management/my-clubs/my-clubs';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
   { path: 'mine', component: MyBlogs },
+  { path: 'mine/:id/edit', component: EditBlog },
   { path: 'create', component: CreateBlog },
+  { path: 'clubs', component: ClubList },
+  { path: 'clubs/mine', component: MyClubs },
+  { path: 'clubs/create', component: CreateClub },
+  { path: 'follow-requests', component: FollowRequests },
+  { path: 'received-requests', component: ReceivedRequests },
+  { path: 'people', component: People },
+  { path: 'followers', component: Followers },
+  { path: 'following', component: Following },
+  { path: 'clubs/:id/requests', component: MembershipRequests },
+  { path: 'clubs/:id/invitations', component: ClubInvitations },
+  { path: 'invitations', component: MyInvitations },
+  { path: 'clubs/:id', component: ClubDetail },
   { path: ':id', component: BlogDetail },
 ];

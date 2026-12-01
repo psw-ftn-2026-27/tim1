@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+  padding: var(--space-5);
+}
+
+.filters-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters-title {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-title-sm);
+  margin: 0;
+}
+
+// "Reset all": a button that looks like a link, still 44px tall
+.link-button {
+  background: none;
+  border: 0;
+  color: var(--color-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  min-height: var(--control-height);
+  padding: 0;
+}
+
+.link-button:hover {
+  color: var(--color-accent-hover);
+}
+
+// A search field with an icon inside, on the left
+.with-icon {
+  position: relative;
+
+  svg {
+    color: var(--color-text-muted);
+    left: var(--space-3-5);
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  input {
+    padding-left: 2.5rem;
+    width: 100%;
+  }
+}
+
+// The filter buttons share the row in equal parts
+.options {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.options--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.options--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.options .button {
+  font-size: var(--font-size-caption);
+  padding: 0 var(--space-1);
+}
+
+// Read by a screen reader, not shown
+.visually-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

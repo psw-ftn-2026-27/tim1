@@ -1,0 +1,220 @@
+<div class="exploration">
+  <a class="back" routerLink="/exploration/mine">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    My tours
+  </a>
+
+  @if (tour.hasValue()) {
+    @let details = tour.value();
+    @let draft = details.status === 'Draft';
+
+    <div class="page-header">
+      <div>
+        <div class="title-row">
+          <h1>{{ details.name }}</h1>
+          <span [class]="'badge badge--' + details.status.toLowerCase()">{{ details.status }}</span>
+        </div>
+        <p>
+          @switch (details.status) {
+            @case ('Draft') {
+              Keypoints can be added, changed and removed while the tour is a draft.
+            }
+            @case ('Published') {
+              Only the visibility of keypoints can be changed while the tour is published.
+            }
+            @default {
+              The keypoints of an archived tour can't be changed.
+            }
+          }
+        </p>
+      </div>
+      @if (draft) {
+        <a class="button button--primary" [routerLink]="['/exploration/tour', id(), 'add-keypoint']">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+          Add keypoint
+        </a>
+      }
+    </div>
+
+    @if (details.status === 'Archived') {
+      <div class="alert alert--info" role="status">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+        <p>This tour is archived, so its keypoints can’t be changed. Reactivate it from My tours.</p>
+      </div>
+    }
+
+    <section class="card overview" aria-label="Tour">
+      <div class="split">
+        <div class="summary">
+          <p class="description">{{ details.description }}</p>
+          <div class="stat-row">
+            <div>
+              <span class="stat-label">Tour length</span>
+              <b>{{ formatLength(details.length) }}</b><small>km</small>
+            </div>
+            <div>
+              <span class="stat-label">Keypoints</span>
+              <b>{{ pins().length }}</b>
+            </div>
+          </div>
+          <p class="help">Length is measured on foot through the keypoints, in the order they were added.</p>
+        </div>
+
+        <div class="route">
+          <div class="route-head">
+            <span class="label" id="route-label">Route preview</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="route-label">
+              @for (mode of modes; track mode) {
+                <label>
+                  <input type="radio" [value]="mode" [formField]="routeForm.mode" />
+                  @switch (mode) {
+                    @case ('Walking') {
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2" /><path d="M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M11 8l-3 2-1 3" /></svg>
+                    }
+                    @case ('Bicycle') {
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="18.5" cy="17.5" r="3.5" /><path d="M15 6h2l3 11.5M5.5 17.5 9 9h7l-4 8.5M9 9 8 6H6" /></svg>
+                    }
+                    @case ('Car') {
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 17v2M17 17v2" /><circle cx="8" cy="14.5" r=".5" /><circle cx="16" cy="14.5" r=".5" /></svg>
+                    }
+                  }
+                  {{ mode }}
+                </label>
+              }
+            </div>
+          </div>
+          <app-map
+            [pins]="pins()"
+            [routeRequest]="routeRequest()"
+            (routeLengthKm)="saveMeasuredLength($event)"
+          />
+        </div>
+      </div>
+    </section>
+
+    @if (error(); as message) {
+      <div class="alert alert--danger" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <p>{{ message }}</p>
+        <button class="alert__dismiss" type="button" aria-label="Dismiss" (click)="error.set(null)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    }
+
+    @if (keypoints.hasValue()) {
+      @let list = keypoints.value();
+      @if (list.length === 0) {
+        <div class="empty empty--boxed">
+          <span class="empty-icon">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          </span>
+          <h2>No keypoints yet</h2>
+          @if (draft) {
+            <p>Add the first stop of the tour on the map.</p>
+            <a class="button button--primary" [routerLink]="['/exploration/tour', id(), 'add-keypoint']">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+              Add keypoint
+            </a>
+          }
+        </div>
+      } @else {
+        @if (draft && list.length < keypointsToPublish) {
+          <div class="alert alert--info" role="status">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
+            <p>
+              Add at least <strong>{{ keypointsToPublish }} keypoints</strong> before publishing. This tour
+              has {{ list.length }}.
+            </p>
+          </div>
+        }
+
+        <section class="card card--flush" aria-labelledby="keypoints-title">
+          <div class="card-head">
+            <h2 id="keypoints-title" class="card-title">Keypoints</h2>
+            <span class="meta">In the order they were added</span>
+          </div>
+
+          <ol class="kp-list">
+            @for (keypoint of list; track keypoint.id; let position = $index) {
+              <li class="kp-row">
+                <span class="kp-row__num" aria-hidden="true">{{ position + 1 }}</span>
+                <app-protected-image class="thumb thumb--landscape" [src]="imageUrl(keypoint)" />
+                <div class="kp-row__main">
+                  <h3>{{ keypoint.name }}</h3>
+                  <p>{{ keypoint.description }}</p>
+                </div>
+                <div class="kp-row__flags">
+                  @if (keypoint.publiclyVisible) {
+                    <span class="badge badge--published">
+                      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3" /></svg>
+                      Public
+                    </span>
+                  } @else {
+                    <span class="badge">
+                      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10 10 0 0 1 12 19c-7 0-11-7-11-7a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 7 11 7a18 18 0 0 1-2.2 3.2M1 1l22 22" /></svg>
+                      Hidden
+                    </span>
+                  }
+                  @if (keypoint.secret) {
+                    <span class="badge badge--accent">
+                      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                      Secret
+                    </span>
+                  }
+                </div>
+                @if (details.status !== 'Archived') {
+                  <div class="row-actions">
+                    @if (draft) {
+                      <a
+                        class="button button--small"
+                        [routerLink]="['/exploration/tour', id(), 'keypoint', keypoint.id, 'edit']"
+                        [attr.aria-label]="'Edit ' + keypoint.name"
+                      >
+                        Edit
+                      </a>
+                    }
+                    <button
+                      class="button button--small"
+                      type="button"
+                      [disabled]="pending()"
+                      [attr.aria-label]="(keypoint.publiclyVisible ? 'Hide ' : 'Show ') + keypoint.name"
+                      (click)="setVisibility(keypoint)"
+                    >
+                      {{ keypoint.publiclyVisible ? 'Hide' : 'Show' }}
+                    </button>
+                    @if (draft) {
+                      <button
+                        class="button button--small button--danger"
+                        type="button"
+                        [disabled]="pending()"
+                        [attr.aria-label]="'Remove ' + keypoint.name"
+                        (click)="remove(keypoint)"
+                      >
+                        Remove
+                      </button>
+                    }
+                  </div>
+                }
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    } @else if (keypoints.isLoading()) {
+      <p class="empty empty--boxed" role="status">Loading the keypoints…</p>
+    } @else {
+      <div class="alert alert--danger" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <p>Couldn’t load the keypoints.</p>
+      </div>
+    }
+  } @else if (tour.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading the tour…</p>
+  } @else {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Couldn’t load the tour.</p>
+    </div>
+  }
+</div>

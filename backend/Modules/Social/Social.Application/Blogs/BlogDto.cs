@@ -8,6 +8,8 @@ public sealed record BlogDto(
     string Title,
     string Description,
     DateTime CreatedAt,
-    List<string> Images,
+    DateTime LastModifiedAt,
+    List<Guid> Images,
     BlogStatus Status,
-    List<CommentDto> Comments);
+    List<CommentDto> Comments,
+    int Score);

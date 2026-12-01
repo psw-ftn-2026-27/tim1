@@ -1,0 +1,61 @@
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+.overview {
+  padding: var(--space-5);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.description {
+  margin: 0;
+}
+
+// Tour length and keypoint count: a small label over a big number
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.stat-label {
+  color: var(--color-text-muted);
+  display: block;
+  font-size: var(--font-size-caption);
+}
+
+.stat-row b {
+  color: var(--color-text-strong);
+  font-family: var(--font-family-heading);
+  font-size: 1.625rem;
+  font-weight: var(--font-weight-display);
+}
+
+.stat-row small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  margin-left: var(--space-1);
+}
+
+.route {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.route-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}

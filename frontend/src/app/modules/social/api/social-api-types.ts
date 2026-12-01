@@ -1,4 +1,6 @@
-export type BlogStatus = 'Draft' | 'Published' | 'Closed';
+export type BlogStatus = 'Draft' | 'Published' | 'Archived';
+
+export type VoteType = 'Upvote' | 'Downvote';
 
 export interface CommentDto {
   id: string;
@@ -13,12 +15,48 @@ export interface BlogDto {
   title: string;
   description: string;
   createdAt: string;
+  lastModifiedAt: string;
   images: string[];
   status: BlogStatus;
   comments: CommentDto[];
+  score: number;
+}
+
+export interface BlogDetailDto {
+  id: string;
+  authorId: string;
+  title: string;
+  description: string;
+  createdAt: string;
+  lastModifiedAt: string;
+  images: string[];
+  status: BlogStatus;
+  comments: BlogCommentDetailDto[];
+  score: number;
+  myVote: VoteType | null;
+}
+
+export interface BlogCommentDetailDto {
+  id: string;
+  userId: string;
+  text: string;
+  createdAt: string;
+  lastModifiedAt: string;
+  authorName: string | null;
+  canEditOrDelete: boolean;
+}
+
+export interface VoteDto {
+  type: VoteType;
 }
 
 export interface CreateBlogDto {
+  title: string;
+  description: string;
+  images: string[] | null;
+}
+
+export interface UpdateBlogDto {
   title: string;
   description: string;
   images: string[] | null;
@@ -30,4 +68,106 @@ export interface CreateCommentDto {
 
 export interface UpdateCommentDto {
   text: string;
+}
+
+export type ClubStatus = 'Active' | 'Closed';
+
+export interface ClubDto {
+  id: string;
+  ownerId: string;
+  name: string;
+  description: string;
+  images: string[];
+  status: ClubStatus;
+}
+
+export interface CreateClubDto {
+  name: string;
+  description: string;
+  images: string[] | null;
+}
+
+export interface UpdateClubDto {
+  name: string;
+  description: string;
+  images: string[] | null;
+}
+
+export type FollowRequestStatus = 'Pending' | 'Accepted' | 'Rejected';
+
+export interface FollowRequestDto {
+  id: string;
+  recipientId: string;
+  recipientDisplayName: string;
+  status: FollowRequestStatus;
+  createdAt: string;
+}
+
+export interface UserToFollowDto {
+  id: string;
+  displayName: string;
+}
+
+export interface ReceivedFollowRequestDto {
+  id: string;
+  senderId: string;
+  senderDisplayName: string;
+  status: FollowRequestStatus;
+  createdAt: string;
+}
+
+export interface FollowerDto {
+  id: string;
+  userId: string;
+  displayName: string;
+  isFollowedByUser: boolean;
+  hasPendingRequest: boolean;
+}
+
+export interface FollowingDto {
+  id: string;
+  userId: string;
+  displayName: string;
+}
+
+export interface FollowCountsDto {
+  followerCount: number;
+  followingCount: number;
+}
+
+export type ClubRole = 'Owner' | 'Moderator' | 'Member';
+
+export interface ClubMemberDto {
+  userId: string;
+  displayName: string;
+  role: ClubRole;
+}
+
+export type MembershipStatus = 'NotMember' | 'PendingRequest' | 'Member';
+
+export interface MyMembershipDto {
+  status: MembershipStatus;
+  role: ClubRole | null;
+}
+
+export interface MembershipRequestDto {
+  userId: string;
+  createdAt: string;
+}
+
+export interface UserToInviteDto {
+  id: string;
+  displayName: string;
+}
+
+export interface SentInvitationDto {
+  userId: string;
+  userDisplayName: string;
+  createdAt: string;
+}
+
+export interface MyInvitationDto {
+  clubId: string;
+  clubName: string;
+  createdAt: string;
 }

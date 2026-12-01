@@ -1,16 +1,61 @@
-.tags,
-.times {
+// Cards in one grid row stretch to the same height; the long texts are cut so no card grows past the others.
+:host {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
-.tags li {
-  background: var(--color-bg);
-  border-radius: var(--radius);
+.tour-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.length {
+  align-items: center;
+  color: var(--color-text);
+  display: inline-flex;
   font-size: var(--font-size-sm);
-  padding: var(--space-1) var(--space-2);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-1-5);
+}
+
+.length svg {
+  color: var(--color-text-muted);
+}
+
+.title {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-text-strong);
+  display: -webkit-box;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.3;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+// The description is cut after two lines
+.description {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
 }

@@ -1,11 +1,27 @@
+// Dugmad: .button, varijante --primary, --secondary, --danger, --ghost, --small
+// Važi i za link koji izgleda kao dugme: <a class="button">.
 .button {
+  align-items: center;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-field);
   border-radius: var(--radius);
   color: var(--color-text);
   cursor: pointer;
+  display: inline-flex;
   font: inherit;
-  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-2);
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
 .button--primary {
@@ -14,34 +30,209 @@
   color: var(--color-accent-text);
 }
 
+.button--primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-accent-text);
+}
+
+// Obrubljeno narandžasto dugme bez pozadine, uz primarno
+.button--secondary {
+  background: var(--color-secondary);
+  border-color: var(--color-accent);
+  color: var(--color-secondary-text);
+}
+
+.button--secondary:hover {
+  background: var(--color-secondary-hover);
+  color: var(--color-link-hover);
+}
+
+// Obrubljeno crveno dugme: odbijanje, brisanje, arhiviranje
+.button--danger {
+  background: transparent;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.button--danger:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.button--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-link);
+}
+
+.button--ghost:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-link-hover);
+}
+
+.button--small {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+}
+
+// Puno crveno dugme: konačno brisanje u potvrdi („Delete" posle pitanja „Are you sure…?")
+.button--danger-solid {
+  background: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
+  color: var(--color-danger-solid-text);
+}
+
+.button--danger-solid:hover {
+  background: var(--color-danger-solid-hover);
+  border-color: var(--color-danger-solid-hover);
+  color: var(--color-danger-solid-text);
+}
+
+// Neaktivno dugme zadržava boje, samo izbledi
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.button:disabled:hover {
+  background: var(--color-surface);
+}
+
+.button--primary:disabled:hover {
+  background: var(--color-accent);
+}
+
+.button--danger-solid:disabled:hover {
+  background: var(--color-danger-solid);
+}
+
+.button--secondary:disabled:hover,
+.button--danger:disabled:hover,
+.button--ghost:disabled:hover {
+  background: transparent;
+}
+
+// Dugmad ispod forme ili u redu tabele
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// Tabovi: navigacija između srodnih stranica jednog modula.
+// <nav class="tabs"><a routerLink="…" routerLinkActive="active">…</a></nav>
+.tabs {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+}
+
+.tabs a {
+  align-items: center;
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--color-text);
+}
+
+.tabs a.active {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+// Broj uz tab (npr. broj stavki u korpi)
+.tab-count {
+  align-items: center;
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent-text);
+  display: inline-flex;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  height: 1.375rem;
+  justify-content: center;
+  min-width: 1.375rem;
+  padding: 0 0.375rem;
+}
+
+// Kartica: .card, varijanta --interactive (ivica se istakne na hover)
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
 }
 
+.card--interactive:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-md);
+}
+
+// Polje forme: .field, varijanta --error
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .field label {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
 }
 
 .field input,
 .field select,
 .field textarea {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-field);
   border-radius: var(--radius);
+  color: var(--color-text);
   font: inherit;
-  padding: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
 }
 
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: transparent;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+  opacity: 0.4;
+}
+
+.field--error input,
+.field--error select,
+.field--error textarea {
+  border-color: var(--color-danger-border);
+}
+
+// Tabela: .table, varijanta --compact
 .table {
   border-collapse: collapse;
   width: 100%;
@@ -50,8 +241,205 @@
 .table th,
 .table td {
   border-bottom: 1px solid var(--color-border);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   text-align: left;
+}
+
+// Zaglavlje kolona: mala velika slova, najslabiji tekst
+.table th {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.table tbody tr:hover {
+  background: var(--color-surface-hover);
+}
+
+.table--compact th,
+.table--compact td {
+  padding: var(--space-1) var(--space-2);
+}
+
+// Tabela u kartici: zaobljen okvir, zaglavlje kartice sa naslovom, a tabela se na uskom
+// ekranu pomera vodoravno unutar .table-scroll umesto da širi stranicu.
+// <section class="table-card">
+//   <div class="table-card-header"><h2>…</h2><span class="meta">…</span></div>
+//   <div class="table-scroll"><table class="table">…</table></div>
+// </section>
+.table-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table-card-header {
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+}
+
+.table-card-header h2 {
+  margin: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-card .table tr:last-child td {
+  border-bottom: none;
+}
+
+// Prazno stanje liste ili tabele; --boxed dobija isprekidan okvir kada stoji samo
+.empty {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5);
+  text-align: center;
+}
+
+.empty h2,
+.empty p {
+  margin: 0;
+}
+
+.empty--boxed {
+  border: 1px dashed var(--color-border-field);
+  border-radius: var(--radius-lg);
+}
+
+// Ikonica u krugu iznad poruke praznog stanja
+.empty-icon {
+  align-items: center;
+  background: var(--color-surface-hover);
+  border-radius: var(--radius-pill);
+  color: var(--color-link);
+  display: flex;
+  height: 3.75rem;
+  justify-content: center;
+  width: 3.75rem;
+}
+
+// Poruka na stranici: .alert, varijante --success, --warning, --danger, --info
+.alert {
+  align-items: flex-start;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-3);
+  line-height: 1.5;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+// Ikonica na početku poruke ne sme da se skupi
+.alert svg {
+  flex: 0 0 auto;
+  margin-top: 0.125rem;
+}
+
+.alert--success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.alert--warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.alert--danger {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.alert--info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info);
+  color: var(--color-info);
+}
+
+// Bedž (status, oznaka): .badge, varijante kao .alert, plus --accent i --gold
+.badge {
+  align-items: center;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  display: inline-flex;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding: 0 0.625rem;
+  white-space: nowrap;
+}
+
+.badge--success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.badge--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.badge--danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.badge--info {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+// Narandžasta oznaka (npr. „In cart", isplata)
+.badge--accent {
+  background: var(--color-accent-bg);
+  color: var(--color-link);
+}
+
+// Titule i pečati („otkriveno"); senf je pozadina, pa je tekst tamni
+.badge--gold {
+  background: var(--color-gold);
+  color: var(--color-bg);
+}
+
+// Iznos novca: .amount, varijante --positive, --negative, --old
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.amount--positive {
+  color: var(--color-success);
+}
+
+.amount--negative {
+  color: var(--color-danger);
+}
+
+.amount--old {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+  text-decoration: line-through;
 }
 
 .error {
@@ -64,4 +452,1557 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   margin: 0;
+}
+
+// Izabrano dugme u grupi (npr. glas „Upvote" koji je korisnik dao); ide uz aria-pressed
+.button.is-selected {
+  background: var(--color-accent-bg);
+  border-color: var(--color-accent);
+  color: var(--color-link);
+}
+
+// Dugme sa samo ikonicom, 44×44 (površina za dodir); obavezno aria-label. Varijante --success i --danger.
+// Važi i za link: <a class="icon-btn" routerLink="…" aria-label="…">.
+.icon-btn {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: var(--control-height);
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  width: var(--control-height);
+}
+
+.icon-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.icon-btn--success {
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.icon-btn--success:hover {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.icon-btn--danger {
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.icon-btn--danger:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+// Crveni kružić u gornjem desnom uglu ikonice: ima nešto novo
+.dot {
+  background: var(--color-notification);
+  border: 2px solid var(--color-bg);
+  border-radius: var(--radius-pill);
+  height: 0.75rem;
+  position: absolute;
+  right: -0.25rem;
+  top: -0.25rem;
+  width: 0.75rem;
+}
+
+// Duga kartica u jednom redu: avatar, ime i podnaslov, desno bedž i dugmad.
+// Na uskom ekranu desni deo prelazi u novi red.
+// <div class="list-card">
+//   <span class="list-card__avatar">A</span>
+//   <div class="list-card__main"><strong>Ana</strong><span class="meta">…</span></div>
+//   <div class="list-card__end">…</div>
+// </div>
+.list-card {
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.list-card__avatar {
+  align-items: center;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-weight: 700;
+  height: 2.75rem;
+  justify-content: center;
+  text-transform: uppercase;
+  width: 2.75rem;
+}
+
+.list-card__main {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list-card__end {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+// Potvrda u kartici zauzima ceo red ispod imena
+.list-card > .confirm {
+  flex-basis: 100%;
+}
+
+// Potvrda u istom redu ili kartici (umesto dijaloga): tekst, „Confirm", „Cancel"
+.confirm {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.confirm__text {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+// Kvadratna sličica 56px (--sm: 44px); važi za <img> i za <app-protected-image>
+.thumb {
+  background: var(--color-surface-hover);
+  border-radius: var(--radius);
+  display: block;
+  flex: 0 0 auto;
+  height: 3.5rem;
+  object-fit: cover;
+  overflow: hidden;
+  width: 3.5rem;
+}
+
+.thumb img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.thumb--sm {
+  height: 2.75rem;
+  width: 2.75rem;
+}
+
+// Široka slika pune širine (naslovna slika kartice, velika slika galerije), odnos 16:9
+.thumb--wide {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  width: 100%;
+}
+
+// Neutralna informativna traka (nije greška): arhiviran blog, zatvoren klub
+.notice {
+  align-items: flex-start;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-3);
+  line-height: 1.5;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.notice svg {
+  flex: 0 0 auto;
+  margin-top: 0.125rem;
+}
+
+// Straničenje ispod liste: „Previous", „Page X of Y", „Next"
+.pager {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+// Veza nazad na vrhu stranice („← Blogs")
+.back {
+  align-items: center;
+  align-self: flex-start;
+  display: inline-flex;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-2);
+  text-decoration: none;
+}
+
+// ============================================================================================
+// Games (reference: frontend/docs/design/games)
+//
+// Koren svake Games stranice ima klasu .games. Pravila „.games .x" daju globalnim klasama
+// izgled iz reference samo unutar Games-a; drugi moduli zadržavaju svoj izgled. Klase bez
+// prefiksa .games ispod (bedževi stanja, .xp, .tile, .quiz-card…) su nove i koristi ih Games.
+// ============================================================================================
+
+// Koren stranice: kolona sa razmakom 20px, tekst 15px. --narrow je uža kolona (900px) za formu
+// i detalje; lista koristi punu širinu kontejnera.
+.games,
+.exploration {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-ui);
+  gap: var(--space-4-5);
+  padding-top: var(--space-2);
+}
+
+.games--narrow,
+.exploration--narrow {
+  margin-inline: auto;
+  max-width: 56.25rem;
+  width: 100%;
+}
+
+.games h2,
+.exploration h2,
+.games h3,
+.exploration h3 {
+  line-height: 1.5;
+}
+
+// Na telefonu je bočni razmak 24px, kao u referenci (kontejner daje 16px)
+@media (max-width: 40rem) {
+  .games,
+  .exploration {
+    padding-inline: var(--space-2);
+  }
+}
+
+.games h1,
+.exploration h1 {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-title);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.games .page-header,
+.exploration .page-header {
+  margin-bottom: var(--space-1);
+}
+
+.games .page-header p,
+.exploration .page-header p {
+  font-size: var(--font-size-md);
+  margin-top: var(--space-1-5);
+}
+
+// Naslov stranice i bedž stanja u istom redu
+.games .title-row,
+.exploration .title-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3-5);
+}
+
+.games .back,
+.exploration .back {
+  color: var(--color-accent);
+  gap: var(--space-1-5);
+}
+
+.games .back:hover,
+.exploration .back:hover {
+  color: var(--color-accent-hover);
+}
+
+// Dugmad: tamnija podloga, 10px zaobljenje, tekst 15px (malo dugme 13px, 8px)
+.games .button,
+.exploration .button {
+  background: var(--color-bg);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-ui);
+}
+
+.games .button:hover,
+.exploration .button:hover {
+  background: var(--color-bg);
+  border-color: var(--color-text-subtle);
+  color: var(--color-text-strong);
+}
+
+.games .button--primary,
+.exploration .button--primary,
+.games .button--primary:hover,
+.exploration .button--primary:hover {
+  color: var(--color-accent-text);
+}
+
+.games .button--primary,
+.exploration .button--primary {
+  background: var(--color-accent);
+}
+
+.games .button--primary:hover,
+.exploration .button--primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.games .button--danger,
+.exploration .button--danger {
+  background: transparent;
+  border-color: var(--color-error-border);
+  color: var(--color-error-strong);
+}
+
+.games .button--danger:hover,
+.exploration .button--danger:hover {
+  background: var(--color-error-bg);
+  border-color: var(--color-error-border);
+  color: var(--color-error-strong);
+}
+
+.games .button--danger-solid,
+.exploration .button--danger-solid,
+.games .button--danger-solid:hover,
+.exploration .button--danger-solid:hover {
+  background: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
+  color: var(--color-danger-solid-text);
+}
+
+.games .button--small,
+.exploration .button--small {
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-caption);
+}
+
+.games .button:disabled:hover,
+.exploration .button:disabled:hover {
+  background: var(--color-bg);
+}
+
+.games .button--primary:disabled:hover,
+.exploration .button--primary:disabled:hover {
+  background: var(--color-accent);
+}
+
+// Kartica: 14px zaobljenje. --flush nema unutrašnji razmak i deli se na .card-head,
+// .card-body i .card-footer.
+.games .card,
+.exploration .card {
+  border-radius: var(--radius-card);
+}
+
+.card--flush {
+  overflow: hidden;
+  padding: 0;
+}
+
+.card-head {
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+}
+
+.card-title {
+  align-items: center;
+  color: var(--color-text-strong);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heading);
+  gap: var(--space-2-5);
+  margin: 0;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+  padding: var(--space-5);
+}
+
+// Podnožje kartice: levo napomena (.meta), desno dugmad
+.card-footer {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+}
+
+// Polja: oznaka svetla i podebljana, polje 46px, 10px zaobljenje
+.games .field,
+.exploration .field {
+  gap: var(--space-1-5);
+}
+
+.games .field label,
+.exploration .field label,
+.games .label,
+.exploration .label {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+// Sporedni deo oznake („· optional", „· every day…") i oznaka manjeg polja („Starts at")
+.games .label-hint,
+.exploration .label-hint,
+.games .field label.label-hint,
+.exploration .field label.label-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-normal);
+}
+
+.games .field input,
+.exploration .field input,
+.games .field select,
+.exploration .field select,
+.games .field textarea,
+.exploration .field textarea {
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-ui);
+  min-height: var(--control-height-field);
+  padding: var(--space-2-5) var(--space-3-5);
+}
+
+.games .field input::placeholder,
+.exploration .field input::placeholder,
+.games .field textarea::placeholder,
+.exploration .field textarea::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.games .help,
+.exploration .help {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  margin: 0;
+}
+
+// Odeljak forme odvojen gornjom linijom („Quiz location", „Questions")
+.form-section {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding-top: var(--space-4-5);
+}
+
+.form-section h2 {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-title-sm);
+  margin: 0 0 var(--space-1);
+}
+
+// Okvir oko <app-map> sa natpisom na sredini dok lokacija nije postavljena.
+// Natpis ne hvata klik, pa klik prolazi do mape.
+.map-frame {
+  position: relative;
+}
+
+.map-hint {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-bold);
+  left: 50%;
+  padding: var(--space-1-5) var(--space-6-5);
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  z-index: 500;
+}
+
+// Dve kolone jednake širine (forma, lista podataka i mapa); na uskom ekranu jedna ispod druge
+.split {
+  align-items: start;
+  display: grid;
+  gap: var(--space-5-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.cols-2,
+.cols-3 {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+// Tabela: tekst 15px, zaglavlje prigušeno i podebljano, ime je beli podebljan link
+.games .table,
+.exploration .table {
+  font-size: var(--font-size-ui);
+}
+
+.games .table th,
+.exploration .table th {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  padding: var(--space-3-5) var(--space-4-5);
+  white-space: nowrap;
+}
+
+.games .table td,
+.exploration .table td {
+  padding: calc(var(--space-3) + 0.0625rem) var(--space-4-5);
+  vertical-align: middle;
+}
+
+.games .table-card,
+.exploration .table-card {
+  border-radius: var(--radius-card);
+}
+
+.games .table-card .table tr:last-child td,
+.exploration .table-card .table tr:last-child td {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.games .table td.name a,
+.exploration .table td.name a {
+  color: var(--color-text-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.games .table td.name a:hover,
+.exploration .table td.name a:hover {
+  color: var(--color-accent);
+}
+
+.games .table .num,
+.exploration .table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.games .table .end,
+.exploration .table .end {
+  text-align: right;
+}
+
+// Podnožje tabele: levo „1–10 of 19 challenges", desno straničenje
+.table-card-footer {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3-5) var(--space-4-5);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+
+// Red tabele sa otvorenom potvrdom brisanja dobija blago crvenu podlogu
+.table tr.row--danger td,
+.table tbody tr.row--danger:hover td {
+  background: var(--color-row-danger-bg);
+}
+
+// Red-poruka odmah ispod reda tabele: greška akcije pokrenute iz tog reda.
+// Red iznad nje gubi donju liniju, pa poruka izgleda kao deo tog reda.
+.table tr.row-message td {
+  padding-top: 0;
+}
+
+.table tbody tr.row-message:hover {
+  background: none;
+}
+
+.table tr:has(+ .row-message) td {
+  border-bottom: 0;
+}
+
+// Akcije u redu tabele i potvrda: desno poravnate
+.row-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.games .confirm,
+.exploration .confirm {
+  justify-content: flex-end;
+}
+
+.games .confirm__text,
+.exploration .confirm__text {
+  color: var(--color-confirm);
+  font-size: var(--font-size-sm);
+}
+
+// Poruke: 10px zaobljenje; greška, uspeh i info u bojama reference. Tekst je u <p>, a
+// .alert__dismiss je dugme × na kraju poruke (površina za dodir 44px, ikonica 16px).
+.games .alert,
+.exploration .alert {
+  align-items: flex-start;
+  border-radius: var(--radius-control);
+}
+
+.games .alert p,
+.exploration .alert p {
+  flex: 1;
+  margin: 0;
+}
+
+.games .alert--danger,
+.exploration .alert--danger {
+  background: var(--color-error-bg);
+  border-color: var(--color-error-border);
+  color: var(--color-error);
+}
+
+.games .alert--success,
+.exploration .alert--success {
+  color: var(--color-alert-success);
+}
+
+.games .alert--info,
+.exploration .alert--info {
+  background: var(--color-alert-info-bg);
+  border-color: var(--color-alert-info-border);
+}
+
+.alert__dismiss {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  height: var(--control-height);
+  justify-content: center;
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0;
+  opacity: 0.8;
+  padding: 0;
+  width: var(--control-height);
+}
+
+.alert__dismiss:hover {
+  opacity: 1;
+}
+
+// Bedž: neutralni je svetlije siv; „Quiz" plavi, --accent puna narandžasto-smeđa podloga
+.games .badge,
+.exploration .badge {
+  color: var(--color-text-soft);
+  min-height: 1.375rem;
+  padding: 0 var(--space-2);
+}
+
+.games .badge--accent,
+.exploration .badge--accent {
+  background: var(--color-accent-soft);
+  color: var(--color-link);
+}
+
+.games .badge--quiz,
+.exploration .badge--quiz,
+.badge--quiz {
+  background: var(--color-type-quiz-bg);
+  color: var(--color-type-quiz);
+}
+
+// Bedževi stanja izazova, isti na svim ekranima:
+// <span [class]="'badge badge--' + status.toLowerCase()">{{ status }}</span>
+.games .badge--draft,
+.exploration .badge--draft,
+.badge--draft {
+  background: var(--color-state-draft-bg);
+  color: var(--color-state-draft);
+}
+
+.games .badge--published,
+.exploration .badge--published,
+.badge--published {
+  background: var(--color-state-published-bg);
+  color: var(--color-state-published);
+}
+
+.games .badge--retired,
+.exploration .badge--retired,
+.badge--retired {
+  background: var(--color-state-retired-bg);
+  color: var(--color-state-retired);
+}
+
+.games .badge--archived,
+.exploration .badge--archived,
+.badge--archived {
+  background: var(--color-state-archived-bg);
+  color: var(--color-state-archived);
+}
+
+// XP (iskustveni poeni): žuta boja i podebljano, na svakom mestu
+.xp {
+  color: var(--color-xp);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// Prazno stanje: ikonica u sivom krugu, beli naslov, 14px zaobljen isprekidan okvir
+.games .empty,
+.exploration .empty {
+  gap: var(--space-2-5);
+  padding: var(--space-6-5) var(--space-5);
+}
+
+.games .empty--boxed,
+.exploration .empty--boxed {
+  border-color: var(--color-border-field);
+  border-radius: var(--radius-card);
+}
+
+.games .empty h2,
+.exploration .empty h2 {
+  color: var(--color-text-strong);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.games .empty p,
+.exploration .empty p {
+  max-width: 26.25rem;
+}
+
+.games .empty-icon,
+.exploration .empty-icon {
+  background: var(--color-border);
+  color: var(--color-text-soft);
+  height: 3rem;
+  width: 3rem;
+}
+
+// Lista podataka: dve kolone, oznaka prigušena, vrednost bela i podebljana.
+// <dl class="data-list"><div><dt>XP</dt><dd class="xp">40</dd></div>
+//   <div class="data-list__wide"><dt>Instructions</dt><dd class="data-list__text">…</dd></div></dl>
+.data-list {
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.data-list dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.data-list dd {
+  color: var(--color-text-strong);
+  font-weight: 700;
+  margin: 0;
+  margin-top: 0.125rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.data-list dd.xp {
+  color: var(--color-xp);
+}
+
+.data-list .data-list__text {
+  font-weight: var(--font-weight-normal);
+}
+
+.data-list__wide {
+  grid-column: 1 / -1;
+}
+
+// Prigušena vrednost koja nedostaje („Unknown")
+.unknown {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+// Naslov odeljka huba („ADMINISTRATION", „PLAY")
+.section-title {
+  color: var(--color-text-muted);
+  font-family: var(--font-family);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: var(--space-3) 0 var(--space-3-5);
+  text-transform: uppercase;
+}
+
+// Kartica-link u mreži (hub): ikonica, naslov, rečenica opisa i CTA sa strelicom.
+// Cela kartica je <a>; na hover ivica postaje narandžasta.
+.tile-grid {
+  display: grid;
+  gap: var(--space-4-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+}
+
+.tile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 12.5rem;
+  padding: var(--space-5);
+  text-decoration: none;
+}
+
+.tile:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.tile-icon {
+  align-items: center;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  display: flex;
+  height: 2.75rem;
+  justify-content: center;
+  width: 2.75rem;
+}
+
+.tile-title {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heading);
+  margin: 0;
+}
+
+.tile-text {
+  color: var(--color-text-muted);
+  flex: 1;
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+// Poziv na akciju sa strelicom (kartica huba, kartica kviza)
+.tile-cta {
+  align-items: center;
+  color: var(--color-accent);
+  display: flex;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-1-5);
+}
+
+// ---- Games: forma kviza ----
+
+// Pitanje u formi: kartica unutar kartice
+.question-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4-5);
+}
+
+// Dugme sa samo ikonicom u formi (ukloni pitanje, ukloni odgovor): 44×44, prigušeno
+.games .icon-btn,
+.exploration .icon-btn {
+  background: transparent;
+  border-color: var(--color-border-field);
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+}
+
+.games .icon-btn:hover,
+.exploration .icon-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+// Dugme-link („+ Add answer"): narandžast tekst bez okvira
+.add-link {
+  align-items: center;
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  color: var(--color-accent);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-1-5);
+  min-height: var(--control-height);
+  padding: 0;
+}
+
+.add-link:hover {
+  color: var(--color-accent-hover);
+}
+
+// Podsetnik (ne blokira): žuti tekst sa ikonicom
+.warn-text {
+  align-items: center;
+  color: var(--color-state-draft);
+  display: flex;
+  font-size: var(--font-size-caption);
+  gap: var(--space-1-5);
+  margin: 0;
+}
+
+// ---- Games: rešavanje kviza ----
+
+// Kartica kviza u mreži za igrača (najmanje 320px); cela kartica je link
+.quiz-grid {
+  display: grid;
+  gap: var(--space-4-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.quiz-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+  min-height: 11.875rem;
+  padding: var(--space-5);
+  text-decoration: none;
+}
+
+.quiz-card:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.quiz-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.quiz-card__name {
+  color: var(--color-text-strong);
+  flex: 1;
+  font-size: var(--font-size-title-sm);
+  font-weight: var(--font-weight-heading);
+  margin: 0;
+}
+
+.quiz-card__footer {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-3-5);
+}
+
+// Iznad pitanja: naziv kviza, „Question 2 of 5" i poeni, pa traka napretka
+.play-meta {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.play-meta b {
+  color: var(--color-text-strong);
+}
+
+.points {
+  align-items: center;
+  color: var(--color-xp);
+  display: inline-flex;
+  font-weight: 700;
+  gap: var(--space-1-5);
+}
+
+// Traka napretka sa narandžastim punjenjem; ide uz role="progressbar" i aria-valuenow/min/max
+.progress {
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  height: 0.5rem;
+  overflow: hidden;
+}
+
+.progress__fill {
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+  height: 100%;
+}
+
+.games .question-text,
+.exploration .question-text {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.options {
+  display: grid;
+  gap: var(--space-3);
+}
+
+// Odgovor kao dugme pune širine (najmanje 60px): slovo u kvadratiću i tekst
+.option {
+  align-items: center;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-3-5);
+  min-height: 3.75rem;
+  padding: var(--space-3-5) var(--space-4-5);
+  text-align: left;
+  width: 100%;
+}
+
+.option:hover {
+  background: var(--color-option-hover-bg);
+  border-color: var(--color-accent);
+  color: var(--color-text-strong);
+}
+
+.option:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.option-key {
+  align-items: center;
+  background: var(--color-border);
+  border-radius: var(--radius-xs);
+  color: var(--color-text-soft);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+// Ishod odgovora ili kviza, centriran: krug sa ikonicom, naslov, tekst
+.outcome {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding: var(--space-6-5) var(--space-5);
+  text-align: center;
+}
+
+.outcome h2 {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-stat);
+  font-weight: var(--font-weight-display);
+  margin: 0;
+}
+
+.outcome p {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.outcome__icon {
+  align-items: center;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  display: flex;
+  height: 4.5rem;
+  justify-content: center;
+  width: 4.5rem;
+}
+
+.outcome__icon--success {
+  background: var(--color-state-published-bg);
+  color: var(--color-state-published);
+}
+
+.outcome__icon--danger {
+  background: var(--color-error-strong-bg);
+  color: var(--color-error-strong);
+}
+
+// Statistike u karticama: velika vrednost i oznaka ispod
+.stats {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-3) 0;
+  max-width: 38.75rem;
+  width: 100%;
+}
+
+.stat {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.stat__value {
+  color: var(--color-text-strong);
+  display: block;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-stat);
+  font-weight: var(--font-weight-display);
+  line-height: 1.2;
+}
+
+.stat__value.xp {
+  color: var(--color-xp);
+}
+
+.stat__label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+@media (max-width: 40rem) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ============================================================================================
+// Exploration (reference: frontend/docs/design/exploration)
+//
+// Exploration referenca ima iste mere i boje kao Games, pa svako pravilo „.games .x" iznad
+// važi i za „.exploration .x". Koren svake Exploration stranice ima klasu .exploration
+// (forma: .exploration--narrow). Ispod su samo pravila kojih u Games referenci nema.
+// ============================================================================================
+
+// Tabovi „All tours" / „My tours": 12px okvir, 8px stavka
+.exploration .tabs {
+  border-radius: var(--radius);
+}
+
+.exploration .tabs a {
+  border-radius: var(--radius-xs);
+}
+
+// Polje sa greškom: tamnocrvena ivica; poruka ispod polja je crvena, 13px, sa ikonicom
+.exploration .field--error input,
+.exploration .field--error select,
+.exploration .field--error textarea {
+  border-color: var(--color-field-error-border);
+}
+
+.exploration .error {
+  align-items: center;
+  color: var(--color-error-strong);
+  display: flex;
+  font-size: var(--font-size-caption);
+  gap: var(--space-1-5);
+}
+
+.exploration .error svg {
+  flex: none;
+}
+
+// Izabrano dugme u grupi filtera (.button.is-selected) zadržava izgled i unutar .exploration
+.exploration .button.is-selected,
+.exploration .button.is-selected:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+// Dugmad u redu tabele ostaju u jednom redu
+.exploration .row-actions {
+  flex-wrap: nowrap;
+}
+
+// Bedževi težine ture: Easy zeleni, Medium žuti, Hard roze
+.badge--easy {
+  background: var(--color-state-published-bg);
+  color: var(--color-state-published);
+}
+
+.badge--medium {
+  background: var(--color-state-draft-bg);
+  color: var(--color-state-draft);
+}
+
+.badge--hard {
+  background: var(--color-difficulty-hard-bg);
+  color: var(--color-difficulty-hard);
+}
+
+// Oznaka (tag, vreme prevoza): siva pill; --outline je samo obrub. Grupa oznaka je .chips.
+// <span class="chip chip--outline"><svg aria-hidden="true">…</svg> Walking · 60 min</span>
+.chips {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chip {
+  align-items: center;
+  background: var(--color-border);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  display: inline-flex;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-1-5);
+  padding: 0.125rem var(--space-2-5);
+  white-space: nowrap;
+}
+
+.chip--outline {
+  background: transparent;
+  border-color: var(--color-border-field);
+}
+
+// Dugme × u oznaci (ukloni tag)
+.chip button {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: flex;
+  height: 1.125rem;
+  justify-content: center;
+  padding: 0;
+  width: 1.125rem;
+}
+
+.chip button:hover {
+  color: var(--color-text-strong);
+}
+
+// Polje sa tagovima: dodati tagovi su .chip sa ×, a unos novog taga ide na Enter
+// <div class="tag-input"><span class="chip">#Dunav <button aria-label="Remove tag Dunav">×</button></span>
+//   <input id="tags" placeholder="Type a tag and press Enter" /></div>
+.tag-input {
+  align-items: center;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  min-height: var(--control-height-field);
+  padding: var(--space-1-5) var(--space-2-5);
+}
+
+.tag-input:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.field .tag-input input,
+.field .tag-input input:focus {
+  background: transparent;
+  border: 0;
+  flex: 1 1 10rem;
+  min-height: 2rem;
+  outline: none;
+  padding: 0;
+}
+
+// Segmentirana grupa radio dugmadi (način kretanja, težina). Izabrana opcija ima
+// narandžasto-smeđu podlogu i narandžast tekst. Radio je skriven, ali radi tastaturom.
+// <div class="segmented" role="radiogroup" aria-label="Transport">
+//   <label><input type="radio" name="mode" value="Walking" [formField]="…" /> Walking</label>
+// </div>
+.segmented {
+  align-self: flex-start;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-control);
+  display: inline-flex;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.segmented label {
+  align-items: center;
+  border-right: 1px solid var(--color-border-field);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-1-5);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  position: relative;
+  white-space: nowrap;
+}
+
+.segmented label:last-child {
+  border-right: 0;
+}
+
+.segmented label:hover {
+  color: var(--color-text-strong);
+}
+
+.segmented input {
+  height: 1px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}
+
+.segmented label:has(input:checked) {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+// Odeljak ispod reda tabele (Publish, Add time): kartica u ćeliji preko svih kolona
+// <tr class="sub-row"><td colspan="6"><form class="inline-panel"><h3>…</h3>…</form></td></tr>
+.inline-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+  padding: var(--space-4) var(--space-4-5);
+}
+
+.inline-panel h3 {
+  color: var(--color-text-strong);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  margin: 0;
+}
+
+.table tbody tr.sub-row:hover {
+  background: none;
+}
+
+// Radio dugmad u jednom redu („Free tour", „Paid tour"), svako visoko 44px
+.radio-row {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4-5);
+  margin: 0;
+  padding: 0;
+}
+
+.radio-row label {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+
+.radio-row input {
+  accent-color: var(--color-accent);
+  height: 1.125rem;
+  width: 1.125rem;
+}
+
+// Potvrdni okvir sa objašnjenjem ispod oznake
+// <label class="checkbox"><input type="checkbox" /><span>Keypoint is publicly visible
+//   <span class="help">…</span></span></label>
+.checkbox {
+  align-items: flex-start;
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-2-5);
+  min-height: var(--control-height);
+}
+
+.field .checkbox input {
+  accent-color: var(--color-accent);
+  flex: none;
+  height: 1.25rem;
+  margin: 0.0625rem 0 0;
+  min-height: 0;
+  padding: 0;
+  width: 1.25rem;
+}
+
+.checkbox .help {
+  display: block;
+  font-weight: var(--font-weight-normal);
+}
+
+// Isprekidan okvir oko izbora slike: ikonica ili sličica, tekst i dugme; --error crven
+.dropzone {
+  align-items: center;
+  background: var(--color-bg);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.dropzone--error {
+  border-color: var(--color-field-error-border);
+}
+
+// Tajna ključne tačke: isprekidan narandžasto-smeđ okvir sa katancem
+.secret {
+  align-items: flex-start;
+  background: var(--color-secret-bg);
+  border: 1px dashed var(--color-secret-border);
+  border-radius: var(--radius-control);
+  color: var(--color-secret);
+  display: flex;
+  font-size: var(--font-size-sm);
+  gap: var(--space-2-5);
+  margin: 0;
+  padding: var(--space-2-5) var(--space-3-5);
+}
+
+.secret svg {
+  color: var(--color-accent);
+  flex: none;
+  margin-top: 0.125rem;
+}
+
+// Sličica 72×52 u redu spiska (ključna tačka)
+.thumb--landscape {
+  border-radius: var(--radius-xs);
+  height: 3.25rem;
+  width: 4.5rem;
+}
+
+// Spisak ključnih tačaka: redni broj u narandžastom krugu, sličica, naziv i opis, oznake, dugmad.
+// <ol class="kp-list"><li class="kp-row"><span class="kp-row__num">1</span>
+//   <app-protected-image class="thumb thumb--landscape" …/>
+//   <div class="kp-row__main"><h3>…</h3><p>…</p></div>
+//   <div class="kp-row__flags">…bedževi…</div><div class="row-actions">…</div></li></ol>
+.kp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kp-row {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-3-5) var(--space-5);
+}
+
+.kp-row:first-child {
+  border-top: 0;
+}
+
+.kp-row__num {
+  align-items: center;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
+  display: flex;
+  flex: none;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heading);
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+.kp-row__main {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.kp-row__main h3 {
+  color: var(--color-text-strong);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  margin: 0;
+}
+
+.kp-row__main p {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0.125rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kp-row__flags {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
 }

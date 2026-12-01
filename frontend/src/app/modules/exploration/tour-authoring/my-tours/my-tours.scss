@@ -1,13 +1,26 @@
-.actions {
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+// The title, and the tabs under it
+.title-block {
+  align-items: flex-start;
   display: flex;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
-.time {
-  margin-right: var(--space-2);
-  white-space: nowrap;
+.name strong {
+  color: var(--color-text-strong);
 }
 
-form.card {
-  max-width: 24rem;
+// The price field is not wider than about 320px
+.price-field {
+  max-width: 20rem;
+}
+
+.time-fields {
+  max-width: 35rem;
 }

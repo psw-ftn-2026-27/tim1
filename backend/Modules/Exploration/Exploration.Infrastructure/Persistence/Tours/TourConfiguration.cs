@@ -17,10 +17,20 @@ internal static class TourConfiguration
         builder.Property(tour => tour.Difficulty).HasConversion<string>().HasMaxLength(20);
         builder.Property(tour => tour.Status).HasConversion<string>().HasMaxLength(20);
 
+        builder.ComplexProperty(tour => tour.GroupSize);
+
         builder.OwnsMany(tour => tour.TransportTimes, transportTimes =>
         {
             transportTimes.ToJson();
             transportTimes.Property(time => time.Transport).HasConversion<string>();
+        });
+
+        builder.OwnsMany(tour => tour.Keypoints, keypoints =>
+        {
+            keypoints.ToJson();
+            keypoints.Property(keypoint => keypoint.Id).ValueGeneratedNever();
+            keypoints.Property(keypoint => keypoint.Name).HasMaxLength(200);
+            keypoints.OwnsOne(keypoint => keypoint.Location);
         });
     }
 }

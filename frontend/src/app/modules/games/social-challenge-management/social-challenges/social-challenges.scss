@@ -1,0 +1,10 @@
+.period {
+  white-space: nowrap;
+}
+
+// Akcije se ne prelamaju, pa red ostaje iste visine kao u referenci
+.row-actions,
+.confirm {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}

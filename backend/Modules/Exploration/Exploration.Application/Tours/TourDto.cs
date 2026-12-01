@@ -11,4 +11,6 @@ public sealed record TourDto(
     List<string> Tags,
     TourStatus Status,
     DateTime? PublishedAt,
-    List<TransportTimeDto> TransportTimes);
+    List<TransportTimeDto> TransportTimes,
+    GroupSizeDto GroupSize,
+    double Length);
