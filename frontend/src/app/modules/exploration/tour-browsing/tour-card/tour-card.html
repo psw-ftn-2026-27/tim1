@@ -34,4 +34,15 @@
       }
     </ul>
   }
+
+  <div class="footer">
+    @if (tour().price === 0) {
+      <span class="badge badge--success free">Free</span>
+    } @else {
+      <span>
+        <span class="price">{{ tour().price }}</span>
+        <span class="currency">EC</span>
+      </span>
+    }
+  </div>
 </article>

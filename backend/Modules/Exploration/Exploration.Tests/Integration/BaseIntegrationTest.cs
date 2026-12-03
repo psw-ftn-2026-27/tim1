@@ -1,6 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Exploration.Domain.Images;
+using Exploration.Domain.Tours;
+using Microsoft.Extensions.DependencyInjection;
+using Payment.Contracts;
 using Exploration.Infrastructure.Images;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
@@ -66,5 +69,23 @@ public abstract class BaseIntegrationTest
         Factory = factory;
         Factory.Reseed<ExplorationDbContext>(ExplorationSeed.All);
         Factory.ReseedImageFiles(ImageSeed.All);
+        RegisterTourPrices();
+    }
+
+    // Shortcut: a Payment-owned seed would replace this call through the public contract.
+    private void RegisterTourPrices()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var paymentApi = scope.ServiceProvider.GetRequiredService<IPaymentApi>();
+
+        RegisterTourPrice(paymentApi, TourSeed.PublishedVineyards, TourPriceSeed.Vineyards);
+        RegisterTourPrice(paymentApi, TourSeed.PublishedMonasteries, TourPriceSeed.Monasteries);
+        RegisterTourPrice(paymentApi, TourSeed.PublishedLakeside, TourPriceSeed.Lakeside);
+    }
+
+    private static void RegisterTourPrice(IPaymentApi paymentApi, Tour tour, decimal price)
+    {
+        paymentApi.RegisterProductAsync(new ProductRegistrationDto(ProductType.Tour, tour.Id, tour.Name, price, tour.AuthorId))
+            .GetAwaiter().GetResult();
     }
 }
