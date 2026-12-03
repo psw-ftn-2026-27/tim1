@@ -15,6 +15,8 @@ internal static class ImageSeed
     public static readonly Image MonasteriesEndPhoto;
     public static readonly Image LakesideStartPhoto;
     public static readonly Image LakesideEndPhoto;
+    public static readonly Image UnregisteredStartPhoto;
+    public static readonly Image UnregisteredEndPhoto;
     public static readonly Image OrchardsStartPhoto;
     public static readonly Image OrchardsEndPhoto;
     public static readonly Image ExplorersUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000);
@@ -53,6 +55,12 @@ internal static class ImageSeed
         LakesideEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         LakesideEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
 
+        UnregisteredStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        UnregisteredStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        UnregisteredEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        UnregisteredEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
         OrchardsStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         OrchardsStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
 
@@ -72,6 +80,8 @@ internal static class ImageSeed
         MonasteriesEndPhoto,
         LakesideStartPhoto,
         LakesideEndPhoto,
+        UnregisteredStartPhoto,
+        UnregisteredEndPhoto,
         OrchardsStartPhoto,
         OrchardsEndPhoto,
         ExplorersUnattachedImage,

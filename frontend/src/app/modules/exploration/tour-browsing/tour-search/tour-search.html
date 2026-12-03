@@ -46,6 +46,34 @@
     }
   </div>
 
+  <div class="field" role="group" aria-labelledby="price-label" [class.field--error]="priceError() !== null">
+    <span id="price-label" class="label">Price</span>
+    <div class="price-row">
+      <input
+        id="min-price"
+        type="number"
+        placeholder="From"
+        aria-label="Lowest price"
+        [attr.aria-describedby]="priceError() ? 'price-error' : 'price-hint'"
+        [formField]="form.minPriceInput"
+        (keydown.enter)="applyPrice()"
+      />
+      <input
+        id="max-price"
+        type="number"
+        placeholder="To"
+        aria-label="Highest price"
+        [attr.aria-describedby]="priceError() ? 'price-error' : 'price-hint'"
+        [formField]="form.maxPriceInput"
+        (keydown.enter)="applyPrice()"
+      />
+    </div>
+    <span id="price-hint" class="visually-hidden">Press Enter to filter by price.</span>
+    @if (priceError(); as message) {
+      <p class="error" id="price-error" role="alert">{{ message }}</p>
+    }
+  </div>
+
   <div class="field" role="group" aria-labelledby="transport-label">
     <span id="transport-label" class="label">Transport</span>
     <div class="options options--3">
@@ -88,4 +116,6 @@
       }
     </div>
   </div>
+
+  <button type="button" class="button button--primary" (click)="applySearch()">Search</button>
 </section>

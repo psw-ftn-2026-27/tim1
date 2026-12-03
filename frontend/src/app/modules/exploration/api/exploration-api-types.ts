@@ -39,6 +39,21 @@ export interface TourDto {
   length: number;
 }
 
+export interface PricedTourDto {
+  id: string;
+  authorId: string;
+  name: string;
+  description: string;
+  difficulty: TourDifficulty;
+  tags: string[];
+  status: TourStatus;
+  publishedAt: string | null;
+  transportTimes: TransportTimeDto[];
+  groupSize: GroupSizeDto;
+  length: number;
+  price: number;
+}
+
 export interface CreateTourDto {
   name: string;
   description: string;

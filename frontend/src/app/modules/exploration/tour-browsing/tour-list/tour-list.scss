@@ -4,6 +4,11 @@
   padding-bottom: var(--space-7);
 }
 
+// The page starts as close to the navigation as the pages of the other modules
+.exploration {
+  padding-top: 0;
+}
+
 // The title, and the tabs under it
 .title-block {
   display: flex;
