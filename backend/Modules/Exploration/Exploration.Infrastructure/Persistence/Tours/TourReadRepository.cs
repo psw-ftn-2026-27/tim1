@@ -73,7 +73,11 @@ internal sealed class TourReadRepository : ITourReadRepository
             .Where(SearchRanking.IsCandidate)
             .ToListAsync();
 
-        var outcome = SearchRanking.Rank(text, candidates);
+        return ToSearchResult(SearchRanking.Rank(text, candidates), limit);
+    }
+
+    private static TourSearchResultDto ToSearchResult(SearchOutcome outcome, int limit)
+    {
         var hits = outcome.Hits
             .Take(limit)
             .Select(hit => new TourSearchHitDto(hit.Id, hit.Title, hit.Description!))
