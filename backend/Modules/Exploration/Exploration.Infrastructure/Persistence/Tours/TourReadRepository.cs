@@ -115,12 +115,25 @@ internal sealed class TourReadRepository : ITourReadRepository
         return keypoints?.FirstOrDefault(keypoint => keypoint.Id == keypointId);
     }
 
+    // The same fields as the global search (name, description, tags, public keypoint names),
+    // so "Show all" lists what the header offered.
+    private static IQueryable<Tour> ApplyTextSearch(IQueryable<Tour> tours, string title)
+    {
+        var text = SearchText.Normalize(title.Trim());
+        return tours.Where(tour =>
+            EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(tour.Name)) >= SearchRanking.MatchThreshold
+            || EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(tour.Description)) >= SearchRanking.MatchThreshold
+            || tour.Tags.Any(tag =>
+                EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(tag)) >= SearchRanking.MatchThreshold)
+            || tour.Keypoints.Any(keypoint => keypoint.PubliclyVisible
+                && EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(keypoint.Name)) >= SearchRanking.MatchThreshold));
+    }
+
     private static IQueryable<Tour> ApplyFilters(IQueryable<Tour> tours, TourSearchDto search)
     {
         if (!string.IsNullOrWhiteSpace(search.Title))
         {
-            var title = search.Title.ToLower();
-            tours = tours.Where(tour => tour.Name.ToLower().Contains(title));
+            tours = ApplyTextSearch(tours, search.Title);
         }
 
         if (search.Difficulties.Count > 0)

@@ -54,9 +54,18 @@ internal sealed class ClubReadRepository : IClubReadRepository
         return ProjectToDtos(_dbContext.Clubs.Where(club => club.OwnerId == ownerId)).ToListAsync();
     }
 
-    public async Task<PageResult<ClubDto>> GetAllAsync(int page, int pageSize)
+    public async Task<PageResult<ClubDto>> GetAllAsync(string? text, int page, int pageSize)
     {
-        var clubs = _dbContext.Clubs.OrderBy(club => club.Name);
+        var all = _dbContext.Clubs.AsQueryable();
+        if (text is not null)
+        {
+            var query = SearchText.Normalize(text);
+            all = all.Where(club =>
+                EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(club.Name)) >= SearchRanking.MatchThreshold
+                || EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(club.Description)) >= SearchRanking.MatchThreshold);
+        }
+
+        var clubs = all.OrderBy(club => club.Name);
 
         var totalCount = await clubs.CountAsync();
         var items = await ProjectToDtos(clubs)
