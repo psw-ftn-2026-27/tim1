@@ -136,6 +136,7 @@ export class GlobalSearch {
         return { path: `/social/${hit.id}`, query: {} };
       case 'Club':
         return { path: `/social/clubs/${hit.id}`, query: {} };
+      // A hit type missing above opens the home page. Add a case for every new type (see README).
       default:
         return { path: '/', query: {} };
     }
@@ -162,7 +163,9 @@ export class GlobalSearch {
         return;
       }
       case 'Enter':
-        if (this.panelVisible() && current >= 0) {
+        // Enter before the pause of 300 ms ends, or while the server answers, would open a hit of the
+        // previous text, so it waits: the typed text must be the one the shown hits belong to.
+        if (this.panelVisible() && current >= 0 && this.resultMatchesTypedText(event)) {
           event.preventDefault();
           const link = this.hitLink(flat[current].hit);
           this.router.navigate([link.path], { queryParams: link.query });
@@ -173,6 +176,11 @@ export class GlobalSearch {
         this.open.set(false);
         return;
     }
+  }
+
+  private resultMatchesTypedText(event: KeyboardEvent): boolean {
+    const typedText = (event.target as HTMLInputElement).value.trim();
+    return typedText === this.query() && !this.result.isLoading();
   }
 
   protected onInput(): void {
