@@ -8,6 +8,10 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Notifications.Tests" />
+    <!-- The tests of the modules that send notifications read what arrived, read-only. -->
+    <InternalsVisibleTo Include="Social.Tests" />
+    <InternalsVisibleTo Include="Payment.Tests" />
+    <InternalsVisibleTo Include="Games.Tests" />
   </ItemGroup>
 
 </Project>

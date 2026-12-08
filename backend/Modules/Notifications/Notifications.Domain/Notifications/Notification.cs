@@ -53,10 +53,33 @@ public sealed class Notification : AggregateRoot
         : base(Guid.NewGuid())
     {
         EnsureContent(title, text);
+        EnsureLink(link);
+        EnsureActions(actions, referenceId, groupKey);
+
+        RecipientId = recipientId;
+        Type = type;
+        Title = title;
+        Text = text;
+        Link = link;
+        Priority = priority;
+        GroupKey = groupKey;
+        ReferenceId = referenceId;
+        _actions.AddRange(actions);
+        Count = 1;
+        CreatedAt = now;
+    }
+
+    private static void EnsureLink(string? link)
+    {
         if (link is not null && !link.StartsWith('/'))
         {
             throw new DomainException("A notification link is a frontend route and starts with /.");
         }
+    }
+
+    // P4 and P5: at most two actions with different keys, tied to a referenced thing, never grouped.
+    private static void EnsureActions(List<NotificationAction> actions, Guid? referenceId, string? groupKey)
+    {
         if (actions.Count > MaxActions)
         {
             throw new DomainException($"A notification has at most {MaxActions} actions.");
@@ -73,18 +96,6 @@ public sealed class Notification : AggregateRoot
         {
             throw new DomainException("A notification with actions cannot be grouped.");
         }
-
-        RecipientId = recipientId;
-        Type = type;
-        Title = title;
-        Text = text;
-        Link = link;
-        Priority = priority;
-        GroupKey = groupKey;
-        ReferenceId = referenceId;
-        _actions.AddRange(actions);
-        Count = 1;
-        CreatedAt = now;
     }
 
     /// <summary>A request to send a notification names at least one recipient.</summary>

@@ -93,6 +93,8 @@ services.AddScoped<INotificationActionHandler, FollowRequestActionHandler>();
 
 Kada korisnik klikne dugme, Notifications proveri da je notifikacija njegova, da ima tu akciju i da još nije razrešena. Zatim među registrovanim handlerima nađe onaj za tip notifikacije i pozove `HandleAsync` sa korisnikom, ključem akcije i `ReferenceId`. Tek posle uspešnog poziva notifikaciju čuva kao razrešenu i pročitanu. Ako vaš servis baci `DomainException`, notifikacija ostaje nerazrešena, a korisnik ispod dugmadi vidi poruku iz izuzetka. Zato poruka treba da bude razumljiva korisniku. Za tip bez registrovanog handlera razrešavanje se odbija.
 
+Vaš handler čuva promenu u svom `DbContext`-u, a Notifications zatim čuva razrešenu notifikaciju u svom. To su dve odvojene transakcije, kao kod svakog poziva između modula. Ako drugo čuvanje ne uspe, radnja je izvršena, a notifikacija ostaje nerazrešena sa dugmadima. Sledeći klik tada ne pravi grešku, jer handler stvar koja je već rešena smatra završenom.
+
 Handler obrće strelicu zavisnosti. Notifications zavisi samo od interfejsa iz svog kontrakta, a vaš modul ga implementira, pa Notifications ne zna ni za jedan modul. Svaki tip ima najviše jedan handler, u modulu koji je vlasnik tog tipa.
 
 ## Ko šta šalje

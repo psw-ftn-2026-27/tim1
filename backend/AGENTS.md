@@ -245,6 +245,10 @@ link and group key, and add actions is in `Modules/Notifications/README.md`.
   deleting notifications read more than seven days ago. It forwards its stopping token to
   `Task.Delay` only, the one place a token is forwarded, so stopping the host does not wait
   a day. `Notifications.Tests` removes it, so it never deletes seeds during a test.
+- **Testing senders.** A module that sends asserts, in its success test, that the notification
+  arrived: it reads `NotificationsDbContext` read-only (Notifications.Infrastructure grants
+  `InternalsVisibleTo` to those test projects) and compares counts. Live delivery is tested in
+  `Notifications.Tests` with a real SignalR client (`Microsoft.AspNetCore.SignalR.Client`, tests only).
 
 ## Controllers
 

@@ -2,6 +2,7 @@ using System.Net;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Notifications.Contracts;
+using Notifications.Infrastructure.Persistence;
 using Shared.Tests;
 using Social.Domain.FollowRequests;
 using Social.Infrastructure.Persistence;
@@ -20,6 +21,9 @@ public class FollowRequestingCommandTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
         using var arrangeContext = Factory.CreateContext<SocialDbContext>();
         var requestCountBefore = arrangeContext.FollowRequests.Count();
+        using var arrangeNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        var notificationCountBefore = arrangeNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == WellKnownUsers.Administrator);
 
         var response = await client.PostAsync($"/api/social/follow-requests/{WellKnownUsers.Administrator}", null);
 
@@ -29,6 +33,12 @@ public class FollowRequestingCommandTests : BaseIntegrationTest
         var stored = assertContext.FollowRequests.Single(request =>
             request.SenderId == WellKnownUsers.Explorer && request.RecipientId == WellKnownUsers.Administrator);
         stored.Status.Should().Be(FollowRequestStatus.Pending);
+        using var assertNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        assertNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == WellKnownUsers.Administrator)
+            .Should().Be(notificationCountBefore + 1);
+        assertNotificationsContext.Notifications.Should().ContainSingle(notification =>
+            notification.RecipientId == WellKnownUsers.Administrator && notification.ReferenceId == stored.Id);
     }
 
     [Fact]
