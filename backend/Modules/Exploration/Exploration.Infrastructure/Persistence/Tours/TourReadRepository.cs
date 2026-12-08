@@ -115,8 +115,9 @@ internal sealed class TourReadRepository : ITourReadRepository
     {
         if (!string.IsNullOrWhiteSpace(search.Title))
         {
-            var title = search.Title.ToLower();
-            tours = tours.Where(tour => tour.Name.ToLower().Contains(title));
+            var title = SearchText.Normalize(search.Title.Trim());
+            tours = tours.Where(tour =>
+                EF.Functions.TrigramsWordSimilarity(title, SearchText.Normalize(tour.Name)) >= SearchRanking.MatchThreshold);
         }
 
         if (search.Difficulties.Count > 0)

@@ -92,11 +92,19 @@ internal sealed class BlogReadRepository : IBlogReadRepository
         return ProjectToDtos(_dbContext.Blogs.Where(blog => blog.AuthorId == authorId)).ToListAsync();
     }
 
-    public async Task<PageResult<BlogDto>> GetVisibleAsync(int page, int pageSize)
+    public async Task<PageResult<BlogDto>> GetVisibleAsync(string? text, int page, int pageSize)
     {
-        var visible = _dbContext.Blogs
-            .Where(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived)
-            .OrderByDescending(blog => blog.CreatedAt);
+        var blogs = _dbContext.Blogs
+            .Where(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived);
+        if (text is not null)
+        {
+            var query = SearchText.Normalize(text);
+            blogs = blogs.Where(blog =>
+                EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(blog.Title)) >= SearchRanking.MatchThreshold
+                || EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(blog.Description)) >= SearchRanking.MatchThreshold);
+        }
+
+        var visible = blogs.OrderByDescending(blog => blog.CreatedAt);
 
         var totalCount = await visible.CountAsync();
         var items = await ProjectToDtos(visible)

@@ -29,6 +29,20 @@ public class BlogReadingQueryTests : BaseIntegrationTest
             blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived));
     }
 
+    [Theory]
+    [InlineData("zalasci na keju")]
+    [InlineData("zalasc na keju")]
+    [InlineData("vecernje setnje")]
+    public async Task Blogs_are_found_by_title_or_description_without_diacritics_or_with_a_typo(string q)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>($"/api/social/blogs/published?q={q}", JsonOptions);
+
+        blogs!.Items.Should().Contain(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
+        blogs.Items.Should().OnlyContain(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived);
+    }
+
     [Fact]
     public async Task Archived_blog_is_listed_for_readers()
     {

@@ -48,6 +48,19 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
         tours.Items.Should().OnlyContain(tour => tour.Name.Contains("vinogradi", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Theory]
+    [InlineData("vinogradi sremskih")]
+    [InlineData("vinogradi sremskih karlovaca")]
+    [InlineData("vinogradj")]
+    public async Task Tours_are_found_by_title_without_diacritics_or_with_a_typo(string title)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
     [Fact]
     public async Task Tours_are_listed_when_they_have_at_least_one_of_the_chosen_difficulties()
     {

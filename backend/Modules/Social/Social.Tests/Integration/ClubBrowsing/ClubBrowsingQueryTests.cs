@@ -24,6 +24,20 @@ public class ClubBrowsingQueryTests : BaseIntegrationTest
         clubs.TotalCount.Should().Be(ClubSeed.All.Length);
     }
 
+    [Theory]
+    [InlineData("fotografi")]
+    [InlineData("fotogrfi")]
+    [InlineData("fotografisanja gradskih znamenitosti")]
+    public async Task Clubs_are_found_by_name_or_description_with_a_typo(string q)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var clubs = await client.GetFromJsonAsync<PageResult<ClubDto>>($"/api/social/clubs?q={q}", JsonOptions);
+
+        clubs!.Items.Should().Contain(club => club.Id == ClubSeed.PhotographersClub.Id);
+        clubs.Items.Should().NotContain(club => club.Id == ClubSeed.HikersClub.Id);
+    }
+
     [Fact]
     public async Task User_sees_the_name_description_and_all_images_of_the_chosen_club()
     {

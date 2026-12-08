@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, isDevMode, signal } from '@angular/core';
+import { Component, computed, inject, input, isDevMode, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
@@ -56,9 +56,19 @@ export class TourList {
   // The criteria from the search form. It is null until the user changes the search, and then the preferences apply.
   private readonly userCriteria = signal<TourCriteria | null>(null);
 
+  // The "?q=" of the address ("Show all" in the header). It becomes an applied title filter
+  // and takes the place of the preferences, because the visitor asked for this text.
+  readonly q = input<string>();
+
+  private readonly addressCriteria = computed<TourCriteria | null>(() => {
+    const text = this.q()?.trim() ?? '';
+    return text === '' ? null : { ...EMPTY_CRITERIA, title: text };
+  });
+
   // The criteria that are actually sent to the server. The search form shows exactly these.
   protected readonly criteria = computed(
-    () => this.userCriteria() ?? this.preferenceCriteria() ?? EMPTY_CRITERIA,
+    () =>
+      this.userCriteria() ?? this.addressCriteria() ?? this.preferenceCriteria() ?? EMPTY_CRITERIA,
   );
   protected readonly page = signal(1);
 

@@ -4,6 +4,7 @@ using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Infrastructure.Search;
 
 namespace Games.Infrastructure.Persistence.ChallengeOverview;
 
@@ -18,13 +19,16 @@ internal sealed class ChallengeOverviewReadRepository : IChallengeOverviewReadRe
 
     public async Task<ChallengeOverviewDto> GetAllAsync(string? name, string? type, string? status, int page, int pageSize)
     {
+        // Without a name the similarity is 0 and unused: the list stays ordered by name.
+        var query = SearchText.Normalize(name?.Trim() ?? "");
         var quizzes = _dbContext.Quizzes.Select(quiz => new
         {
             quiz.Id,
             quiz.Name,
             Type = nameof(Quiz),
             Status = quiz.Status.ToString(),
-            CreatedAt = (DateTime?)quiz.CreatedAt
+            CreatedAt = (DateTime?)quiz.CreatedAt,
+            Similarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(quiz.Name))
         });
         var socialChallenges = _dbContext.SocialChallenges.Select(challenge => new
         {
@@ -32,7 +36,8 @@ internal sealed class ChallengeOverviewReadRepository : IChallengeOverviewReadRe
             challenge.Name,
             Type = nameof(SocialChallenge),
             Status = challenge.Status.ToString(),
-            challenge.CreatedAt
+            challenge.CreatedAt,
+            Similarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(challenge.Name))
         });
         var locationChallenges = _dbContext.LocationChallenges.Select(challenge => new
         {
@@ -40,15 +45,17 @@ internal sealed class ChallengeOverviewReadRepository : IChallengeOverviewReadRe
             challenge.Name,
             Type = nameof(LocationChallenge),
             Status = challenge.Status.ToString(),
-            CreatedAt = (DateTime?)challenge.CreatedAt
+            CreatedAt = (DateTime?)challenge.CreatedAt,
+            Similarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(challenge.Name))
         });
 
         var challenges = quizzes.Concat(socialChallenges).Concat(locationChallenges);
         var hasChallenges = await challenges.AnyAsync();
 
-        if (!string.IsNullOrEmpty(name))
+        var searching = query.Length > 0;
+        if (searching)
         {
-            challenges = challenges.Where(challenge => challenge.Name.ToLower().Contains(name));
+            challenges = challenges.Where(challenge => challenge.Similarity >= SearchRanking.MatchThreshold);
         }
 
         if (type is not null)
@@ -63,10 +70,12 @@ internal sealed class ChallengeOverviewReadRepository : IChallengeOverviewReadRe
 
         var totalCount = await challenges.CountAsync();
         var offset = (long)(page - 1) * pageSize;
+        var ordered = searching
+            ? challenges.OrderByDescending(challenge => challenge.Similarity).ThenBy(challenge => challenge.Name)
+            : challenges.OrderBy(challenge => challenge.Name);
         var items = offset >= totalCount
             ? []
-            : await challenges
-                .OrderBy(challenge => challenge.Name)
+            : await ordered
                 .ThenBy(challenge => challenge.Type)
                 .ThenBy(challenge => challenge.Id)
                 .Skip((int)offset)
