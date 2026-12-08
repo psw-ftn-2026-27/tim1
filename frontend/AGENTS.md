@@ -29,7 +29,8 @@ frontend/src/
     _components.scss         global classes: button, card, form field, table
   app/
     core/                    auth (state, interceptor, login, register), consent (state, banner),
-                             analytics (service, event catalog, README), home,
+                             analytics (service, event catalog, README), search (header search,
+                             types, README), home,
                              app.routes.ts                                    [platform]
     shared/
       util/
@@ -146,6 +147,10 @@ construct means adding a lesson, so treat it as a platform decision.
   call `serializeUrl`, because the rule otherwise allows `Router` only for navigation.
   Also only for `core/analytics/`: `track` is generic over `keyof EventParams`, so the compiler
   ties each event name to its parameters; modules call it and never write such types.
+- Platform decision, only for `core/search/`: the header search injects `Router` for two
+  things: `navigate` opens the highlighted hit on Enter, and `lastSuccessfulNavigation`
+  (a signal) with `serializeUrl` tells which part of the app the user is in, so that its
+  result group goes first. Mouse clicks still use `routerLink`.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
   writes, immediately awaited. No NgRx, no facades.
 
