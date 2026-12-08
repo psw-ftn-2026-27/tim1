@@ -22,7 +22,7 @@ Modul ima istih šest projekata kao funkcionalni moduli, jer arhitektonski testo
 | Grupa | Modul | Sadržaj | Vidi je |
 |---|---|---|---|
 | `tours` | Exploration | objavljene ture | svi prijavljeni |
-| `challenges` | Games | objavljeni kvizovi, lokacijski i društveni izazovi | samo `explorer` |
+| `challenges` | Games | objavljeni kvizovi i lokacijski izazovi (društveni ne: igrač nema stranicu za njih) | samo `explorer` |
 | `blogs` | Social | objavljeni blogovi (arhivirani ne) | svi prijavljeni |
 | `clubs` | Social | aktivni klubovi (zatvoreni ne) | svi prijavljeni |
 

@@ -3,8 +3,7 @@ using Search.Contracts;
 namespace Games.Application.ChallengeSearching;
 
 /// <summary>
-/// Games' part of the global search: published quizzes, location challenges, and social
-/// challenges. Only explorers play challenges, so only they see this group.
+/// Games' part of the global search: published quizzes and location challenges. Only explorers play challenges, so only they see this group.
 /// </summary>
 public sealed class ChallengeSearchSource : ISearchSource
 {

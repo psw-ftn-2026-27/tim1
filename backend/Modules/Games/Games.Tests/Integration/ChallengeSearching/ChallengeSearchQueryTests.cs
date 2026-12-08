@@ -28,11 +28,11 @@ public class ChallengeSearchQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Social_challenge_is_found_with_dj_written_for_dj_letter()
+    public async Task Published_social_challenge_is_not_found()
     {
         var result = await SearchAsync("joga na tvrdjavi");
 
-        result.Hits.Should().Contain(hit => hit.Id == SocialChallengeSeed.PublishedFortressYoga.Id && hit.Type == "SocialChallenge");
+        result.Hits.Should().NotContain(hit => hit.Id == SocialChallengeSeed.PublishedFortressYoga.Id);
     }
 
     [Theory]

@@ -1,7 +1,6 @@
 using Games.Application.ChallengeSearching;
 using Games.Domain.LocationChallenges;
 using Games.Domain.Quizzes;
-using Games.Domain.SocialChallenges;
 using Microsoft.EntityFrameworkCore;
 using Shared.Infrastructure.Search;
 
@@ -16,7 +15,7 @@ internal sealed class ChallengeSearchReadRepository : IChallengeSearchReadReposi
         _dbContext = dbContext;
     }
 
-    // A social challenge's completion message is not searched: it would give the reward away.
+    // Social challenges are not searched: a player has no page to open them on (only administrators manage them).
     public async Task<ChallengeSearchResultDto> SearchPublishedAsync(string text, int limit)
     {
         var query = SearchText.Normalize(text.Trim());
@@ -44,22 +43,8 @@ internal sealed class ChallengeSearchReadRepository : IChallengeSearchReadReposi
                 SecondarySimilarity = 0,
                 DescriptionSimilarity = 0
             });
-        var socialChallenges = _dbContext.SocialChallenges
-            .Where(challenge => challenge.Status == SocialChallengeStatus.Published)
-            .Select(challenge => new SearchCandidate
-            {
-                Id = challenge.Id,
-                Type = nameof(SocialChallenge),
-                Title = challenge.Name,
-                Description = null,
-                TitleSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(challenge.Name)),
-                SecondarySimilarity = 0,
-                DescriptionSimilarity = 0
-            });
-
         var candidates = await quizzes
             .Concat(locationChallenges)
-            .Concat(socialChallenges)
             .Where(SearchRanking.IsCandidate)
             .ToListAsync();
 

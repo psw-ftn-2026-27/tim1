@@ -32,10 +32,10 @@ public class GlobalSearchQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
-        var result = await client.GetFromJsonAsync<SearchResultDto>("/api/search?q=joga", JsonOptions);
+        var result = await client.GetFromJsonAsync<SearchResultDto>("/api/search?q=fountain", JsonOptions);
 
         result!.Groups.Single(group => group.Group == "challenges").Hits
-            .Should().Contain(hit => hit.Id == SocialChallengeSeed.PublishedFortressYoga.Id);
+            .Should().Contain(hit => hit.Id == QuizSeed.PublishedFountainTrail.Id);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public class GlobalSearchQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var result = await client.GetFromJsonAsync<SearchResultDto>("/api/search?q=joga", JsonOptions);
+        var result = await client.GetFromJsonAsync<SearchResultDto>("/api/search?q=fountain", JsonOptions);
 
         result!.Groups.Should().NotContain(group => group.Group == "challenges");
     }
