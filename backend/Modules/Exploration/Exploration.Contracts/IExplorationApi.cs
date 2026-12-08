@@ -10,4 +10,6 @@ public interface IExplorationApi
     /// no saved position. Reading failures propagate to the caller.
     /// </summary>
     Task<UserPositionDto?> GetCurrentPositionAsync(Guid userId);
+
+    Task SaveCurrentPositionAsync(Guid userId, double? latitude, double? longitude);
 }

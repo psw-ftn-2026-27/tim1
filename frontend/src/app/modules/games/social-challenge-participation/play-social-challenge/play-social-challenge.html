@@ -1,0 +1,106 @@
+<div class="games games--narrow">
+  <a class="back" routerLink="/games/play/social-challenges">← Social challenges</a>
+
+  @if (details.isLoading() && !details.hasValue()) {
+    <p class="empty empty--boxed" role="status">Loading social challenge…</p>
+  } @else if (details.error()) {
+    <div class="alert alert--danger" role="alert">
+      <p>Could not load the challenge or your progress.</p>
+    </div>
+    <button type="button" class="button" (click)="details.reload()">Try again</button>
+  } @else if (details.hasValue()) {
+    @let state = details.value();
+    <div class="page-header">
+      <div>
+        <h1>{{ state.name ?? 'Social challenge' }}</h1>
+        @if (state.activeFrom && state.activeUntil) {
+          <p>Active from {{ state.activeFrom.slice(0, 5) }} to {{ state.activeUntil.slice(0, 5) }} UTC.</p>
+        }
+      </div>
+    </div>
+
+    @if (activationError(); as error) {
+      <div class="alert alert--danger" role="alert"><p>{{ error }}</p></div>
+    }
+
+    @if (state.status === 'Available' || state.status === 'Participating') {
+      <section class="card stack">
+        <h2>Your simulated position</h2>
+        <p>The pin marks the challenge location. Click the map to set your position.</p>
+        <app-map
+          [pins]="challengePins()"
+          [selectionEnabled]="!savingPosition() && !activating()"
+          [showSelectionPin]="false"
+          (locationSelected)="savePosition($event)"
+        />
+        @if (savingPosition()) {
+          <p role="status">Saving position…</p>
+        } @else if (positionMessage(); as message) {
+          <p role="status">{{ message }}</p>
+        }
+        @if (positionError(); as error) {
+          <p class="alert alert--danger" role="alert">{{ error }}</p>
+        }
+      </section>
+    }
+
+    @switch (state.status) {
+      @case ('Available') {
+        <section class="card stack">
+          <h2>Join the meetup</h2>
+          <p>
+            Gather {{ state.requiredParticipants }} players within {{ state.radiusMeters }} m
+            of the challenge location. Each eligible player earns
+            <span class="xp">{{ state.experiencePoints }} XP</span>.
+          </p>
+          <div class="form-actions">
+            <button
+              type="button"
+              class="button button--primary"
+              [disabled]="activating() || savingPosition() || details.isLoading()"
+              (click)="activate()"
+            >
+              {{ activating() ? 'Activating…' : 'Activate challenge' }}
+            </button>
+          </div>
+        </section>
+      }
+      @case ('Participating') {
+        <section class="card stack">
+          <h2>Waiting for players</h2>
+          <div class="participation-status" role="status">
+            <p>
+              <strong>{{ state.activeParticipants }} of {{ state.requiredParticipants }}</strong>
+              active players in range
+            </p>
+            <p>{{ remainingParticipants(state) }} more needed</p>
+            @if (!presenceError()) {
+              <p>{{ state.isPresent ? 'Your presence is confirmed.' : 'Your presence is not confirmed. Make sure your position is set and in range.' }}</p>
+            }
+          </div>
+          @if (presenceError(); as error) {
+            <div class="alert alert--danger" role="alert"><p>{{ error }}</p></div>
+          }
+        </section>
+      }
+      @case ('Completed') {
+        <section class="card stack" aria-live="polite">
+          <h2>Challenge completed</h2>
+          @if (state.completionMessage) {
+            <p>{{ state.completionMessage }}</p>
+          }
+          <p>You earned <strong class="xp">{{ state.experiencePointsAwarded }} XP</strong>.</p>
+          @if (state.completedAt) {
+            <p>Completed {{ state.completedAt | date:'medium':'UTC' }} UTC</p>
+          }
+        </section>
+      }
+      @case ('Unavailable') {
+        <div class="empty empty--boxed">
+          <h2>This challenge is not available</h2>
+          <p>You can join only while the challenge is published and within its active hours.</p>
+        </div>
+      }
+    }
+  }
+</div>
