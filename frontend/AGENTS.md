@@ -84,7 +84,9 @@ nothing.
 
 - A module may import from its own folder, from `shared/`, from `core/auth` (the
   current user) and from `core/analytics` (the `Analytics` service and the event catalog).
-  Nothing else, and never anything from another module.
+  Nothing else, and never anything from another module. The one exception is the
+  platform-owned `notifications` module, which may also import the `Notifications` service
+  from `core/notifications` (see the Angular subset below).
 - Enforced by `no-restricted-imports` in `eslint.config.js` (`angular-eslint`, flat
   config), one block per module whose regex names the sibling modules. It runs locally with `npm run lint` and in CI on every push to
   `main` or `development` and every pull request. This is a lint rule, not a compiler guarantee. Unlike
@@ -154,6 +156,10 @@ construct means adding a lesson, so treat it as a platform decision.
   and stops it on sign-out, because the connection lives outside the component tree. Hub events
   arrive through `connection.on` callbacks, not RxJS. Because `core/` never imports from a
   module, the shell keeps its own small mirror of the hub message types in `hub-messages.ts`.
+- Platform decision, only for the `notification-list` page of the `notifications` module: it
+  reads `received` from the `core/notifications` service, and one `effect()` reloads its
+  resource when a notification arrives live, so the open list shows it without a refresh.
+  Feature modules do neither.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
   writes, immediately awaited. No NgRx, no facades.
 

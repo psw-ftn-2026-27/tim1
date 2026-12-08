@@ -17,12 +17,15 @@ export class Notifications {
   private readonly auth = inject(Auth);
   private readonly summary = signal<UnreadSummaryDto>(NO_UNREAD);
   private readonly shownToasts = signal<NotificationDto[]>([]);
+  private readonly receivedCount = signal(0);
   private connection: HubConnection | null = null;
 
   readonly unreadCount = computed(() => this.summary().count);
   readonly hasUnreadHigh = computed(() => this.summary().hasHigh);
   // Notifikacije stigle uživo koje se trenutno prikazuju kao toast, najstarija prva
   readonly toasts = computed(() => this.shownToasts());
+  // Koliko je notifikacija stiglo uživo od prijave; stranica liste se po njemu osvežava
+  readonly received = computed(() => this.receivedCount());
 
   constructor() {
     // effect: prijava i odjava otvaraju i zatvaraju vezu sa hubom, a veza živi van stabla
@@ -58,9 +61,10 @@ export class Notifications {
       .withAutomaticReconnect()
       .build();
     connection.on('unreadCountChanged', (summary: UnreadSummaryDto) => this.summary.set(summary));
-    connection.on('notificationReceived', (notification: NotificationDto) =>
-      this.showToast(notification),
-    );
+    connection.on('notificationReceived', (notification: NotificationDto) => {
+      this.receivedCount.set(this.receivedCount() + 1);
+      this.showToast(notification);
+    });
     // Dok veze nije bilo, događaji su propušteni, pa se broj uzima ponovo preko REST-a
     connection.onreconnected(() => void this.loadSummary(connection));
     this.connection = connection;
@@ -78,6 +82,7 @@ export class Notifications {
     this.connection = null;
     this.summary.set(NO_UNREAD);
     this.shownToasts.set([]);
+    this.receivedCount.set(0);
     if (connection !== null) {
       await connection.stop();
     }

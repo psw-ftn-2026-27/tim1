@@ -18,6 +18,10 @@ podešavanja su u modulu `modules/notifications/`.
   (`GET /api/notifications/unread-summary`), jer su događaji dok veze nije bilo propušteni.
 - Klik na toast ga uklanja, označava notifikaciju kao pročitanu preko REST-a i otvara njen
   link. `Normal` toast nestaje posle 5 sekundi, `High` ostaje dok ga korisnik ne zatvori.
+- Servis broji notifikacije stigle uživo (`received`). Stranica liste u modulu `notifications`
+  je jedina koja to čita: kad se broj promeni, ona ponovo učita listu, pa nova notifikacija
+  odmah stoji u otvorenoj listi. To je izuzetak platforme opisan u `frontend/AGENTS.md`;
+  moduli timova ne uvoze ništa iz `core/notifications`.
 
 ## Kopija tipova sa servera
 

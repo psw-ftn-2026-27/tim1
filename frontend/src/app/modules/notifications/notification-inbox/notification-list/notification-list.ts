@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Notifications } from '../../../../core/notifications/notifications';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { NotificationDto } from '../../api/notifications-api-types';
@@ -8,7 +9,7 @@ import { NotificationCard } from '../notification-card/notification-card';
 import { NotificationInbox } from '../notification-inbox';
 
 // How many cards "Učitaj još" adds. The page asks the server once for up to MAX_LOADED
-// notifications and only shows more of them, so the list never reloads and keeps its place.
+// notifications and only shows more of them, so "Učitaj još" never reloads and keeps its place.
 const SHOWN_STEP = 10;
 // The server returns at most this many notifications in one request.
 const MAX_LOADED = 100;
@@ -21,6 +22,9 @@ const MAX_LOADED = 100;
 })
 export class NotificationList {
   private readonly notificationInbox = inject(NotificationInbox);
+  private readonly liveNotifications = inject(Notifications);
+  // How many live notifications the list already shows; a different count means a new one arrived.
+  private shownReceived = this.liveNotifications.received();
 
   protected readonly unreadOnly = signal(false);
   protected readonly shownCount = signal(SHOWN_STEP);
@@ -43,6 +47,19 @@ export class NotificationList {
   protected readonly actionError = signal<{ notificationId: string; message: string } | null>(
     null,
   );
+
+  constructor() {
+    // effect: platform decision, only for this page. A notification that arrives live while the
+    // page is open reloads the list. reload() keeps the shown cards while loading, so the list
+    // does not jump to the top.
+    effect(() => {
+      const received = this.liveNotifications.received();
+      if (received !== this.shownReceived) {
+        this.shownReceived = received;
+        this.notifications.reload();
+      }
+    });
+  }
 
   protected toggleUnreadOnly(): void {
     this.unreadOnly.set(!this.unreadOnly());
