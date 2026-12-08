@@ -45,7 +45,41 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
         var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?title=vINOGRADI", JsonOptions);
 
         tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedVineyards.Id);
-        tours.Items.Should().OnlyContain(tour => tour.Name.Contains("vinogradi", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("vinogradi sremskih")]
+    [InlineData("vinogradi sremskih karlovaca")]
+    [InlineData("vinogradj")]
+    public async Task Tours_are_found_by_title_without_diacritics_or_with_a_typo(string title)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
+    [Theory]
+    [InlineData("probojnicu dunava")]
+    [InlineData("lepenski vir")]
+    public async Task Tours_are_found_by_description_or_public_keypoint_name_like_in_the_global_search(string title)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
+    }
+
+    [Fact]
+    public async Task Tours_are_not_found_by_the_name_of_a_hidden_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?title=golubacki grad", JsonOptions);
+
+        tours!.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
     }
 
     [Fact]

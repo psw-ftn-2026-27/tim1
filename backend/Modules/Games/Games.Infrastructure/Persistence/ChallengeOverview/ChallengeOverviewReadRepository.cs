@@ -4,6 +4,7 @@ using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Infrastructure.Search;
 
 namespace Games.Infrastructure.Persistence.ChallengeOverview;
 
@@ -18,37 +19,79 @@ internal sealed class ChallengeOverviewReadRepository : IChallengeOverviewReadRe
 
     public async Task<ChallengeOverviewDto> GetAllAsync(string? name, string? type, string? status, int page, int pageSize)
     {
-        var quizzes = _dbContext.Quizzes.Select(quiz => new
-        {
-            quiz.Id,
-            quiz.Name,
-            Type = nameof(Quiz),
-            Status = quiz.Status.ToString(),
-            CreatedAt = (DateTime?)quiz.CreatedAt
-        });
-        var socialChallenges = _dbContext.SocialChallenges.Select(challenge => new
-        {
-            challenge.Id,
-            challenge.Name,
-            Type = nameof(SocialChallenge),
-            Status = challenge.Status.ToString(),
-            challenge.CreatedAt
-        });
-        var locationChallenges = _dbContext.LocationChallenges.Select(challenge => new
-        {
-            challenge.Id,
-            challenge.Name,
-            Type = nameof(LocationChallenge),
-            Status = challenge.Status.ToString(),
-            CreatedAt = (DateTime?)challenge.CreatedAt
-        });
-
-        var challenges = quizzes.Concat(socialChallenges).Concat(locationChallenges);
+        // Without a name the similarity is 0 and unused: the list stays ordered by name.
+        var query = SearchText.Normalize(name?.Trim() ?? "");
+        var challenges = QuizRows(query)
+            .Concat(SocialChallengeRows(query))
+            .Concat(LocationChallengeRows(query));
         var hasChallenges = await challenges.AnyAsync();
 
-        if (!string.IsNullOrEmpty(name))
+        var searching = query.Length > 0;
+        var filtered = Filter(challenges, searching, type, status);
+        var totalCount = await filtered.CountAsync();
+        var offset = (long)(page - 1) * pageSize;
+        var ordered = searching
+            ? filtered.OrderByDescending(challenge => challenge.Similarity).ThenBy(challenge => challenge.Name)
+            : filtered.OrderBy(challenge => challenge.Name);
+        var items = offset >= totalCount
+            ? []
+            : await ordered
+                .ThenBy(challenge => challenge.Type)
+                .ThenBy(challenge => challenge.Id)
+                .Skip((int)offset)
+                .Take(pageSize)
+                .Select(challenge => new ChallengeOverviewItemDto(
+                    challenge.Id, challenge.Name, challenge.Type, challenge.Status, challenge.CreatedAt))
+                .ToListAsync();
+
+        return new ChallengeOverviewDto(new PageResult<ChallengeOverviewItemDto>(items, totalCount), hasChallenges);
+    }
+
+    private IQueryable<ChallengeRow> QuizRows(string query)
+    {
+        return _dbContext.Quizzes.Select(quiz => new ChallengeRow
         {
-            challenges = challenges.Where(challenge => challenge.Name.ToLower().Contains(name));
+            Id = quiz.Id,
+            Name = quiz.Name,
+            Type = nameof(Quiz),
+            Status = quiz.Status.ToString(),
+            CreatedAt = quiz.CreatedAt,
+            Similarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(quiz.Name))
+        });
+    }
+
+    private IQueryable<ChallengeRow> SocialChallengeRows(string query)
+    {
+        return _dbContext.SocialChallenges.Select(challenge => new ChallengeRow
+        {
+            Id = challenge.Id,
+            Name = challenge.Name,
+            Type = nameof(SocialChallenge),
+            Status = challenge.Status.ToString(),
+            CreatedAt = challenge.CreatedAt,
+            Similarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(challenge.Name))
+        });
+    }
+
+    private IQueryable<ChallengeRow> LocationChallengeRows(string query)
+    {
+        return _dbContext.LocationChallenges.Select(challenge => new ChallengeRow
+        {
+            Id = challenge.Id,
+            Name = challenge.Name,
+            Type = nameof(LocationChallenge),
+            Status = challenge.Status.ToString(),
+            CreatedAt = challenge.CreatedAt,
+            Similarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(challenge.Name))
+        });
+    }
+
+    private static IQueryable<ChallengeRow> Filter(
+        IQueryable<ChallengeRow> challenges, bool searching, string? type, string? status)
+    {
+        if (searching)
+        {
+            challenges = challenges.Where(challenge => challenge.Similarity >= SearchRanking.MatchThreshold);
         }
 
         if (type is not null)
@@ -61,20 +104,18 @@ internal sealed class ChallengeOverviewReadRepository : IChallengeOverviewReadRe
             challenges = challenges.Where(challenge => challenge.Status == status);
         }
 
-        var totalCount = await challenges.CountAsync();
-        var offset = (long)(page - 1) * pageSize;
-        var items = offset >= totalCount
-            ? []
-            : await challenges
-                .OrderBy(challenge => challenge.Name)
-                .ThenBy(challenge => challenge.Type)
-                .ThenBy(challenge => challenge.Id)
-                .Skip((int)offset)
-                .Take(pageSize)
-                .Select(challenge => new ChallengeOverviewItemDto(
-                    challenge.Id, challenge.Name, challenge.Type, challenge.Status, challenge.CreatedAt))
-                .ToListAsync();
+        return challenges;
+    }
 
-        return new ChallengeOverviewDto(new PageResult<ChallengeOverviewItemDto>(items, totalCount), hasChallenges);
+    // The three kinds of challenge shaped alike, so one query can union them. A class with init
+    // properties rather than a record, like SearchCandidate, so a LINQ query can still filter on it.
+    private sealed class ChallengeRow
+    {
+        public Guid Id { get; init; }
+        public string Name { get; init; } = "";
+        public string Type { get; init; } = "";
+        public string Status { get; init; } = "";
+        public DateTime? CreatedAt { get; init; }
+        public double Similarity { get; init; }
     }
 }

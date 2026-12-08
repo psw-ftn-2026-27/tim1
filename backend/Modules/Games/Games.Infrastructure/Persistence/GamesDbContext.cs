@@ -16,6 +16,7 @@ using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallengeExecutions;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Microsoft.EntityFrameworkCore;
+using Shared.Infrastructure.Search;
 
 namespace Games.Infrastructure.Persistence;
 
@@ -35,6 +36,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema("games");
+        builder.UseSmartSearch();
         builder.ConfigureSocialChallenges();
         builder.ConfigureSocialChallengeExecutions();
         builder.ConfigureQuizzes();
