@@ -12,6 +12,7 @@ internal static class ClubSeed
     public static readonly Club SwimmersClubWithSecondExplorersPendingInvitation;
     public static readonly Club ReadersClubWithSecondExplorerAsModeratorAndThirdExplorersPendingRequest;
     public static readonly Club SkatersClubWithSecondExplorersPendingRequestAndThirdExplorersPendingInvitation;
+    public static readonly Club ClosedSailorsClub;
 
     static ClubSeed()
     {
@@ -30,7 +31,10 @@ internal static class ClubSeed
         SkatersClubWithSecondExplorersPendingRequestAndThirdExplorersPendingInvitation = new(WellKnownUsers.Explorer, "Klizači", "Klub ljubitelja klizanja na Spensu.", ["https://example.com/klizaci.jpg"]);
         SkatersClubWithSecondExplorersPendingRequestAndThirdExplorersPendingInvitation.RequestMembership(WellKnownUsers.SecondExplorer);
         SkatersClubWithSecondExplorersPendingRequestAndThirdExplorersPendingInvitation.InviteMember(WellKnownUsers.Explorer, DemoUsers.ThirdExplorer);
+
+        ClosedSailorsClub = new(WellKnownUsers.SecondExplorer, "Jedriličari", "Klub ljubitelja jedrenja na Dunavu.", ["https://example.com/jedrilicari.jpg"]);
+        ClosedSailorsClub.Close(WellKnownUsers.SecondExplorer);
     }
 
-    public static Club[] All => [HikersClub, PhotographersClub, SecondExplorersCyclingClub, RunnersClubWithSecondExplorersPendingRequest, SwimmersClubWithSecondExplorersPendingInvitation, ReadersClubWithSecondExplorerAsModeratorAndThirdExplorersPendingRequest, SkatersClubWithSecondExplorersPendingRequestAndThirdExplorersPendingInvitation];
+    public static Club[] All => [HikersClub, PhotographersClub, SecondExplorersCyclingClub, RunnersClubWithSecondExplorersPendingRequest, SwimmersClubWithSecondExplorersPendingInvitation, ReadersClubWithSecondExplorerAsModeratorAndThirdExplorersPendingRequest, SkatersClubWithSecondExplorersPendingRequestAndThirdExplorersPendingInvitation, ClosedSailorsClub];
 }

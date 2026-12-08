@@ -1,9 +1,11 @@
 using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.TourBrowsing;
+using Exploration.Application.TourSearching;
 using Exploration.Application.Tours;
 using Exploration.Domain.Tours;
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Infrastructure.Search;
 
 namespace Exploration.Infrastructure.Persistence.Tours;
 
@@ -44,6 +46,39 @@ internal sealed class TourReadRepository : ITourReadRepository
             .Distinct()
             .OrderBy(tag => tag)
             .ToListAsync();
+    }
+
+    public async Task<TourSearchResultDto> SearchPublishedAsync(string text, int limit)
+    {
+        var query = SearchText.Normalize(text.Trim());
+        var candidates = await _dbContext.Tours
+            .Where(tour => tour.Status == TourStatus.Published)
+            .Select(tour => new SearchCandidate
+            {
+                Id = tour.Id,
+                Type = nameof(Tour),
+                Title = tour.Name,
+                Description = tour.Description,
+                TitleSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(tour.Name)),
+                SecondarySimilarity = tour.Keypoints
+                    .Where(keypoint => keypoint.PubliclyVisible)
+                    .Select(keypoint => (double?)EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(keypoint.Name)))
+                    .Max() ?? 0,
+                DescriptionSimilarity = Math.Max(
+                    EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(tour.Description)),
+                    tour.Tags
+                        .Select(tag => (double?)EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(tag)))
+                        .Max() ?? 0)
+            })
+            .Where(SearchRanking.IsCandidate)
+            .ToListAsync();
+
+        var outcome = SearchRanking.Rank(text, candidates);
+        var hits = outcome.Hits
+            .Take(limit)
+            .Select(hit => new TourSearchHitDto(hit.Id, hit.Title, hit.Description!))
+            .ToList();
+        return new TourSearchResultDto(hits, outcome.Hits.Count, outcome.SuggestedWord, outcome.SuggestionSimilarity);
     }
 
     public Task<TourDto?> GetByIdAsync(Guid tourId, Guid authorId)

@@ -17,6 +17,10 @@ internal static class ImageSeed
     public static readonly Image LakesideEndPhoto;
     public static readonly Image OrchardsStartPhoto;
     public static readonly Image OrchardsEndPhoto;
+    public static readonly Image IronGateStartPhoto;
+    public static readonly Image IronGateEndPhoto;
+    public static readonly Image BelgradeFortressStartPhoto;
+    public static readonly Image BelgradeFortressEndPhoto;
     public static readonly Image ExplorersUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000);
     public static readonly Image SecondExplorersUnattachedImage = new(WellKnownUsers.SecondExplorer, 800, 600, 1000);
     public static readonly Image ExpiredUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000, DateTime.UtcNow.AddHours(-30));
@@ -58,6 +62,18 @@ internal static class ImageSeed
 
         OrchardsEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         OrchardsEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        IronGateStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        IronGateStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        IronGateEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        IronGateEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        BelgradeFortressStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        BelgradeFortressStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        BelgradeFortressEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        BelgradeFortressEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
     }
 
     public static Image[] All =>
@@ -74,6 +90,10 @@ internal static class ImageSeed
         LakesideEndPhoto,
         OrchardsStartPhoto,
         OrchardsEndPhoto,
+        IronGateStartPhoto,
+        IronGateEndPhoto,
+        BelgradeFortressStartPhoto,
+        BelgradeFortressEndPhoto,
         ExplorersUnattachedImage,
         SecondExplorersUnattachedImage,
         ExpiredUnattachedImage

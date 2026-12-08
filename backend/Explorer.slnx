@@ -29,6 +29,14 @@
     <Project Path="Modules/Payment/Payment.Infrastructure/Payment.Infrastructure.csproj" />
     <Project Path="Modules/Payment/Payment.Tests/Payment.Tests.csproj" />
   </Folder>
+  <Folder Name="/Modules/Search/">
+    <Project Path="Modules/Search/Search.Api/Search.Api.csproj" />
+    <Project Path="Modules/Search/Search.Application/Search.Application.csproj" />
+    <Project Path="Modules/Search/Search.Contracts/Search.Contracts.csproj" />
+    <Project Path="Modules/Search/Search.Domain/Search.Domain.csproj" />
+    <Project Path="Modules/Search/Search.Infrastructure/Search.Infrastructure.csproj" />
+    <Project Path="Modules/Search/Search.Tests/Search.Tests.csproj" />
+  </Folder>
   <Folder Name="/Modules/Social/">
     <Project Path="Modules/Social/Social.Api/Social.Api.csproj" />
     <Project Path="Modules/Social/Social.Application/Social.Application.csproj" />

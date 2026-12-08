@@ -8,6 +8,7 @@ using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.Tours;
 using Exploration.Infrastructure.Persistence.UserPositions;
 using Microsoft.EntityFrameworkCore;
+using Shared.Infrastructure.Search;
 
 namespace Exploration.Infrastructure.Persistence;
 
@@ -23,6 +24,7 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema("exploration");
+        builder.UseSmartSearch();
         builder.ConfigureTours();
         builder.ConfigureTourPreferences();
         builder.ConfigureImages();
