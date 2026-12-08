@@ -17,6 +17,10 @@
       <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page">Payment</a>
     </nav>
 
+    @if (auth.isLoggedIn()) {
+      <app-global-search />
+    }
+
     <div class="nav-user">
       <button class="button button--ghost button--small" type="button" (click)="consent.openBanner()">
         Kolačići

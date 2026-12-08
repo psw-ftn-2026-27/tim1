@@ -1,0 +1,78 @@
+<div class="search">
+  <label class="visually-hidden" for="global-search-input">Search everything</label>
+  <input
+    id="global-search-input"
+    type="search"
+    placeholder="Search tours, blogs, clubs…"
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="global-search-list"
+    [attr.aria-expanded]="panelVisible()"
+    [attr.aria-activedescendant]="panelVisible() && activeId() !== null ? 'search-hit-' + activeId() : null"
+    [formField]="form.text"
+    (focus)="onFocus()"
+    (input)="onInput()"
+    (keydown)="onKeydown($event)"
+  />
+
+  @if (panelVisible()) {
+    <div class="panel">
+      @if (result.isLoading()) {
+        <p class="status">Searching…</p>
+      } @else if (result.error()) {
+        <p class="status">Search is not available right now.</p>
+      } @else if (result.hasValue()) {
+        @if (suggestion(); as word) {
+          <p class="status">
+            Did you mean
+            <button class="suggestion" type="button" (click)="pick(word)">{{ word }}</button>?
+          </p>
+        }
+        @if (shown().length === 0) {
+          <p class="status">No results</p>
+        } @else {
+          <ul id="global-search-list" role="listbox" aria-label="Search results">
+            @for (entry of shown(); track entry.group.group) {
+              <li role="presentation" class="group">
+                <h3>{{ title(entry.group.group) }}</h3>
+                <ul role="presentation">
+                  @for (hit of entry.hits; track hit.id) {
+                    <li role="presentation">
+                      <a
+                        class="hit"
+                        role="option"
+                        tabindex="-1"
+                        [id]="hitId(hit)"
+                        [class.active]="hit.id === activeId()"
+                        [attr.aria-selected]="hit.id === activeId()"
+                        [routerLink]="hitLink(hit).path"
+                        [queryParams]="hitLink(hit).query"
+                        (click)="finish()"
+                      >
+                        <span class="hit-title">{{ hit.title }}</span>
+                        @if (hit.subtitle) {
+                          <span class="hit-subtitle">{{ hit.subtitle }}</span>
+                        }
+                      </a>
+                    </li>
+                  }
+                </ul>
+                @if (hasShowAll(entry.group.group)) {
+                  <a
+                    class="show-all"
+                    [routerLink]="showAllLink(entry.group.group).path"
+                    [queryParams]="showAllLink(entry.group.group).query"
+                    (click)="finish()"
+                  >
+                    Show all ({{ entry.group.totalCount }})
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  }
+</div>
