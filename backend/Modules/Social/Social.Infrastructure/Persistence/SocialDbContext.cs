@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Shared.Infrastructure.Search;
 using Social.Application;
 using Social.Domain.Blogs;
 using Social.Domain.Clubs;
@@ -23,6 +24,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema("social");
+        builder.UseSmartSearch();
         builder.ConfigureBlogs();
         builder.ConfigureClubs();
         builder.ConfigureImages();

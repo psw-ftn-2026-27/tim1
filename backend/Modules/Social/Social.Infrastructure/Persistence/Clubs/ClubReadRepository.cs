@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Infrastructure.Search;
 using Social.Application.ClubInviting;
 using Social.Application.ClubMembership;
 using Social.Application.Clubs;
+using Social.Application.ClubSearching;
 using Social.Domain.Clubs;
 
 namespace Social.Infrastructure.Persistence.Clubs;
@@ -14,6 +16,32 @@ internal sealed class ClubReadRepository : IClubReadRepository
     public ClubReadRepository(SocialDbContext dbContext)
     {
         _dbContext = dbContext;
+    }
+
+    public async Task<ClubSearchResultDto> SearchActiveAsync(string text, int limit)
+    {
+        var query = SearchText.Normalize(text.Trim());
+        var candidates = await _dbContext.Clubs
+            .Where(club => club.Status == ClubStatus.Active)
+            .Select(club => new SearchCandidate
+            {
+                Id = club.Id,
+                Type = nameof(Club),
+                Title = club.Name,
+                Description = club.Description,
+                TitleSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(club.Name)),
+                SecondarySimilarity = 0,
+                DescriptionSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(club.Description))
+            })
+            .Where(SearchRanking.IsCandidate)
+            .ToListAsync();
+
+        var outcome = SearchRanking.Rank(text, candidates);
+        var hits = outcome.Hits
+            .Take(limit)
+            .Select(hit => new ClubSearchHitDto(hit.Id, hit.Title, hit.Description!))
+            .ToList();
+        return new ClubSearchResultDto(hits, outcome.Hits.Count, outcome.SuggestedWord, outcome.SuggestionSimilarity);
     }
 
     public Task<ClubDto?> GetByIdAsync(Guid id)

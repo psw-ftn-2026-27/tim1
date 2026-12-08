@@ -10,5 +10,6 @@ Protokol je kratko, obavezno uputstvo za situaciju koja se ponavlja i koja može
 | [Rad sa granama i pull request-ovima](rad-sa-granama.md) | Svakodnevno, za svaku izmenu koja ide u `development`. |
 | [Testna baza podataka](testna-baza.md) | Kada integracioni testovi padaju iz razloga koji ne liči na vaš kod. |
 | [Zahtevi platformskom timu](zahtevi-platformskom-timu.md) | Kada vam treba izmena koda koji ne posedujete. |
+| [Uključivanje sadržaja u globalnu pretragu](ukljucivanje-u-globalnu-pretragu.md) | Kada sadržaj vašeg modula treba da se pojavi u globalnoj pretrazi. |
 
 Protokoli su u vlasništvu platformskog tima. Ako protokol ne pokriva vašu situaciju ili vas neki korak dovede u problem, javite se platformskom timu da korigujete protokol.

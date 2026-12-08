@@ -13,6 +13,8 @@ using Microsoft.IdentityModel.Tokens;
 using Payment.Api;
 using Payment.Infrastructure;
 using Scalar.AspNetCore;
+using Search.Api;
+using Search.Infrastructure;
 using Shared.Infrastructure.Images;
 using Social.Api;
 using Social.Infrastructure;
@@ -35,7 +37,8 @@ builder.Services.AddControllers()
     .AddExplorationControllers()
     .AddGamesControllers()
     .AddSocialControllers()
-    .AddPaymentControllers();
+    .AddPaymentControllers()
+    .AddSearchControllers();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -55,7 +58,8 @@ builder.Services
     .AddExplorationModule(builder.Configuration)
     .AddGamesModule(builder.Configuration)
     .AddSocialModule(builder.Configuration)
-    .AddPaymentModule(builder.Configuration);
+    .AddPaymentModule(builder.Configuration)
+    .AddSearchModule(builder.Configuration);
 
 var app = builder.Build();
 

@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Search.Contracts;
+using Social.Application.BlogSearching;
+using Social.Application.ClubSearching;
 using Shared.Infrastructure;
 using Social.Application;
 using Social.Application.BlogAuthoring;
@@ -39,6 +42,8 @@ public static class SocialModuleExtensions
         services.AddScoped<IBlogReadRepository, BlogReadRepository>();
         services.AddScoped<IClubRepository, ClubRepository>();
         services.AddScoped<IClubReadRepository, ClubReadRepository>();
+        services.AddScoped<ISearchSource, BlogSearchSource>();
+        services.AddScoped<ISearchSource, ClubSearchSource>();
         services.AddScoped<IImageRepository, ImageRepository>();
         services.AddScoped<IImageReadRepository, ImageReadRepository>();
         services.AddSingleton<IImageProcessor, ImageProcessorAdapter>();

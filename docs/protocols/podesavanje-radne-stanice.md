@@ -17,7 +17,8 @@ Instalirajte sledeće, redom kojim su navedeni:
 3. **Razvojno okruženje** — Visual Studio 2026 (Community je dovoljan) sa paketom „ASP.NET and web development", ili Rider. Za rad na klijentskoj aplikaciji dovoljan je VS Code.
 4. **PostgreSQL 17** — [postgresql.org](https://www.postgresql.org/download/). Tokom instalacije:
    - lozinka korisnika `postgres` mora biti `admin`,
-   - port ostaje podrazumevani `5432`.
+   - port ostaje podrazumevani `5432`,
+   - na Linuxu instalirajte i paket `postgresql-contrib` (npr. `sudo dnf install postgresql-contrib` ili `sudo apt install postgresql-contrib`), jer pretraga koristi ekstenzije `unaccent` i `pg_trgm` iz njega. Instalacija za Windows i macOS ih već sadrži.
 
    Ove vrednosti očekuje `appsettings.Development.json` i ne menjaju se lokalno. Provera: pgAdmin (instaliran uz PostgreSQL) uspešno se povezuje na lokalni server.
 5. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
@@ -82,6 +83,7 @@ Kada svi testovi i obe provere klijenta prođu, radna stanica je spremna.
 
 - **`dotnet ef` ne postoji kao komanda** — niste pokrenuli `dotnet tool restore`, ili komandu pokrećete izvan repozitorijuma (alat je lokalan za projekat).
 - **Aplikacija pada pri pokretanju uz grešku o konekciji** — PostgreSQL servis nije pokrenut, ili lozinka korisnika `postgres` nije `admin`. Lozinku možete promeniti kroz pgAdmin; ne menjajte `appsettings.Development.json`.
+- **Aplikacija pada pri pokretanju uz grešku `extension "unaccent" is not available` (ili `pg_trgm`)** — nedostaje paket `postgresql-contrib`; instalirajte ga i ponovo pokrenite aplikaciju.
 - **Testovi padaju uz grešku o konekciji, a aplikacija radi** — vidite protokol [Testna baza podataka](testna-baza.md).
 - **Klijentska aplikacija se učitava, ali prijava i registracija ne rade** — serverska aplikacija nije pokrenuta. Klijent zahteve šalje serveru na `localhost:5000`, pa oba moraju raditi istovremeno.
 - **`ng` ili `npm` ne postoji kao komanda** — Node.js nije instaliran ili terminal je otvoren pre instalacije; otvorite nov terminal.
