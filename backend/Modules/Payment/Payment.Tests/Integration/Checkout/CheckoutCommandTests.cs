@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Payment.Application.Checkout;
 using Payment.Domain.Wallets;
+using Payment.Domain.Wishlists;
 using Payment.Infrastructure.Persistence;
 using Payment.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -66,6 +67,23 @@ public class CheckoutCommandTests : BaseIntegrationTest
         payments.Should().ContainSingle(payment =>
             payment.ProductName == ProductSeed.TourOfAForgottenOwner.Name
             && payment.Amount == ProductSeed.TourOfAForgottenOwner.Price);
+    }
+
+    [Fact]
+    public async Task Bought_tour_leaves_the_wishlist_of_the_buyer()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+
+        var response = await client.PostAsync("/api/payment/cart/checkout", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var storedWishlist = assertContext.Wishlists.Single(wishlist =>
+            wishlist.Id == WishlistSeed.BuyersWishlist.Id);
+        var item = storedWishlist.Items.Single(storedItem =>
+            storedItem.Reference == ProductSeed.DemoExplorersTour.Reference);
+        item.RemovedAt.Should().NotBeNull();
+        item.RemovalReason.Should().Be(WishlistRemovalReason.Purchased);
     }
 
     [Fact]

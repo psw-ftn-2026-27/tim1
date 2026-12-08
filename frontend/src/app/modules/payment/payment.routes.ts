@@ -8,6 +8,7 @@ import { Products } from './product-catalog/products/products';
 import { Cart } from './shopping-cart/cart/cart';
 import { Wallet } from './wallet-funding/wallet/wallet';
 import { WalletRequests } from './wallet-request-review/wallet-requests/wallet-requests';
+import { Wishlist } from './wishlists/wishlist/wishlist';
 
 export const paymentRoutes: Routes = [
   { path: '', component: Wallet },
@@ -18,5 +19,6 @@ export const paymentRoutes: Routes = [
   { path: 'coupons', component: CouponList },
   { path: 'coupons/create', component: CreateCoupon },
   { path: 'cart', component: Cart },
+  { path: 'wishlist', component: Wishlist },
   { path: 'admin/requests', component: WalletRequests },
 ];

@@ -46,6 +46,19 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tour_on_the_wishlist_of_the_explorer_is_marked_as_wished_for()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+
+        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+
+        products!.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id)
+            .InWishlist.Should().BeTrue();
+        products!.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id)
+            .InWishlist.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Product_the_explorer_already_bought_is_marked_as_purchased()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");

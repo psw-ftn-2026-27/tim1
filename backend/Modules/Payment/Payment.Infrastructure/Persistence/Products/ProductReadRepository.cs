@@ -36,6 +36,7 @@ internal sealed class ProductReadRepository : IProductReadRepository
                 product.OwnerId,
                 "",
                 false,
+                false,
                 false))
             .ToListAsync();
     }

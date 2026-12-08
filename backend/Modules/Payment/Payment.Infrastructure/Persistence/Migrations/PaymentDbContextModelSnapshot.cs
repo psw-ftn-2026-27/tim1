@@ -248,6 +248,51 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("Wallets", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Wishlists.Wishlist", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId")
+                        .IsUnique();
+
+                    b.ToTable("Wishlists", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Wishlists.WishlistItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("PriceAtAddition")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("RemovalReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("WishlistId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WishlistId");
+
+                    b.ToTable("WishlistItems", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.WithdrawalRequests.WithdrawalRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -424,9 +469,47 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Navigation("Reference");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Wishlists.WishlistItem", b =>
+                {
+                    b.HasOne("Payment.Domain.Wishlists.Wishlist", null)
+                        .WithMany("Items")
+                        .HasForeignKey("WishlistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Payment.Domain.Products.ProductReference", "Reference", b1 =>
+                        {
+                            b1.Property<Guid>("WishlistItemId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("EntityId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("EntityType")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("WishlistItemId");
+
+                            b1.ToTable("WishlistItems", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WishlistItemId");
+                        });
+
+                    b.Navigation("Reference")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Wishlists.Wishlist", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }
