@@ -244,7 +244,8 @@ link and group key, and add actions is in `Modules/Notifications/README.md`.
   `BackgroundService` that runs `NotificationCleanupService` at startup and then daily,
   deleting notifications read more than seven days ago. It forwards its stopping token to
   `Task.Delay` only, the one place a token is forwarded, so stopping the host does not wait
-  a day. `Notifications.Tests` removes it, so it never deletes seeds during a test.
+  a day. It catches and logs a failed run, because an unhandled exception in a `BackgroundService`
+  stops the host; the next run tries again. `Notifications.Tests` removes it, so it never deletes seeds during a test.
 - **Testing senders.** A module that sends asserts, in its success test, that the notification
   arrived: it reads `NotificationsDbContext` read-only (Notifications.Infrastructure grants
   `InternalsVisibleTo` to those test projects) and compares counts. Live delivery is tested in
