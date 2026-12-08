@@ -131,9 +131,9 @@ public sealed class SocialChallengeExecutionTests
         execution.ConfirmPresence(playerId, Now);
         var closedAt = challenge.WindowEndOn(Now);
 
-        var canCheckPresence = _rules.CanCheckPresence(execution, challenge, playerId, closedAt);
+        var expired = _rules.ExpireIfWindowClosed(execution, challenge, closedAt);
 
-        canCheckPresence.Should().BeFalse();
+        expired.Should().BeTrue();
         execution.Status.Should().Be(SocialChallengeExecutionStatus.Expired);
         execution.EndedAt.Should().Be(closedAt);
     }

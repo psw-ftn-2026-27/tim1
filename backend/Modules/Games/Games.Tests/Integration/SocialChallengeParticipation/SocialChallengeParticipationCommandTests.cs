@@ -18,6 +18,39 @@ public sealed class SocialChallengeParticipationCommandTests : BaseIntegrationTe
         : base(factory, SocialChallengeParticipationSeed.All) { }
 
     [Fact]
+    public async Task aktivacija_nepostojeceg_izazova_vraca_not_found()
+    {
+        using var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"{ChallengesUrl}/{Guid.NewGuid()}/activate", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task provera_prisustva_neclana_vraca_not_found()
+    {
+        using var client = Factory.CreateClientFor(Guid.NewGuid(), "explorer");
+        var execution = SocialChallengeExecutionSeed.StaleAttendance;
+
+        var response = await client.PostAsync(
+            $"{ChallengesUrl}/{execution.ChallengeId}/executions/{execution.Id}/presence", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task administrator_ne_moze_da_aktivira_izazov()
+    {
+        using var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var challenge = SocialChallengeSeed.ParticipationConcurrent;
+
+        var response = await client.PostAsync($"{ChallengesUrl}/{challenge.Id}/activate", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task pozicija_postavljena_u_games_dostupna_je_kroz_i21()
     {
         using var client = Factory.CreateClientFor(Guid.NewGuid(), "explorer");
@@ -238,8 +271,16 @@ public sealed class SocialChallengeParticipationCommandTests : BaseIntegrationTe
         using var context = Factory.CreateContext<GamesDbContext>();
         var execution = context.SocialChallengeExecutions.Single(execution => execution.Id == current.Id);
         execution.Status.Should().Be(SocialChallengeExecutionStatus.Active);
-        execution.Participants.Should().ContainSingle().Which.PresenceConfirmedAt.Should()
-            .BeCloseTo(current.Participants.Single().PresenceConfirmedAt!.Value, TimeSpan.FromMilliseconds(1));
+        var actualPresence = execution.Participants.Should().ContainSingle().Which.PresenceConfirmedAt;
+        var seededPresence = current.Participants.Single().PresenceConfirmedAt;
+        if (seededPresence is DateTime confirmedAt)
+        {
+            actualPresence.Should().BeCloseTo(confirmedAt, TimeSpan.FromMilliseconds(1));
+        }
+        else
+        {
+            actualPresence.Should().BeNull();
+        }
     }
 
     private static string PresenceUrl(SocialChallengeExecution execution)

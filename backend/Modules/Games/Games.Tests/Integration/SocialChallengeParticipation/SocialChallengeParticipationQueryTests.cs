@@ -16,6 +16,18 @@ public sealed class SocialChallengeParticipationQueryTests : BaseIntegrationTest
         : base(factory, SocialChallengeParticipationSeed.All) { }
 
     [Fact]
+    public async Task dostupni_izazovi_zadrzavaju_ukupan_broj_na_drugoj_stranici()
+    {
+        using var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var page = await client.GetFromJsonAsync<PageResult<AvailableSocialChallengeDto>>(
+            $"{ChallengesUrl}?page=2&pageSize=1", JsonOptions);
+
+        page!.TotalCount.Should().Be(3);
+        page.Items.Should().ContainSingle().Which.ChallengeId.Should().Be(SocialChallengeSeed.ParticipationConcurrent.Id);
+    }
+
+    [Fact]
     public async Task igrac_na_listi_vidi_dostupne_objavljene_izazove()
     {
         using var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

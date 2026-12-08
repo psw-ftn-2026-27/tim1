@@ -33,25 +33,24 @@ public sealed class SocialChallengeParticipationRules
         }
     }
 
-    public bool CanCheckPresence(SocialChallengeExecution execution, SocialChallenge? challenge, Guid playerId, DateTime now)
+    public void EnsureParticipant(SocialChallengeExecution execution, Guid playerId)
     {
         if (execution.Participants.All(participant => participant.PlayerId != playerId))
         {
             throw new NotFoundException("You have not joined this social challenge execution.");
         }
+    }
 
-        if (execution.Status != SocialChallengeExecutionStatus.Active)
-        {
-            return false;
-        }
-
-        if (challenge is null || !challenge.IsAvailableAt(now) || now >= challenge.WindowEndOn(execution.StartedAt))
+    public bool ExpireIfWindowClosed(SocialChallengeExecution execution, SocialChallenge? challenge, DateTime now)
+    {
+        if (execution.Status == SocialChallengeExecutionStatus.Active
+            && (challenge is null || !challenge.IsAvailableAt(now) || now >= challenge.WindowEndOn(execution.StartedAt)))
         {
             execution.Expire(now);
-            return false;
+            return true;
         }
 
-        return true;
+        return false;
     }
 
     public SocialChallengeExecution? KeepCurrentExecution(

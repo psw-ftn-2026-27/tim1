@@ -73,17 +73,21 @@ public sealed class SocialChallengeParticipationService
         {
             var execution = await _executionRepository.GetAsync(challengeId, executionId)
                 ?? throw new NotFoundException("This social challenge execution does not exist.");
-            var challenge = await _challengeRepository.GetByIdAsync(challengeId);
-            var now = DateTime.UtcNow;
+            _rules.EnsureParticipant(execution, playerId);
+            if (execution.Status != SocialChallengeExecutionStatus.Active)
+            {
+                return;
+            }
 
-            if (_rules.CanCheckPresence(execution, challenge, playerId, now))
+            var challenge = await _challengeRepository.GetByIdAsync(challengeId);
+            if (!_rules.ExpireIfWindowClosed(execution, challenge, DateTime.UtcNow) && challenge is not null)
             {
                 var position = await GetPositionAsync(playerId);
                 // Location lookup can cross the end of the window; use its completion time to decide.
-                now = DateTime.UtcNow;
-                if (_rules.CanCheckPresence(execution, challenge, playerId, now))
+                var now = DateTime.UtcNow;
+                if (!_rules.ExpireIfWindowClosed(execution, challenge, now))
                 {
-                    foreach (var result in _rules.CheckPresence(execution, challenge!, playerId, position, now))
+                    foreach (var result in _rules.CheckPresence(execution, challenge, playerId, position, now))
                     {
                         _completionRepository.Add(result);
                     }

@@ -16,9 +16,10 @@ internal static class SocialChallengeExecutionSeed
     static SocialChallengeExecutionSeed()
     {
         var now = DateTime.UtcNow;
+        var dayStart = now.Date;
+        var staleConfirmation = now.AddMinutes(-1);
         StaleAttendance = new SocialChallengeExecution(SocialChallengeSeed.ParticipationOpen.Id, now.Date);
-        StaleAttendance.Join(PlayerWithoutPosition, now.AddMinutes(-1));
-        StaleAttendance.ConfirmPresence(PlayerWithoutPosition, now.AddMinutes(-1));
+        StaleAttendance.Join(PlayerWithoutPosition, dayStart);
 
         ExpiredBeforeStaleAttendance = new SocialChallengeExecution(SocialChallengeSeed.ParticipationOpen.Id,
             now.Date.AddDays(-1));
@@ -30,8 +31,14 @@ internal static class SocialChallengeExecutionSeed
 
         WaitingForBothPlayers = new SocialChallengeExecution(SocialChallengeSeed.ParticipationThreshold.Id, now.Date);
         WaitingForBothPlayers.Join(FirstCheckingPlayer, now.Date);
-        WaitingForBothPlayers.ConfirmPresence(FirstCheckingPlayer, now.AddMinutes(-1));
         WaitingForBothPlayers.Join(SecondCheckingPlayer, now.Date);
+
+        // Just after UTC midnight there is no minute-old confirmation within this window.
+        if (staleConfirmation >= dayStart)
+        {
+            StaleAttendance.ConfirmPresence(PlayerWithoutPosition, staleConfirmation);
+            WaitingForBothPlayers.ConfirmPresence(FirstCheckingPlayer, staleConfirmation);
+        }
 
         PreviousWindow = new SocialChallengeExecution(SocialChallengeSeed.ParticipationRollover.Id, now.Date.AddDays(-1));
         PreviousWindow.Join(PlayerWithoutPosition, PreviousWindow.StartedAt);

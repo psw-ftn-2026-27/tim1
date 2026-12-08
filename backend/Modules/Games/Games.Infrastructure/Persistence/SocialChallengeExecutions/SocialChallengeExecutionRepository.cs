@@ -17,7 +17,8 @@ internal sealed class SocialChallengeExecutionRepository : ISocialChallengeExecu
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
-        // The challenge row exists before the first execution, so concurrent first joins queue here too.
+        // Serialize the entire decision, including joins and presence updates to an existing execution.
+        // The challenge row also exists before the first execution, so concurrent first joins queue here.
         await _dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""SELECT 1 FROM games."SocialChallenges" WHERE "Id" = {challengeId} FOR UPDATE""");
 

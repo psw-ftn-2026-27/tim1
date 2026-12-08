@@ -42,12 +42,9 @@ internal sealed class SocialChallengeReadRepository : ISocialChallengeReadReposi
     public async Task<PageResult<AvailableSocialChallengeDto>> GetAvailableAsync(
         Guid playerId, DateTime now, int page, int pageSize)
     {
-        var time = TimeOnly.FromDateTime(now);
-        var challenges = _dbContext.SocialChallenges
-            .Where(challenge => challenge.Status == SocialChallengeStatus.Published
-                && challenge.ActiveFrom <= time && time < challenge.ActiveUntil
-                && !_dbContext.ChallengeCompletions.Any(completion =>
-                    completion.ChallengeId == challenge.Id && completion.PlayerId == playerId))
+        var completions = SocialCompletionsFor(playerId);
+        var challenges = AvailableChallengesAt(now)
+            .Where(challenge => !completions.Any(completion => completion.ChallengeId == challenge.Id))
             .OrderBy(challenge => challenge.Name)
             .ThenBy(challenge => challenge.Id);
 
@@ -62,46 +59,31 @@ internal sealed class SocialChallengeReadRepository : ISocialChallengeReadReposi
         return new PageResult<AvailableSocialChallengeDto>(items, totalCount);
     }
 
-    public async Task<SocialChallengeParticipationDto> GetParticipationAsync(
+    public async Task<SocialChallengeParticipationData> GetParticipationAsync(
         Guid playerId, Guid challengeId, DateTime now)
     {
-        var time = TimeOnly.FromDateTime(now);
-        var today = now.Date;
+        var completions = SocialCompletionsFor(playerId).Where(completion => completion.ChallengeId == challengeId);
+        var available = AvailableChallengesAt(now);
+        var executions = CurrentExecutionsFor(playerId, challengeId, now.Date);
         var cutoff = SocialChallengeExecution.PresenceCutoff(now);
-        var completions = _dbContext.ChallengeCompletions.Where(completion =>
-            completion.ChallengeId == challengeId && completion.PlayerId == playerId
-            && completion.ChallengeType == ChallengeType.Social);
-
-        var executions = _dbContext.SocialChallengeExecutions.Where(execution =>
-            execution.ChallengeId == challengeId && execution.Status == SocialChallengeExecutionStatus.Active
-            && execution.StartedAt >= today
-            && execution.Participants.Any(participant => participant.PlayerId == playerId));
 
         var participation = await (
             from challenge in _dbContext.SocialChallenges
             where challenge.Id == challengeId
             from completion in completions.DefaultIfEmpty()
             from execution in executions.DefaultIfEmpty()
-            let isAvailable = challenge.Status == SocialChallengeStatus.Published
-                && challenge.ActiveFrom <= time && time < challenge.ActiveUntil
-            let isParticipating = isAvailable && completion == null && execution != null
-            select new SocialChallengeParticipationDto(
-                challenge.Id, challenge.Name, challenge.ActiveFrom, challenge.ActiveUntil,
-                challenge.RequiredParticipants, challenge.RadiusMeters, challenge.ExperiencePoints,
-                completion != null ? SocialChallengeParticipationStatus.Completed
-                    : isParticipating ? SocialChallengeParticipationStatus.Participating
-                    : isAvailable ? SocialChallengeParticipationStatus.Available
-                    : SocialChallengeParticipationStatus.Unavailable,
-                isParticipating ? execution!.Id : null,
-                isParticipating ? execution!.Participants.Count(participant =>
-                    participant.PresenceConfirmedAt > cutoff) : 0,
-                isParticipating && execution!.Participants.Any(participant =>
-                    participant.PlayerId == playerId && participant.PresenceConfirmedAt > cutoff),
-                completion != null ? challenge.CompletionMessage : null,
-                completion != null ? completion.CompletedAt : null,
-                completion != null ? completion.ExperiencePointsAwarded : null,
-                isAvailable && completion == null ? challenge.Latitude : null,
-                isAvailable && completion == null ? challenge.Longitude : null))
+            select new SocialChallengeParticipationData(
+                new SocialChallengeDto(challenge.Id, challenge.Name, challenge.ActiveFrom, challenge.ActiveUntil,
+                    challenge.RequiredParticipants, challenge.RadiusMeters, challenge.ExperiencePoints,
+                    challenge.CompletionMessage, challenge.Latitude, challenge.Longitude, challenge.Status),
+                available.Any(candidate => candidate.Id == challenge.Id),
+                execution == null ? null : new SocialChallengeAttendance(
+                    execution.Id,
+                    execution.Participants.Count(participant => participant.PresenceConfirmedAt > cutoff),
+                    execution.Participants.Any(participant =>
+                        participant.PlayerId == playerId && participant.PresenceConfirmedAt > cutoff)),
+                completion == null ? null : new SocialChallengeResult(
+                    completion.CompletedAt, completion.ExperiencePointsAwarded)))
             .FirstOrDefaultAsync();
 
         if (participation is not null)
@@ -110,11 +92,26 @@ internal sealed class SocialChallengeReadRepository : ISocialChallengeReadReposi
         }
 
         // The personal result survives an administrator deleting the archived challenge.
-        var savedCompletion = await completions.FirstOrDefaultAsync();
-        return new SocialChallengeParticipationDto(challengeId, null, null, null, null, null, null,
-            savedCompletion is null ? SocialChallengeParticipationStatus.Unavailable : SocialChallengeParticipationStatus.Completed,
-            null, 0, false, null, savedCompletion?.CompletedAt, savedCompletion?.ExperiencePointsAwarded,
-            null, null);
+        var savedResult = await completions.Select(completion => new SocialChallengeResult(
+            completion.CompletedAt, completion.ExperiencePointsAwarded)).FirstOrDefaultAsync();
+        return new SocialChallengeParticipationData(null, false, null, savedResult);
+    }
+
+    private IQueryable<SocialChallengeExecution> CurrentExecutionsFor(Guid playerId, Guid challengeId, DateTime today) =>
+        _dbContext.SocialChallengeExecutions.Where(execution => execution.ChallengeId == challengeId
+            && execution.Status == SocialChallengeExecutionStatus.Active
+            && execution.StartedAt >= today
+            && execution.Participants.Any(participant => participant.PlayerId == playerId));
+
+    private IQueryable<ChallengeCompletion> SocialCompletionsFor(Guid playerId) =>
+        _dbContext.ChallengeCompletions.Where(completion =>
+            completion.PlayerId == playerId && completion.ChallengeType == ChallengeType.Social);
+
+    private IQueryable<SocialChallenge> AvailableChallengesAt(DateTime now)
+    {
+        var time = TimeOnly.FromDateTime(now);
+        return _dbContext.SocialChallenges.Where(challenge => challenge.Status == SocialChallengeStatus.Published
+            && challenge.ActiveFrom <= time && time < challenge.ActiveUntil);
     }
 
     private static IQueryable<SocialChallengeDto> ProjectToDtos(IQueryable<SocialChallenge> challenges)
