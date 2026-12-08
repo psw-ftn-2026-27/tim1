@@ -278,6 +278,30 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("QuizQuestions", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.SocialChallengeExecutions.SocialChallengeExecution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChallengeId", "Status");
+
+                    b.ToTable("SocialChallengeExecutions", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.SocialChallenges.SocialChallenge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -401,6 +425,39 @@ namespace Games.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Answers");
+                });
+
+            modelBuilder.Entity("Games.Domain.SocialChallengeExecutions.SocialChallengeExecution", b =>
+                {
+                    b.OwnsMany("Games.Domain.SocialChallengeExecutions.SocialChallengeParticipant", "Participants", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ExecutionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("JoinedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("PlayerId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime?>("PresenceConfirmedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ExecutionId", "PlayerId")
+                                .IsUnique();
+
+                            b1.ToTable("SocialChallengeParticipants", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExecutionId");
+                        });
+
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("Games.Domain.LocationChallenges.LocationChallenge", b =>
