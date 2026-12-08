@@ -104,6 +104,16 @@ public class NotificationTests
     }
 
     [Fact]
+    public void Normal_notification_merged_into_an_unread_high_one_keeps_it_high()
+    {
+        var notification = Make(groupKey: "blog-1-comments", priority: NotificationPriority.High);
+
+        notification.Regroup("New comment", "Ana commented again.", NotificationPriority.Normal, DateTime.UtcNow);
+
+        notification.Priority.Should().Be(NotificationPriority.High);
+    }
+
+    [Fact]
     public void Resolved_notification_keeps_the_chosen_action_and_is_read()
     {
         var notification = Make(referenceId: FollowRequestId, actions: FollowRequestActions());
@@ -148,7 +158,8 @@ public class NotificationTests
         string? groupKey = null,
         Guid? referenceId = null,
         List<NotificationAction>? actions = null,
-        DateTime? now = null)
+        DateTime? now = null,
+        NotificationPriority priority = NotificationPriority.Normal)
     {
         return new Notification(
             WellKnownUsers.Explorer,
@@ -156,7 +167,7 @@ public class NotificationTests
             title,
             text,
             link,
-            NotificationPriority.Normal,
+            priority,
             groupKey,
             referenceId,
             actions ?? [],

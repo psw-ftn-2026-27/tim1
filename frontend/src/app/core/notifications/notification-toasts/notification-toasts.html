@@ -6,11 +6,17 @@
         <a class="toast-body" [routerLink]="link" (click)="notifications.openToast(toast)">
           <strong>{{ toast.title }}</strong>
           <span>{{ toast.text }}</span>
+          @if (toast.count > 1) {
+            <span class="badge">+{{ toast.count - 1 }} slične</span>
+          }
         </a>
       } @else {
         <button class="toast-body" type="button" (click)="notifications.openToast(toast)">
           <strong>{{ toast.title }}</strong>
           <span>{{ toast.text }}</span>
+          @if (toast.count > 1) {
+            <span class="badge">+{{ toast.count - 1 }} slične</span>
+          }
         </button>
       }
       @if (toast.priority === 'High') {

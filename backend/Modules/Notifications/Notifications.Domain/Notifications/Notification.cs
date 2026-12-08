@@ -111,7 +111,11 @@ public sealed class Notification : AggregateRoot
 
         Title = title;
         Text = text;
-        Priority = priority;
+        // An unread High notification stays High: a normal one merged into it does not hide it.
+        if (Priority != NotificationPriority.High)
+        {
+            Priority = priority;
+        }
         Count++;
         CreatedAt = now;
     }

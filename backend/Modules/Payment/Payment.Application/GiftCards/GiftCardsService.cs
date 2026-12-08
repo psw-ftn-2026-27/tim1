@@ -49,7 +49,7 @@ public sealed class GiftCardsService
         await _unitOfWork.SaveChangesAsync();
 
         var buyers = await _identityApi.GetUsersAsync([buyerId]);
-        var buyerName = buyers.FirstOrDefault()?.DisplayName ?? "Neko";
+        var buyerName = buyers.FirstOrDefault()?.DisplayName ?? "Korisnik";
         await _notificationsApi.SendAsync(new NotificationRequest(
             [dto.RecipientId],
             NotificationType.Payment,

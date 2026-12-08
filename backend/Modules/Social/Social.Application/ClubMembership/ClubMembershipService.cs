@@ -34,7 +34,7 @@ public sealed class ClubMembershipService
 
         // Requests to the same club merge into one notification while the owner has not read it.
         var requesters = await _identityApi.GetUsersAsync([userId]);
-        var requesterName = requesters.FirstOrDefault()?.DisplayName ?? "Neko";
+        var requesterName = requesters.FirstOrDefault()?.DisplayName ?? "Korisnik";
         await _notificationsApi.SendAsync(new NotificationRequest(
             [club.OwnerId],
             NotificationType.Club,

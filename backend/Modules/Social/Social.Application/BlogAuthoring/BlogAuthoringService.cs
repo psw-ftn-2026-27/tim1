@@ -114,7 +114,7 @@ public sealed class BlogAuthoringService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    // Oglas svim pratiocima autora, jednim pozivom; autor bez pratilaca ne šalje ništa.
+    // One announcement to all of the author's followers in a single call; an author without followers sends nothing.
     private async Task NotifyFollowersAsync(Blog blog)
     {
         var follows = await _followRequestRepository.GetAcceptedByRecipientAsync(blog.AuthorId);

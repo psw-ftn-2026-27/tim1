@@ -34,7 +34,7 @@ public sealed class ClubInvitingService
 
         // The invited user answers with the buttons, which ClubInvitationActionHandler carries out.
         var inviters = await _identityApi.GetUsersAsync([inviterId]);
-        var inviterName = inviters.FirstOrDefault()?.DisplayName ?? "Neko";
+        var inviterName = inviters.FirstOrDefault()?.DisplayName ?? "Korisnik";
         await _notificationsApi.SendAsync(new NotificationRequest(
             [userId],
             NotificationType.Club,

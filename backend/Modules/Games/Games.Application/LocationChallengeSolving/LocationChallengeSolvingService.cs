@@ -100,12 +100,17 @@ public sealed class LocationChallengeSolvingService
 
         if (completion is not null)
         {
-            await _notificationsApi.SendAsync(new NotificationRequest(
-                [userId],
-                NotificationType.Challenge,
-                "Izazov završen",
-                $"Pronašao si lokaciju izazova „{challenge.Name}“ i osvojio {completion.ExperiencePointsAwarded} XP.",
-                Link: "/games"));
+            await NotifyCompletedAsync(userId, challenge.Name, completion.ExperiencePointsAwarded);
         }
+    }
+
+    private Task NotifyCompletedAsync(Guid userId, string challengeName, int experiencePoints)
+    {
+        return _notificationsApi.SendAsync(new NotificationRequest(
+            [userId],
+            NotificationType.Challenge,
+            "Izazov završen",
+            $"Pronašao si lokaciju izazova „{challengeName}“ i osvojio {experiencePoints} XP.",
+            Link: "/games"));
     }
 }

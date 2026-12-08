@@ -37,7 +37,6 @@ public sealed class NotificationInboxService
 
         var now = DateTime.UtcNow;
         notification.MarkAsRead(now);
-        await RemoveLongReadAsync(userId, now);
         await _unitOfWork.SaveChangesAsync();
 
         await DeliverUnreadSummaryAsync(userId);
@@ -52,7 +51,6 @@ public sealed class NotificationInboxService
         {
             notification.MarkAsRead(now);
         }
-        await RemoveLongReadAsync(userId, now);
         await _unitOfWork.SaveChangesAsync();
 
         await DeliverUnreadSummaryAsync(userId);
@@ -68,10 +66,10 @@ public sealed class NotificationInboxService
 
         var now = DateTime.UtcNow;
         notification.Resolve(key, now);
-        await RemoveLongReadAsync(userId, now);
         var type = ContractTypes.ToContract(notification.Type);
         var handler = _actionHandlers.FirstOrDefault(actionHandler => actionHandler.Type == type)
             ?? throw new DomainException($"No module carries out actions of {type} notifications.");
+        // P4: a notification with actions always has a ReferenceId, and Resolve accepted the key.
         await handler.HandleAsync(userId, key, notification.ReferenceId!.Value);
         await _unitOfWork.SaveChangesAsync();
 
@@ -96,17 +94,6 @@ public sealed class NotificationInboxService
             throw new NotFoundException($"Notification {notificationId} does not exist.");
         }
         return notification;
-    }
-
-    // Every command that marks notifications as read also deletes the user's notifications
-    // read longer ago than Notification.KeptAfterRead, which the list no longer shows.
-    private async Task RemoveLongReadAsync(Guid userId, DateTime now)
-    {
-        var longRead = await _notificationRepository.GetReadBeforeAsync(userId, now - Notification.KeptAfterRead);
-        foreach (var notification in longRead)
-        {
-            _notificationRepository.Remove(notification);
-        }
     }
 
     private async Task DeliverUnreadSummaryAsync(Guid userId)

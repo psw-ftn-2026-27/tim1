@@ -111,4 +111,24 @@ public class NotificationSendingCommandTests : BaseIntegrationTest
         newNotification.Count.Should().Be(1);
         newNotification.ReadAt.Should().BeNull();
     }
+
+    [Fact]
+    public async Task Send_that_fails_does_not_fail_the_sending_module()
+    {
+        var request = new NotificationRequest(
+            [],
+            NotificationType.Announcement,
+            "New tours this week",
+            "Five new tours were published.");
+        using var scope = Factory.Services.CreateScope();
+        var notificationsApi = scope.ServiceProvider.GetRequiredService<INotificationsApi>();
+        using var arrangeContext = Factory.CreateContext<NotificationsDbContext>();
+        var countBefore = arrangeContext.Notifications.Count();
+
+        var send = () => notificationsApi.SendAsync(request);
+
+        await send.Should().NotThrowAsync();
+        using var assertContext = Factory.CreateContext<NotificationsDbContext>();
+        assertContext.Notifications.Count().Should().Be(countBefore);
+    }
 }

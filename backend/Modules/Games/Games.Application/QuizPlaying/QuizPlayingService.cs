@@ -69,13 +69,18 @@ public sealed class QuizPlayingService
 
         if (completion is not null)
         {
-            await _notificationsApi.SendAsync(new NotificationRequest(
-                [playerId],
-                NotificationType.Challenge,
-                "Kviz završen",
-                $"Završio si kviz „{quiz.Name}“ i osvojio {completion.ExperiencePointsAwarded} XP.",
-                Link: "/games"));
+            await NotifyCompletedAsync(playerId, quiz.Name, completion.ExperiencePointsAwarded);
         }
+    }
+
+    private Task NotifyCompletedAsync(Guid playerId, string quizName, int experiencePoints)
+    {
+        return _notificationsApi.SendAsync(new NotificationRequest(
+            [playerId],
+            NotificationType.Challenge,
+            "Kviz završen",
+            $"Završio si kviz „{quizName}“ i osvojio {experiencePoints} XP.",
+            Link: "/games"));
     }
 
     private async Task<Quiz> GetQuizAsync(Guid quizId)

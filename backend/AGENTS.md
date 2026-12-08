@@ -221,16 +221,30 @@ link and group key, and add actions is in `Modules/Notifications/README.md`.
 
 - **Sending.** A module tells a user something by referencing `Notifications.Contracts` and
   calling `INotificationsApi.SendAsync` after its own `SaveChangesAsync`, never before: a
-  failed send must not undo the module's saved change, and there is no try/catch around it.
+  failed send must not undo the module's saved change. This is an exception to "the module
+  that owns the cause never pushes" (root `AGENTS.md`): a notification is a platform service,
+  not a business consequence.
+- **Failures.** `NotificationsApi.SendAsync` catches and logs every failure of storing or
+  delivering, so a module's call never turns its saved change into a 500. It is the only
+  try/catch in an application layer; the calling module writes none.
 - **Actions.** A notification may carry buttons. `Notifications.Contracts` declares
   `INotificationActionHandler`; the module that owns the notification type implements it in
   its Application layer and registers it in its `Add<Name>Module`. Notifications resolves
   `IEnumerable<INotificationActionHandler>` and calls the one for the type. The interface
-  reverses the arrow Notifications → owning module, so Notifications knows no module.
+  reverses the arrow Notifications → owning module, so Notifications knows no module. It is
+  an exception to "an interface in `Contracts` is implemented by its own module": here the
+  other modules implement it. A handler treats an item already answered elsewhere (on the
+  module's own pages) as done, so the notification resolves instead of failing.
 - **Live delivery.** The SignalR hub (`/hubs/notifications`) and the `INotificationDelivery`
   implementation live in `Notifications.Api`, which registers it in
   `AddNotificationsControllers`. The interface is declared in Application, so the
-  application layer does not depend on SignalR.
+  application layer does not depend on SignalR. It is the one port implemented in `Api`
+  instead of `Infrastructure`, because the hub lives there.
+- **Cleanup.** `LongReadNotificationsCleanup` in `Notifications.Infrastructure/Cleanup/` is a
+  `BackgroundService` that runs `NotificationCleanupService` at startup and then daily,
+  deleting notifications read more than seven days ago. It forwards its stopping token to
+  `Task.Delay` only, the one place a token is forwarded, so stopping the host does not wait
+  a day. `Notifications.Tests` removes it, so it never deletes seeds during a test.
 
 ## Controllers
 

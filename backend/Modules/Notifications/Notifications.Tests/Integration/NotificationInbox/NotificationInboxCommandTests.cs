@@ -25,19 +25,6 @@ public class NotificationInboxCommandTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Marking_as_read_deletes_own_notifications_read_more_than_seven_days_ago()
-    {
-        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-
-        var response = await client.PostAsync($"/api/notifications/{NotificationSeed.ExplorersClubInvitation.Id}/read", null);
-
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        using var assertContext = Factory.CreateContext<NotificationsDbContext>();
-        assertContext.Notifications.Any(n => n.Id == NotificationSeed.ExplorersLongReadAnnouncement.Id).Should().BeFalse();
-        assertContext.Notifications.Any(n => n.Id == NotificationSeed.ExplorersReadAnnouncement.Id).Should().BeTrue();
-    }
-
-    [Fact]
     public async Task Notification_of_another_user_cannot_be_marked_as_read()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

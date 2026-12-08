@@ -3,7 +3,9 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Notifications.Contracts;
+using Notifications.Infrastructure.Cleanup;
 using Notifications.Infrastructure.Persistence;
 using Notifications.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -12,8 +14,9 @@ using Xunit;
 namespace Notifications.Tests.Integration;
 
 /// <summary>
-/// No module on this branch carries out notification actions, so the tests register their own
-/// handler for Follow notifications. Like the database, its log is reset before every test.
+/// The tests register their own handler for Follow notifications instead of the modules' real
+/// ones; like the database, its log is reset before every test. The daily cleanup does not run
+/// here, because it would delete seeded notifications while a test reads them.
 /// </summary>
 public sealed class NotificationsApiFactory : ExplorerApiFactory
 {
@@ -29,6 +32,9 @@ public sealed class NotificationsApiFactory : ExplorerApiFactory
             // tests check Notifications alone and do not depend on another module's data.
             services.RemoveAll<INotificationActionHandler>();
             services.AddScoped<INotificationActionHandler, TestFollowActionHandler>();
+            services.Remove(services.Single(service =>
+                service.ServiceType == typeof(IHostedService)
+                && service.ImplementationType == typeof(LongReadNotificationsCleanup)));
         });
     }
 }

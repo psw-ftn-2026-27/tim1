@@ -24,7 +24,7 @@ await _notificationsApi.SendAsync(new NotificationRequest(
     Link: $"/social/clubs/{club.Id}"));
 ```
 
-Redosled je bitan. Svaki modul ima svoj `DbContext`, pa zajednička transakcija ne postoji. Kada pošaljete posle čuvanja, greška pri slanju ne poništava vašu sačuvanu promenu. Poziv ne obmotavajte u `try/catch`, jer servisi nemaju `try/catch`.
+Redosled je bitan. Svaki modul ima svoj `DbContext`, pa zajednička transakcija ne postoji. Kada pošaljete posle čuvanja, greška pri slanju ne poništava vašu sačuvanu promenu. Ako upis ili isporuka notifikacije ne uspe, `SendAsync` grešku zabeleži u log i ne baca je dalje, pa vaša operacija i dalje vraća uspeh. Poziv zato ne obmotavajte u `try/catch`. Grešku u svom zahtevu (na primer predugačak tekst) videćete u logu backenda.
 
 Zahtev bez primalaca se odbija. Svaki primalac dobija svoju notifikaciju. Primalac koji je u podešavanjima isključio tip ne dobija ništa, osim za tip `Payment`, koji ne može da se isključi. Modul Notifications ne proverava da li primaoci postoje.
 
@@ -59,28 +59,33 @@ await _notificationsApi.SendAsync(new NotificationRequest(
     Actions: [new("accept", "Prihvati"), new("reject", "Odbij")]));
 ```
 
-Radnju izvršava modul koji je vlasnik domena, a ne Notifications. Taj modul u svom `Application` sloju implementira `INotificationActionHandler` iz `Notifications.Contracts` i registruje ga u svom `Add<Name>Module`. Primer je pilot integracija modula Social, koja se radi posle dogovora sa Social timom, van ove grane:
+Radnju izvršava modul koji je vlasnik domena, a ne Notifications. Taj modul u svom `Application` sloju implementira `INotificationActionHandler` iz `Notifications.Contracts` i registruje ga u svom `Add<Name>Module`. Primer je `FollowRequestActionHandler` u modulu Social (skraćeno):
 
 ```csharp
 public sealed class FollowRequestActionHandler : INotificationActionHandler
 {
-    private readonly FollowRequestingService _followRequestingService;
-
-    public FollowRequestActionHandler(FollowRequestingService followRequestingService)
-    {
-        _followRequestingService = followRequestingService;
-    }
-
     public NotificationType Type => NotificationType.Follow;
 
-    public Task HandleAsync(Guid userId, string actionKey, Guid referenceId)
+    public async Task HandleAsync(Guid userId, string actionKey, Guid referenceId)
     {
-        return actionKey == "accept"
-            ? _followRequestingService.AcceptFollowRequestAsync(userId, referenceId)
-            : _followRequestingService.RejectFollowRequestAsync(userId, referenceId);
+        // Zahtev je već rešen ili povučen na stranicama modula Social: smatra se završenim
+        var request = await _followRequestRepository.GetByIdAsync(referenceId);
+        if (request is null || !request.IsPending())
+        {
+            return;
+        }
+
+        await (actionKey switch
+        {
+            "accept" => _followRequestingService.AcceptFollowRequestAsync(userId, referenceId),
+            "reject" => _followRequestingService.RejectFollowRequestAsync(userId, referenceId),
+            _ => throw new DomainException($"A follow request has no action {actionKey}."),
+        });
     }
 }
 ```
+
+Korisnik isti zahtev može da reši i na stranici vašeg modula. Zato handler prvo proveri da li je stvar već rešena i tada samo završi, bez greške, pa se notifikacija razreši, a dugmad nestanu. Za tu proveru agregat izlaže upitnu metodu (`IsPending`, `HasPendingInvitation`).
 
 ```csharp
 services.AddScoped<INotificationActionHandler, FollowRequestActionHandler>();

@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Notifications.Application;
+using Notifications.Application.NotificationCleanup;
 using Notifications.Application.NotificationInbox;
 using Notifications.Application.NotificationPreferences;
 using Notifications.Application.Notifications;
 using Notifications.Application.NotificationSending;
 using Notifications.Contracts;
+using Notifications.Infrastructure.Cleanup;
 using Notifications.Infrastructure.Persistence;
 using Notifications.Infrastructure.Persistence.NotificationPreferences;
 using Notifications.Infrastructure.Persistence.Notifications;
@@ -23,6 +25,7 @@ public static class NotificationsModuleExtensions
     {
         services.AddModuleDbContext<NotificationsDbContext>(configuration, "notifications");
         services.AddHostedService<NotificationsModuleInitializer>();
+        services.AddHostedService<LongReadNotificationsCleanup>();
         services.AddAutoMapper(mapper => mapper.AddProfile<NotificationsMapperProfile>());
 
         AddRepositories(services);
@@ -48,5 +51,6 @@ public static class NotificationsModuleExtensions
         services.AddScoped<NotificationInboxQueries>();
         services.AddScoped<NotificationPreferencesService>();
         services.AddScoped<NotificationPreferencesQueries>();
+        services.AddScoped<NotificationCleanupService>();
     }
 }

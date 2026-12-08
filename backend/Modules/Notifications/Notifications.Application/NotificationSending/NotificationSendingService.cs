@@ -42,38 +42,50 @@ public sealed class NotificationSendingService
         Notification.EnsureRecipients(recipientIds);
         var now = DateTime.UtcNow;
 
-        var delivered = new List<Notification>();
+        var stored = new List<Notification>();
         foreach (var recipientId in recipientIds)
         {
-            var actions = dto.Actions.Select(action => new NotificationAction(action.Key, action.Label)).ToList();
-            var notification = new Notification(
-                recipientId, dto.Type, dto.Title, dto.Text, dto.Link, dto.Priority,
-                dto.GroupKey, dto.ReferenceId, actions, now);
-
-            var preference = await _notificationPreferenceRepository.GetByUserIdAsync(recipientId)
-                ?? new NotificationPreference(recipientId);
-            if (!preference.IsEnabled(notification.Type))
+            var notification = await StoreForRecipientAsync(recipientId, dto, now);
+            if (notification is not null)
             {
-                continue;
-            }
-
-            var group = notification.GroupKey is null
-                ? null
-                : await _notificationRepository.GetUnreadInGroupAsync(recipientId, notification.GroupKey);
-            if (group is null)
-            {
-                _notificationRepository.Add(notification);
-                delivered.Add(notification);
-            }
-            else
-            {
-                group.Regroup(notification.Title, notification.Text, notification.Priority, now);
-                delivered.Add(group);
+                stored.Add(notification);
             }
         }
         await _unitOfWork.SaveChangesAsync();
 
-        foreach (var notification in delivered)
+        await DeliverAsync(stored);
+    }
+
+    // The new notification, the unread group it merged into, or nothing when the type is off.
+    private async Task<Notification?> StoreForRecipientAsync(Guid recipientId, SendNotificationDto dto, DateTime now)
+    {
+        var actions = dto.Actions.Select(action => new NotificationAction(action.Key, action.Label)).ToList();
+        var notification = new Notification(
+            recipientId, dto.Type, dto.Title, dto.Text, dto.Link, dto.Priority,
+            dto.GroupKey, dto.ReferenceId, actions, now);
+
+        var preference = await _notificationPreferenceRepository.GetByUserIdAsync(recipientId)
+            ?? new NotificationPreference(recipientId);
+        if (!preference.IsEnabled(notification.Type))
+        {
+            return null;
+        }
+
+        var group = notification.GroupKey is null
+            ? null
+            : await _notificationRepository.GetUnreadInGroupAsync(recipientId, notification.GroupKey);
+        if (group is null)
+        {
+            _notificationRepository.Add(notification);
+            return notification;
+        }
+        group.Regroup(notification.Title, notification.Text, notification.Priority, now);
+        return group;
+    }
+
+    private async Task DeliverAsync(List<Notification> stored)
+    {
+        foreach (var notification in stored)
         {
             await _notificationDelivery.DeliverNotificationAsync(
                 notification.RecipientId, _mapper.Map<NotificationDto>(notification));

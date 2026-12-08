@@ -33,10 +33,10 @@ internal sealed class NotificationRepository : INotificationRepository
             .ToListAsync();
     }
 
-    public Task<List<Notification>> GetReadBeforeAsync(Guid recipientId, DateTime readBefore)
+    public Task<List<Notification>> GetReadBeforeAsync(DateTime readBefore)
     {
         return _dbContext.Notifications
-            .Where(notification => notification.RecipientId == recipientId && notification.ReadAt < readBefore)
+            .Where(notification => notification.ReadAt < readBefore)
             .ToListAsync();
     }
 

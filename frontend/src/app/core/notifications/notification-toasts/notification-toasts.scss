@@ -52,6 +52,11 @@
   font-size: var(--font-size-sm);
 }
 
+// „+N slične“ ostaje veličine svog teksta, a ne širine toasta
+.toast-body .badge {
+  align-self: flex-start;
+}
+
 .toast-close {
   background: none;
   border: 0;
