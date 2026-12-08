@@ -15,12 +15,12 @@ public sealed class ClubBrowsingQueries
 
     // P1: every club is listed, whoever founded it. P2 needs no filter, because a deleted
     // club is removed from the database.
-    public Task<PageResult<ClubDto>> GetAllAsync(int page, int pageSize)
+    public Task<PageResult<ClubDto>> GetAllAsync(string? text, int page, int pageSize)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        return _clubReadRepository.GetAllAsync(page, pageSize);
+        return _clubReadRepository.GetAllAsync(string.IsNullOrWhiteSpace(text) ? null : text.Trim(), page, pageSize);
     }
 
     public async Task<ClubDto> GetByIdAsync(Guid id)

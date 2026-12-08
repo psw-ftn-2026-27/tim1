@@ -1,9 +1,11 @@
 using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.TourBrowsing;
+using Exploration.Application.TourSearching;
 using Exploration.Application.Tours;
 using Exploration.Domain.Tours;
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Infrastructure.Search;
 
 namespace Exploration.Infrastructure.Persistence.Tours;
 
@@ -46,6 +48,43 @@ internal sealed class TourReadRepository : ITourReadRepository
             .ToListAsync();
     }
 
+    public async Task<TourSearchResultDto> SearchPublishedAsync(string text, int limit)
+    {
+        var query = SearchText.Normalize(text.Trim());
+        var candidates = await _dbContext.Tours
+            .Where(tour => tour.Status == TourStatus.Published)
+            .Select(tour => new SearchCandidate
+            {
+                Id = tour.Id,
+                Type = nameof(Tour),
+                Title = tour.Name,
+                Description = tour.Description,
+                TitleSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(tour.Name)),
+                SecondarySimilarity = tour.Keypoints
+                    .Where(keypoint => keypoint.PubliclyVisible)
+                    .Select(keypoint => (double?)EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(keypoint.Name)))
+                    .Max() ?? 0,
+                DescriptionSimilarity = Math.Max(
+                    EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(tour.Description)),
+                    tour.Tags
+                        .Select(tag => (double?)EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(tag)))
+                        .Max() ?? 0)
+            })
+            .Where(SearchRanking.IsCandidate)
+            .ToListAsync();
+
+        return ToSearchResult(SearchRanking.Rank(text, candidates), limit);
+    }
+
+    private static TourSearchResultDto ToSearchResult(SearchOutcome outcome, int limit)
+    {
+        var hits = outcome.Hits
+            .Take(limit)
+            .Select(hit => new TourSearchHitDto(hit.Id, hit.Title, hit.Description!))
+            .ToList();
+        return new TourSearchResultDto(hits, outcome.Hits.Count, outcome.SuggestedWord, outcome.SuggestionSimilarity);
+    }
+
     public Task<TourDto?> GetByIdAsync(Guid tourId, Guid authorId)
     {
         return ProjectToDtos(_dbContext.Tours.Where(tour => tour.Id == tourId && tour.AuthorId == authorId))
@@ -76,12 +115,25 @@ internal sealed class TourReadRepository : ITourReadRepository
         return keypoints?.FirstOrDefault(keypoint => keypoint.Id == keypointId);
     }
 
+    // The same fields as the global search (name, description, tags, public keypoint names),
+    // so "Show all" lists what the header offered.
+    private static IQueryable<Tour> ApplyTextSearch(IQueryable<Tour> tours, string title)
+    {
+        var text = SearchText.Normalize(title.Trim());
+        return tours.Where(tour =>
+            EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(tour.Name)) >= SearchRanking.MatchThreshold
+            || EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(tour.Description)) >= SearchRanking.MatchThreshold
+            || tour.Tags.Any(tag =>
+                EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(tag)) >= SearchRanking.MatchThreshold)
+            || tour.Keypoints.Any(keypoint => keypoint.PubliclyVisible
+                && EF.Functions.TrigramsWordSimilarity(text, SearchText.Normalize(keypoint.Name)) >= SearchRanking.MatchThreshold));
+    }
+
     private static IQueryable<Tour> ApplyFilters(IQueryable<Tour> tours, TourSearchDto search)
     {
         if (!string.IsNullOrWhiteSpace(search.Title))
         {
-            var title = search.Title.ToLower();
-            tours = tours.Where(tour => tour.Name.ToLower().Contains(title));
+            tours = ApplyTextSearch(tours, search.Title);
         }
 
         if (search.Difficulties.Count > 0)

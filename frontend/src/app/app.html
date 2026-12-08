@@ -39,6 +39,12 @@
       }
     </div>
   </div>
+
+  @if (auth.isLoggedIn()) {
+    <div class="container header-search">
+      <app-global-search />
+    </div>
+  }
 </header>
 
 <main class="container stack">

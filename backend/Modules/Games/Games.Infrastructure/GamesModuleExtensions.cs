@@ -1,6 +1,7 @@
 using Games.Application;
 using Games.Application.ChallengeImages;
 using Games.Application.ChallengeOverview;
+using Games.Application.ChallengeSearching;
 using Games.Application.Images;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallengeManagement;
@@ -19,6 +20,7 @@ using Games.Infrastructure.Images;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeCompletions;
 using Games.Infrastructure.Persistence.ChallengeOverview;
+using Games.Infrastructure.Persistence.ChallengeSearching;
 using Games.Infrastructure.Persistence.Images;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
@@ -27,6 +29,7 @@ using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Search.Contracts;
 using Shared.Infrastructure;
 
 namespace Games.Infrastructure;
@@ -52,6 +55,8 @@ public static class GamesModuleExtensions
         services.AddScoped<QuizManagementQueries>();
         services.AddScoped<IChallengeOverviewReadRepository, ChallengeOverviewReadRepository>();
         services.AddScoped<ChallengeOverviewQueries>();
+        services.AddScoped<IChallengeSearchReadRepository, ChallengeSearchReadRepository>();
+        services.AddScoped<ISearchSource, ChallengeSearchSource>();
 
         services.AddScoped<ILocationChallengeRepository, LocationChallengeRepository>();
         services.AddScoped<ILocationChallengeReadRepository, LocationChallengeReadRepository>();

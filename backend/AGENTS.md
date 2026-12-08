@@ -26,6 +26,8 @@ backend/
                                    module, per-schema migrations history)    [platform]
                                    Images/: ImageProcessor, LocalImageStorage
                                    (shared image upload, see its README)     [platform]
+                                   Search/: smart search matching and ranking
+                                   (unaccent, pg_trgm; see its README)       [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
                                    reseed, test JWTs), WellKnownUsers        [platform]
   Modules/
@@ -36,6 +38,8 @@ backend/
       Identity.Tests/                                                        [platform]
     Notifications/                 the six feature-module projects, platform-owned;
                                    INotificationsApi, the SignalR hub, see below [platform]
+    Search/                        global search: composes every module's
+                                   ISearchSource, owns no data, see its README [platform]
     <Name>/
       <Name>.Api/                  API controllers, speaking Application DTOs
       <Name>.Application/          services, DTOs, mapper profile (AutoMapper), port interfaces
@@ -155,7 +159,10 @@ Interfaces that do belong, all declared in `Application` and implemented in
 - `I<Aggregate>ReadRepository` for the read side, returning DTOs
 - `IUnitOfWork`
 
-Plus `I<Name>Api` in `Contracts`, implemented in `Application`.
+Plus `I<Name>Api` in `Contracts`, implemented in `Application`. And `ISearchSource` from
+`Search.Contracts`, implemented in a module's `Application` when its content joins the
+global search: here Search declares the interface and the modules depend on it (see
+`Modules/Search/README.md`).
 
 **Repositories.** One per aggregate root, concrete and named. No `IRepository<T>`, no
 `Find(Expression<Func<T, bool>>)`, no `IQueryable` crossing out of `Infrastructure`. Methods

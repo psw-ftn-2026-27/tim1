@@ -21,6 +21,8 @@
     <ProjectReference Include="..\Modules\Payment\Payment.Infrastructure\Payment.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Notifications\Notifications.Api\Notifications.Api.csproj" />
     <ProjectReference Include="..\Modules\Notifications\Notifications.Infrastructure\Notifications.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Search\Search.Api\Search.Api.csproj" />
+    <ProjectReference Include="..\Modules\Search\Search.Infrastructure\Search.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

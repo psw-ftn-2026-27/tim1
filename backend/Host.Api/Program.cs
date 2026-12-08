@@ -15,6 +15,8 @@ using Notifications.Infrastructure;
 using Payment.Api;
 using Payment.Infrastructure;
 using Scalar.AspNetCore;
+using Search.Api;
+using Search.Infrastructure;
 using Shared.Infrastructure.Images;
 using Social.Api;
 using Social.Infrastructure;
@@ -38,7 +40,8 @@ builder.Services.AddControllers()
     .AddGamesControllers()
     .AddSocialControllers()
     .AddPaymentControllers()
-    .AddNotificationsControllers();
+    .AddNotificationsControllers()
+    .AddSearchControllers();
 
 // Live notifications. Enums travel as strings, the same as in the REST responses, so the
 // frontend mirrors one shape of a notification. See Modules/Notifications/README.md.
@@ -81,7 +84,8 @@ builder.Services
     .AddGamesModule(builder.Configuration)
     .AddSocialModule(builder.Configuration)
     .AddPaymentModule(builder.Configuration)
-    .AddNotificationsModule(builder.Configuration);
+    .AddNotificationsModule(builder.Configuration)
+    .AddSearchModule(builder.Configuration);
 
 var app = builder.Build();
 

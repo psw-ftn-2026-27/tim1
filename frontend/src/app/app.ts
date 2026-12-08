@@ -2,13 +2,14 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './core/auth/auth';
 import { Analytics } from './core/analytics/analytics';
+import { GlobalSearch } from './core/search/global-search/global-search';
 import { Consent } from './core/consent/consent';
 import { ConsentBanner } from './core/consent/consent-banner/consent-banner';
 import { NotificationToasts } from './core/notifications/notification-toasts/notification-toasts';
 import { Notifications } from './core/notifications/notifications';
 
 @Component({
-  imports: [ConsentBanner, NotificationToasts, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ConsentBanner, GlobalSearch, NotificationToasts, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

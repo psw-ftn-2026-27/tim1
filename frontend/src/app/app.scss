@@ -12,6 +12,11 @@ header {
   padding-block: var(--space-3);
 }
 
+// Pretraga u svom redu ispod menija, poravnata sa logom
+.header-search {
+  padding-block-end: var(--space-3);
+}
+
 // Logo levo: narandžasti krug sa planinom i naziv; vodi na početnu stranicu
 .logo {
   align-items: center;
