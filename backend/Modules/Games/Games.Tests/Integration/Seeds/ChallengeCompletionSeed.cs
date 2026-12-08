@@ -16,4 +16,12 @@ internal static class ChallengeCompletionSeed
         LocationChallengeSeed.PublishedSquareHunt.ExperiencePoints);
 
     public static ChallengeCompletion[] All => [ExplorerSolvedMonumentTrail, SecondExplorerSolvedSquareHunt];
+
+    public static readonly ChallengeCompletion ExplorerSolvedSocialChallenge = new(
+        WellKnownUsers.Explorer, SocialChallengeSeed.RetiredParkRun.Id, ChallengeType.Social,
+        DateTime.UtcNow.AddMinutes(-3), SocialChallengeSeed.RetiredParkRun.ExperiencePoints);
+
+    public static readonly ChallengeCompletion ExplorerSolvedOpenSocialChallenge = new(
+        WellKnownUsers.Explorer, SocialChallengeSeed.ParticipationOpen.Id, ChallengeType.Social,
+        DateTime.UtcNow.AddMinutes(-3), SocialChallengeSeed.ParticipationOpen.ExperiencePoints);
 }

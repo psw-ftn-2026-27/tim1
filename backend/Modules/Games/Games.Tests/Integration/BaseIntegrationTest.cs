@@ -58,10 +58,10 @@ public abstract class BaseIntegrationTest
 
     protected readonly GamesApiFactory Factory;
 
-    protected BaseIntegrationTest(GamesApiFactory factory)
+    protected BaseIntegrationTest(GamesApiFactory factory, params object[] additionalSeeds)
     {
         Factory = factory;
-        Factory.Reseed<GamesDbContext>(GamesSeed.All);
+        Factory.Reseed<GamesDbContext>([.. GamesSeed.All, .. additionalSeeds]);
         Factory.ReseedImageFiles(ImageSeed.All);
     }
 }

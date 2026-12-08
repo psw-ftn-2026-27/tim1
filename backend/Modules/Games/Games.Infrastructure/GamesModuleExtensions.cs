@@ -12,10 +12,13 @@ using Games.Application.QuizAttempts;
 using Games.Application.QuizManagement;
 using Games.Application.QuizPlaying;
 using Games.Application.Quizzes;
+using Games.Application.SocialChallengeExecutions;
 using Games.Application.SocialChallengeManagement;
+using Games.Application.SocialChallengeParticipation;
 using Games.Application.SocialChallenges;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.QuizAttempts;
+using Games.Domain.SocialChallengeExecutions;
 using Games.Infrastructure.Images;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeCompletions;
@@ -26,6 +29,7 @@ using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
+using Games.Infrastructure.Persistence.SocialChallengeExecutions;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +52,10 @@ public static class GamesModuleExtensions
 
         services.AddScoped<SocialChallengeManagementService>();
         services.AddScoped<SocialChallengeManagementQueries>();
+        services.AddScoped<ISocialChallengeExecutionRepository, SocialChallengeExecutionRepository>();
+        services.AddScoped<SocialChallengeParticipationRules>();
+        services.AddScoped<SocialChallengeParticipationService>();
+        services.AddScoped<SocialChallengeParticipationQueries>();
 
         services.AddScoped<IQuizRepository, QuizRepository>();
         services.AddScoped<IQuizReadRepository, QuizReadRepository>();

@@ -221,3 +221,42 @@ export interface AnswerQuestionDto {
   questionId: string;
   answerIndex: number;
 }
+
+export interface AvailableSocialChallengeDto {
+  challengeId: string;
+  name: string;
+  activeFrom: string;
+  activeUntil: string;
+  requiredParticipants: number;
+  experiencePoints: number;
+}
+
+export type SocialChallengeParticipationStatus =
+  | 'Available'
+  | 'Participating'
+  | 'Completed'
+  | 'Unavailable';
+
+export interface SocialChallengeParticipationDto {
+  challengeId: string;
+  name: string | null;
+  activeFrom: string | null;
+  activeUntil: string | null;
+  requiredParticipants: number | null;
+  radiusMeters: number | null;
+  experiencePoints: number | null;
+  status: SocialChallengeParticipationStatus;
+  executionId: string | null;
+  activeParticipants: number;
+  isPresent: boolean;
+  completionMessage: string | null;
+  completedAt: string | null;
+  experiencePointsAwarded: number | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface SaveSocialChallengePositionDto {
+  latitude: number | null;
+  longitude: number | null;
+}

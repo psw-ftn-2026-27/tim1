@@ -10,4 +10,10 @@ public interface IExplorationApi
     /// no saved position. Reading failures propagate to the caller.
     /// </summary>
     Task<UserPositionDto?> GetCurrentPositionAsync(Guid userId);
+
+    /// <summary>
+    /// Validates and saves the explorer's simulated position using the same rules as the I21 simulator.
+    /// The caller supplies the authenticated explorer's ID.
+    /// </summary>
+    Task SaveCurrentPositionAsync(Guid userId, double? latitude, double? longitude);
 }

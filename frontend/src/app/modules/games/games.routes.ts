@@ -16,6 +16,8 @@ import { EditSocialChallenge } from './social-challenge-management/edit-social-c
 import { AvailableQuizzes } from './quiz-playing/available-quizzes/available-quizzes';
 import { PlayQuiz } from './quiz-playing/play-quiz/play-quiz';
 import { SocialChallenges } from './social-challenge-management/social-challenges/social-challenges';
+import { AvailableSocialChallenges } from './social-challenge-participation/available-social-challenges/available-social-challenges';
+import { PlaySocialChallenge } from './social-challenge-participation/play-social-challenge/play-social-challenge';
 
 const requireAdministrator: CanActivateFn = () => {
   const auth = inject(Auth);
@@ -39,6 +41,8 @@ export const gamesRoutes: Routes = [
   { path: 'quizzes/:id/edit', component: EditQuiz, canActivate: [requireAdministrator] },
   { path: 'play/quizzes', component: AvailableQuizzes, canActivate: [requireExplorer] },
   { path: 'play/quizzes/:id', component: PlayQuiz, canActivate: [requireExplorer] },
+  { path: 'play/social-challenges', component: AvailableSocialChallenges, canActivate: [requireExplorer] },
+  { path: 'play/social-challenges/:id', component: PlaySocialChallenge, canActivate: [requireExplorer] },
   { path: 'social-challenges', component: SocialChallenges },
   { path: 'social-challenges/new', component: CreateSocialChallenge },
   { path: 'social-challenges/:id/edit', component: EditSocialChallenge },
