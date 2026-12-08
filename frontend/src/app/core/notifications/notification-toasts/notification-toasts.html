@@ -1,0 +1,28 @@
+<div class="toasts" aria-live="polite">
+  @for (toast of notifications.toasts(); track toast.id) {
+    <div class="toast" [class.toast--high]="toast.priority === 'High'">
+      <app-notification-type-icon [type]="toast.type" />
+      @if (toast.link; as link) {
+        <a class="toast-body" [routerLink]="link" (click)="notifications.openToast(toast)">
+          <strong>{{ toast.title }}</strong>
+          <span>{{ toast.text }}</span>
+        </a>
+      } @else {
+        <button class="toast-body" type="button" (click)="notifications.openToast(toast)">
+          <strong>{{ toast.title }}</strong>
+          <span>{{ toast.text }}</span>
+        </button>
+      }
+      @if (toast.priority === 'High') {
+        <button
+          class="toast-close"
+          type="button"
+          aria-label="Zatvori obaveštenje"
+          (click)="notifications.closeToast(toast)"
+        >
+          ✗
+        </button>
+      }
+    </div>
+  }
+</div>

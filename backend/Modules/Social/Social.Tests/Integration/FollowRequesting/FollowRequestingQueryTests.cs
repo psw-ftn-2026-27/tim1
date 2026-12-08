@@ -76,32 +76,11 @@ public class FollowRequestingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Pending_received_count_includes_only_requests_that_are_pending()
-    {
-        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-
-        var count = await client.GetFromJsonAsync<int>("/api/social/follow-requests/received/pending-count", JsonOptions);
-
-        count.Should().Be(FollowRequestSeed.All.Count(request =>
-            request.RecipientId == WellKnownUsers.Explorer && request.Status == FollowRequestStatus.Pending));
-    }
-
-    [Fact]
     public async Task Anonymous_user_cannot_list_received_follow_requests()
     {
         var client = Factory.CreateClient();
 
         var response = await client.GetAsync("/api/social/follow-requests/received");
-
-        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
-    public async Task Anonymous_user_cannot_read_the_pending_received_count()
-    {
-        var client = Factory.CreateClient();
-
-        var response = await client.GetAsync("/api/social/follow-requests/received/pending-count");
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }

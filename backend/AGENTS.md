@@ -34,6 +34,8 @@ backend/
       Identity.Contracts/          IIdentityApi, the only part other modules
                                    may reference                             [platform]
       Identity.Tests/                                                        [platform]
+    Notifications/                 the six feature-module projects, platform-owned;
+                                   INotificationsApi, the SignalR hub, see below [platform]
     <Name>/
       <Name>.Api/                  API controllers, speaking Application DTOs
       <Name>.Application/          services, DTOs, mapper profile (AutoMapper), port interfaces
@@ -211,6 +213,24 @@ callee's own transaction, so there is no atomicity across modules. This is a kno
 deliberately accepted trade-off: it keeps inter-module calls on the RPC model students
 already know, and the consistency gap is planned course material mid-semester, alongside
 distributed transactions. Do not introduce compensating machinery for it.
+
+## Notifications
+
+Notifications is a platform-owned module with the feature-module shape. How to send, pick a
+link and group key, and add actions is in `Modules/Notifications/README.md`.
+
+- **Sending.** A module tells a user something by referencing `Notifications.Contracts` and
+  calling `INotificationsApi.SendAsync` after its own `SaveChangesAsync`, never before: a
+  failed send must not undo the module's saved change, and there is no try/catch around it.
+- **Actions.** A notification may carry buttons. `Notifications.Contracts` declares
+  `INotificationActionHandler`; the module that owns the notification type implements it in
+  its Application layer and registers it in its `Add<Name>Module`. Notifications resolves
+  `IEnumerable<INotificationActionHandler>` and calls the one for the type. The interface
+  reverses the arrow Notifications → owning module, so Notifications knows no module.
+- **Live delivery.** The SignalR hub (`/hubs/notifications`) and the `INotificationDelivery`
+  implementation live in `Notifications.Api`, which registers it in
+  `AddNotificationsControllers`. The interface is declared in Application, so the
+  application layer does not depend on SignalR.
 
 ## Controllers
 

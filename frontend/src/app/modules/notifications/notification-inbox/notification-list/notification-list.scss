@@ -1,0 +1,11 @@
+// Above the list: the filter, "mark all" and the link to the settings in one row
+.toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.settings-link {
+  margin-left: auto;
+}

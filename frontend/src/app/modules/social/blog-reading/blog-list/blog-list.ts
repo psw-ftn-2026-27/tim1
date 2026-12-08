@@ -22,8 +22,4 @@ export class BlogList {
   protected readonly counts = httpResource<FollowCountsDto>(() =>
     this.auth.isLoggedIn() ? '/api/social/follow-counts' : undefined,
   );
-
-  protected readonly pendingCount = httpResource<number>(() =>
-    this.auth.isLoggedIn() ? '/api/social/follow-requests/received/pending-count' : undefined,
-  );
 }

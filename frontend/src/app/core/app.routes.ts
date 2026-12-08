@@ -28,4 +28,9 @@ export const routes: Routes = [
     path: 'payment',
     loadChildren: () => import('../modules/payment/payment.routes').then((m) => m.paymentRoutes),
   },
+  {
+    path: 'notifications',
+    loadChildren: () =>
+      import('../modules/notifications/notifications.routes').then((m) => m.notificationsRoutes),
+  },
 ];

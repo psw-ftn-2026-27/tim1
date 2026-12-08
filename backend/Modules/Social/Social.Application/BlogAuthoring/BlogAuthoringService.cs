@@ -1,5 +1,8 @@
+using Identity.Contracts;
+using Notifications.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Blogs;
+using Social.Application.FollowRequests;
 using Social.Application.Images;
 using Social.Domain.Blogs;
 using Social.Domain.Images;
@@ -12,6 +15,9 @@ public sealed class BlogAuthoringService
     private readonly IImageRepository _imageRepository;
     private readonly IImageProcessor _imageProcessor;
     private readonly IImageStorage _imageStorage;
+    private readonly IFollowRequestRepository _followRequestRepository;
+    private readonly IIdentityApi _identityApi;
+    private readonly INotificationsApi _notificationsApi;
     private readonly IUnitOfWork _unitOfWork;
 
     public BlogAuthoringService(
@@ -19,12 +25,18 @@ public sealed class BlogAuthoringService
         IImageRepository imageRepository,
         IImageProcessor imageProcessor,
         IImageStorage imageStorage,
+        IFollowRequestRepository followRequestRepository,
+        IIdentityApi identityApi,
+        INotificationsApi notificationsApi,
         IUnitOfWork unitOfWork)
     {
         _blogRepository = blogRepository;
         _imageRepository = imageRepository;
         _imageProcessor = imageProcessor;
         _imageStorage = imageStorage;
+        _followRequestRepository = followRequestRepository;
+        _identityApi = identityApi;
+        _notificationsApi = notificationsApi;
         _unitOfWork = unitOfWork;
     }
 
@@ -74,6 +86,8 @@ public sealed class BlogAuthoringService
 
         blog.Publish();
         await _unitOfWork.SaveChangesAsync();
+
+        await NotifyFollowersAsync(blog);
     }
 
     public async Task ArchiveAsync(Guid blogId, Guid authorId)
@@ -98,6 +112,27 @@ public sealed class BlogAuthoringService
 
         blog.UpdateContent(dto.Title, dto.Description, imageIds);
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    // Oglas svim pratiocima autora, jednim pozivom; autor bez pratilaca ne šalje ništa.
+    private async Task NotifyFollowersAsync(Blog blog)
+    {
+        var follows = await _followRequestRepository.GetAcceptedByRecipientAsync(blog.AuthorId);
+        if (follows.Count == 0)
+        {
+            return;
+        }
+
+        var authors = await _identityApi.GetUsersAsync([blog.AuthorId]);
+        var authorName = authors.FirstOrDefault()?.DisplayName ?? "Korisnik";
+
+        await _notificationsApi.SendAsync(new NotificationRequest(
+            follows.Select(follow => follow.SenderId).ToList(),
+            NotificationType.Announcement,
+            "Novi blog",
+            $"{authorName} je objavio blog „{blog.Title}“.",
+            Link: $"/social/{blog.Id}",
+            ReferenceId: blog.Id));
     }
 
     private async Task<Blog> GetOwnedBlogAsync(Guid blogId, Guid authorId)

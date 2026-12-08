@@ -29,14 +29,17 @@ frontend/src/
     _components.scss         global classes: button, card, form field, table
   app/
     core/                    auth (state, interceptor, login, register), consent (state, banner),
-                             analytics (service, event catalog, README), home,
+                             analytics (service, event catalog, README),
+                             notifications (hub connection, toasts, README), home,
                              app.routes.ts                                    [platform]
     shared/
       util/
       api/                   shared types (PageResult, ProblemDetails),
                              mirror the server, no client-only fields          [platform]
       ui/                    shared components any module may use: image-upload,
-                             protected-image, map; additions need a decision    [platform]
+                             protected-image, map, notification-type-icon (also
+                             used by the core/notifications toasts); additions
+                             need a decision                                    [platform]
     modules/
       <name>/
         api/                 this module's DTO types, mirror the server, no client-only fields
@@ -146,6 +149,11 @@ construct means adding a lesson, so treat it as a platform decision.
   call `serializeUrl`, because the rule otherwise allows `Router` only for navigation.
   Also only for `core/analytics/`: `track` is generic over `keyof EventParams`, so the compiler
   ties each event name to its parameters; modules call it and never write such types.
+- Platform decision, only for `core/notifications/`: the service holds a `@microsoft/signalr`
+  connection to `/hubs/notifications`, and one `effect()` on the `Auth` user opens it on sign-in
+  and stops it on sign-out, because the connection lives outside the component tree. Hub events
+  arrive through `connection.on` callbacks, not RxJS. Because `core/` never imports from a
+  module, the shell keeps its own small mirror of the hub message types in `hub-messages.ts`.
 - No RxJS in student code. `Observable` appears only as the return type of `HttpClient`
   writes, immediately awaited. No NgRx, no facades.
 

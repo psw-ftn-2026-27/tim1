@@ -4,6 +4,7 @@ using Games.Application.Quizzes;
 using Games.Domain.GeoPositions;
 using Games.Domain.QuizAttempts;
 using Games.Domain.Quizzes;
+using Notifications.Contracts;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.QuizPlaying;
@@ -16,6 +17,7 @@ public sealed class QuizPlayingService
     private readonly QuizActivation _activation;
     private readonly QuizAnswering _answering;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotificationsApi _notificationsApi;
 
     public QuizPlayingService(
         IQuizRepository quizRepository,
@@ -23,8 +25,10 @@ public sealed class QuizPlayingService
         IChallengeCompletionRepository completionRepository,
         QuizActivation activation,
         QuizAnswering answering,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        INotificationsApi notificationsApi)
     {
+        _notificationsApi = notificationsApi;
         _quizRepository = quizRepository;
         _attemptRepository = attemptRepository;
         _completionRepository = completionRepository;
@@ -62,6 +66,16 @@ public sealed class QuizPlayingService
         }
 
         await _unitOfWork.SaveChangesAsync();
+
+        if (completion is not null)
+        {
+            await _notificationsApi.SendAsync(new NotificationRequest(
+                [playerId],
+                NotificationType.Challenge,
+                "Kviz završen",
+                $"Završio si kviz „{quiz.Name}“ i osvojio {completion.ExperiencePointsAwarded} XP.",
+                Link: "/games"));
+        }
     }
 
     private async Task<Quiz> GetQuizAsync(Guid quizId)
