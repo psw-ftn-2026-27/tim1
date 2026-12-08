@@ -44,6 +44,39 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Archived_blog_is_found_by_the_search_text_unlike_in_the_global_search()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/published?q=festival na tvrdjavi", JsonOptions);
+
+        blogs!.Items.Should().Contain(blog => blog.Id == BlogSeed.CommentedArchivedFestival.Id);
+    }
+
+    [Fact]
+    public async Task Search_text_of_only_spaces_lists_every_blog()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/published?q=%20%20%20", JsonOptions);
+
+        blogs!.TotalCount.Should().Be(BlogSeed.All.Count(blog =>
+            blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived));
+    }
+
+    [Fact]
+    public async Task Total_count_follows_the_search_text_when_the_list_is_paged()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/published?q=zalasci na keju&page=1&pageSize=1", JsonOptions);
+
+        blogs!.Items.Should().ContainSingle();
+        blogs.TotalCount.Should().BeLessThan(BlogSeed.All.Count(blog =>
+            blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived));
+    }
+
+    [Fact]
     public async Task Archived_blog_is_listed_for_readers()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
