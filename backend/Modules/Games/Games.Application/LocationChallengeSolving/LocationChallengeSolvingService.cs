@@ -4,6 +4,7 @@ using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallenges;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.LocationChallenges;
+using Notifications.Contracts;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.LocationChallengeSolving;
@@ -17,6 +18,7 @@ public sealed class LocationChallengeSolvingService
     private readonly LocationDiscovery _discovery;
     private readonly IExplorationApi _explorationApi;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotificationsApi _notificationsApi;
 
     public LocationChallengeSolvingService(
         ILocationChallengeRepository locationChallengeRepository,
@@ -25,8 +27,10 @@ public sealed class LocationChallengeSolvingService
         LocationChallengeActivation activation,
         LocationDiscovery discovery,
         IExplorationApi explorationApi,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        INotificationsApi notificationsApi)
     {
+        _notificationsApi = notificationsApi;
         _locationChallengeRepository = locationChallengeRepository;
         _attemptRepository = attemptRepository;
         _completionRepository = completionRepository;
@@ -93,5 +97,20 @@ public sealed class LocationChallengeSolvingService
         }
 
         await _unitOfWork.SaveChangesAsync();
+
+        if (completion is not null)
+        {
+            await NotifyCompletedAsync(userId, challenge.Name, completion.ExperiencePointsAwarded);
+        }
+    }
+
+    private Task NotifyCompletedAsync(Guid userId, string challengeName, int experiencePoints)
+    {
+        return _notificationsApi.SendAsync(new NotificationRequest(
+            [userId],
+            NotificationType.Challenge,
+            "Izazov završen",
+            $"Pronašao si lokaciju izazova „{challengeName}“ i osvojio {experiencePoints} XP.",
+            Link: "/games"));
     }
 }

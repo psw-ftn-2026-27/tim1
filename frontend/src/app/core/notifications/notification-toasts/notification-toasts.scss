@@ -1,0 +1,71 @@
+// Kolona toastova u gornjem desnom uglu, odmah ispod zaglavlja sa zvoncem
+.toasts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 22rem;
+  position: fixed;
+  right: var(--space-5);
+  top: calc(var(--space-7) + var(--space-4));
+  z-index: 20;
+}
+
+.toast {
+  align-items: flex-start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+// Hitna notifikacija je istaknuta crvenom
+.toast--high {
+  border-color: var(--color-notification);
+  border-left-width: 4px;
+}
+
+// Ceo toast osim ✗ je klikabilan: link ako notifikacija ima link, inače dugme
+.toast-body {
+  background: none;
+  border: 0;
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  font: inherit;
+  gap: var(--space-1);
+  padding: 0;
+  text-align: left;
+  text-decoration: none;
+}
+
+.toast-body:hover {
+  color: var(--color-text);
+}
+
+.toast-body span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+// „+N slične“ ostaje veličine svog teksta, a ne širine toasta
+.toast-body .badge {
+  align-self: flex-start;
+}
+
+.toast-close {
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 0 var(--space-1);
+}
+
+.toast-close:hover {
+  color: var(--color-text);
+}

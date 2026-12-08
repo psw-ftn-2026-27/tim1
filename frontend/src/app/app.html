@@ -22,6 +22,14 @@
         Kolačići
       </button>
       @if (auth.user(); as user) {
+        <a class="icon-btn" routerLink="/notifications" [attr.aria-label]="bellLabel()">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+          @if (bellCount() !== '') {
+            <span class="bell-count" [class.bell-count--high]="notifications.hasUnreadHigh()" aria-hidden="true">
+              {{ bellCount() }}
+            </span>
+          }
+        </a>
         <span class="avatar" aria-hidden="true">{{ user.email.charAt(0) }}</span>
         <span class="email">{{ user.email }}</span>
         <button class="button button--small" type="button" (click)="auth.logout()">Logout</button>
@@ -42,5 +50,7 @@
 <main class="container stack">
   <router-outlet />
 </main>
+
+<app-notification-toasts />
 
 <app-consent-banner />

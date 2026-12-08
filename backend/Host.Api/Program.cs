@@ -10,6 +10,8 @@ using Identity.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.IdentityModel.Tokens;
+using Notifications.Api;
+using Notifications.Infrastructure;
 using Payment.Api;
 using Payment.Infrastructure;
 using Scalar.AspNetCore;
@@ -38,7 +40,13 @@ builder.Services.AddControllers()
     .AddGamesControllers()
     .AddSocialControllers()
     .AddPaymentControllers()
+    .AddNotificationsControllers()
     .AddSearchControllers();
+
+// Live notifications. Enums travel as strings, the same as in the REST responses, so the
+// frontend mirrors one shape of a notification. See Modules/Notifications/README.md.
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -50,6 +58,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = jwt["Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!))
         };
+
+        // A browser cannot send a header when it opens a WebSocket, so the notifications hub
+        // takes the token from the access_token query parameter. Only on that path: everywhere
+        // else a token in the URL would end up in logs and browser history.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(accessToken)
+                    && context.HttpContext.Request.Path.StartsWithSegments("/hubs/notifications"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -59,6 +84,7 @@ builder.Services
     .AddGamesModule(builder.Configuration)
     .AddSocialModule(builder.Configuration)
     .AddPaymentModule(builder.Configuration)
+    .AddNotificationsModule(builder.Configuration)
     .AddSearchModule(builder.Configuration);
 
 var app = builder.Build();
@@ -89,6 +115,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<NotificationsHub>("/hubs/notifications");
 
 app.Run();
 

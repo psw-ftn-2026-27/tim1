@@ -11,12 +11,10 @@
       <a
         class="icon-btn"
         routerLink="/social/received-requests"
-        [attr.aria-label]="'Received follow requests, ' + (pendingCount.value() ?? 0) + ' pending'"
+        aria-label="Received follow requests"
+        title="Received follow requests"
       >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
-        @if ((pendingCount.value() ?? 0) > 0) {
-          <span class="dot"></span>
-        }
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M19 8v6M16 11h6" /></svg>
       </a>
     }
   </div>

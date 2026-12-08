@@ -27,6 +27,13 @@ internal sealed class FollowRequestRepository : IFollowRequestRepository
             .ToListAsync();
     }
 
+    public Task<List<FollowRequest>> GetAcceptedByRecipientAsync(Guid recipientId)
+    {
+        return _dbContext.FollowRequests
+            .Where(request => request.RecipientId == recipientId && request.Status == FollowRequestStatus.Accepted)
+            .ToListAsync();
+    }
+
     public void Add(FollowRequest request)
     {
         _dbContext.FollowRequests.Add(request);

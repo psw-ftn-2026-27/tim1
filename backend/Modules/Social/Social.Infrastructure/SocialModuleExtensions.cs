@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Notifications.Contracts;
 using Search.Contracts;
 using Social.Application.BlogSearching;
 using Social.Application.ClubSearching;
@@ -63,9 +64,11 @@ public static class SocialModuleExtensions
         services.AddScoped<ClubMembershipService>();
         services.AddScoped<ClubMembershipQueries>();
         services.AddScoped<ClubInvitingService>();
+        services.AddScoped<INotificationActionHandler, ClubInvitationActionHandler>();
         services.AddScoped<ClubInvitingQueries>();
         services.AddScoped<ClubRolesService>();
         services.AddScoped<FollowRequestingService>();
+        services.AddScoped<INotificationActionHandler, FollowRequestActionHandler>();
         services.AddScoped<FollowRequestingQueries>();
         services.AddScoped<FollowManagementService>();
         services.AddScoped<FollowManagementQueries>();
