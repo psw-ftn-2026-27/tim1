@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, input, isDevMode, signal } from '@angular/core';
+import { Component, computed, inject, input, isDevMode, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
@@ -53,12 +53,16 @@ export class TourList {
     };
   });
 
-  // The criteria from the search form. It is null until the user changes the search, and then the preferences apply.
-  private readonly userCriteria = signal<TourCriteria | null>(null);
-
   // The "?q=" of the address ("Show all" in the header). It becomes an applied title filter
   // and takes the place of the preferences, because the visitor asked for this text.
   readonly q = input<string>();
+
+  // The criteria from the search form. It is null until the user changes the search, and then the preferences apply.
+  // It starts over whenever the address changes, so a new "?q=" is not hidden by an earlier change of the form.
+  private readonly userCriteria = linkedSignal<TourCriteria | null>(() => {
+    this.q();
+    return null;
+  });
 
   private readonly addressCriteria = computed<TourCriteria | null>(() => {
     const text = this.q()?.trim() ?? '';
@@ -70,7 +74,11 @@ export class TourList {
     () =>
       this.userCriteria() ?? this.addressCriteria() ?? this.preferenceCriteria() ?? EMPTY_CRITERIA,
   );
-  protected readonly page = signal(1);
+  // Back to the first page whenever the address changes, like the criteria.
+  protected readonly page = linkedSignal(() => {
+    this.q();
+    return 1;
+  });
 
   private readonly query = computed(() => {
     const c = this.criteria();

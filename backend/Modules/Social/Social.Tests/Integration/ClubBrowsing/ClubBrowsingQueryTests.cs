@@ -39,6 +39,37 @@ public class ClubBrowsingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Closed_club_is_found_by_the_search_text_unlike_in_the_global_search()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var clubs = await client.GetFromJsonAsync<PageResult<ClubDto>>("/api/social/clubs?q=jedrilicari", JsonOptions);
+
+        clubs!.Items.Should().Contain(club => club.Id == ClubSeed.ClosedSailorsClub.Id);
+    }
+
+    [Fact]
+    public async Task Search_text_of_only_spaces_lists_every_club()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var clubs = await client.GetFromJsonAsync<PageResult<ClubDto>>("/api/social/clubs?q=%20%20%20", JsonOptions);
+
+        clubs!.TotalCount.Should().Be(ClubSeed.All.Length);
+    }
+
+    [Fact]
+    public async Task Total_count_follows_the_search_text_when_the_list_is_paged()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var clubs = await client.GetFromJsonAsync<PageResult<ClubDto>>("/api/social/clubs?q=fotografi&page=1&pageSize=1", JsonOptions);
+
+        clubs!.Items.Should().ContainSingle();
+        clubs.TotalCount.Should().BeLessThan(ClubSeed.All.Length);
+    }
+
+    [Fact]
     public async Task User_sees_the_name_description_and_all_images_of_the_chosen_club()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");

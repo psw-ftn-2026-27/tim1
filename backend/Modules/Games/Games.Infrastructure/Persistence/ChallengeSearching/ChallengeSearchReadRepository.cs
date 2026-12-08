@@ -19,7 +19,17 @@ internal sealed class ChallengeSearchReadRepository : IChallengeSearchReadReposi
     public async Task<ChallengeSearchResultDto> SearchPublishedAsync(string text, int limit)
     {
         var query = SearchText.Normalize(text.Trim());
-        var quizzes = _dbContext.Quizzes
+        var candidates = await QuizCandidates(query)
+            .Concat(LocationChallengeCandidates(query))
+            .Where(SearchRanking.IsCandidate)
+            .ToListAsync();
+
+        return ToSearchResult(SearchRanking.Rank(text, candidates), limit);
+    }
+
+    private IQueryable<SearchCandidate> QuizCandidates(string query)
+    {
+        return _dbContext.Quizzes
             .Where(quiz => quiz.Status == QuizStatus.Published)
             .Select(quiz => new SearchCandidate
             {
@@ -31,7 +41,11 @@ internal sealed class ChallengeSearchReadRepository : IChallengeSearchReadReposi
                 SecondarySimilarity = 0,
                 DescriptionSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(quiz.Instructions))
             });
-        var locationChallenges = _dbContext.LocationChallenges
+    }
+
+    private IQueryable<SearchCandidate> LocationChallengeCandidates(string query)
+    {
+        return _dbContext.LocationChallenges
             .Where(challenge => challenge.Status == LocationChallengeStatus.Published)
             .Select(challenge => new SearchCandidate
             {
@@ -43,12 +57,10 @@ internal sealed class ChallengeSearchReadRepository : IChallengeSearchReadReposi
                 SecondarySimilarity = 0,
                 DescriptionSimilarity = 0
             });
-        var candidates = await quizzes
-            .Concat(locationChallenges)
-            .Where(SearchRanking.IsCandidate)
-            .ToListAsync();
+    }
 
-        var outcome = SearchRanking.Rank(text, candidates);
+    private static ChallengeSearchResultDto ToSearchResult(SearchOutcome outcome, int limit)
+    {
         var hits = outcome.Hits
             .Take(limit)
             .Select(hit => new ChallengeSearchHitDto(hit.Id, hit.Type, hit.Title, hit.Description))

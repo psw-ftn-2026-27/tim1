@@ -16,8 +16,8 @@ import { ClubCard } from '../club-card/club-card';
 export class ClubList {
   protected readonly auth = inject(Auth);
 
-  // The "?q=" of the address ("Show all" in the header). It is read once, when the page opens:
-  // typing in the field does not change the address.
+  // The "?q=" of the address ("Show all" in the header). The field starts over from it
+  // every time the address changes; typing in the field does not change the address.
   readonly q = input<string>();
 
   // The search text starts as "?q=". The list refreshes while the user types, after a pause of 300 ms.
