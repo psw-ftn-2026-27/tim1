@@ -52,6 +52,29 @@ export interface PricedTourDto {
   groupSize: GroupSizeDto;
   length: number;
   price: number;
+  firstKeypointLocation: CoordinateDto;
+}
+
+export type TourSortOrder =
+  | 'Newest'
+  | 'DifficultyAscending'
+  | 'DifficultyDescending'
+  | 'PriceAscending'
+  | 'PriceDescending';
+
+export interface TourSearchDto {
+  title: string | null;
+  difficulties: TourDifficulty[];
+  transports: TransportMode[];
+  tags: string[];
+  minPrice: number | null;
+  maxPrice: number | null;
+  minLength: number | null;
+  maxLength: number | null;
+  centerLatitude: number | null;
+  centerLongitude: number | null;
+  radiusKm: number | null;
+  sort: TourSortOrder;
 }
 
 export interface CreateTourDto {

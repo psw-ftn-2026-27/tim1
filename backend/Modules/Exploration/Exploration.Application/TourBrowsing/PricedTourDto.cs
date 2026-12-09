@@ -15,4 +15,5 @@ public sealed record PricedTourDto(
     List<TransportTimeDto> TransportTimes,
     GroupSizeDto GroupSize,
     double Length,
-    decimal Price);
+    decimal Price,
+    CoordinateDto FirstKeypointLocation);
