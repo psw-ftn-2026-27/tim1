@@ -9,10 +9,16 @@ export interface User {
   id: string;
   email: string;
   roles: string[];
+  // Potvrđena email adresa; bez nje server odbija kupovinu, komentare i objavu bloga
+  emailVerified: boolean;
 }
 
 interface TokenResponse {
   accessToken: string;
+}
+
+export interface EmailConfirmationResult {
+  wasAlreadyConfirmed: boolean;
 }
 
 function decodeUser(token: string | null): User | null {
@@ -28,7 +34,9 @@ function decodeUser(token: string | null): User | null {
     } else if (Array.isArray(claim)) {
       roles = claim;
     }
-    return { id: payload.sub, email: payload.email, roles };
+    // Server upisuje oznaku kao tekst, a u tokenu ona stiže kao JSON vrednost true ili false
+    const emailVerified = String(payload.email_verified) === 'true';
+    return { id: payload.sub, email: payload.email, roles, emailVerified };
   } catch {
     return null;
   }
@@ -51,6 +59,23 @@ export class Auth {
     await this.authenticate('/api/identity/register', email, password);
   }
 
+  // Potvrda adrese linkom iz mejla; radi i kada niko nije prijavljen u ovom browseru
+  async confirmEmail(userId: string, token: string): Promise<EmailConfirmationResult> {
+    return firstValueFrom(
+      this.http.post<EmailConfirmationResult>('/api/identity/email-confirmation', { userId, token }),
+    );
+  }
+
+  async resendConfirmation(): Promise<void> {
+    await firstValueFrom(this.http.post<void>('/api/identity/email-confirmation/resend', null));
+  }
+
+  // Token nosi stanje naloga iz trenutka izdavanja, pa se posle potvrde adrese traži nov
+  async refreshToken(): Promise<void> {
+    const response = await firstValueFrom(this.http.post<TokenResponse>('/api/identity/token', null));
+    this.store(response.accessToken);
+  }
+
   logout(): void {
     this.token.set(null);
     localStorage.removeItem(TOKEN_KEY);
@@ -58,7 +83,11 @@ export class Auth {
 
   private async authenticate(url: string, email: string, password: string): Promise<void> {
     const response = await firstValueFrom(this.http.post<TokenResponse>(url, { email, password }));
-    localStorage.setItem(TOKEN_KEY, response.accessToken);
-    this.token.set(response.accessToken);
+    this.store(response.accessToken);
+  }
+
+  private store(accessToken: string): void {
+    localStorage.setItem(TOKEN_KEY, accessToken);
+    this.token.set(accessToken);
   }
 }

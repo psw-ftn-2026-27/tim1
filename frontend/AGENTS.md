@@ -28,7 +28,8 @@ frontend/src/
     _layout.scss             page container, stack, grid helpers
     _components.scss         global classes: button, card, form field, table
   app/
-    core/                    auth (state, interceptor, login, register), consent (state, banner),
+    core/                    auth (state, interceptor, login, register, confirm-email,
+                             email-confirmation-banner), consent (state, banner),
                              analytics (service, event catalog, README), search (header search,
                              types, README), notifications (hub connection, toasts, README),
                              home,

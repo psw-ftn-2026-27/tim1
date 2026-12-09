@@ -1,8 +1,10 @@
 using Identity.Core;
 using Identity.Core.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Api;
 
 namespace Identity.Api;
 
@@ -12,18 +14,22 @@ public sealed class IdentityController : ControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtTokenFactory _tokenFactory;
+    private readonly EmailConfirmation _emailConfirmation;
 
-    public IdentityController(UserManager<ApplicationUser> userManager, JwtTokenFactory tokenFactory)
+    public IdentityController(
+        UserManager<ApplicationUser> userManager,
+        JwtTokenFactory tokenFactory,
+        EmailConfirmation emailConfirmation)
     {
         _userManager = userManager;
         _tokenFactory = tokenFactory;
+        _emailConfirmation = emailConfirmation;
     }
 
     [HttpPost("register")]
     public async Task<ActionResult<AccessTokenDto>> Register(RegisterDto dto)
     {
-        var user = new ApplicationUser { UserName = dto.Email, Email = dto.Email };
-
+        var user = new ApplicationUser { UserName = dto.Email, Email = dto.Email, RegisteredAt = DateTime.UtcNow };
         var result = await _userManager.CreateAsync(user, dto.Password);
         if (!result.Succeeded)
         {
@@ -32,7 +38,8 @@ public sealed class IdentityController : ControllerBase
         }
 
         await _userManager.AddToRoleAsync(user, "explorer");
-
+        // The account is saved first; the mail only goes into the queue and cannot fail the registration.
+        await _emailConfirmation.SendAsync(user);
         return new AccessTokenDto(_tokenFactory.CreateToken(user, await _userManager.GetRolesAsync(user)));
     }
 
@@ -43,6 +50,36 @@ public sealed class IdentityController : ControllerBase
         if (user is null || !await _userManager.CheckPasswordAsync(user, dto.Password))
         {
             return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid email or password.");
+        }
+
+        return new AccessTokenDto(_tokenFactory.CreateToken(user, await _userManager.GetRolesAsync(user)));
+    }
+
+    // Anonymous on purpose: the link from the mail may be opened in a browser where nobody is logged in.
+    [HttpPost("email-confirmation")]
+    public async Task<ActionResult<EmailConfirmationResultDto>> ConfirmEmail(ConfirmEmailDto dto)
+    {
+        return await _emailConfirmation.ConfirmAsync(dto);
+    }
+
+    [Authorize]
+    [HttpPost("email-confirmation/resend")]
+    public async Task<ActionResult> ResendConfirmation()
+    {
+        await _emailConfirmation.ResendAsync(User.GetUserId());
+        return NoContent();
+    }
+
+    // A token carries the state of the account from the moment it was issued. After the address is
+    // confirmed the client asks for a new one, so the email_verified claim is up to date.
+    [Authorize]
+    [HttpPost("token")]
+    public async Task<ActionResult<AccessTokenDto>> RefreshToken()
+    {
+        var user = await _userManager.FindByIdAsync(User.GetUserId().ToString());
+        if (user is null)
+        {
+            return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "The account no longer exists.");
         }
 
         return new AccessTokenDto(_tokenFactory.CreateToken(user, await _userManager.GetRolesAsync(user)));

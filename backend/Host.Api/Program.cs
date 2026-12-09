@@ -8,6 +8,7 @@ using Host.Api;
 using Identity.Api;
 using Identity.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.IdentityModel.Tokens;
 using Notifications.Api;
@@ -17,6 +18,8 @@ using Payment.Infrastructure;
 using Scalar.AspNetCore;
 using Search.Api;
 using Search.Infrastructure;
+using Shared.Api;
+using Shared.Infrastructure.Email;
 using Shared.Infrastructure.Images;
 using Social.Api;
 using Social.Infrastructure;
@@ -76,7 +79,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+// A user whose email address is not confirmed may sign in and browse, but an action marked with
+// [Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)] refuses them with 403.
+builder.Services.AddAuthorization(options => options.AddPolicy(
+    AuthorizationPolicies.ConfirmedEmail,
+    policy => policy.RequireClaim(AuthorizationPolicies.EmailVerifiedClaim, "true")));
+// That 403 carries a title the frontend shows ("Potvrdite email adresu..."); every other
+// authorization result keeps the framework's default response.
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ConfirmedEmailResultHandler>();
+
+// One mail queue for the whole application, sent in the background. See
+// Shared/Shared.Infrastructure/Email/README.md.
+builder.Services.AddEmail(builder.Configuration);
 
 builder.Services
     .AddIdentityModule(builder.Configuration)

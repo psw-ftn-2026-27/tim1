@@ -22,13 +22,25 @@ Projekat je podeljen na tri direktorijuma koji odgovaraju slojevima funkcionalno
 
 ### Api
 
-Sadrži klasu `IdentityController` sa dve krajnje tačke. Krajnja tačka `POST /api/identity/register` pravi novi nalog, dodeljuje mu ulogu `explorer` i vraća token. Krajnja tačka `POST /api/identity/login` proverava adresu elektronske pošte i lozinku i vraća token. Obe krajnje tačke su javne, jer im pristupaju korisnici koji još nemaju token. Kontroler direktno koristi klasu `UserManager` iz biblioteke ASP.NET Core Identity, koja vrši ulogu aplikacionog servisa.
+Sadrži klasu `IdentityController` sa sledećim krajnjim tačkama:
+
+- `POST /api/identity/register` pravi nalog, dodeljuje mu ulogu `explorer`, šalje mejl sa linkom za potvrdu adrese i vraća token.
+- `POST /api/identity/login` proverava adresu elektronske pošte i lozinku i vraća token.
+- `POST /api/identity/email-confirmation` prima identifikator korisnika i token iz linka i potvrđuje adresu.
+- `POST /api/identity/email-confirmation/resend` šalje prijavljenom korisniku nov link.
+- `POST /api/identity/token` izdaje prijavljenom korisniku nov token prema trenutnom stanju naloga.
+
+Prve tri tačke su javne, jer im pristupaju korisnici koji nemaju token. Link iz mejla se može otvoriti i u browseru u kome niko nije prijavljen. Kontroler direktno koristi klasu `UserManager` iz biblioteke ASP.NET Core Identity, koja vrši ulogu aplikacionog servisa.
 
 Sadrži i klasu koja definiše metodu `AddIdentityControllers` kojom `Host.Api` uključuje kontrolere ovog projekta, po istom obrascu kao kod funkcionalnih modula.
 
 ### Core
 
-Sadrži klase koje opisuju korisnika i token. Klasa `ApplicationUser` predstavlja korisnika i nasleđuje gotovu klasu `IdentityUser`, bez dodatnih polja. Klasa `JwtSettings` sadrži podešavanja tokena koja se čitaju iz konfiguracije, poput ključa za potpisivanje i roka važenja. Klasa `JwtTokenFactory` od korisnika i njegovih uloga pravi potpisan token. Token nosi identifikator korisnika u polju `sub`, adresu elektronske pošte u polju `email` i po jedno polje za svaku ulogu.
+Sadrži klase koje opisuju korisnika i token. Klasa `ApplicationUser` predstavlja korisnika i nasleđuje gotovu klasu `IdentityUser`. Dodaje joj samo polje `RegisteredAt`, vreme registracije. Prazno polje znači da je nalog napravljen pre uvođenja potvrde adrese. Klasa `JwtSettings` sadrži podešavanja tokena koja se čitaju iz konfiguracije, poput ključa za potpisivanje i roka važenja. Klasa `JwtTokenFactory` od korisnika i njegovih uloga pravi potpisan token. Token nosi identifikator korisnika u polju `sub`, adresu elektronske pošte u polju `email`, oznaku `email_verified` (`true` kada je adresa potvrđena) i po jedno polje za svaku ulogu.
+
+Klasa `EmailConfirmation` šalje link za potvrdu adrese i potvrđuje nalog kada se link vrati. Token u linku pravi i proverava biblioteka ASP.NET Core Identity. Važi 24 sata i samo dok se ne promeni `SecurityStamp` korisnika. Zato slanje novog linka menja `SecurityStamp`, pa raniji linkovi prestaju da važe. Šablon mejla je `Emails/ConfirmEmail.html`, a šalje se kroz deljeni servis iz `Shared/Shared.Infrastructure/Email/`. Klasa `UnconfirmedAccountRemoval` briše naloge koji nisu potvrđeni u roku od 7 dana od registracije.
+
+Korisnik sa nepotvrđenom adresom može da se prijavi. Krajnje tačke drugih modula koje to zahtevaju odbijaju ga pravilom `[Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]` iz `Shared.Api`, koje proverava oznaku `email_verified` u tokenu. Danas ga nose naplata korpe (Payment), nov komentar na blogu i objava bloga (Social). Odbijen zahtev dobija 403 sa naslovom „Potvrdite email adresu da biste nastavili.“ (`ConfirmedEmailResultHandler` u `Host.Api`), koji frontend prikazuje kao i svaku drugu grešku. Test odbijanja koristi `Factory.CreateClientWithUnconfirmedEmailFor(userId, role)`.
 
 Ovde su i DTO klase koje krajnje tačke primaju i vraćaju. Klase `RegisterDto` i `LoginDto` opisuju zahteve, a klasa `AccessTokenDto` odgovor sa tokenom.
 
@@ -36,7 +48,9 @@ Ovde su i DTO klase koje krajnje tačke primaju i vraćaju. Klase `RegisterDto` 
 
 Sadrži pristup bazi i uključivanje modula u aplikaciju. Klasa `IdentityModuleDbContext` nasleđuje gotov kontekst biblioteke ASP.NET Core Identity i smešta njegove tabele u šemu `identity`, po pravilu da svaki modul ima svoju šemu. Direktorijum `Migrations` sadrži migracije te šeme.
 
-Metoda `AddIdentityModule` registruje sve delove modula i jedino je mesto koje `Host.Api` poziva pored metode `AddIdentityControllers`. Klasa `IdentityModuleInitializer` se izvršava pri pokretanju aplikacije. Ona primenjuje migracije i upisuje uloge `administrator` i `explorer` ako već ne postoje, pa aplikacija posle pokretanja uvek ima spremnu šemu i uloge.
+Metoda `AddIdentityModule` registruje sve delove modula i jedino je mesto koje `Host.Api` poziva pored metode `AddIdentityControllers`. Klasa `IdentityModuleInitializer` se izvršava pri pokretanju aplikacije. Ona primenjuje migracije i upisuje uloge `administrator` i `explorer` ako već ne postoje, pa aplikacija posle pokretanja uvek ima spremnu šemu i uloge. Uz to označava kao potvrđene sve naloge bez vremena registracije, jer su napravljeni pre uvođenja potvrde adrese. Demo nalozi se prave kao potvrđeni.
+
+Klasa `UnconfirmedAccountsCleanup` u direktorijumu `Cleanup` je pozadinski servis. Pri pokretanju i zatim jednom dnevno poziva `UnconfirmedAccountRemoval`, po istom obrascu kao čišćenje u modulu Notifications.
 
 ## Projekat Identity.Contracts
 

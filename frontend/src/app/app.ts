@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './core/auth/auth';
+import { EmailConfirmationBanner } from './core/auth/email-confirmation-banner/email-confirmation-banner';
 import { Analytics } from './core/analytics/analytics';
 import { GlobalSearch } from './core/search/global-search/global-search';
 import { Consent } from './core/consent/consent';
@@ -9,7 +10,7 @@ import { NotificationToasts } from './core/notifications/notification-toasts/not
 import { Notifications } from './core/notifications/notifications';
 
 @Component({
-  imports: [ConsentBanner, GlobalSearch, NotificationToasts, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ConsentBanner, EmailConfirmationBanner, GlobalSearch, NotificationToasts, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
