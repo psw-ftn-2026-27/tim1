@@ -72,6 +72,12 @@
                     Difficulty: hard to easy
                   </option>
                 }
+                <option value="PriceAscending" [selected]="criteria().sort === 'PriceAscending'">
+                  Price: low to high
+                </option>
+                <option value="PriceDescending" [selected]="criteria().sort === 'PriceDescending'">
+                  Price: high to low
+                </option>
               </select>
             </div>
           </div>

@@ -76,6 +76,25 @@
   padding: 0 var(--space-1);
 }
 
+// The two price fields share the row in equal parts
+.price-row {
+  display: grid;
+  gap: var(--space-1-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// The browser's up and down arrows are hidden in the price fields
+.price-row input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.price-row input[type='number']::-webkit-inner-spin-button,
+.price-row input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 // Read by a screen reader, not shown
 .visually-hidden {
   clip-path: inset(50%);

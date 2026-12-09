@@ -23,19 +23,12 @@ internal sealed class TourReadRepository : ITourReadRepository
         return ProjectToDtos(_dbContext.Tours.Where(tour => tour.AuthorId == authorId)).ToListAsync();
     }
 
-    public async Task<PageResult<TourDto>> GetPublishedAsync(TourSearchDto search, int page, int pageSize)
+    public Task<List<TourDto>> GetPublishedAsync(TourSearchDto search, List<Guid> tourIds)
     {
-        var published = _dbContext.Tours.Where(tour => tour.Status == TourStatus.Published);
+        var published = _dbContext.Tours.Where(tour => tour.Status == TourStatus.Published && tourIds.Contains(tour.Id));
         published = ApplyFilters(published, search);
-        published = ApplySort(published, search.Sort);
 
-        var totalCount = await published.CountAsync();
-        var items = await ProjectToDtos(published)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
-
-        return new PageResult<TourDto>(items, totalCount);
+        return ProjectToDtos(published).ToListAsync();
     }
 
     public Task<List<string>> GetPublishedTagsAsync()
@@ -152,22 +145,6 @@ internal sealed class TourReadRepository : ITourReadRepository
         }
 
         return tours;
-    }
-
-    private static IQueryable<Tour> ApplySort(IQueryable<Tour> tours, TourSortOrder sort)
-    {
-        return sort switch
-        {
-            TourSortOrder.DifficultyAscending => tours
-                .OrderBy(tour =>
-                    tour.Difficulty == TourDifficulty.Easy ? 0 : tour.Difficulty == TourDifficulty.Moderate ? 1 : 2)
-                .ThenByDescending(tour => tour.PublishedAt),
-            TourSortOrder.DifficultyDescending => tours
-                .OrderByDescending(tour =>
-                    tour.Difficulty == TourDifficulty.Easy ? 0 : tour.Difficulty == TourDifficulty.Moderate ? 1 : 2)
-                .ThenByDescending(tour => tour.PublishedAt),
-            _ => tours.OrderByDescending(tour => tour.PublishedAt)
-        };
     }
 
     private static IQueryable<TourDto> ProjectToDtos(IQueryable<Tour> tours)

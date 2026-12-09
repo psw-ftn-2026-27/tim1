@@ -8,5 +8,7 @@ public sealed record TourSearchDto
     public List<TourDifficulty> Difficulties { get; init; } = [];
     public List<TransportMode> Transports { get; init; } = [];
     public List<string> Tags { get; init; } = [];
+    public decimal? MinPrice { get; init; }
+    public decimal? MaxPrice { get; init; }
     public TourSortOrder Sort { get; init; } = TourSortOrder.Newest;
 }

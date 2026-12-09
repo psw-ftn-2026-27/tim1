@@ -3,7 +3,7 @@ import { Component, computed, inject, input, isDevMode, linkedSignal } from '@an
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
-import { TourDto, TourPreferenceDto } from '../../api/exploration-api-types';
+import { PricedTourDto, TourPreferenceDto } from '../../api/exploration-api-types';
 import { TourCard } from '../tour-card/tour-card';
 import { TourPagination } from '../tour-pagination/tour-pagination';
 import { TourCriteria, TourSearch, TourSortOrder } from '../tour-search/tour-search';
@@ -15,6 +15,8 @@ const EMPTY_CRITERIA: TourCriteria = {
   difficulties: [],
   transports: [],
   tags: [],
+  minPrice: null,
+  maxPrice: null,
   sort: 'Newest',
 };
 
@@ -49,6 +51,8 @@ export class TourList {
       difficulties: preferences.difficulties,
       transports: preferences.transport === null ? [] : [preferences.transport],
       tags: preferences.tags,
+      minPrice: null,
+      maxPrice: null,
       sort: 'Newest',
     };
   });
@@ -96,6 +100,12 @@ export class TourList {
     for (const tag of c.tags) {
       params.append('tags', tag);
     }
+    if (c.minPrice !== null) {
+      params.append('minPrice', String(c.minPrice));
+    }
+    if (c.maxPrice !== null) {
+      params.append('maxPrice', String(c.maxPrice));
+    }
     params.append('sort', c.sort);
     params.append('page', String(this.page()));
     params.append('pageSize', String(PAGE_SIZE));
@@ -104,7 +114,7 @@ export class TourList {
   });
 
   // Not requested until the preferences are settled, so the first request already has the default filter.
-  protected readonly tours = httpResource<PageResult<TourDto>>(() =>
+  protected readonly tours = httpResource<PageResult<PricedTourDto>>(() =>
     this.preferencesSettled() ? `/api/exploration/tours/published?${this.query()}` : undefined,
   );
 
