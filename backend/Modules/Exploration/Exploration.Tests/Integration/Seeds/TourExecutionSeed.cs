@@ -9,6 +9,7 @@ internal static class TourExecutionSeed
     public static readonly TourExecution ExplorersFreshBelgradeFortress;
     public static readonly TourExecution ExplorersHalfwayIronGate;
     public static readonly TourExecution ExplorersAllReachedLakeside;
+    public static readonly TourExecution SecondExplorersTwoThirdsSoldTrail;
 
     static TourExecutionSeed()
     {
@@ -20,7 +21,11 @@ internal static class TourExecutionSeed
         ExplorersAllReachedLakeside = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedLakeside.Id, new Coordinate(45.2500, 19.8300), true, []);
         ExplorersAllReachedLakeside.CheckPosition(TourSeed.PublishedLakeside.Keypoints[0].Location, TourSeed.PublishedLakeside.Keypoints);
         ExplorersAllReachedLakeside.CheckPosition(TourSeed.PublishedLakeside.Keypoints[1].Location, TourSeed.PublishedLakeside.Keypoints);
+
+        SecondExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, []);
+        SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints);
+        SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints);
     }
 
-    public static TourExecution[] All => [ExplorersFreshBelgradeFortress, ExplorersHalfwayIronGate, ExplorersAllReachedLakeside];
+    public static TourExecution[] All => [ExplorersFreshBelgradeFortress, ExplorersHalfwayIronGate, ExplorersAllReachedLakeside, SecondExplorersTwoThirdsSoldTrail];
 }

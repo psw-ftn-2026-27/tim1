@@ -19,6 +19,26 @@ public class TourReviewingCommandTests : BaseIntegrationTest
     public TourReviewingCommandTests(ExplorationApiFactory factory) : base(factory) { }
 
     [Fact]
+    public async Task Tourist_who_bought_and_walked_most_of_a_tour_reviews_it()
+    {
+        var execution = TourExecutionSeed.SecondExplorersTwoThirdsSoldTrail;
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var request = new CreateTourReviewDto(execution.TourId, 5, "Odlična tura.");
+
+        var response = await client.PostAsJsonAsync(ReviewsUrl, request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var reviewId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourReviews.Single(review => review.Id == reviewId);
+        stored.TouristId.Should().Be(WellKnownUsers.SecondExplorer);
+        stored.TourId.Should().Be(execution.TourId);
+        stored.Rating.Should().Be(5);
+        stored.Comment.Should().Be("Odlična tura.");
+        stored.CompletionPercentage.Should().Be(execution.CompletionPercentage);
+    }
+
+    [Fact]
     public async Task Review_of_a_tour_that_was_not_purchased_is_rejected_and_not_stored()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
