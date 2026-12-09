@@ -29,6 +29,14 @@ internal sealed class PurchaseReadRepository : IPurchaseReadRepository
             && purchase.Reference.EntityId == reference.EntityId);
     }
 
+    public Task<List<Guid>> GetPurchasedEntityIdsAsync(Guid buyerId, ProductType type)
+    {
+        return _dbContext.Purchases
+            .Where(purchase => purchase.BuyerId == buyerId && purchase.Reference.EntityType == type)
+            .Select(purchase => purchase.Reference.EntityId)
+            .ToListAsync();
+    }
+
     public Task<List<ProductReferenceDto>> GetPurchasedReferencesAsync(Guid buyerId)
     {
         return _dbContext.Purchases
