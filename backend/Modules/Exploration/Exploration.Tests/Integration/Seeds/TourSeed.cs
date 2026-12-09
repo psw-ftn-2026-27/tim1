@@ -16,6 +16,7 @@ internal static class TourSeed
     public static readonly Tour PublishedIronGate;
     public static readonly Tour PublishedBelgradeFortress;
     public static readonly Tour DraftWithKeypoints;
+    public static readonly Tour PublishedThreePointTrail;
 
     static TourSeed()
     {
@@ -72,7 +73,15 @@ internal static class TourSeed
         PublishedBelgradeFortress.AddKeypoint("Pobednik", "Spomenik iznad ušća.", ImageSeed.BelgradeFortressEndPhoto.Id, null, true, new Coordinate(44.8233, 20.4497));
         PublishedBelgradeFortress.SetLength(2.5);
         PublishedBelgradeFortress.Publish(0);
+
+        PublishedThreePointTrail = new(WellKnownUsers.Explorer, "Staza sa tri tačke", "Staza sa tri ključne tačke kroz stari deo grada, sa pauzama na trgu, kod česme i na vidikovcu iznad reke, pogodna za sve uzraste.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 10));
+        PublishedThreePointTrail.AddTransportTime(TransportMode.Walking, 60);
+        PublishedThreePointTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.TrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
+        PublishedThreePointTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.TrailSecondPhoto.Id, null, false, new Coordinate(45.2600, 19.8350));
+        PublishedThreePointTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.TrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedThreePointTrail.SetLength(2.0);
+        PublishedThreePointTrail.Publish(0);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, ArchivedOrchards, DraftWithKeypoints, PublishedIronGate, PublishedBelgradeFortress];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, ArchivedOrchards, DraftWithKeypoints, PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail];
 }

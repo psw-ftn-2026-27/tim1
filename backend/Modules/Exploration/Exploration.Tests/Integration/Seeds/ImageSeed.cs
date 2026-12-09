@@ -21,6 +21,9 @@ internal static class ImageSeed
     public static readonly Image IronGateEndPhoto;
     public static readonly Image BelgradeFortressStartPhoto;
     public static readonly Image BelgradeFortressEndPhoto;
+    public static readonly Image TrailFirstPhoto;
+    public static readonly Image TrailSecondPhoto;
+    public static readonly Image TrailThirdPhoto;
     public static readonly Image ExplorersUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000);
     public static readonly Image SecondExplorersUnattachedImage = new(WellKnownUsers.SecondExplorer, 800, 600, 1000);
     public static readonly Image ExpiredUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000, DateTime.UtcNow.AddHours(-30));
@@ -74,6 +77,15 @@ internal static class ImageSeed
 
         BelgradeFortressEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         BelgradeFortressEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        TrailFirstPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        TrailFirstPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        TrailSecondPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        TrailSecondPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        TrailThirdPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        TrailThirdPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
     }
 
     public static Image[] All =>
@@ -94,6 +106,9 @@ internal static class ImageSeed
         IronGateEndPhoto,
         BelgradeFortressStartPhoto,
         BelgradeFortressEndPhoto,
+        TrailFirstPhoto,
+        TrailSecondPhoto,
+        TrailThirdPhoto,
         ExplorersUnattachedImage,
         SecondExplorersUnattachedImage,
         ExpiredUnattachedImage
