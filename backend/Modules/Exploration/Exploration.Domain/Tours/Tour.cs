@@ -73,17 +73,23 @@ public sealed class Tour : AggregateRoot
 
     public void AddKeypoint(string name, string description, Guid imageId, string? secret, bool publiclyVisible, Coordinate location)
     {
-        EnsureDraft();
+        EnsureNotArchived();
 
         _keypoints.Add(new Keypoint(name, description, imageId, secret, publiclyVisible, location));
     }
 
     // Returns the id of the image the keypoint no longer uses, or null when it keeps its image.
-    public Guid? UpdateKeypoint(Guid keypointId, string name, string description, Guid imageId, string? secret, Coordinate location)
+    public Guid? UpdateKeypoint(Guid keypointId, string name, string description, Guid imageId, string? secret, Coordinate location, bool hasBuyers)
     {
-        EnsureDraft();
+        EnsureNotArchived();
 
         var keypoint = FindKeypoint(keypointId);
+        if (Status == TourStatus.Published && hasBuyers
+            && !string.IsNullOrWhiteSpace(keypoint.Secret) && string.IsNullOrWhiteSpace(secret))
+        {
+            throw new DomainException("The secret of a keypoint of a tour that has buyers cannot be removed.");
+        }
+
         var previousImageId = keypoint.ImageId;
         keypoint.Update(name, description, imageId, secret, location);
 
@@ -91,11 +97,20 @@ public sealed class Tour : AggregateRoot
     }
 
     // Returns the id of the image the removed keypoint used.
-    public Guid RemoveKeypoint(Guid keypointId)
+    public Guid RemoveKeypoint(Guid keypointId, bool hasBuyers)
     {
-        EnsureDraft();
+        EnsureNotArchived();
 
         var keypoint = FindKeypoint(keypointId);
+        if (Status == TourStatus.Published && hasBuyers)
+        {
+            throw new DomainException("A keypoint of a tour that has buyers cannot be removed.");
+        }
+        if (Status == TourStatus.Published && _keypoints.Count <= MinimumKeypointsForPublishing)
+        {
+            throw new DomainException($"A published tour must keep at least {MinimumKeypointsForPublishing} keypoints.");
+        }
+
         _keypoints.Remove(keypoint);
 
         return keypoint.ImageId;
@@ -104,7 +119,7 @@ public sealed class Tour : AggregateRoot
     // The length is measured on the map by the client; the domain only checks that it is a sensible number.
     public void SetLength(double lengthKm)
     {
-        EnsureDraft();
+        EnsureNotArchived();
         if (double.IsNaN(lengthKm) || double.IsInfinity(lengthKm) || lengthKm < 0)
         {
             throw new DomainException("A tour length cannot be negative.");
@@ -115,6 +130,8 @@ public sealed class Tour : AggregateRoot
 
     public void SetKeypointVisibility(Guid keypointId, bool publiclyVisible)
     {
+        EnsureNotArchived();
+
         FindKeypoint(keypointId).SetPubliclyVisible(publiclyVisible);
     }
 
@@ -168,11 +185,11 @@ public sealed class Tour : AggregateRoot
         ArchivedAt = null;
     }
 
-    private void EnsureDraft()
+    private void EnsureNotArchived()
     {
-        if (Status != TourStatus.Draft)
+        if (Status == TourStatus.Archived)
         {
-            throw new DomainException("Keypoints can be changed only while the tour is a draft.");
+            throw new DomainException("Keypoints of an archived tour cannot be changed.");
         }
     }
 

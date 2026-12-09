@@ -5,15 +5,22 @@ import { Map, type MapPin } from '../../../../shared/ui/map/map';
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { LocationChallengeAttemptDto } from '../../api/games-api-types';
+import { PlayerPositionMap } from '../../social-challenge-participation/player-position-map/player-position-map';
+import { SocialChallengeParticipation } from '../../social-challenge-participation/social-challenge-participation';
 import { LocationChallengeSolving } from '../location-challenge-solving';
 
 @Component({
-  imports: [Map, ProtectedImage, RouterLink],
+  imports: [Map, PlayerPositionMap, ProtectedImage, RouterLink],
   selector: 'app-location-challenge-attempt',
   styleUrl: './location-challenge-attempt.scss',
   templateUrl: './location-challenge-attempt.html',
 })
 export class LocationChallengeAttempt {
+  private readonly positioning = inject(SocialChallengeParticipation);
+  protected readonly savePosition = (position: MapPin): Promise<void> =>
+    this.positioning.savePosition(position);
+  protected readonly savingPosition = signal(false);
+
   private readonly locationChallengeSolving = inject(LocationChallengeSolving);
 
   readonly id = input.required<string>();
@@ -40,7 +47,7 @@ export class LocationChallengeAttempt {
   }
 
   protected async checkLocation(): Promise<void> {
-    this.checking.set(true);
+    if (this.checking() || this.savingPosition()) return;
     this.error.set(null);
     try {
       await this.locationChallengeSolving.checkLocation(this.id());

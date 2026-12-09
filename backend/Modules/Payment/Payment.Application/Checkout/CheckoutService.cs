@@ -2,6 +2,7 @@ using Payment.Application.Products;
 using Payment.Application.Purchases;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.Wallets;
+using Payment.Application.Wishlists;
 using Payment.Domain.Products;
 using Payment.Domain.Purchases;
 using Payment.Domain.Wallets;
@@ -15,6 +16,7 @@ public sealed class CheckoutService
     private readonly IProductRepository _productRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly IPurchaseRepository _purchaseRepository;
+    private readonly IWishlistRepository _wishlistRepository;
     private readonly CheckoutDiscounts _discounts;
     private readonly CartCheckout _cartCheckout;
     private readonly IUnitOfWork _unitOfWork;
@@ -24,6 +26,7 @@ public sealed class CheckoutService
         IProductRepository productRepository,
         IWalletRepository walletRepository,
         IPurchaseRepository purchaseRepository,
+        IWishlistRepository wishlistRepository,
         CheckoutDiscounts discounts,
         CartCheckout cartCheckout,
         IUnitOfWork unitOfWork)
@@ -32,6 +35,7 @@ public sealed class CheckoutService
         _productRepository = productRepository;
         _walletRepository = walletRepository;
         _purchaseRepository = purchaseRepository;
+        _wishlistRepository = wishlistRepository;
         _discounts = discounts;
         _cartCheckout = cartCheckout;
         _unitOfWork = unitOfWork;
@@ -39,10 +43,10 @@ public sealed class CheckoutService
 
     /// <summary>
     /// Pays for everything the customer has in their cart. The wallets, the purchases and the
-    /// emptied cart are written by the single save at the end, so a checkout the domain refuses
-    /// leaves the database untouched. The coupon and the gift card, when given, are looked up
-    /// here and spent by the domain, which prices the cart itself instead of trusting a price
-    /// from the client.
+    /// emptied cart are written by the single save at the end, together with the bought tours
+    /// taken off the customer's wishlist, so a checkout the domain refuses leaves the database
+    /// untouched. The coupon and the gift card, when given, are looked up here and spent by the
+    /// domain, which prices the cart itself instead of trusting a price from the client.
     /// </summary>
     public async Task CheckoutAsync(Guid customerId, string? couponCode, Guid? giftCardId)
     {
@@ -67,6 +71,9 @@ public sealed class CheckoutService
         {
             _purchaseRepository.Add(purchase);
         }
+
+        var wishlist = await _wishlistRepository.GetByOwnerAsync(customerId);
+        wishlist?.MarkPurchased(references);
 
         await _unitOfWork.SaveChangesAsync();
     }

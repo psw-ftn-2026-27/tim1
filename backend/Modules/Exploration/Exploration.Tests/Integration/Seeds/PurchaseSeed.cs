@@ -1,0 +1,20 @@
+using Payment.Domain.Products;
+using Payment.Domain.Purchases;
+using Shared.Tests;
+
+namespace Exploration.Tests.Integration.Seeds;
+
+/// <summary>
+/// What Payment holds about the seeded tours: a purchase has to name an Exploration tour, so
+/// Exploration builds it here from Payment's public domain types and
+/// <see cref="BaseIntegrationTest"/> writes it into Payment's database.
+/// </summary>
+internal static class PurchaseSeed
+{
+    public static readonly Purchase SoldTrailBought = new(
+        WellKnownUsers.SecondExplorer,
+        new ProductReference(ProductType.Tour, TourSeed.PublishedSoldTrail.Id),
+        900m);
+
+    public static Purchase[] All => [SoldTrailBought];
+}
