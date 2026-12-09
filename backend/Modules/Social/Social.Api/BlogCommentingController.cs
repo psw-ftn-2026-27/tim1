@@ -17,6 +17,7 @@ public sealed class BlogCommentingController : ControllerBase
         _commentingService = commentingService;
     }
 
+    [Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]
     [HttpPost("{id:guid}/comments")]
     public async Task<ActionResult> AddComment(Guid id, CreateCommentDto dto)
     {
