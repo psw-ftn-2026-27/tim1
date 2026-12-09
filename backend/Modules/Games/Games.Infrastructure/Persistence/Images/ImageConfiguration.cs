@@ -15,7 +15,6 @@ internal static class ImageConfiguration
     {
         builder.ToTable("Images");
         builder.Property(image => image.Id).ValueGeneratedNever();
-        builder.HasQueryFilter(image => image.QuestId == null);
         builder.Property(image => image.StoredFileName).HasMaxLength(100);
     }
 }

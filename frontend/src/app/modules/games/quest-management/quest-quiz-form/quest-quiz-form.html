@@ -1,8 +1,8 @@
 <form class="stack" (submit)="submit($event)" novalidate>
   @let form = fields();
   <fieldset class="stack" [disabled]="pending()">
-    <legend>Početna lokacija</legend>
-    <p>Klikni na mapu da označiš mesto početka potrage.</p>
+    <legend>Starting location</legend>
+    <p>Select the quest’s starting location on the map.</p>
     <div class="map-frame">
       <app-map
         [pins]="pins()"
@@ -15,26 +15,26 @@
       <div class="actions">
         <span>{{ location.latitude.toFixed(5) }}, {{ location.longitude.toFixed(5) }}</span>
         <button class="button button--small" type="button" (click)="form.location().value.set(null)">
-          Ukloni lokaciju
+          Clear location
         </button>
       </div>
     }
   </fieldset>
 
   <fieldset class="stack" [disabled]="pending()">
-    <legend>Pitanja</legend>
-    <p>Za slanje na pregled potrebno je bar jedno pitanje, sa najmanje dva odgovora i tačno jednim označenim kao tačan.</p>
+    <legend>Questions</legend>
+    <p>Include at least one question with two or more answers and mark exactly one answer as correct for each question.</p>
 
     @for (question of form.questions; track $index; let questionIndex = $index) {
       <div class="question stack">
         <div class="field">
-          <label [for]="'quest-question-' + questionIndex">Pitanje {{ questionIndex + 1 }}</label>
+          <label [for]="'quest-question-' + questionIndex">Question {{ questionIndex + 1 }}</label>
           <input [id]="'quest-question-' + questionIndex" type="text" [formField]="question.text" />
         </div>
         @for (answer of question.answers; track $index; let answerIndex = $index) {
           <div class="field">
             <label [for]="'quest-answer-' + questionIndex + '-' + answerIndex">
-              Odgovor {{ answerIndex + 1 }}
+              Answer {{ answerIndex + 1 }}
             </label>
             <input
               [id]="'quest-answer-' + questionIndex + '-' + answerIndex"
@@ -46,32 +46,32 @@
               type="button"
               (click)="removeAnswer(questionIndex, answerIndex)"
             >
-              Ukloni odgovor {{ answerIndex + 1 }}
+              Remove answer {{ answerIndex + 1 }}
             </button>
           </div>
         }
         <div class="field">
-          <label [for]="'quest-correct-answer-' + questionIndex">Tačan odgovor</label>
+          <label [for]="'quest-correct-answer-' + questionIndex">Correct answer</label>
           <select [id]="'quest-correct-answer-' + questionIndex" [formField]="question.correctAnswer">
-            <option value="">Izaberi odgovor</option>
+            <option value="">Select an answer</option>
             @for (answer of question.answers; track $index) {
               <option [value]="$index.toString()">
-                {{ answer.text().value() || 'Odgovor ' + ($index + 1) }}
+                {{ answer.text().value() || 'Answer ' + ($index + 1) }}
               </option>
             }
           </select>
         </div>
         <div class="actions">
           <button class="button button--small" type="button" (click)="addAnswer(questionIndex)">
-            Dodaj odgovor
+            Add answer
           </button>
           <button class="button button--small" type="button" (click)="removeQuestion(questionIndex)">
-            Ukloni pitanje
+            Remove question
           </button>
         </div>
       </div>
     }
-    <div><button class="button" type="button" (click)="addQuestion()">Dodaj pitanje</button></div>
+    <div><button class="button" type="button" (click)="addQuestion()">Add question</button></div>
   </fieldset>
 
   @if (error(); as message) {
@@ -79,8 +79,8 @@
   }
   <div class="actions">
     <button class="button button--primary" type="submit" [disabled]="pending()">
-      {{ pending() ? 'Čuvanje…' : 'Sačuvaj početni kviz' }}
+      {{ pending() ? 'Saving…' : 'Save starting quiz' }}
     </button>
-    <button class="button" type="button" [disabled]="pending()" (click)="cancelled.emit()">Otkaži</button>
+    <button class="button" type="button" [disabled]="pending()" (click)="cancelled.emit()">Cancel</button>
   </div>
 </form>

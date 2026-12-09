@@ -42,10 +42,15 @@ public sealed class QuestManagementService
 
     public Task UpdateAsync(Guid questId, Guid authorId, SaveQuestDto dto)
     {
-        return EditAsync(questId, authorId, quest =>
+        return EditAsync(questId, authorId, async quest =>
         {
             quest.UpdateDetails(dto.Name, dto.Description);
-            return Task.CompletedTask;
+            if (quest.QuizId is Guid quizId)
+            {
+                var quiz = await _quizzes.GetQuestQuizAsync(quest.Id, quizId)
+                    ?? throw new NotFoundException("The starting quiz does not exist.");
+                quiz.SyncQuestDetails(quest);
+            }
         });
     }
 

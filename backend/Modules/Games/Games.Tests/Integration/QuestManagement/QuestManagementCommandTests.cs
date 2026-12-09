@@ -50,7 +50,7 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var context = Factory.CreateContext<GamesDbContext>();
         var quizId = context.Quests.Single(candidate => candidate.Id == quest.Id).QuizId;
-        var quiz = context.Quizzes.IgnoreQueryFilters().Single(candidate => candidate.Id == quizId);
+        var quiz = context.Quizzes.Single(candidate => candidate.Id == quizId);
         quiz.QuestId.Should().Be(quest.Id);
         quiz.Latitude.Should().Be(request.Latitude);
         quiz.Longitude.Should().Be(request.Longitude);
@@ -172,6 +172,70 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var context = Factory.CreateContext<GamesDbContext>();
         context.Quests.Single(candidate => candidate.Id == quest.Id).Status.Should().Be(QuestStatus.SubmittedForReview);
+    }
+
+    [Fact]
+    public async Task A_submitted_quest_rejects_new_steps()
+    {
+        using var client = Explorer();
+        var questId = QuestSeed.CompleteDraft.Id;
+        var submission = await client.PostAsync($"{Url}/{questId}/submit", null);
+        submission.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var response = await client.PostAsJsonAsync($"{Url}/{questId}/steps",
+            new SaveQuestLocationStepDto(45, 19, "Find the tower.", "Look uphill.", null));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.QuestLocationChallenges.Count(step => step.QuestId == questId).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Editing_quest_details_updates_the_starting_quiz_name_and_instructions()
+    {
+        using var client = Explorer();
+        var quest = QuestSeed.CompleteDraft;
+        var request = new SaveQuestDto("Market walk", "Explore the old market.");
+
+        var response = await client.PutAsJsonAsync($"{Url}/{quest.Id}", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        var quiz = context.Quizzes.Single(candidate => candidate.Id == quest.QuizId);
+        quiz.Name.Should().Be(request.Name);
+        quiz.Instructions.Should().Be(request.Description);
+    }
+
+    [Fact]
+    public async Task The_author_can_edit_a_returned_quests_legacy_published_starting_quiz()
+    {
+        using var client = Explorer();
+        var quest = QuestSeed.ReturnedDraft;
+        var response = await client.PutAsJsonAsync($"{Url}/{quest.Id}/starting-quiz",
+            new SaveStartingQuizDto(46, 20, [new QuizQuestionInputDto(null, "Which bird?",
+                [new QuizAnswerDto("Sparrow", true), new QuizAnswerDto("Owl", false)])]));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var stored = Factory.CreateContext<GamesDbContext>();
+        var quiz = stored.Quizzes.Single(candidate => candidate.Id == quest.QuizId);
+        quiz.Questions.Should().ContainSingle().Which.Text.Should().Be("Which bird?");
+        quiz.Latitude.Should().Be(46);
+    }
+
+    [Theory]
+    [InlineData(91, 19)]
+    [InlineData(45, -181)]
+    public async Task A_location_step_with_out_of_range_coordinates_is_rejected(double latitude, double longitude)
+    {
+        using var client = Explorer();
+        var quest = QuestSeed.EmptyDraft;
+        var request = new SaveQuestLocationStepDto(latitude, longitude, "Find the tower.", "Look uphill.", null);
+
+        var response = await client.PostAsJsonAsync($"{Url}/{quest.Id}/steps", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.QuestLocationChallenges.Should().NotContain(step => step.QuestId == quest.Id);
     }
 
     [Theory]

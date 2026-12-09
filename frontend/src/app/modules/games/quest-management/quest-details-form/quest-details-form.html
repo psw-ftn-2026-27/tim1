@@ -2,7 +2,7 @@
   @let form = fields();
   <fieldset class="stack" [disabled]="pending()">
     <div class="field">
-      <label for="quest-name">Naziv</label>
+      <label for="quest-name">Name</label>
       <input id="quest-name" type="text" [formField]="form.name" />
       @if (form.name().touched()) {
         @for (problem of form.name().errors(); track problem.kind) {
@@ -11,7 +11,7 @@
       }
     </div>
     <div class="field">
-      <label for="quest-description">Kratak opis</label>
+      <label for="quest-description">Short description</label>
       <textarea id="quest-description" rows="3" [formField]="form.description"></textarea>
       @if (form.description().touched()) {
         @for (problem of form.description().errors(); track problem.kind) {
@@ -24,10 +24,10 @@
     }
     <div class="actions">
       <button class="button button--primary" type="submit" [disabled]="form().invalid()">
-        {{ pending() ? 'Čuvanje…' : saveLabel() }}
+        {{ pending() ? 'Saving…' : saveLabel() }}
       </button>
       @if (canCancel()) {
-        <button class="button" type="button" (click)="cancelled.emit()">Otkaži</button>
+        <button class="button" type="button" (click)="cancelled.emit()">Cancel</button>
       }
     </div>
   </fieldset>

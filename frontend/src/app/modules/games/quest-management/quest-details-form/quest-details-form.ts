@@ -4,13 +4,13 @@ import { SaveQuestDto } from '../../api/games-api-types';
 
 export function createQuestDetailsForm() {
   return form(signal({ name: '', description: '' }), (path) => {
-    required(path.name, { message: 'Unesi naziv potrage.' });
-    required(path.description, { message: 'Unesi kratak opis.' });
+    required(path.name, { message: 'Enter a quest name.' });
+    required(path.description, { message: 'Enter a short description.' });
     validate(path.name, ({ value }) =>
-      value() && !value().trim() ? { kind: 'blank', message: 'Unesi naziv potrage.' } : null,
+      value() && !value().trim() ? { kind: 'blank', message: 'Enter a quest name.' } : null,
     );
     validate(path.description, ({ value }) =>
-      value() && !value().trim() ? { kind: 'blank', message: 'Unesi kratak opis.' } : null,
+      value() && !value().trim() ? { kind: 'blank', message: 'Enter a short description.' } : null,
     );
   });
 }

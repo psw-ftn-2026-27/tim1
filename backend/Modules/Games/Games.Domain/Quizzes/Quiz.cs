@@ -1,4 +1,5 @@
 using Games.Domain.GeoPositions;
+using Games.Domain.Quests;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -35,12 +36,26 @@ public sealed class Quiz : AggregateRoot
     public void Update(string? name, string? instructions, int? experiencePoints, IReadOnlyList<QuizQuestion> questions,
         double? latitude = null, double? longitude = null)
     {
-        if (Status != QuizStatus.Draft)
+        // Older quest submissions marked their starting quiz as published.
+        if (Status != QuizStatus.Draft && !(QuestId.HasValue && Status == QuizStatus.Published))
         {
             throw new DomainException("Only a draft quiz can be changed.");
         }
 
         SetContent(name, instructions, experiencePoints, questions, latitude, longitude);
+        Status = QuizStatus.Draft;
+    }
+
+    public void SyncQuestDetails(Quest quest)
+    {
+        quest.EnsureEditable();
+        if (QuestId != quest.Id || quest.QuizId != Id)
+        {
+            throw new DomainException("This quiz is not the quest's starting quiz.");
+        }
+
+        Name = quest.Name;
+        Instructions = quest.Description;
     }
 
     public void Publish()
@@ -70,8 +85,6 @@ public sealed class Quiz : AggregateRoot
         {
             throw new DomainException("Each question needs exactly one correct answer before the quiz can be published.");
         }
-
-        Status = QuizStatus.Published;
     }
 
     public void Retire()

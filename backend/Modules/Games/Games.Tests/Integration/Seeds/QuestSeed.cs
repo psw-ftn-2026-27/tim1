@@ -58,6 +58,8 @@ internal static class QuestSeed
         ReturnedDraft.AddLocationStep(ReturnedTreeStep.Id);
         ReturnedDraft.AddLocationStep(ReturnedBenchStep.Id);
         new QuestReview().Submit(ReturnedDraft, ReturnedQuiz, [ReturnedTreeStep, ReturnedBenchStep]);
+        // Reproduce a quiz stored by the earlier submission flow.
+        ReturnedQuiz.Publish();
         ReturnedDraft.ReturnForRevision("Clarify the bench clue.");
     }
 }

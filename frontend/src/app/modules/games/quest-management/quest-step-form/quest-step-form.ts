@@ -1,7 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { ImageUpload } from '../../../../shared/ui/image-upload/image-upload';
-import { Map, type MapPin } from '../../../../shared/ui/map/map';
+import { Map as LocationMap, type MapPin } from '../../../../shared/ui/map/map';
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { SaveQuestLocationStepDto } from '../../api/games-api-types';
 
@@ -9,15 +9,15 @@ export function createQuestStepForm() {
   return form(
     signal({ location: null as MapPin | null, task: '', textClue: '', photoId: null as string | null }),
     (path) => {
-      required(path.location, { message: 'Označi skrivenu tačku na mapi.' });
-      required(path.task, { message: 'Unesi zadatak.' });
+      required(path.location, { message: 'Select a hidden location on the map.' });
+      required(path.task, { message: 'Enter a task.' });
     },
   );
 }
 
 @Component({
   selector: 'app-quest-step-form',
-  imports: [FormField, ImageUpload, Map, ProtectedImage],
+  imports: [FormField, ImageUpload, LocationMap, ProtectedImage],
   templateUrl: './quest-step-form.html',
   styleUrl: './quest-step-form.scss',
 })

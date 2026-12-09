@@ -35,7 +35,7 @@ internal sealed class QuestReadRepository : IQuestReadRepository
             return null;
         }
 
-        var quiz = await _dbContext.Quizzes.IgnoreQueryFilters()
+        var quiz = await _dbContext.Quizzes
             .Where(quiz => quiz.Id == details.QuizId && quiz.QuestId == questId)
             .Select(quiz => new QuestStartingQuizDto(quiz.Latitude, quiz.Longitude,
                 quiz.Questions.OrderBy(question => question.Position)

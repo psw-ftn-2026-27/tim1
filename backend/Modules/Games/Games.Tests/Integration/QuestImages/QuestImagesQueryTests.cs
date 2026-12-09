@@ -11,6 +11,16 @@ public sealed class QuestImagesQueryTests : BaseIntegrationTest
     public QuestImagesQueryTests(GamesApiFactory factory) : base(factory, QuestSeed.All) { }
 
     [Fact]
+    public async Task A_quest_photo_is_unavailable_from_the_standalone_image_endpoint()
+    {
+        using var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync($"/api/games/images/{QuestSeed.ClockPhoto.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task An_author_can_read_a_photo_of_their_quest()
     {
         using var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

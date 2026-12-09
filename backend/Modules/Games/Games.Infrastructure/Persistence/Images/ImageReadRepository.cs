@@ -14,7 +14,7 @@ internal sealed class ImageReadRepository : IImageReadRepository
 
     public Task<ImageFileDto?> GetQuestPhotoAsync(Guid questId, Guid photoId, Guid authorId)
     {
-        return _dbContext.Images.IgnoreQueryFilters()
+        return _dbContext.Images
             .Where(image => image.Id == photoId && image.QuestId == questId)
             .Where(image => _dbContext.Quests.Any(quest => quest.Id == questId && quest.AuthorId == authorId))
             .Select(image => new ImageFileDto(image.StoredFileName))
@@ -24,7 +24,7 @@ internal sealed class ImageReadRepository : IImageReadRepository
     public Task<ImageFileDto?> GetByIdAsync(Guid id)
     {
         return _dbContext.Images
-            .Where(image => image.Id == id)
+            .Where(image => image.Id == id && image.QuestId == null)
             .Select(image => new ImageFileDto(image.StoredFileName))
             .FirstOrDefaultAsync();
     }

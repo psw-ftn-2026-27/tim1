@@ -1,7 +1,6 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { serverMessage } from '../../../../shared/util/server-message';
 import {
   QuestDetailDto,
@@ -11,17 +10,18 @@ import {
   SaveQuestLocationStepDto,
   SaveStartingQuizDto,
 } from '../../api/games-api-types';
-import { questStatusLabel } from '../my-quests/my-quests';
 import { QuestDetailsForm, createQuestDetailsForm } from '../quest-details-form/quest-details-form';
-import { QuestManagement } from '../quest-management';
+import { QuestManagement, questStatusLabel } from '../quest-management';
 import { QuestQuizForm, createQuestQuizForm, emptyQuestion } from '../quest-quiz-form/quest-quiz-form';
 import { QuestStepForm, createQuestStepForm } from '../quest-step-form/quest-step-form';
+
+import { QuestStepList } from '../quest-step-list/quest-step-list';
 
 type Editor = 'details' | 'quiz' | 'step' | 'order' | 'remove';
 
 @Component({
   selector: 'app-edit-quest',
-  imports: [ProtectedImage, QuestDetailsForm, QuestQuizForm, QuestStepForm, RouterLink],
+  imports: [QuestDetailsForm, QuestQuizForm, QuestStepForm, QuestStepList, RouterLink],
   templateUrl: './edit-quest.html',
   styleUrl: './edit-quest.scss',
 })
@@ -48,24 +48,6 @@ export class EditQuest {
   protected readonly photoBaseUrl = computed(() => '/api/games/quests/' + this.id() + '/photos');
   protected readonly uploadPhoto = (file: File): Promise<string> =>
     this.management.uploadPhoto(this.id(), file);
-
-  protected canSubmit(quest: QuestDetailDto): boolean {
-    return this.readyQuiz(quest.startingQuiz) && quest.steps.length >= 2;
-  }
-
-  private readyQuiz(quiz: QuestStartingQuizDto | null): boolean {
-    return (
-      quiz !== null &&
-      quiz.latitude !== null &&
-      quiz.longitude !== null &&
-      quiz.questions.length > 0 &&
-      quiz.questions.every(
-        (question) =>
-          question.answers.length >= 2 &&
-          question.answers.filter((answer) => answer.isCorrect).length === 1,
-      )
-    );
-  }
 
   protected editDetails(quest: QuestDetailDto): void {
     this.detailsFields().reset({ name: quest.name, description: quest.description });
@@ -133,16 +115,16 @@ export class EditQuest {
   protected saveDetails(dto: SaveQuestDto): Promise<void> {
     return this.save(
       () => this.management.update(this.id(), dto),
-      'Podaci potrage su sačuvani.',
-      'Podatke potrage nije moguće sačuvati.',
+      'Quest details saved.',
+      'Could not save quest details.',
     );
   }
 
   protected saveQuiz(dto: SaveStartingQuizDto): Promise<void> {
     return this.save(
       () => this.management.saveStartingQuiz(this.id(), dto),
-      'Početni kviz je sačuvan.',
-      'Početni kviz nije moguće sačuvati.',
+      'Starting quiz saved.',
+      'Could not save the starting quiz.',
     );
   }
 
@@ -153,16 +135,16 @@ export class EditQuest {
         step
           ? this.management.updateLocationStep(this.id(), step.id, dto)
           : this.management.addLocationStep(this.id(), dto),
-      step ? 'Lokacijski korak je sačuvan.' : 'Lokacijski korak je dodat.',
-      'Lokacijski korak nije moguće sačuvati.',
+      step ? 'Location step saved.' : 'Location step added.',
+      'Could not save the location step.',
     );
   }
 
   protected removeStep(step: QuestLocationStepDto): Promise<void> {
     return this.save(
       () => this.management.removeLocationStep(this.id(), step.id),
-      'Lokacijski korak je uklonjen.',
-      'Lokacijski korak nije moguće ukloniti.',
+      'Location step removed.',
+      'Could not remove the location step.',
     );
   }
 
@@ -170,16 +152,16 @@ export class EditQuest {
     const stepIds = this.arrangedSteps().map((step) => step.id);
     return this.save(
       () => this.management.reorderSteps(this.id(), { stepIds }),
-      'Redosled je sačuvan.',
-      'Redosled koraka nije moguće sačuvati.',
+      'Step order saved.',
+      'Could not save the step order.',
     );
   }
 
   protected submit(): Promise<void> {
     return this.save(
       () => this.management.submitForReview(this.id()),
-      'Potraga je poslata na pregled.',
-      'Potragu nije moguće poslati na pregled.',
+      'Quest submitted for review.',
+      'Could not submit the quest for review.',
     );
   }
 

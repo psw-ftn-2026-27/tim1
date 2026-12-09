@@ -13,7 +13,7 @@ public sealed class Quest : AggregateRoot
     public QuestStatus Status { get; private set; }
     public Guid? QuizId { get; private set; }
     public string? ReturnReason { get; private set; }
-    public IReadOnlyList<QuestStep> Steps => _steps.AsReadOnly();
+    public IReadOnlyList<QuestStep> Steps => _steps.OrderBy(step => step.Position).ToList().AsReadOnly();
 
     private Quest() { }
 
@@ -65,9 +65,9 @@ public sealed class Quest : AggregateRoot
             ?? throw new DomainException("This location step does not belong to the quest.");
 
         _steps.Remove(step);
-        for (var position = 0; position < _steps.Count; position++)
+        foreach (var remaining in _steps.Where(candidate => candidate.Position > step.Position))
         {
-            _steps[position].MoveTo(position);
+            remaining.MoveTo(remaining.Position - 1);
         }
     }
 
@@ -97,8 +97,6 @@ public sealed class Quest : AggregateRoot
         {
             throw new DomainException("Only draft or returned quests can be edited.");
         }
-
-        _steps.Sort((left, right) => left.Position.CompareTo(right.Position));
     }
 
     internal void SubmitForReview()

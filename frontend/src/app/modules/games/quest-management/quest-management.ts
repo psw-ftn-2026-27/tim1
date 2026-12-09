@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  QuestStatus,
   ReorderQuestStepsDto,
   SaveQuestDto,
   SaveQuestLocationStepDto,
@@ -9,6 +10,12 @@ import {
 } from '../api/games-api-types';
 
 const url = '/api/games/quests';
+
+export const questStatusLabel: Record<QuestStatus, string> = {
+  Draft: 'Draft',
+  SubmittedForReview: 'Submitted for review',
+  Returned: 'Returned for revision',
+};
 
 @Injectable({ providedIn: 'root' })
 export class QuestManagement {

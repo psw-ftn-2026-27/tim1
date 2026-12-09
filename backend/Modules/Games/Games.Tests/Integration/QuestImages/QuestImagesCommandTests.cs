@@ -30,7 +30,7 @@ public sealed class QuestImagesCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var id = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
         using var context = Factory.CreateContext<GamesDbContext>();
-        var stored = context.Images.IgnoreQueryFilters().Single(photo => photo.Id == id);
+        var stored = context.Images.Single(photo => photo.Id == id);
         stored.QuestId.Should().Be(quest.Id);
         stored.SizeBytes.Should().BeGreaterThan(0);
     }

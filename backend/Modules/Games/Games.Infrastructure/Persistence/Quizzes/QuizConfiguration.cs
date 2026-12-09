@@ -14,7 +14,6 @@ internal static class QuizConfiguration
 
     private static void ConfigureQuiz(EntityTypeBuilder<Quiz> builder)
     {
-        builder.HasQueryFilter(quiz => quiz.QuestId == null);
         builder.Property(quiz => quiz.Status).HasConversion<string>().HasMaxLength(20);
         builder.HasMany(quiz => quiz.Questions)
             .WithOne()

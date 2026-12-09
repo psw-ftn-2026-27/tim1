@@ -49,7 +49,7 @@ internal sealed class ChallengeOverviewReadRepository : IChallengeOverviewReadRe
 
     private IQueryable<ChallengeRow> QuizRows(string query)
     {
-        return _dbContext.Quizzes.Select(quiz => new ChallengeRow
+        return _dbContext.Quizzes.Where(quiz => quiz.QuestId == null).Select(quiz => new ChallengeRow
         {
             Id = quiz.Id,
             Name = quiz.Name,

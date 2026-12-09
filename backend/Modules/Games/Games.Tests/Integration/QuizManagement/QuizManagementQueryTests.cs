@@ -13,10 +13,10 @@ public sealed class QuizManagementQueryTests : BaseIntegrationTest
 {
     private const string Url = "/api/games/quizzes";
 
-    public QuizManagementQueryTests(GamesApiFactory factory) : base(factory) { }
+    public QuizManagementQueryTests(GamesApiFactory factory) : base(factory, QuestSeed.All) { }
 
     [Fact]
-    public async Task Administrator_can_list_saved_quizzes()
+    public async Task Administrator_can_list_only_standalone_quizzes()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 

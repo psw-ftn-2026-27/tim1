@@ -15,12 +15,12 @@ internal sealed class QuizRepository : IQuizRepository
 
     public Task<Quiz?> GetByIdAsync(Guid id)
     {
-        return _dbContext.Quizzes.SingleOrDefaultAsync(quiz => quiz.Id == id);
+        return _dbContext.Quizzes.SingleOrDefaultAsync(quiz => quiz.Id == id && quiz.QuestId == null);
     }
 
     public Task<Quiz?> GetQuestQuizAsync(Guid questId, Guid quizId)
     {
-        return _dbContext.Quizzes.IgnoreQueryFilters()
+        return _dbContext.Quizzes
             .SingleOrDefaultAsync(quiz => quiz.Id == quizId && quiz.QuestId == questId);
     }
 

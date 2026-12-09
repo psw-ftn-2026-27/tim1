@@ -1,6 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { Map, type MapPin } from '../../../../shared/ui/map/map';
+import { Map as LocationMap, type MapPin } from '../../../../shared/ui/map/map';
 import { SaveStartingQuizDto } from '../../api/games-api-types';
 
 interface QuestionFields {
@@ -20,7 +20,7 @@ export function createQuestQuizForm() {
 
 @Component({
   selector: 'app-quest-quiz-form',
-  imports: [FormField, Map],
+  imports: [FormField, LocationMap],
   templateUrl: './quest-quiz-form.html',
   styleUrl: './quest-quiz-form.scss',
 })
