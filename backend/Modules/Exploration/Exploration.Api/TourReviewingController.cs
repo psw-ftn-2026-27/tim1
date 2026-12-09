@@ -2,6 +2,7 @@ using Exploration.Application.TourReviewing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
+using Shared.Domain;
 
 namespace Exploration.Api;
 
@@ -38,6 +39,22 @@ public sealed class TourReviewingController : ControllerBase
     public async Task<ActionResult<TourReviewDto>> GetMyReview(Guid tourId)
     {
         return await _reviewingQueries.GetMyReviewAsync(User.GetUserId(), tourId);
+    }
+
+    [HttpGet("tours/{tourId:guid}/overview")]
+    public async Task<ActionResult<TourReviewOverviewDto>> GetOverview(Guid tourId)
+    {
+        return await _reviewingQueries.GetOverviewAsync(tourId);
+    }
+
+    [HttpGet("tours/{tourId:guid}")]
+    public async Task<ActionResult<PageResult<TourReviewListItemDto>>> GetTourReviews(
+        Guid tourId,
+        [FromQuery] TourReviewSortOrder sort = TourReviewSortOrder.Newest,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        return await _reviewingQueries.GetTourReviewsAsync(tourId, sort, page, pageSize);
     }
 
     // Returns the image file itself (image/webp), not a JSON DTO.

@@ -188,6 +188,40 @@ export interface TourReviewDto {
   lastModifiedAt: string;
 }
 
+export type TourReviewSortOrder = 'Newest' | 'Oldest' | 'HighestRating' | 'LowestRating';
+
+export interface TourReviewListItemDto {
+  id: string;
+  authorId: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  imageIds: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string;
+}
+
+export interface ReviewedTourDto {
+  id: string;
+  name: string;
+  description: string;
+  difficulty: TourDifficulty;
+  tags: string[];
+  length: number;
+}
+
+export interface TourRatingDto {
+  averageRating: number | null;
+  reviewCount: number;
+  ratingCounts: number[];
+}
+
+export interface TourReviewOverviewDto {
+  tour: ReviewedTourDto;
+  rating: TourRatingDto;
+}
+
 export interface PurchasedTourDto {
   id: string;
   name: string;
