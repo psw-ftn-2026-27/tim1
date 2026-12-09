@@ -171,3 +171,35 @@ export interface PurchasedTourDto {
   difficulty: TourDifficulty;
   activeExecutionId: string | null;
 }
+
+export interface StatisticsTourDto {
+  id: string;
+  name: string;
+  status: TourStatus;
+}
+
+export interface TourStatisticsOverviewDto {
+  sessionCount: number;
+  completedPercentage: number;
+  tours: StatisticsTourDto[];
+}
+
+export interface KeypointStatisticsDto {
+  id: string;
+  name: string;
+  location: CoordinateDto;
+  reachedCount: number;
+  reachedPercentage: number;
+  averageSecondsFromPrevious: number | null;
+}
+
+export interface TourStatisticsDto {
+  tourId: string;
+  tourName: string;
+  startedCount: number;
+  completedCount: number;
+  abandonedCount: number;
+  averageDurationSeconds: number | null;
+  dropOffKeypointId: string | null;
+  keypoints: KeypointStatisticsDto[];
+}
