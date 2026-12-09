@@ -94,6 +94,39 @@ public class PurchaseVerificationQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Buyer_sees_the_tours_they_bought()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var paymentApi = scope.ServiceProvider.GetRequiredService<IPaymentApi>();
+
+        var tours = await paymentApi.GetPurchasedEntityIdsAsync(WellKnownUsers.SecondExplorer, ProductType.Tour);
+
+        tours.Should().Contain(PurchaseSeed.SecondExplorersRide.Reference.EntityId);
+    }
+
+    [Fact]
+    public async Task User_who_bought_nothing_sees_no_tours()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var paymentApi = scope.ServiceProvider.GetRequiredService<IPaymentApi>();
+
+        var tours = await paymentApi.GetPurchasedEntityIdsAsync(WellKnownUsers.Explorer, ProductType.Tour);
+
+        tours.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Kind_of_content_the_platform_does_not_sell_has_no_purchases_to_list()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var paymentApi = scope.ServiceProvider.GetRequiredService<IPaymentApi>();
+
+        var asking = async () => await paymentApi.GetPurchasedEntityIdsAsync(WellKnownUsers.SecondExplorer, (ProductType)99);
+
+        await asking.Should().ThrowAsync<DomainException>();
+    }
+
+    [Fact]
     public async Task Kind_of_content_the_platform_does_not_sell_cannot_be_owned()
     {
         using var scope = Factory.Services.CreateScope();

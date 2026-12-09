@@ -70,6 +70,11 @@ public sealed class PaymentApi : IPaymentApi
             new DomainProductReference(ToDomainType(type), entityId));
     }
 
+    public Task<List<Guid>> GetPurchasedEntityIdsAsync(Guid userId, ContractProductType type)
+    {
+        return _purchaseVerificationQueries.GetPurchasedEntityIdsAsync(userId, ToDomainType(type));
+    }
+
     private static DomainProductType ToDomainType(ContractProductType type)
     {
         return type switch
