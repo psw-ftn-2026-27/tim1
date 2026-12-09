@@ -34,13 +34,28 @@
     <p class="alert alert--danger" role="alert">{{ error() }}</p>
   }
 
-  @if (products.isLoading()) {
+  <div class="catalog-controls">
+    <label class="only-discounted">
+      <input type="checkbox" [formField]="filters.onlyDiscounted" (change)="startOver()" />
+      On sale only
+    </label>
+
+    <div class="sort">
+      <label for="sort">Sort by</label>
+      <select id="sort" [formField]="filters.sort" (change)="startOver()">
+        <option value="Name">Name</option>
+        <option value="DiscountDescending">Biggest discount</option>
+      </select>
+    </div>
+  </div>
+
+  @if (productPage.isLoading()) {
     <p class="empty empty--boxed" role="status">Loading products...</p>
-  } @else if (products.error()) {
+  } @else if (productPage.error()) {
     <p class="alert alert--danger" role="alert">Could not load the products. Try again later.</p>
-  } @else {
+  } @else if (productPage.value(); as result) {
     <ul class="product-grid">
-      @for (product of products.value() ?? []; track product.id) {
+      @for (product of result.items; track product.id) {
         <li class="card product">
           <div class="product-badges">
             <span class="badge">
@@ -122,10 +137,37 @@
               <path d="M9 7a3 3 0 0 1 6 0" />
             </svg>
           </span>
-          <h2>No products yet</h2>
-          <p>No product has been registered yet.</p>
+          @if (filters.onlyDiscounted().value()) {
+            <h2>Nothing on sale right now</h2>
+            <p>No product carries a promotion at this moment.</p>
+          } @else {
+            <h2>No products yet</h2>
+            <p>No product has been registered yet.</p>
+          }
         </li>
       }
     </ul>
+
+    <nav class="pages" aria-label="Product pages">
+      <button
+        type="button"
+        class="button button--small"
+        aria-label="Previous page"
+        [disabled]="page() === 1"
+        (click)="page.set(page() - 1)"
+      >
+        ←
+      </button>
+      <span class="meta">Page {{ page() }} of {{ pageCount(result.totalCount) }}</span>
+      <button
+        type="button"
+        class="button button--small"
+        aria-label="Next page"
+        [disabled]="page() * pageSize >= result.totalCount"
+        (click)="page.set(page() + 1)"
+      >
+        →
+      </button>
+    </nav>
   }
 </div>

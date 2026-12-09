@@ -64,6 +64,8 @@ export interface RejectRequestDto {
 
 export type ProductType = 'Tour';
 
+export type ProductSortOrder = 'Name' | 'DiscountDescending';
+
 export interface ProductDto {
   id: string;
   type: ProductType;

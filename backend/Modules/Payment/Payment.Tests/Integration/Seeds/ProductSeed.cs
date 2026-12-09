@@ -16,5 +16,12 @@ internal static class ProductSeed
         900m,
         Guid.Parse("90000000-0000-0000-0000-000000000001"));
 
-    public static Product[] All => [DemoExplorersTour, TourOfAForgottenOwner];
+    /// <summary>A tour on a deeper discount than the demo tour, so an order by discount has two.</summary>
+    public static readonly Product TourOnADeeperPromotion = new(
+        new ProductReference(ProductType.Tour, Guid.Parse("30000000-0000-0000-0000-000000000003")),
+        "Zip line over the Danube",
+        2000m,
+        DemoUsers.Explorer);
+
+    public static Product[] All => [DemoExplorersTour, TourOfAForgottenOwner, TourOnADeeperPromotion];
 }

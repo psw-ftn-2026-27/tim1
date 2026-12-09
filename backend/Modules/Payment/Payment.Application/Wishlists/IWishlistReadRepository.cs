@@ -6,5 +6,4 @@ public interface IWishlistReadRepository
 {
     Task<List<WishlistItemDto>> GetOpenItemsAsync(Guid ownerId);
 
-    Task<List<ProductReferenceDto>> GetOpenItemReferencesAsync(Guid ownerId);
 }

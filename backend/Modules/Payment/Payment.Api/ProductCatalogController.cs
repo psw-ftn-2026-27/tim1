@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Payment.Application.ProductCatalog;
 using Shared.Api;
+using Shared.Domain;
 
 namespace Payment.Api;
 
@@ -18,8 +19,13 @@ public sealed class ProductCatalogController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<ProductDto>>> GetProducts()
+    public async Task<ActionResult<PageResult<ProductDto>>> GetProducts(
+        bool onlyDiscounted = false,
+        ProductSortOrder sort = ProductSortOrder.Name,
+        int page = 1,
+        int pageSize = 12)
     {
-        return await _productCatalogQueries.GetProductsAsync(User.GetUserId());
+        return await _productCatalogQueries.GetProductsAsync(
+            User.GetUserId(), onlyDiscounted, sort, page, pageSize);
     }
 }

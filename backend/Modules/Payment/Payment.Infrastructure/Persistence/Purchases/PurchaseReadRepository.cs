@@ -36,13 +36,4 @@ internal sealed class PurchaseReadRepository : IPurchaseReadRepository
             .Select(purchase => purchase.Reference.EntityId)
             .ToListAsync();
     }
-
-    public Task<List<ProductReferenceDto>> GetPurchasedReferencesAsync(Guid buyerId)
-    {
-        return _dbContext.Purchases
-            .Where(purchase => purchase.BuyerId == buyerId)
-            .Select(purchase => new ProductReferenceDto(
-                purchase.Reference.EntityType, purchase.Reference.EntityId))
-            .ToListAsync();
-    }
 }

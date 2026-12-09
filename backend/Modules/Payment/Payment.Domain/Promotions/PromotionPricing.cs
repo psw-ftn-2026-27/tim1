@@ -18,8 +18,17 @@ public sealed class PromotionPricing
             return product.Price;
         }
 
-        return Math.Round(
-            product.Price * (100 - promotion.Percent) / 100m, 2, MidpointRounding.AwayFromZero);
+        return PriceOf(product.Price, promotion.Percent);
+    }
+
+    /// <summary>
+    /// What a price becomes once a discount of this many percent is taken off it. The catalogue
+    /// reads a page of rows whose discount the database already told it, so it has no aggregate
+    /// to hand over, and the arithmetic stays in this one place all the same.
+    /// </summary>
+    public decimal PriceOf(decimal price, int percent)
+    {
+        return Math.Round(price * (100 - percent) / 100m, 2, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>

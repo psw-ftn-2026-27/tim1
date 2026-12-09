@@ -3,13 +3,16 @@ using Payment.Domain.Promotions;
 namespace Payment.Tests.Integration.Seeds;
 
 /// <summary>
-/// One promotion in every state, all over the demo explorer's tour, and one over the tour of
-/// another owner. Only <see cref="RunningPromotion"/> applies now, so the demo tour costs less
-/// than its regular price and the other tour costs its own.
+/// One promotion in every state, all over the demo explorer's tour, one over the tour of another
+/// owner, and one over the zip line tour. Only <see cref="RunningPromotion"/> and
+/// <see cref="DeeperRunningPromotion"/> apply now, so those two tours cost less than their regular
+/// price and the tour of a forgotten owner costs its own.
 /// </summary>
 internal static class PromotionSeed
 {
     public const int RunningPercent = 20;
+
+    public const int DeeperRunningPercent = 60;
 
     /// <summary>The promotion of the demo tour that applies right now.</summary>
     public static readonly Promotion RunningPromotion;
@@ -28,6 +31,12 @@ internal static class PromotionSeed
     /// regular price. The demo explorer must never see it.
     /// </summary>
     public static readonly Promotion AnotherOwnersPromotion;
+
+    /// <summary>
+    /// The promotion of the zip line tour that applies right now, deeper than the one over the
+    /// demo tour, so an order by discount puts this tour first.
+    /// </summary>
+    public static readonly Promotion DeeperRunningPromotion;
 
     static PromotionSeed()
     {
@@ -68,6 +77,13 @@ internal static class PromotionSeed
             50,
             new PromotionPeriod(now.AddDays(-10), now.AddDays(-5)),
             now.AddDays(-11));
+
+        DeeperRunningPromotion = new Promotion(
+            DemoUsers.Explorer,
+            ProductSeed.TourOnADeeperPromotion.Id,
+            DeeperRunningPercent,
+            new PromotionPeriod(now.AddDays(-1), now.AddDays(1)),
+            now.AddDays(-2));
     }
 
     /// <summary>What the demo tour costs while <see cref="RunningPromotion"/> applies.</summary>
@@ -75,5 +91,8 @@ internal static class PromotionSeed
         ProductSeed.DemoExplorersTour.Price * (100 - RunningPercent) / 100m;
 
     public static Promotion[] All =>
-        [RunningPromotion, ScheduledPromotion, PastPromotion, CancelledPromotion, AnotherOwnersPromotion];
+    [
+        RunningPromotion, ScheduledPromotion, PastPromotion, CancelledPromotion,
+        AnotherOwnersPromotion, DeeperRunningPromotion
+    ];
 }

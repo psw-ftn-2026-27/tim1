@@ -45,12 +45,6 @@ internal sealed class ProductRepository : IProductRepository
         return _dbContext.Products.Where(product => product.OwnerId == ownerId).ToListAsync();
     }
 
-    /// <summary>The whole offer, as the catalogue prices it; the offer is not paged.</summary>
-    public Task<List<Product>> GetAllAsync()
-    {
-        return _dbContext.Products.OrderBy(product => product.Name).ToListAsync();
-    }
-
     public void Add(Product product)
     {
         _dbContext.Products.Add(product);

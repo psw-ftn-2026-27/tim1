@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Payment.Application.ProductCatalog;
 using Payment.Contracts;
 using Payment.Tests.Integration.Seeds;
+using Shared.Domain;
 using Shared.Domain.Exceptions;
 using Shared.Tests;
 using Xunit;
@@ -22,10 +23,10 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        products!.Should().HaveCount(ProductSeed.All.Length);
-        var tour = products.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id);
+        offer!.Items.Should().HaveCount(ProductSeed.All.Length);
+        var tour = offer.Items.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id);
         tour.Type.Should().Be(DomainProductType.Tour);
         tour.EntityId.Should().Be(ProductSeed.DemoExplorersTour.Reference.EntityId);
         tour.Name.Should().Be(ProductSeed.DemoExplorersTour.Name);
@@ -39,9 +40,9 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        var tour = products!.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id);
+        var tour = offer!.Items.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id);
         tour.Price.Should().Be(ProductSeed.DemoExplorersTour.Price);
         tour.PromotionalPrice.Should().Be(PromotionSeed.RunningPromotionPrice);
         tour.PromotionPercent.Should().Be(PromotionSeed.RunningPercent);
@@ -54,9 +55,9 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        var tour = products!.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id);
+        var tour = offer!.Items.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id);
         tour.Price.Should().Be(ProductSeed.TourOfAForgottenOwner.Price);
         tour.PromotionalPrice.Should().BeNull();
         tour.PromotionPercent.Should().BeNull();
@@ -68,9 +69,9 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        products!.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id)
+        offer!.Items.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id)
             .OwnerName.Should().Be(ProductCatalogQueries.UnknownOwnerName);
     }
 
@@ -79,11 +80,11 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        products!.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id)
+        offer!.Items.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id)
             .InWishlist.Should().BeTrue();
-        products!.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id)
+        offer!.Items.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id)
             .InWishlist.Should().BeFalse();
     }
 
@@ -92,12 +93,12 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        var bought = products!.Single(product =>
+        var bought = offer!.Items.Single(product =>
             product.EntityId == PurchaseSeed.SecondExplorersRide.Reference.EntityId);
         bought.Purchased.Should().BeTrue();
-        products!.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id)
+        offer!.Items.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id)
             .Purchased.Should().BeFalse();
     }
 
@@ -106,9 +107,9 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        products!.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id)
+        offer!.Items.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id)
             .InCart.Should().BeTrue();
     }
 
@@ -117,9 +118,61 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(Guid.NewGuid(), "explorer");
 
-        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
-        products!.Should().OnlyContain(product => !product.Purchased && !product.InCart);
+        offer!.Items.Should().OnlyContain(product => !product.Purchased && !product.InCart);
+    }
+
+    [Fact]
+    public async Task Offer_of_tours_on_a_promotion_leaves_out_the_tour_without_one()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>(
+            "/api/payment/products?onlyDiscounted=true", JsonOptions);
+
+        offer!.Items.Select(product => product.Id).Should().BeEquivalentTo(
+            [ProductSeed.DemoExplorersTour.Id, ProductSeed.TourOnADeeperPromotion.Id]);
+        offer.TotalCount.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Offer_sorted_by_discount_starts_with_the_deepest_one()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>(
+            "/api/payment/products?sort=DiscountDescending", JsonOptions);
+
+        offer!.Items.Select(product => product.PromotionPercent ?? 0)
+            .Should().BeInDescendingOrder();
+        offer.Items[0].Id.Should().Be(ProductSeed.TourOnADeeperPromotion.Id);
+        offer.Items[0].PromotionPercent.Should().Be(PromotionSeed.DeeperRunningPercent);
+    }
+
+    [Fact]
+    public async Task Tour_without_a_promotion_sorted_by_discount_follows_every_tour_on_one()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>(
+            "/api/payment/products?sort=DiscountDescending", JsonOptions);
+
+        offer!.Items.Last().Id.Should().Be(ProductSeed.TourOfAForgottenOwner.Id);
+        offer.Items.Last().PromotionPercent.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Page_of_the_offer_carries_one_product_and_counts_the_whole_offer()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+
+        var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>(
+            "/api/payment/products?page=2&pageSize=1&sort=DiscountDescending", JsonOptions);
+
+        offer!.Items.Should().ContainSingle()
+            .Which.Id.Should().Be(ProductSeed.DemoExplorersTour.Id);
+        offer.TotalCount.Should().Be(ProductSeed.All.Length);
     }
 
     [Fact]
@@ -162,8 +215,9 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
 
         var products = await paymentApi.SearchProductsAsync(ProductSeed.DemoExplorersTour.Price, null, null);
 
-        var tour = products.Should().ContainSingle().Which;
-        tour.Id.Should().Be(ProductSeed.DemoExplorersTour.Id);
+        products.Select(product => product.Id).Should().BeEquivalentTo(
+            [ProductSeed.DemoExplorersTour.Id, ProductSeed.TourOnADeeperPromotion.Id]);
+        var tour = products.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id);
         tour.Type.Should().Be(ContractProductType.Tour);
         tour.EntityId.Should().Be(ProductSeed.DemoExplorersTour.Reference.EntityId);
         tour.Name.Should().Be(ProductSeed.DemoExplorersTour.Name);
