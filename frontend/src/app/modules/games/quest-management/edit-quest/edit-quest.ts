@@ -50,7 +50,11 @@ export class EditQuest {
     this.management.uploadPhoto(this.id(), file);
 
   protected editDetails(quest: QuestDetailDto): void {
-    this.detailsFields().reset({ name: quest.name, description: quest.description });
+    this.detailsFields().reset({
+      name: quest.name,
+      description: quest.description,
+      xpReward: quest.xpReward,
+    });
     this.open('details');
   }
 

@@ -13,7 +13,14 @@
         <p class="alert alert--success">
           You solved this challenge and earned {{ attempt.value().awardedExperiencePoints }} XP.
         </p>
+        <app-map [pins]="centerPins()" />
       } @else {
+        <app-player-position-map
+          [referencePins]="centerPins()"
+          [savePosition]="savePosition"
+          [disabled]="checking()"
+          (saving)="savingPosition.set($event)"
+        />
         @if (error()) {
           <p class="alert alert--danger">{{ error() }}</p>
         }
@@ -21,18 +28,14 @@
           <button
             class="button button--primary"
             type="button"
-            [disabled]="checking()"
+            [disabled]="checking() || savingPosition()"
             (click)="checkLocation()"
           >
             {{ checking() ? 'Checking…' : 'Check' }}
           </button>
-          <p class="meta">
-            Go where a photo was taken (<a routerLink="/exploration/position-test">set my position</a>),
-            come back with Continue, then check.
-          </p>
+          <p class="meta">Set your position where the photo was taken, then check.</p>
         </div>
       }
-      <app-map [pins]="centerPins()" />
       <p class="meta">
         The hidden places are in a circle {{ diameter(attempt.value().circle.diameterMeters) }}
         across, centered on the pin.

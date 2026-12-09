@@ -1,13 +1,13 @@
 <section class="card card--flush" aria-label="Start the quiz">
   <div class="card-body activation">
     @if (quizPin().length > 0) {
-      <div class="field">
-        <span class="label">Where are you? <span class="label-hint">· click the map to set your position</span></span>
-        <app-map [pins]="quizPin()" [selectionEnabled]="!pending()" (locationSelected)="position.set($event)" />
-      </div>
-      @if (position(); as chosen) {
-        <p class="help">Your position: {{ chosen.latitude.toFixed(5) }}, {{ chosen.longitude.toFixed(5) }}</p>
-      }
+      <app-player-position-map
+        [referencePins]="quizPin()"
+        [savePosition]="savePosition()"
+        [disabled]="pending()"
+        (saving)="positionSaving($event)"
+        (saved)="position.set($event)"
+      />
     } @else {
       <p class="help">This quiz has no location, so you can start it right away.</p>
     }
@@ -26,7 +26,7 @@
       <button
         type="button"
         class="button button--primary"
-        [disabled]="pending() || (quizPin().length > 0 && !position())"
+        [disabled]="pending() || savingPosition() || (quizPin().length > 0 && !position())"
         (click)="activate()"
       >
         {{ pending() ? 'Activating…' : 'Activate' }}
