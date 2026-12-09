@@ -49,7 +49,7 @@ public sealed class QuestManagementService
             {
                 var quiz = await _quizzes.GetQuestQuizAsync(quest.Id, quizId)
                     ?? throw new NotFoundException("The starting quiz does not exist.");
-                quiz.SyncQuestDetails(quest);
+                quiz.SyncQuestDetails(quest.Name, quest.Description);
             }
         });
     }

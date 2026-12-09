@@ -4,6 +4,7 @@ using FluentAssertions;
 using Games.Application.QuestManagement;
 using Games.Application.QuizManagement;
 using Games.Domain.Quests;
+using Games.Domain.Quizzes;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Microsoft.EntityFrameworkCore;
@@ -172,6 +173,7 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var context = Factory.CreateContext<GamesDbContext>();
         context.Quests.Single(candidate => candidate.Id == quest.Id).Status.Should().Be(QuestStatus.SubmittedForReview);
+        context.Quizzes.Single(quiz => quiz.Id == quest.QuizId).Status.Should().Be(QuizStatus.Draft);
     }
 
     [Fact]
@@ -204,22 +206,6 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
         var quiz = context.Quizzes.Single(candidate => candidate.Id == quest.QuizId);
         quiz.Name.Should().Be(request.Name);
         quiz.Instructions.Should().Be(request.Description);
-    }
-
-    [Fact]
-    public async Task The_author_can_edit_a_returned_quests_legacy_published_starting_quiz()
-    {
-        using var client = Explorer();
-        var quest = QuestSeed.ReturnedDraft;
-        var response = await client.PutAsJsonAsync($"{Url}/{quest.Id}/starting-quiz",
-            new SaveStartingQuizDto(46, 20, [new QuizQuestionInputDto(null, "Which bird?",
-                [new QuizAnswerDto("Sparrow", true), new QuizAnswerDto("Owl", false)])]));
-
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        using var stored = Factory.CreateContext<GamesDbContext>();
-        var quiz = stored.Quizzes.Single(candidate => candidate.Id == quest.QuizId);
-        quiz.Questions.Should().ContainSingle().Which.Text.Should().Be("Which bird?");
-        quiz.Latitude.Should().Be(46);
     }
 
     [Theory]

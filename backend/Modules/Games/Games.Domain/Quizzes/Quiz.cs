@@ -1,5 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
 using Games.Domain.GeoPositions;
-using Games.Domain.Quests;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -36,26 +36,19 @@ public sealed class Quiz : AggregateRoot
     public void Update(string? name, string? instructions, int? experiencePoints, IReadOnlyList<QuizQuestion> questions,
         double? latitude = null, double? longitude = null)
     {
-        // Older quest submissions marked their starting quiz as published.
-        if (Status != QuizStatus.Draft && !(QuestId.HasValue && Status == QuizStatus.Published))
+        if (Status != QuizStatus.Draft)
         {
             throw new DomainException("Only a draft quiz can be changed.");
         }
 
         SetContent(name, instructions, experiencePoints, questions, latitude, longitude);
-        Status = QuizStatus.Draft;
     }
 
-    public void SyncQuestDetails(Quest quest)
+    public void SyncQuestDetails(string name, string instructions)
     {
-        quest.EnsureEditable();
-        if (QuestId != quest.Id || quest.QuizId != Id)
-        {
-            throw new DomainException("This quiz is not the quest's starting quiz.");
-        }
-
-        Name = quest.Name;
-        Instructions = quest.Description;
+        ValidateDetails(name, instructions);
+        Name = name;
+        Instructions = instructions;
     }
 
     public void Publish()
@@ -133,15 +126,7 @@ public sealed class Quiz : AggregateRoot
     private void SetContent(string? name, string? instructions, int? experiencePoints,
         IReadOnlyList<QuizQuestion> questions, double? latitude, double? longitude)
     {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new DomainException("A quiz requires a name.");
-        }
-
-        if (string.IsNullOrWhiteSpace(instructions))
-        {
-            throw new DomainException("A quiz requires instructions.");
-        }
+        ValidateDetails(name, instructions);
 
         if (experiencePoints is null or < 0)
         {
@@ -180,6 +165,19 @@ public sealed class Quiz : AggregateRoot
         }
 
         _questions.Sort((left, right) => left.Position.CompareTo(right.Position));
+    }
+
+    private static void ValidateDetails([NotNull] string? name, [NotNull] string? instructions)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new DomainException("A quiz requires a name.");
+        }
+
+        if (string.IsNullOrWhiteSpace(instructions))
+        {
+            throw new DomainException("A quiz requires instructions.");
+        }
     }
 
     private static void ValidateLocation(double? latitude, double? longitude)
