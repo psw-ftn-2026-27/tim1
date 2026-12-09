@@ -71,6 +71,14 @@ export class Auth {
   }
 
   // Token nosi stanje naloga iz trenutka izdavanja, pa se posle potvrde adrese traži nov
+  async forgotPassword(email: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>('/api/identity/password/forgot', { email }));
+  }
+
+  async resetPassword(userId: string, token: string, newPassword: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>('/api/identity/password/reset', { userId, token, newPassword }));
+  }
+
   async refreshToken(): Promise<void> {
     const response = await firstValueFrom(this.http.post<TokenResponse>('/api/identity/token', null));
     this.store(response.accessToken);
