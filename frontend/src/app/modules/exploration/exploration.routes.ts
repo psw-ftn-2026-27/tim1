@@ -13,6 +13,8 @@ import { TourMap } from './tour-browsing/tour-map/tour-map';
 import { PurchasedTours } from './tour-executing/purchased-tours/purchased-tours';
 import { TourSession } from './tour-executing/tour-session/tour-session';
 import { TourPreferences } from './tour-preference-editing/tour-preferences/tour-preferences';
+import { StatisticsOverview } from './tour-statistics/statistics-overview/statistics-overview';
+import { TourStatisticsDetails } from './tour-statistics/tour-statistics-details/tour-statistics-details';
 import { ReviewTour } from './tour-reviewing/review-tour/review-tour';
 
 export const explorationRoutes: Routes = [
@@ -32,5 +34,7 @@ export const explorationRoutes: Routes = [
   { path: 'purchased', component: PurchasedTours },
   { path: 'map', component: TourMap },
   { path: 'execution/:id', component: TourSession },
+  { path: 'stats', component: StatisticsOverview },
+  { path: 'stats/:tourId', component: TourStatisticsDetails },
   { path: 'tour/:id/review', component: ReviewTour },
 ];

@@ -1,0 +1,35 @@
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+.totals {
+  margin-bottom: var(--space-5);
+}
+
+.total {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-title-sm);
+}
+
+// The keypoints in the tour's order, one card under another
+.keypoints {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.keypoint-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.keypoint-head strong {
+  color: var(--color-text-strong);
+}

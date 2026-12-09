@@ -11,6 +11,7 @@ using Exploration.Application.TourPreferenceEditing;
 using Exploration.Application.TourReviewing;
 using Exploration.Application.TourReviews;
 using Exploration.Application.TourSearching;
+using Exploration.Application.TourStatistics;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
 using Exploration.Infrastructure.Images;
@@ -75,6 +76,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<UserPositioningQueries>();
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
+        services.AddScoped<TourStatisticsQueries>();
         services.AddScoped<TourReviewingService>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
         services.AddScoped<ISearchSource, TourSearchSource>();
