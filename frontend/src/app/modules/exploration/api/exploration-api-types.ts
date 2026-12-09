@@ -164,6 +164,12 @@ export interface TourExecutionDto {
   keypoints: ExecutionKeypointDto[];
 }
 
+export interface CreateTourReviewDto {
+  tourId: string;
+  rating: number;
+  comment: string;
+}
+
 export interface PurchasedTourDto {
   id: string;
   name: string;
