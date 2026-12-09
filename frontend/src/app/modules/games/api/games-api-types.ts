@@ -261,7 +261,7 @@ export interface SaveSocialChallengePositionDto {
   longitude: number | null;
 }
 
-export type QuestStatus = 'Draft' | 'SubmittedForReview' | 'Returned';
+export type QuestStatus = 'Draft' | 'SubmittedForReview' | 'Returned' | 'Published';
 
 export interface SaveQuestDto {
   name: string | null;
@@ -317,4 +317,27 @@ export interface QuestLocationStepDto {
   task: string;
   textClue: string | null;
   photoId: string | null;
+}
+
+export interface QuestReviewSummaryDto {
+  id: string;
+  name: string;
+  description: string;
+  authorId: string;
+}
+
+export interface QuestReviewDetailDto {
+  id: string;
+  name: string;
+  description: string;
+  authorId: string;
+  status: QuestStatus;
+  publishedAt: string | null;
+  returnReason: string | null;
+  startingQuiz: QuestStartingQuizDto | null;
+  steps: QuestLocationStepDto[];
+}
+
+export interface ReturnQuestForRevisionDto {
+  reason: string | null;
 }

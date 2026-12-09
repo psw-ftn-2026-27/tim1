@@ -12,6 +12,7 @@ using Games.Application.QuizAttempts;
 using Games.Application.QuestImages;
 using Games.Application.QuestLocationChallenges;
 using Games.Application.QuestManagement;
+using Games.Application.QuestReview;
 using Games.Application.Quests;
 using Games.Domain.Quests;
 using Games.Infrastructure.Persistence.QuestLocationChallenges;
@@ -68,6 +69,8 @@ public static class GamesModuleExtensions
         services.AddScoped<IQuestReadRepository, QuestReadRepository>();
         services.AddScoped<IQuestLocationChallengeRepository, QuestLocationChallengeRepository>();
         services.AddScoped<QuestReview>();
+        services.AddScoped<QuestReviewService>();
+        services.AddScoped<QuestReviewQueries>();
         services.AddScoped<QuestManagementService>();
         services.AddScoped<QuestManagementQueries>();
         services.AddScoped<QuestImagesService>();

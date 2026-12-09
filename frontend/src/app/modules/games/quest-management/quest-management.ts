@@ -15,6 +15,7 @@ export const questStatusLabel: Record<QuestStatus, string> = {
   Draft: 'Draft',
   SubmittedForReview: 'Submitted for review',
   Returned: 'Returned for revision',
+  Published: 'Published',
 };
 
 @Injectable({ providedIn: 'root' })

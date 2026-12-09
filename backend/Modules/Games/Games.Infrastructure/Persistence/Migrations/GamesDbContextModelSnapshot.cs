@@ -253,6 +253,9 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid?>("QuizId")
                         .HasColumnType("uuid");
 

@@ -13,6 +13,7 @@ public sealed class Quest : AggregateRoot
     public QuestStatus Status { get; private set; }
     public Guid? QuizId { get; private set; }
     public string? ReturnReason { get; private set; }
+    public DateTime? PublishedAt { get; private set; }
     public IReadOnlyList<QuestStep> Steps => _steps.OrderBy(step => step.Position).ToList().AsReadOnly();
 
     private Quest() { }
@@ -104,6 +105,17 @@ public sealed class Quest : AggregateRoot
         EnsureEditable();
         Status = QuestStatus.SubmittedForReview;
         ReturnReason = null;
+    }
+
+    public void Publish()
+    {
+        if (Status != QuestStatus.SubmittedForReview)
+        {
+            throw new DomainException("Only a quest submitted for review can be published.");
+        }
+
+        Status = QuestStatus.Published;
+        PublishedAt = DateTime.UtcNow;
     }
 
     public void ReturnForRevision(string? reason)

@@ -1,0 +1,58 @@
+@let current = quest();
+
+<section class="card stack">
+  <h2>Ruta potrage</h2>
+  <p>{{ current.description }}</p>
+  <p>
+    ID autora <span class="author-id">{{ current.authorId }}</span>
+  </p>
+  @if (pins().length > 0) {
+    <app-map [pins]="pins()" />
+  }
+</section>
+
+<section class="card stack">
+  <h2>Početni kviz</h2>
+  @if (current.startingQuiz; as quiz) {
+    @if (quiz.latitude !== null && quiz.longitude !== null) {
+      <p>Početna lokacija {{ quiz.latitude.toFixed(5) }}, {{ quiz.longitude.toFixed(5) }}</p>
+    }
+    <ol class="questions">
+      @for (question of quiz.questions; track question.id) {
+        <li>
+          <strong>{{ question.text || 'Pitanje bez teksta' }}</strong>
+          <ul>
+            @for (answer of question.answers; track $index) {
+              <li>
+                {{ answer.text || 'Odgovor bez teksta' }}
+                @if (answer.isCorrect) {
+                  (tačan)
+                }
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ol>
+  }
+</section>
+
+<section class="card stack">
+  <h2>Lokacijski koraci</h2>
+  <ol class="steps">
+    @for (step of current.steps; track step.id) {
+      <li>
+        <div class="stack">
+          <strong>{{ step.task }}</strong>
+          <p>Skrivena tačka {{ step.latitude.toFixed(5) }}, {{ step.longitude.toFixed(5) }}</p>
+          @if (step.textClue) {
+            <p>{{ step.textClue }}</p>
+          }
+          @if (step.photoId; as photoId) {
+            <app-protected-image [src]="photoBaseUrl() + '/' + photoId" />
+          }
+        </div>
+      </li>
+    }
+  </ol>
+</section>
