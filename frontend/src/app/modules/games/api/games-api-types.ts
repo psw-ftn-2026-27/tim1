@@ -177,6 +177,7 @@ export interface LocationChallengeAttemptDto {
   startedAt: string;
   solvedAt: string | null;
   awardedExperiencePoints: number | null;
+  compass: CompassReadingDto | null;
 }
 
 export interface AvailableQuizDto {

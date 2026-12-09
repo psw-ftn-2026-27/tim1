@@ -1,7 +1,9 @@
 using Exploration.Contracts;
+using Games.Application.Compasses;
 using Games.Application.Images;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallenges;
+using Games.Domain.Compasses;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.LocationChallenges;
 using Shared.Domain.Exceptions;
@@ -15,19 +17,22 @@ public sealed class LocationChallengeSolvingQueries
     private readonly IImageReadRepository _imageReadRepository;
     private readonly IImageStorage _imageStorage;
     private readonly IExplorationApi _explorationApi;
+    private readonly Compass _compass;
 
     public LocationChallengeSolvingQueries(
         ILocationChallengeReadRepository locationChallengeReadRepository,
         ILocationChallengeAttemptReadRepository attemptReadRepository,
         IImageReadRepository imageReadRepository,
         IImageStorage imageStorage,
-        IExplorationApi explorationApi)
+        IExplorationApi explorationApi,
+        Compass compass)
     {
         _locationChallengeReadRepository = locationChallengeReadRepository;
         _attemptReadRepository = attemptReadRepository;
         _imageReadRepository = imageReadRepository;
         _imageStorage = imageStorage;
         _explorationApi = explorationApi;
+        _compass = compass;
     }
 
     // Challenges the explorer has solved are left out. The list is small, because
@@ -53,20 +58,28 @@ public sealed class LocationChallengeSolvingQueries
         return new NearbyLocationChallengesDto(new LocationDto(position.Latitude, position.Longitude), challenges);
     }
 
+    // The compass points toward the nearest hidden point not found yet, without telling where it
+    // is. A solved attempt has no such point left, so its compass is null.
     public async Task<LocationChallengeAttemptDto> GetAttemptAsync(Guid challengeId, Guid userId)
     {
-        var attempt = await _attemptReadRepository.GetAsync(challengeId, userId);
-        if (attempt is null)
+        var attempt = await GetAttemptWithoutCompassAsync(challengeId, userId);
+        var position = await _explorationApi.GetCurrentPositionAsync(userId);
+        if (position is null)
         {
-            throw new NotFoundException($"You have not activated location challenge {challengeId}.");
+            return attempt;
         }
 
-        return attempt;
+        var hiddenPoints = await _attemptReadRepository.GetUndiscoveredPointLocationsAsync(challengeId, userId);
+        var reading = _compass.PointTo(
+            new Location(position.Latitude, position.Longitude),
+            hiddenPoints.Select(point => new Location(point.Latitude, point.Longitude)));
+
+        return attempt with { Compass = reading is null ? null : new CompassReadingDto(reading.Direction, reading.Band) };
     }
 
     public async Task<ImageContentDto> GetAttemptImageAsync(Guid challengeId, Guid imageId, Guid userId)
     {
-        var attempt = await GetAttemptAsync(challengeId, userId);
+        var attempt = await GetAttemptWithoutCompassAsync(challengeId, userId);
         if (!attempt.Photos.Any(photo => photo.ImageId == imageId))
         {
             throw new NotFoundException($"Image {imageId} is not a photo of location challenge {challengeId}.");
@@ -85,6 +98,17 @@ public sealed class LocationChallengeSolvingQueries
         }
 
         return content;
+    }
+
+    private async Task<LocationChallengeAttemptDto> GetAttemptWithoutCompassAsync(Guid challengeId, Guid userId)
+    {
+        var attempt = await _attemptReadRepository.GetAsync(challengeId, userId);
+        if (attempt is null)
+        {
+            throw new NotFoundException($"You have not activated location challenge {challengeId}.");
+        }
+
+        return attempt;
     }
 
     private static NearbyLocationChallengeDto ToNearby(
