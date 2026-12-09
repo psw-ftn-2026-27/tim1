@@ -1,0 +1,67 @@
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+// The page starts as close to the navigation as the pages of the other modules
+.exploration {
+  padding-top: 0;
+}
+
+// The title, and the tabs under it
+.title-block {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// The map takes the wide column, the filters and the tours the narrow one (352px); one column on a phone
+.layout {
+  align-items: start;
+  display: grid;
+  gap: var(--space-5-5);
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  margin-top: var(--space-2);
+}
+
+// The map stays in view while the side column scrolls
+.map-area {
+  position: sticky;
+  top: var(--space-4);
+}
+
+.side,
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4-5);
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.area-title {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-title-sm);
+  margin: 0;
+}
+
+.meta {
+  margin: 0;
+}
+
+@media (max-width: 60rem) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .map-area {
+    position: static;
+  }
+}

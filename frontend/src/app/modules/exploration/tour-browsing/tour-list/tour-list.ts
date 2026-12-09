@@ -3,10 +3,14 @@ import { Component, computed, inject, input, isDevMode, linkedSignal } from '@an
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
-import { PricedTourDto, TourPreferenceDto } from '../../api/exploration-api-types';
+import {
+  PricedTourDto,
+  TourPreferenceDto,
+  TourSortOrder,
+} from '../../api/exploration-api-types';
 import { TourCard } from '../tour-card/tour-card';
 import { TourPagination } from '../tour-pagination/tour-pagination';
-import { TourCriteria, TourSearch, TourSortOrder } from '../tour-search/tour-search';
+import { TourCriteria, TourSearch } from '../tour-search/tour-search';
 
 const PAGE_SIZE = 20;
 
@@ -17,6 +21,8 @@ const EMPTY_CRITERIA: TourCriteria = {
   tags: [],
   minPrice: null,
   maxPrice: null,
+  minLength: null,
+  maxLength: null,
   sort: 'Newest',
 };
 
@@ -53,6 +59,8 @@ export class TourList {
       tags: preferences.tags,
       minPrice: null,
       maxPrice: null,
+      minLength: null,
+      maxLength: null,
       sort: 'Newest',
     };
   });
@@ -105,6 +113,12 @@ export class TourList {
     }
     if (c.maxPrice !== null) {
       params.append('maxPrice', String(c.maxPrice));
+    }
+    if (c.minLength !== null) {
+      params.append('minLength', String(c.minLength));
+    }
+    if (c.maxLength !== null) {
+      params.append('maxLength', String(c.maxLength));
     }
     params.append('sort', c.sort);
     params.append('page', String(this.page()));
