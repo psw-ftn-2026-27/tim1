@@ -7,11 +7,11 @@ using FluentAssertions;
 using Shared.Tests;
 using Xunit;
 
-namespace Exploration.Tests.Integration.KeypointImageUpload;
+namespace Exploration.Tests.Integration.ImageUpload;
 
-public class KeypointImageUploadCommandTests : BaseIntegrationTest
+public class ImageUploadCommandTests : BaseIntegrationTest
 {
-    public KeypointImageUploadCommandTests(ExplorationApiFactory factory) : base(factory) { }
+    public ImageUploadCommandTests(ExplorationApiFactory factory) : base(factory) { }
 
     private const string ImageUploadUrl = "/api/exploration/tours/keypoint-images";
 
@@ -20,6 +20,23 @@ public class KeypointImageUploadCommandTests : BaseIntegrationTest
         var form = new MultipartFormDataContent();
         form.Add(new ByteArrayContent(content), "file", "photo.png");
         return form;
+    }
+
+    [Fact]
+    public async Task Explorer_uploads_a_review_image_and_it_is_stored_as_unattached_with_its_file()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        using var form = ImageForm(TestImages.Png(300, 200));
+
+        var response = await client.PostAsync("/api/exploration/tour-reviews/images", form);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var imageId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.Images.Single(image => image.Id == imageId);
+        stored.UploaderId.Should().Be(WellKnownUsers.Explorer);
+        stored.Status.Should().Be(ImageStatus.Unattached);
+        File.Exists(Factory.StoredImagePath(stored.StoredFileName)).Should().BeTrue();
     }
 
     [Fact]

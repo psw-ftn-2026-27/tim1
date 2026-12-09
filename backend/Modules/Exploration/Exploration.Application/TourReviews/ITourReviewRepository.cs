@@ -4,6 +4,7 @@ namespace Exploration.Application.TourReviews;
 
 public interface ITourReviewRepository
 {
+    Task<TourReview?> GetByIdAsync(Guid id);
     Task<TourReview?> GetByTouristAndTourAsync(Guid touristId, Guid tourId);
     void Add(TourReview review);
 }

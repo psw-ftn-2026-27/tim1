@@ -8,3 +8,20 @@
 .rating input {
   max-width: 6rem;
 }
+
+// The images the review already shows, in a row, each with its Remove button under it
+.kept-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kept-images li {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
