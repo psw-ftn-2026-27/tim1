@@ -7,6 +7,8 @@ using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourExecuting;
 using Exploration.Application.TourExecutions;
 using Exploration.Application.TourPreferenceEditing;
+using Exploration.Application.TourReviewing;
+using Exploration.Application.TourReviews;
 using Exploration.Application.TourSearching;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
@@ -17,7 +19,9 @@ using Exploration.Contracts;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Infrastructure.Persistence.Images;
 using Exploration.Domain.TourExecutions;
+using Exploration.Domain.TourReviews;
 using Exploration.Infrastructure.Persistence.TourExecutions;
+using Exploration.Infrastructure.Persistence.TourReviews;
 using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.Tours;
 using Exploration.Infrastructure.Persistence.UserPositions;
@@ -52,6 +56,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ITourExecutionRepository, TourExecutionRepository>();
         services.AddScoped<ITourExecutionReadRepository, TourExecutionReadRepository>();
         services.AddScoped<TourExecutionStarter>();
+        services.AddScoped<ITourReviewRepository, TourReviewRepository>();
+        services.AddScoped<TourReviewWriter>();
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();
@@ -65,6 +71,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<UserPositioningQueries>();
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
+        services.AddScoped<TourReviewingService>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
         services.AddScoped<ISearchSource, TourSearchSource>();
 
