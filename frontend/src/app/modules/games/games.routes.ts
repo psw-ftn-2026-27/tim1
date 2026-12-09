@@ -1,7 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
+import { AreaLeaderboard } from './challenge-exploration/area-leaderboard/area-leaderboard';
+import { AreaProgress } from './challenge-exploration/area-progress/area-progress';
+import { Explore } from './challenge-exploration/explore/explore';
 import { ChallengeList } from './challenge-overview/challenge-list/challenge-list';
+import { CreateExplorationArea } from './exploration-area-management/create-exploration-area/create-exploration-area';
+import { EditExplorationArea } from './exploration-area-management/edit-exploration-area/edit-exploration-area';
+import { ExplorationAreaStatistics } from './exploration-area-management/exploration-area-statistics/exploration-area-statistics';
+import { ExplorationAreas } from './exploration-area-management/exploration-areas/exploration-areas';
 import { GamesHome } from './games-home/games-home';
 import { EditQuest } from './quest-management/edit-quest/edit-quest';
 import { MyQuests } from './quest-management/my-quests/my-quests';
@@ -77,6 +84,33 @@ export const gamesRoutes: Routes = [
   {
     path: 'location-challenges/:id/attempt',
     component: LocationChallengeAttempt,
+    canActivate: [requireExplorer],
+  },
+  {
+    path: 'exploration-areas',
+    component: ExplorationAreas,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'exploration-areas/new',
+    component: CreateExplorationArea,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'exploration-areas/:id/edit',
+    component: EditExplorationArea,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'exploration-areas/:id/statistics',
+    component: ExplorationAreaStatistics,
+    canActivate: [requireAdministrator],
+  },
+  { path: 'explore', component: Explore, canActivate: [requireExplorer] },
+  { path: 'explore/areas', component: AreaProgress, canActivate: [requireExplorer] },
+  {
+    path: 'explore/areas/:id/leaderboard',
+    component: AreaLeaderboard,
     canActivate: [requireExplorer],
   },
 ];
