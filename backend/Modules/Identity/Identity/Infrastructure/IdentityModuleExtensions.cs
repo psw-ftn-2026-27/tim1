@@ -18,6 +18,7 @@ public static class IdentityModuleExtensions
         services.AddScoped<JwtTokenFactory>();
         services.AddScoped<IIdentityApi, IdentityApi>();
         services.AddScoped<EmailConfirmation>();
+        services.AddScoped<PasswordReset>();
         services.AddScoped<UnconfirmedAccountRemoval>();
         services.AddHostedService<IdentityModuleInitializer>();
         // Registered after the initializer, so the first run finds the migrated schema.
@@ -27,10 +28,16 @@ public static class IdentityModuleExtensions
         services.AddDataProtection();
         services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(24));
 
-        services.AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
+        services.AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                // Reset links expire after one hour, so they get a provider of their own.
+                options.Tokens.PasswordResetTokenProvider = PasswordResetTokenProvider.ProviderName;
+            })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<IdentityModuleDbContext>()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.ProviderName);
 
         return services;
     }

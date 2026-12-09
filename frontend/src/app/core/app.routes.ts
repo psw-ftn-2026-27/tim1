@@ -3,12 +3,16 @@ import { Home } from './home/home';
 import { Login } from './auth/login/login';
 import { Register } from './auth/register/register';
 import { ConfirmEmail } from './auth/confirm-email/confirm-email';
+import { ForgotPassword } from './auth/forgot-password/forgot-password';
+import { ResetPassword } from './auth/reset-password/reset-password';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'confirm-email', component: ConfirmEmail },
+  { path: 'forgot-password', component: ForgotPassword },
+  { path: 'reset-password', component: ResetPassword },
   {
     path: 'examples',
     loadChildren: () => import('./examples/examples.routes').then((m) => m.exampleRoutes),
