@@ -62,7 +62,7 @@ internal sealed class ExplorationModuleInitializer : IHostedService
     private static Guid CreateAttachedImage(List<Image> images)
     {
         var image = new Image(FirstExplorer, 800, 600, 1000);
-        image.AttachToKeypoint(FirstExplorer);
+        image.Attach(FirstExplorer);
         images.Add(image);
         return image.Id;
     }

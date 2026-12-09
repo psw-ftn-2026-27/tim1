@@ -34,7 +34,7 @@ public sealed class KeypointAuthoringService
         tour.AddKeypoint(dto.Name, dto.Description, dto.ImageId, dto.Secret, dto.PubliclyVisible,
             new Coordinate(dto.Location.Latitude, dto.Location.Longitude));
         tour.SetLength(dto.LengthKm);
-        image.AttachToKeypoint(authorId);
+        image.Attach(authorId);
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -51,7 +51,7 @@ public sealed class KeypointAuthoringService
         if (replacedImageId is not null)
         {
             var newImage = await GetImageAsync(dto.ImageId);
-            newImage.AttachToKeypoint(authorId);
+            newImage.Attach(authorId);
             await DetachImageAsync(replacedImageId.Value);
         }
         await _unitOfWork.SaveChangesAsync();

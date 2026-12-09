@@ -1,7 +1,7 @@
 using Exploration.Application;
 using Exploration.Application.Images;
 using Exploration.Application.KeypointAuthoring;
-using Exploration.Application.KeypointImageUpload;
+using Exploration.Application.ImageUpload;
 using Exploration.Application.LocationSearches;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
@@ -60,13 +60,14 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutionStarter>();
         services.AddScoped<ILocationSearchRepository, LocationSearchRepository>();
         services.AddScoped<ITourReviewRepository, TourReviewRepository>();
+        services.AddScoped<ITourReviewReadRepository, TourReviewReadRepository>();
         services.AddScoped<TourReviewWriter>();
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();
         services.AddScoped<KeypointAuthoringService>();
         services.AddScoped<KeypointAuthoringQueries>();
-        services.AddScoped<KeypointImageUploadService>();
+        services.AddScoped<ImageUploadService>();
         services.AddScoped<TourBrowsingService>();
         services.AddScoped<TourBrowsingQueries>();
         services.AddScoped<TourPreferenceEditingService>();
@@ -76,6 +77,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutingService>();
         services.AddScoped<TourExecutingQueries>();
         services.AddScoped<TourReviewingService>();
+        services.AddScoped<TourReviewingQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
         services.AddScoped<ISearchSource, TourSearchSource>();
 

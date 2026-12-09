@@ -13,6 +13,11 @@ internal sealed class TourReviewRepository : ITourReviewRepository
         _dbContext = dbContext;
     }
 
+    public Task<TourReview?> GetByIdAsync(Guid id)
+    {
+        return _dbContext.TourReviews.FirstOrDefaultAsync(review => review.Id == id);
+    }
+
     public Task<TourReview?> GetByTouristAndTourAsync(Guid touristId, Guid tourId)
     {
         return _dbContext.TourReviews

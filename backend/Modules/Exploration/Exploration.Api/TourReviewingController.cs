@@ -11,10 +11,12 @@ namespace Exploration.Api;
 public sealed class TourReviewingController : ControllerBase
 {
     private readonly TourReviewingService _reviewingService;
+    private readonly TourReviewingQueries _reviewingQueries;
 
-    public TourReviewingController(TourReviewingService reviewingService)
+    public TourReviewingController(TourReviewingService reviewingService, TourReviewingQueries reviewingQueries)
     {
         _reviewingService = reviewingService;
+        _reviewingQueries = reviewingQueries;
     }
 
     [Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]
@@ -22,5 +24,27 @@ public sealed class TourReviewingController : ControllerBase
     public async Task<ActionResult<Guid>> Create(CreateTourReviewDto dto)
     {
         return await _reviewingService.CreateAsync(User.GetUserId(), dto);
+    }
+
+    [Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult> Update(Guid id, UpdateTourReviewDto dto)
+    {
+        await _reviewingService.UpdateAsync(User.GetUserId(), id, dto);
+        return NoContent();
+    }
+
+    [HttpGet("mine/{tourId:guid}")]
+    public async Task<ActionResult<TourReviewDto>> GetMyReview(Guid tourId)
+    {
+        return await _reviewingQueries.GetMyReviewAsync(User.GetUserId(), tourId);
+    }
+
+    // Returns the image file itself (image/webp), not a JSON DTO.
+    [HttpGet("{id:guid}/images/{imageId:guid}")]
+    public async Task<ActionResult> GetReviewImage(Guid id, Guid imageId)
+    {
+        var image = await _reviewingQueries.GetReviewImageAsync(id, imageId);
+        return File(image.Content, image.ContentType);
     }
 }

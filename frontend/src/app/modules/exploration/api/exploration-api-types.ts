@@ -168,6 +168,24 @@ export interface CreateTourReviewDto {
   tourId: string;
   rating: number;
   comment: string;
+  imageIds: string[];
+}
+
+export interface UpdateTourReviewDto {
+  rating: number;
+  comment: string;
+  imageIds: string[];
+}
+
+export interface TourReviewDto {
+  id: string;
+  tourId: string;
+  rating: number;
+  comment: string;
+  imageIds: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string;
 }
 
 export interface PurchasedTourDto {
