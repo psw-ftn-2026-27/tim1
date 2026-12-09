@@ -10,4 +10,14 @@ export class ProductCatalog {
   async addToCart(dto: ProductReferenceDto): Promise<void> {
     await firstValueFrom(this.http.post<void>('/api/payment/cart/items', dto));
   }
+
+  async addToWishlist(dto: ProductReferenceDto): Promise<void> {
+    await firstValueFrom(this.http.post<void>('/api/payment/wishlist/items', dto));
+  }
+
+  async removeFromWishlist(dto: ProductReferenceDto): Promise<void> {
+    await firstValueFrom(
+      this.http.delete<void>(`/api/payment/wishlist/items/${dto.type}/${dto.entityId}`),
+    );
+  }
 }

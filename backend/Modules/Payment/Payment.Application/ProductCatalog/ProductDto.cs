@@ -11,4 +11,5 @@ public sealed record ProductDto(
     Guid OwnerId,
     string OwnerName,
     bool Purchased,
-    bool InCart);
+    bool InCart,
+    bool InWishlist);

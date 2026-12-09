@@ -74,6 +74,7 @@ export interface ProductDto {
   ownerName: string;
   purchased: boolean;
   inCart: boolean;
+  inWishlist: boolean;
 }
 
 export interface CartItemDto {
@@ -91,6 +92,16 @@ export interface CartDto {
 export interface ProductReferenceDto {
   type: ProductType;
   entityId: string;
+}
+
+export interface WishlistItemDto {
+  type: ProductType;
+  entityId: string;
+  name: string;
+  currentPrice: number;
+  priceAtAddition: number;
+  addedAt: string;
+  inCart: boolean;
 }
 
 export type GiftCardStatus = 'Valid' | 'Used' | 'Expired';

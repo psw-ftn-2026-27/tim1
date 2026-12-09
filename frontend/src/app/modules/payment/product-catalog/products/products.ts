@@ -46,4 +46,25 @@ export class Products {
       this.pending.set(false);
     }
   }
+
+  // Srce na kartici: prazno dodaje turu na listu želja, popunjeno je uklanja.
+  // Posle komande, uspele ili ne, katalog ponovo učitava proizvode, pa srce prikazuje ono što je server potvrdio.
+  protected async toggleWishlist(product: ProductDto): Promise<void> {
+    this.pending.set(true);
+    this.error.set(null);
+    this.added.set(null);
+    const reference = { type: product.type, entityId: product.entityId };
+    try {
+      if (product.inWishlist) {
+        await this.productCatalog.removeFromWishlist(reference);
+      } else {
+        await this.productCatalog.addToWishlist(reference);
+      }
+    } catch (failure) {
+      this.error.set(serverMessage(failure, 'Could not change your wishlist.'));
+    } finally {
+      this.products.reload();
+      this.pending.set(false);
+    }
+  }
 }

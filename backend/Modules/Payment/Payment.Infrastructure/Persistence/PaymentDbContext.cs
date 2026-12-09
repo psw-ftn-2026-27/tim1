@@ -7,6 +7,7 @@ using Payment.Domain.Purchases;
 using Payment.Domain.ShoppingCarts;
 using Payment.Domain.TopUpRequests;
 using Payment.Domain.Wallets;
+using Payment.Domain.Wishlists;
 using Payment.Domain.WithdrawalRequests;
 using Payment.Infrastructure.Persistence.Coupons;
 using Payment.Infrastructure.Persistence.GiftCards;
@@ -15,6 +16,7 @@ using Payment.Infrastructure.Persistence.Purchases;
 using Payment.Infrastructure.Persistence.ShoppingCarts;
 using Payment.Infrastructure.Persistence.TopUpRequests;
 using Payment.Infrastructure.Persistence.Wallets;
+using Payment.Infrastructure.Persistence.Wishlists;
 using Payment.Infrastructure.Persistence.WithdrawalRequests;
 
 namespace Payment.Infrastructure.Persistence;
@@ -27,6 +29,7 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ShoppingCart> ShoppingCarts => Set<ShoppingCart>();
     public DbSet<Purchase> Purchases => Set<Purchase>();
+    public DbSet<Wishlist> Wishlists => Set<Wishlist>();
     public DbSet<Coupon> Coupons => Set<Coupon>();
     public DbSet<TopUpRequest> TopUpRequests => Set<TopUpRequest>();
     public DbSet<WithdrawalRequest> WithdrawalRequests => Set<WithdrawalRequest>();
@@ -40,6 +43,7 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
         builder.ConfigureProducts();
         builder.ConfigureShoppingCarts();
         builder.ConfigurePurchases();
+        builder.ConfigureWishlists();
         builder.ConfigureCoupons();
         builder.ConfigureTopUpRequests();
         builder.ConfigureWithdrawalRequests();
