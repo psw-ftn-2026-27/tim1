@@ -10,6 +10,7 @@ namespace Exploration.Infrastructure.Persistence;
 internal sealed class ExplorationModuleInitializer : IHostedService
 {
     private static readonly Guid FirstExplorer = Guid.Parse("20000000-0000-0000-0000-000000000001");
+    private static readonly Guid SecondExplorer = Guid.Parse("20000000-0000-0000-0000-000000000002");
 
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _environment;
@@ -103,6 +104,17 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         vineyards.Publish(0);
         vineyards.Archive();
 
-        return [fortress, fruskaGora, cityCenter, vineyards];
+        var oldTown = new Tour(SecondExplorer, "Tajne starog jezgra",
+            "Šetnja kroz staro jezgro grada, od Katedrale do keja, sa pričama koje se ne nalaze u vodičima. Samo prva i poslednja tačka su otvorene za sve.",
+            TourDifficulty.Easy, ["istorija", "grad"], new GroupSize(1, 12));
+        oldTown.AddTransportTime(TransportMode.Walking, 75);
+        oldTown.AddKeypoint("Katedrala", "Polazna tačka ispred katedrale.", CreateAttachedImage(images), "Ispod zvonika je sakriven stari pečat grada.", true, new Coordinate(45.2552, 19.8451));
+        oldTown.AddKeypoint("Skriveno dvorište", "Mirno dvorište zatvoreno od ulice.", CreateAttachedImage(images), "Treća cigla sa leve strane kapije se pomera.", false, new Coordinate(45.2559, 19.8437));
+        oldTown.AddKeypoint("Kej na Dunavu", "Završna tačka na keju uz reku.", CreateAttachedImage(images), "Na klupi pod trećom lipom je urezan datum osnivanja.", true, new Coordinate(45.2571, 19.8419));
+        oldTown.SetLength(1.8);
+        oldTown.Publish(600);
+        offers.Add((oldTown, 600));
+
+        return [fortress, fruskaGora, cityCenter, vineyards, oldTown];
     }
 }
