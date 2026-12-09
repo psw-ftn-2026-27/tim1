@@ -6,6 +6,7 @@ using Games.Application.Quizzes;
 using Games.Domain.LocationChallenges;
 using Games.Domain.QuestLocationChallenges;
 using Games.Domain.Quests;
+using QuestReadiness = Games.Domain.Quests.QuestReview;
 using Games.Domain.Quizzes;
 using Shared.Domain.Exceptions;
 
@@ -17,12 +18,12 @@ public sealed class QuestManagementService
     private readonly IQuizRepository _quizzes;
     private readonly IQuestLocationChallengeRepository _challenges;
     private readonly QuestImagesQueries _photos;
-    private readonly QuestReview _review;
+    private readonly QuestReadiness _review;
     private readonly IUnitOfWork _unitOfWork;
 
     public QuestManagementService(
         IQuestRepository quests, IQuizRepository quizzes, IQuestLocationChallengeRepository challenges,
-        QuestImagesQueries photos, QuestReview review, IUnitOfWork unitOfWork)
+        QuestImagesQueries photos, QuestReadiness review, IUnitOfWork unitOfWork)
     {
         _quests = quests;
         _quizzes = quizzes;

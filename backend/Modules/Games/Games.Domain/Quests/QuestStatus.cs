@@ -4,5 +4,6 @@ public enum QuestStatus
 {
     Draft,
     SubmittedForReview,
-    Returned
+    Returned,
+    Published
 }

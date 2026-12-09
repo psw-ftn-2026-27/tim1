@@ -4,6 +4,7 @@ using Games.Domain.QuestLocationChallenges;
 using Games.Domain.Quests;
 using Games.Domain.Quizzes;
 using Shared.Tests;
+using QuestReadiness = Games.Domain.Quests.QuestReview;
 
 namespace Games.Tests.Integration.Seeds;
 
@@ -57,7 +58,7 @@ internal static class QuestSeed
         ReturnedDraft.SetStartingQuiz(ReturnedQuiz.Id);
         ReturnedDraft.AddLocationStep(ReturnedTreeStep.Id);
         ReturnedDraft.AddLocationStep(ReturnedBenchStep.Id);
-        new QuestReview().Submit(ReturnedDraft, ReturnedQuiz, [ReturnedTreeStep, ReturnedBenchStep]);
+        new QuestReadiness().Submit(ReturnedDraft, ReturnedQuiz, [ReturnedTreeStep, ReturnedBenchStep]);
         ReturnedDraft.ReturnForRevision("Clarify the bench clue.");
     }
 }

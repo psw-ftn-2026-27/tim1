@@ -13,6 +13,11 @@ internal sealed class QuestRepository : IQuestRepository
         _dbContext = dbContext;
     }
 
+    public Task<Quest?> GetByIdAsync(Guid questId)
+    {
+        return _dbContext.Quests.Include(quest => quest.Steps).SingleOrDefaultAsync(quest => quest.Id == questId);
+    }
+
     public Task<Quest?> GetOwnedAsync(Guid questId, Guid authorId)
     {
         return _dbContext.Quests.Include(quest => quest.Steps)
