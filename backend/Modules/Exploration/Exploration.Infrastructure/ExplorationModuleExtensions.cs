@@ -63,6 +63,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ITourReviewRepository, TourReviewRepository>();
         services.AddScoped<ITourReviewReadRepository, TourReviewReadRepository>();
         services.AddScoped<TourReviewWriter>();
+        services.AddScoped<TourRatingCalculator>();
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();

@@ -24,6 +24,7 @@ internal static class TourExecutionSeed
     public static readonly TourExecution TrailCompletedAgain;
     public static readonly TourExecution OrchardsCompleted;
     public static readonly TourExecution SecondExplorersTwoThirdsSoldTrail;
+    public static readonly TourExecution ExplorersTwoThirdsSoldTrail;
 
     static TourExecutionSeed()
     {
@@ -78,6 +79,10 @@ internal static class TourExecutionSeed
         SecondExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, []);
         SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints);
         SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints);
+
+        ExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, []);
+        ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints);
+        ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints);
     }
 
     public static TourExecution[] All =>
@@ -94,6 +99,7 @@ internal static class TourExecutionSeed
         TrailCompleted,
         TrailCompletedAgain,
         OrchardsCompleted,
-        SecondExplorersTwoThirdsSoldTrail
+        SecondExplorersTwoThirdsSoldTrail,
+        ExplorersTwoThirdsSoldTrail
     ];
 }

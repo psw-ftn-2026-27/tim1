@@ -24,6 +24,11 @@ internal sealed class TourReviewRepository : ITourReviewRepository
             .FirstOrDefaultAsync(review => review.TouristId == touristId && review.TourId == tourId);
     }
 
+    public Task<List<TourReview>> GetByTourAsync(Guid tourId)
+    {
+        return _dbContext.TourReviews.Where(review => review.TourId == tourId).ToListAsync();
+    }
+
     public void Add(TourReview review)
     {
         _dbContext.TourReviews.Add(review);
