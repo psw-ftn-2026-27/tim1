@@ -260,3 +260,61 @@ export interface SaveSocialChallengePositionDto {
   latitude: number | null;
   longitude: number | null;
 }
+
+export type QuestStatus = 'Draft' | 'SubmittedForReview' | 'Returned';
+
+export interface SaveQuestDto {
+  name: string | null;
+  description: string | null;
+}
+
+export interface SaveStartingQuizDto {
+  latitude: number | null;
+  longitude: number | null;
+  questions: QuizQuestionInputDto[] | null;
+}
+
+export interface SaveQuestLocationStepDto {
+  latitude: number;
+  longitude: number;
+  task: string | null;
+  textClue: string | null;
+  photoId: string | null;
+}
+
+export interface ReorderQuestStepsDto {
+  stepIds: string[];
+}
+
+export interface QuestSummaryDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestStatus;
+}
+
+export interface QuestDetailDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestStatus;
+  returnReason: string | null;
+  startingQuiz: QuestStartingQuizDto | null;
+  steps: QuestLocationStepDto[];
+}
+
+export interface QuestStartingQuizDto {
+  latitude: number | null;
+  longitude: number | null;
+  questions: QuizQuestionDto[];
+}
+
+export interface QuestLocationStepDto {
+  id: string;
+  position: number;
+  latitude: number;
+  longitude: number;
+  task: string;
+  textClue: string | null;
+  photoId: string | null;
+}

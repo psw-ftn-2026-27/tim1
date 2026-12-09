@@ -17,7 +17,7 @@ public sealed class ChallengeOverviewQueryTests : BaseIntegrationTest
 {
     private const string Url = "/api/games/challenges";
 
-    public ChallengeOverviewQueryTests(GamesApiFactory factory) : base(factory) { }
+    public ChallengeOverviewQueryTests(GamesApiFactory factory) : base(factory, QuestSeed.All) { }
 
     [Fact]
     public async Task Administrator_sees_every_challenge_type_in_all_states()

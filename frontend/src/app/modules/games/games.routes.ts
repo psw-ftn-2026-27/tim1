@@ -3,6 +3,8 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
 import { ChallengeList } from './challenge-overview/challenge-list/challenge-list';
 import { GamesHome } from './games-home/games-home';
+import { EditQuest } from './quest-management/edit-quest/edit-quest';
+import { MyQuests } from './quest-management/my-quests/my-quests';
 import { CreateLocationChallenge } from './location-challenge-management/create-location-challenge/create-location-challenge';
 import { EditLocationChallenge } from './location-challenge-management/edit-location-challenge/edit-location-challenge';
 import { LocationChallenges } from './location-challenge-management/location-challenges/location-challenges';
@@ -35,6 +37,8 @@ const requireExplorer: CanActivateFn = () => {
 
 export const gamesRoutes: Routes = [
   { path: '', component: GamesHome },
+  { path: 'quests', component: MyQuests, canActivate: [requireExplorer] },
+  { path: 'quests/:id/edit', component: EditQuest, canActivate: [requireExplorer] },
   { path: 'challenges', component: ChallengeList, canActivate: [requireAdministrator] },
   { path: 'quizzes', component: Quizzes, canActivate: [requireAdministrator] },
   { path: 'quizzes/new', component: CreateQuiz, canActivate: [requireAdministrator] },

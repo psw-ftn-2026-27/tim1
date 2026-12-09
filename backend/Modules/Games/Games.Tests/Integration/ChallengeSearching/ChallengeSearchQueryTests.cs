@@ -1,4 +1,6 @@
 using FluentAssertions;
+using Games.Domain.Quizzes;
+using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Microsoft.Extensions.DependencyInjection;
 using Search.Contracts;
@@ -10,6 +12,21 @@ namespace Games.Tests.Integration.ChallengeSearching;
 public class ChallengeSearchQueryTests : BaseIntegrationTest
 {
     public ChallengeSearchQueryTests(GamesApiFactory factory) : base(factory) { }
+
+    [Fact]
+    public async Task A_quest_quiz_is_hidden_from_search_even_if_the_quiz_row_is_published()
+    {
+        var questQuiz = new Quiz("Fountain trail", "Find the fountain.", 0,
+            [new QuizQuestion("Which stone?", [new("First", true), new("Second", false)])],
+            45, 19, Guid.NewGuid());
+        questQuiz.Publish();
+        Factory.Reseed<GamesDbContext>([QuizSeed.PublishedFountainTrail, questQuiz]);
+
+        var result = await SearchAsync("fountain trail");
+
+        result.Hits.Should().Contain(hit => hit.Id == QuizSeed.PublishedFountainTrail.Id);
+        result.Hits.Should().NotContain(hit => hit.Id == questQuiz.Id);
+    }
 
     [Fact]
     public async Task Quiz_is_found_by_name_with_a_typo()

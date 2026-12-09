@@ -30,7 +30,7 @@ internal sealed class ChallengeSearchReadRepository : IChallengeSearchReadReposi
     private IQueryable<SearchCandidate> QuizCandidates(string query)
     {
         return _dbContext.Quizzes
-            .Where(quiz => quiz.Status == QuizStatus.Published)
+            .Where(quiz => quiz.QuestId == null && quiz.Status == QuizStatus.Published)
             .Select(quiz => new SearchCandidate
             {
                 Id = quiz.Id,

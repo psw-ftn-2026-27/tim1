@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Games.Domain.GeoPositions;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
@@ -10,6 +11,7 @@ public sealed class Quiz : AggregateRoot
 
     private readonly List<QuizQuestion> _questions = [];
 
+    public Guid? QuestId { get; private set; }
     public string Name { get; private set; } = null!;
     public string Instructions { get; private set; } = null!;
     public int ExperiencePoints { get; private set; }
@@ -22,10 +24,11 @@ public sealed class Quiz : AggregateRoot
     private Quiz() { }
 
     public Quiz(string? name, string? instructions, int? experiencePoints, IReadOnlyList<QuizQuestion> questions,
-        double? latitude = null, double? longitude = null)
+        double? latitude = null, double? longitude = null, Guid? questId = null)
         : base(Guid.NewGuid())
     {
         SetContent(name, instructions, experiencePoints, questions, latitude, longitude);
+        QuestId = questId;
         Status = QuizStatus.Draft;
         CreatedAt = DateTime.UtcNow;
     }
@@ -41,6 +44,13 @@ public sealed class Quiz : AggregateRoot
         SetContent(name, instructions, experiencePoints, questions, latitude, longitude);
     }
 
+    public void SyncQuestDetails(string name, string instructions)
+    {
+        ValidateDetails(name, instructions);
+        Name = name;
+        Instructions = instructions;
+    }
+
     public void Publish()
     {
         if (Status != QuizStatus.Draft)
@@ -48,6 +58,12 @@ public sealed class Quiz : AggregateRoot
             throw new DomainException("Only a draft quiz can be published.");
         }
 
+        EnsureComplete();
+        Status = QuizStatus.Published;
+    }
+
+    public void EnsureComplete()
+    {
         if (_questions.Count == 0)
         {
             throw new DomainException("A quiz needs at least one question before it can be published.");
@@ -62,8 +78,6 @@ public sealed class Quiz : AggregateRoot
         {
             throw new DomainException("Each question needs exactly one correct answer before the quiz can be published.");
         }
-
-        Status = QuizStatus.Published;
     }
 
     public void Retire()
@@ -112,15 +126,7 @@ public sealed class Quiz : AggregateRoot
     private void SetContent(string? name, string? instructions, int? experiencePoints,
         IReadOnlyList<QuizQuestion> questions, double? latitude, double? longitude)
     {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new DomainException("A quiz requires a name.");
-        }
-
-        if (string.IsNullOrWhiteSpace(instructions))
-        {
-            throw new DomainException("A quiz requires instructions.");
-        }
+        ValidateDetails(name, instructions);
 
         if (experiencePoints is null or < 0)
         {
@@ -159,6 +165,19 @@ public sealed class Quiz : AggregateRoot
         }
 
         _questions.Sort((left, right) => left.Position.CompareTo(right.Position));
+    }
+
+    private static void ValidateDetails([NotNull] string? name, [NotNull] string? instructions)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new DomainException("A quiz requires a name.");
+        }
+
+        if (string.IsNullOrWhiteSpace(instructions))
+        {
+            throw new DomainException("A quiz requires instructions.");
+        }
     }
 
     private static void ValidateLocation(double? latitude, double? longitude)

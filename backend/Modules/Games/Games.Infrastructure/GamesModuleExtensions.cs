@@ -9,6 +9,13 @@ using Games.Application.LocationChallenges;
 using Games.Application.LocationChallengeSolving;
 using Games.Application.ChallengeCompletions;
 using Games.Application.QuizAttempts;
+using Games.Application.QuestImages;
+using Games.Application.QuestLocationChallenges;
+using Games.Application.QuestManagement;
+using Games.Application.Quests;
+using Games.Domain.Quests;
+using Games.Infrastructure.Persistence.QuestLocationChallenges;
+using Games.Infrastructure.Persistence.Quests;
 using Games.Application.QuizManagement;
 using Games.Application.QuizPlaying;
 using Games.Application.Quizzes;
@@ -56,6 +63,15 @@ public static class GamesModuleExtensions
         services.AddScoped<SocialChallengeParticipationRules>();
         services.AddScoped<SocialChallengeParticipationService>();
         services.AddScoped<SocialChallengeParticipationQueries>();
+
+        services.AddScoped<IQuestRepository, QuestRepository>();
+        services.AddScoped<IQuestReadRepository, QuestReadRepository>();
+        services.AddScoped<IQuestLocationChallengeRepository, QuestLocationChallengeRepository>();
+        services.AddScoped<QuestReview>();
+        services.AddScoped<QuestManagementService>();
+        services.AddScoped<QuestManagementQueries>();
+        services.AddScoped<QuestImagesService>();
+        services.AddScoped<QuestImagesQueries>();
 
         services.AddScoped<IQuizRepository, QuizRepository>();
         services.AddScoped<IQuizReadRepository, QuizReadRepository>();
