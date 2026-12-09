@@ -64,10 +64,10 @@ export class LocationChallengeForm {
   // True after the first Save, so the message under the form waits until then.
   protected readonly submitted = signal(false);
 
-  // For the hint above the map: what the next click places.
+  // For the line above the map: what the next click places.
   protected readonly placing = computed(() => {
     const index = this.selectedPoint();
-    return index === null ? 'the start location' : `point ${index + 1}`;
+    return index === null ? 'Start location' : `Point ${index + 1}`;
   });
 
   // The map shows the start location and every placed hidden point as pins.

@@ -34,10 +34,8 @@
   </div>
 
   <div>
-    <p class="group-label">
-      Locations
-      <span class="hint">· click the map to place {{ placing() }}</span>
-    </p>
+    <p class="group-label">Locations</p>
+    <p class="placing" role="status">Clicking the map places: <b>{{ placing() }}</b></p>
     <app-map
       [pins]="pins()"
       [selectionEnabled]="!pending()"
