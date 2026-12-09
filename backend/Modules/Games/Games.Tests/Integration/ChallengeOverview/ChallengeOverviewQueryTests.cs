@@ -17,7 +17,7 @@ public sealed class ChallengeOverviewQueryTests : BaseIntegrationTest
 {
     private const string Url = "/api/games/challenges";
 
-    public ChallengeOverviewQueryTests(GamesApiFactory factory) : base(factory) { }
+    public ChallengeOverviewQueryTests(GamesApiFactory factory) : base(factory, QuestSeed.All) { }
 
     [Fact]
     public async Task Administrator_sees_every_challenge_type_in_all_states()
@@ -94,6 +94,22 @@ public sealed class ChallengeOverviewQueryTests : BaseIntegrationTest
 
         result!.Page.TotalCount.Should().Be(1);
         result.Page.Items.Should().ContainSingle().Which.Id.Should().Be(wanted.Id);
+    }
+
+    [Fact]
+    public async Task Challenge_is_found_by_name_with_a_typo_and_the_closest_name_comes_first()
+    {
+        using var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var closest = new Quiz("Fountain trail", "Read the signs.", 0, []);
+        var further = new Quiz("Fountain trail of the old city", "Read the signs.", 0, []);
+        var unrelated = new Quiz("Museum visit", "Read the signs.", 0, []);
+        Factory.Reseed<GamesDbContext>([further, unrelated, closest]);
+
+        var result = await client.GetFromJsonAsync<ChallengeOverviewDto>($"{Url}?name=fountian%20trail", JsonOptions);
+
+        result!.Page.Items.Select(item => item.Id).Should().NotContain(unrelated.Id);
+        result.Page.Items.First().Id.Should().Be(closest.Id);
+        result.Page.Items.Should().Contain(item => item.Id == further.Id);
     }
 
     [Fact]

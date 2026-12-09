@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Notifications.Infrastructure.Persistence;
 using Payment.Application.GiftCards;
 using Payment.Domain.Wallets;
 using Payment.Infrastructure.Persistence;
@@ -24,10 +25,17 @@ public class GiftCardsCommandTests : BaseIntegrationTest
         var transactionCountBefore = arrangeContext.Wallets
             .Single(wallet => wallet.Id == WalletSeed.BuyersWallet.Id).Transactions.Count;
         var expectedAvailableBalance = WalletSeed.BuyersWallet.AvailableBalance - 120m;
+        using var arrangeNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        var notificationCountBefore = arrangeNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == DemoUsers.ThirdExplorer);
 
         var response = await client.PostAsJsonAsync("/api/payment/gift-cards", request);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        assertNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == DemoUsers.ThirdExplorer)
+            .Should().Be(notificationCountBefore + 1);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
         assertContext.GiftCards.Count().Should().Be(giftCardCountBefore + 1);
         var storedGiftCard = assertContext.GiftCards.Single(giftCard =>

@@ -1,6 +1,7 @@
 using Games.Application;
 using Games.Application.ChallengeImages;
 using Games.Application.ChallengeOverview;
+using Games.Application.ChallengeSearching;
 using Games.Application.Images;
 using Games.Application.LocationChallengeAttempts;
 using Games.Application.LocationChallengeManagement;
@@ -8,25 +9,39 @@ using Games.Application.LocationChallenges;
 using Games.Application.LocationChallengeSolving;
 using Games.Application.ChallengeCompletions;
 using Games.Application.QuizAttempts;
+using Games.Application.QuestImages;
+using Games.Application.QuestLocationChallenges;
+using Games.Application.QuestManagement;
+using Games.Application.QuestReview;
+using Games.Application.Quests;
+using Games.Domain.Quests;
+using Games.Infrastructure.Persistence.QuestLocationChallenges;
+using Games.Infrastructure.Persistence.Quests;
 using Games.Application.QuizManagement;
 using Games.Application.QuizPlaying;
 using Games.Application.Quizzes;
+using Games.Application.SocialChallengeExecutions;
 using Games.Application.SocialChallengeManagement;
+using Games.Application.SocialChallengeParticipation;
 using Games.Application.SocialChallenges;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.QuizAttempts;
+using Games.Domain.SocialChallengeExecutions;
 using Games.Infrastructure.Images;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeCompletions;
 using Games.Infrastructure.Persistence.ChallengeOverview;
+using Games.Infrastructure.Persistence.ChallengeSearching;
 using Games.Infrastructure.Persistence.Images;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
+using Games.Infrastructure.Persistence.SocialChallengeExecutions;
 using Games.Infrastructure.Persistence.SocialChallenges;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Search.Contracts;
 using Shared.Infrastructure;
 
 namespace Games.Infrastructure;
@@ -45,6 +60,21 @@ public static class GamesModuleExtensions
 
         services.AddScoped<SocialChallengeManagementService>();
         services.AddScoped<SocialChallengeManagementQueries>();
+        services.AddScoped<ISocialChallengeExecutionRepository, SocialChallengeExecutionRepository>();
+        services.AddScoped<SocialChallengeParticipationRules>();
+        services.AddScoped<SocialChallengeParticipationService>();
+        services.AddScoped<SocialChallengeParticipationQueries>();
+
+        services.AddScoped<IQuestRepository, QuestRepository>();
+        services.AddScoped<IQuestReadRepository, QuestReadRepository>();
+        services.AddScoped<IQuestLocationChallengeRepository, QuestLocationChallengeRepository>();
+        services.AddScoped<QuestReview>();
+        services.AddScoped<QuestReviewService>();
+        services.AddScoped<QuestReviewQueries>();
+        services.AddScoped<QuestManagementService>();
+        services.AddScoped<QuestManagementQueries>();
+        services.AddScoped<QuestImagesService>();
+        services.AddScoped<QuestImagesQueries>();
 
         services.AddScoped<IQuizRepository, QuizRepository>();
         services.AddScoped<IQuizReadRepository, QuizReadRepository>();
@@ -52,6 +82,8 @@ public static class GamesModuleExtensions
         services.AddScoped<QuizManagementQueries>();
         services.AddScoped<IChallengeOverviewReadRepository, ChallengeOverviewReadRepository>();
         services.AddScoped<ChallengeOverviewQueries>();
+        services.AddScoped<IChallengeSearchReadRepository, ChallengeSearchReadRepository>();
+        services.AddScoped<ISearchSource, ChallengeSearchSource>();
 
         services.AddScoped<ILocationChallengeRepository, LocationChallengeRepository>();
         services.AddScoped<ILocationChallengeReadRepository, LocationChallengeReadRepository>();

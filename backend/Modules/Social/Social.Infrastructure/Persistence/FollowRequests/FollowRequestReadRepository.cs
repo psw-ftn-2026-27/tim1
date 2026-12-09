@@ -41,12 +41,6 @@ internal sealed class FollowRequestReadRepository : IFollowRequestReadRepository
         return new PageResult<ReceivedFollowRequestDto>(items, totalCount);
     }
 
-    public Task<int> CountPendingReceivedAsync(Guid recipientId)
-    {
-        return _dbContext.FollowRequests
-            .CountAsync(request => request.RecipientId == recipientId && request.Status == FollowRequestStatus.Pending);
-    }
-
     public Task<List<Guid>> GetFollowedOrPendingRecipientIdsAsync(Guid senderId, IReadOnlyCollection<Guid> recipientIds)
     {
         return _dbContext.FollowRequests

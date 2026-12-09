@@ -221,3 +221,123 @@ export interface AnswerQuestionDto {
   questionId: string;
   answerIndex: number;
 }
+
+export interface AvailableSocialChallengeDto {
+  challengeId: string;
+  name: string;
+  activeFrom: string;
+  activeUntil: string;
+  requiredParticipants: number;
+  experiencePoints: number;
+}
+
+export type SocialChallengeParticipationStatus =
+  | 'Available'
+  | 'Participating'
+  | 'Completed'
+  | 'Unavailable';
+
+export interface SocialChallengeParticipationDto {
+  challengeId: string;
+  name: string | null;
+  activeFrom: string | null;
+  activeUntil: string | null;
+  requiredParticipants: number | null;
+  radiusMeters: number | null;
+  experiencePoints: number | null;
+  status: SocialChallengeParticipationStatus;
+  executionId: string | null;
+  activeParticipants: number;
+  isPresent: boolean;
+  completionMessage: string | null;
+  completedAt: string | null;
+  experiencePointsAwarded: number | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface SaveSocialChallengePositionDto {
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export type QuestStatus = 'Draft' | 'SubmittedForReview' | 'Returned' | 'Published';
+
+export interface SaveQuestDto {
+  name: string | null;
+  description: string | null;
+}
+
+export interface SaveStartingQuizDto {
+  latitude: number | null;
+  longitude: number | null;
+  questions: QuizQuestionInputDto[] | null;
+}
+
+export interface SaveQuestLocationStepDto {
+  latitude: number;
+  longitude: number;
+  task: string | null;
+  textClue: string | null;
+  photoId: string | null;
+}
+
+export interface ReorderQuestStepsDto {
+  stepIds: string[];
+}
+
+export interface QuestSummaryDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestStatus;
+}
+
+export interface QuestDetailDto {
+  id: string;
+  name: string;
+  description: string;
+  status: QuestStatus;
+  returnReason: string | null;
+  startingQuiz: QuestStartingQuizDto | null;
+  steps: QuestLocationStepDto[];
+}
+
+export interface QuestStartingQuizDto {
+  latitude: number | null;
+  longitude: number | null;
+  questions: QuizQuestionDto[];
+}
+
+export interface QuestLocationStepDto {
+  id: string;
+  position: number;
+  latitude: number;
+  longitude: number;
+  task: string;
+  textClue: string | null;
+  photoId: string | null;
+}
+
+export interface QuestReviewSummaryDto {
+  id: string;
+  name: string;
+  description: string;
+  authorId: string;
+}
+
+export interface QuestReviewDetailDto {
+  id: string;
+  name: string;
+  description: string;
+  authorId: string;
+  status: QuestStatus;
+  publishedAt: string | null;
+  returnReason: string | null;
+  startingQuiz: QuestStartingQuizDto | null;
+  steps: QuestLocationStepDto[];
+}
+
+export interface ReturnQuestForRevisionDto {
+  reason: string | null;
+}

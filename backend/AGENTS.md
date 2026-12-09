@@ -26,6 +26,8 @@ backend/
                                    module, per-schema migrations history)    [platform]
                                    Images/: ImageProcessor, LocalImageStorage
                                    (shared image upload, see its README)     [platform]
+                                   Search/: smart search matching and ranking
+                                   (unaccent, pg_trgm; see its README)       [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
                                    reseed, test JWTs), WellKnownUsers        [platform]
   Modules/
@@ -34,6 +36,10 @@ backend/
       Identity.Contracts/          IIdentityApi, the only part other modules
                                    may reference                             [platform]
       Identity.Tests/                                                        [platform]
+    Notifications/                 the six feature-module projects, platform-owned;
+                                   INotificationsApi, the SignalR hub, see below [platform]
+    Search/                        global search: composes every module's
+                                   ISearchSource, owns no data, see its README [platform]
     <Name>/
       <Name>.Api/                  API controllers, speaking Application DTOs
       <Name>.Application/          services, DTOs, mapper profile (AutoMapper), port interfaces
@@ -153,7 +159,10 @@ Interfaces that do belong, all declared in `Application` and implemented in
 - `I<Aggregate>ReadRepository` for the read side, returning DTOs
 - `IUnitOfWork`
 
-Plus `I<Name>Api` in `Contracts`, implemented in `Application`.
+Plus `I<Name>Api` in `Contracts`, implemented in `Application`. And `ISearchSource` from
+`Search.Contracts`, implemented in a module's `Application` when its content joins the
+global search: here Search declares the interface and the modules depend on it (see
+`Modules/Search/README.md`).
 
 **Repositories.** One per aggregate root, concrete and named. No `IRepository<T>`, no
 `Find(Expression<Func<T, bool>>)`, no `IQueryable` crossing out of `Infrastructure`. Methods
@@ -211,6 +220,43 @@ callee's own transaction, so there is no atomicity across modules. This is a kno
 deliberately accepted trade-off: it keeps inter-module calls on the RPC model students
 already know, and the consistency gap is planned course material mid-semester, alongside
 distributed transactions. Do not introduce compensating machinery for it.
+
+## Notifications
+
+Notifications is a platform-owned module with the feature-module shape. How to send, pick a
+link and group key, and add actions is in `Modules/Notifications/README.md`.
+
+- **Sending.** A module tells a user something by referencing `Notifications.Contracts` and
+  calling `INotificationsApi.SendAsync` after its own `SaveChangesAsync`, never before: a
+  failed send must not undo the module's saved change. This is an exception to "the module
+  that owns the cause never pushes" (root `AGENTS.md`): a notification is a platform service,
+  not a business consequence.
+- **Failures.** `NotificationsApi.SendAsync` catches and logs every failure of storing or
+  delivering, so a module's call never turns its saved change into a 500. It is the only
+  try/catch in an application layer; the calling module writes none.
+- **Actions.** A notification may carry buttons. `Notifications.Contracts` declares
+  `INotificationActionHandler`; the module that owns the notification type implements it in
+  its Application layer and registers it in its `Add<Name>Module`. Notifications resolves
+  `IEnumerable<INotificationActionHandler>` and calls the one for the type. The interface
+  reverses the arrow Notifications → owning module, so Notifications knows no module. It is
+  an exception to "an interface in `Contracts` is implemented by its own module": here the
+  other modules implement it. A handler treats an item already answered elsewhere (on the
+  module's own pages) as done, so the notification resolves instead of failing.
+- **Live delivery.** The SignalR hub (`/hubs/notifications`) and the `INotificationDelivery`
+  implementation live in `Notifications.Api`, which registers it in
+  `AddNotificationsControllers`. The interface is declared in Application, so the
+  application layer does not depend on SignalR. It is the one port implemented in `Api`
+  instead of `Infrastructure`, because the hub lives there.
+- **Cleanup.** `LongReadNotificationsCleanup` in `Notifications.Infrastructure/Cleanup/` is a
+  `BackgroundService` that runs `NotificationCleanupService` at startup and then daily,
+  deleting notifications read more than seven days ago. It forwards its stopping token to
+  `Task.Delay` only, the one place a token is forwarded, so stopping the host does not wait
+  a day. It catches and logs a failed run, because an unhandled exception in a `BackgroundService`
+  stops the host; the next run tries again. `Notifications.Tests` removes it, so it never deletes seeds during a test.
+- **Testing senders.** A module that sends asserts, in its success test, that the notification
+  arrived: it reads `NotificationsDbContext` read-only (Notifications.Infrastructure grants
+  `InternalsVisibleTo` to those test projects) and compares counts. Live delivery is tested in
+  `Notifications.Tests` with a real SignalR client (`Microsoft.AspNetCore.SignalR.Client`, tests only).
 
 ## Controllers
 

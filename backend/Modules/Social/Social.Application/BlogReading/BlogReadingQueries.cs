@@ -45,12 +45,12 @@ public sealed class BlogReadingQueries
         return blog with { Comments = comments };
     }
 
-    public Task<PageResult<BlogDto>> GetVisibleAsync(int page, int pageSize)
+    public Task<PageResult<BlogDto>> GetVisibleAsync(string? text, int page, int pageSize)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        return _blogReadRepository.GetVisibleAsync(page, pageSize);
+        return _blogReadRepository.GetVisibleAsync(string.IsNullOrWhiteSpace(text) ? null : text.Trim(), page, pageSize);
     }
 
     // The image must belong to this blog; otherwise a visible blog's ID would open the

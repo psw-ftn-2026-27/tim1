@@ -14,6 +14,13 @@
     <section aria-labelledby="administration-title">
       <h2 id="administration-title" class="section-title">Administration</h2>
       <div class="tile-grid">
+        <a class="tile" routerLink="/games/quests/review">
+          <span class="tile-icon">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10" /></svg>
+          </span>
+          <h3 class="tile-title">Pregled potraga</h3>
+          <p class="tile-text">Pregledaj potrage koje su autori poslali na odobrenje.</p>
+        </a>
         <a class="tile" routerLink="/games/challenges">
           <span class="tile-icon">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
@@ -61,6 +68,7 @@
       </div>
     </section>
   } @else if (isExplorer()) {
+    <p><a class="button button--primary" routerLink="/games/quests">My quests</a></p>
     <section aria-labelledby="play-title">
       <h2 id="play-title" class="section-title">Play</h2>
       <div class="tile-grid">
@@ -72,6 +80,17 @@
           <p class="tile-text">Answer questions about the place you are at. The more answers you get right, the more XP you earn.</p>
           <span class="tile-cta">
             Find a quiz
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          </span>
+        </a>
+        <a class="tile" routerLink="/games/play/social-challenges">
+          <span class="tile-icon">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></svg>
+          </span>
+          <h3 class="tile-title">Social challenges</h3>
+          <p class="tile-text">Gather with other players at the challenge location and earn XP together.</p>
+          <span class="tile-cta">
+            Find a meetup
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
           </span>
         </a>

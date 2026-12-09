@@ -14,6 +14,8 @@ internal static class TourSeed
     public static readonly Tour PublishedLakeside;
     public static readonly Tour PublishedUnregistered;
     public static readonly Tour ArchivedOrchards;
+    public static readonly Tour PublishedIronGate;
+    public static readonly Tour PublishedBelgradeFortress;
     public static readonly Tour DraftWithKeypoints;
 
     static TourSeed()
@@ -64,7 +66,21 @@ internal static class TourSeed
         ArchivedOrchards.SetLength(3.2);
         ArchivedOrchards.Publish(0);
         ArchivedOrchards.Archive();
+
+        PublishedIronGate = new(WellKnownUsers.Explorer, "Đerdapska klisura", "Vožnja kroz najdužu probojnicu Dunava u Evropi, sa pauzama na vidikovcima iznad reke, a tura se završava povratkom do Kalemegdana.", TourDifficulty.Moderate, ["priroda"], new GroupSize(2, 12));
+        PublishedIronGate.AddTransportTime(TransportMode.Car, 240);
+        PublishedIronGate.AddKeypoint("Lepenski vir", "Arheološko nalazište na obali Dunava.", ImageSeed.IronGateStartPhoto.Id, null, true, new Coordinate(44.5571, 22.0271));
+        PublishedIronGate.AddKeypoint("Golubački grad", "Srednjovekovna tvrđava na ulazu u klisuru.", ImageSeed.IronGateEndPhoto.Id, null, false, new Coordinate(44.6625, 21.6814));
+        PublishedIronGate.SetLength(110);
+        PublishedIronGate.Publish(0);
+
+        PublishedBelgradeFortress = new(WellKnownUsers.Explorer, "Kalemegdan", "Šetnja Beogradskom tvrđavom od Stambol kapije do Pobednika, sa pogledom na ušće Save u Dunav i obilaskom Rimskog bunara.", TourDifficulty.Easy, ["istorija"], new GroupSize(1, 20));
+        PublishedBelgradeFortress.AddTransportTime(TransportMode.Walking, 90);
+        PublishedBelgradeFortress.AddKeypoint("Stambol kapija", "Ulaz u tvrđavu.", ImageSeed.BelgradeFortressStartPhoto.Id, null, true, new Coordinate(44.8205, 20.4527));
+        PublishedBelgradeFortress.AddKeypoint("Pobednik", "Spomenik iznad ušća.", ImageSeed.BelgradeFortressEndPhoto.Id, null, true, new Coordinate(44.8233, 20.4497));
+        PublishedBelgradeFortress.SetLength(2.5);
+        PublishedBelgradeFortress.Publish(0);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints,PublishedIronGate, PublishedBelgradeFortress];
 }

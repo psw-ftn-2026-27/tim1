@@ -1,0 +1,122 @@
+<div class="stack">
+  <div><a routerLink="/games/quests/review">Nazad na pregled potraga</a></div>
+
+  @if (success(); as message) {
+    <p class="success" role="status">{{ message }}</p>
+  }
+
+  @if (quest.hasValue()) {
+    @let current = quest.value();
+    <div class="page-header">
+      <div>
+        <h1>{{ current.name }}</h1>
+        <p>{{ statusLabel[current.status] }}</p>
+      </div>
+    </div>
+    @if (current.publishedAt; as publishedAt) {
+      <p>
+        Vreme objave
+        <time [attr.datetime]="publishedAt">{{ publishedAt | date: 'medium' : 'UTC' }} UTC</time>
+      </p>
+    }
+    @if (current.returnReason; as reason) {
+      <section class="card stack">
+        <h2>Obrazloženje vraćanja</h2>
+        <p>{{ reason }}</p>
+      </section>
+    }
+  } @else if (quest.isLoading()) {
+    <p role="status">Učitavanje detalja…</p>
+  } @else if (quest.error()) {
+    @if (unavailable() && success() === null) {
+      <p class="error" role="alert">Potraga nije dostupna za pregled.</p>
+    } @else {
+      <p class="error" role="alert">
+        {{
+          success() ? 'Osvežavanje detalja nije uspelo.' : 'Detalje potrage nije moguće učitati.'
+        }}
+      </p>
+      <div>
+        <button class="button" type="button" (click)="quest.reload()">Ponovo učitaj detalje</button>
+      </div>
+    }
+  }
+  @if (showsDecision()) {
+    <section class="card stack" aria-labelledby="review-decision-title">
+      <h2 id="review-decision-title">Odluka o potrazi</h2>
+      @switch (decision()) {
+        @case ('publish') {
+          <p>Potvrdi objavu ove potrage.</p>
+          @if (error(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+          <div class="actions">
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="busy()"
+              (click)="publish()"
+            >
+              {{ pending() ? 'Objavljivanje…' : 'Potvrdi objavu' }}
+            </button>
+            <button class="button" type="button" [disabled]="busy()" (click)="cancel()">
+              Otkaži
+            </button>
+          </div>
+        }
+        @case ('return') {
+          <form class="stack" (submit)="returnForRevision($event)" novalidate>
+            <div class="field">
+              <label for="quest-return-reason">Obrazloženje za autora</label>
+              <textarea
+                id="quest-return-reason"
+                rows="4"
+                [formField]="returnForm.reason"
+                [readOnly]="busy()"
+              ></textarea>
+              @if (returnForm.reason().touched()) {
+                @for (problem of returnForm.reason().errors(); track problem.kind) {
+                  <p class="error">{{ problem.message }}</p>
+                }
+              }
+            </div>
+            @if (error(); as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+            <div class="actions">
+              <button
+                class="button button--primary"
+                type="submit"
+                [disabled]="busy() || returnForm().invalid()"
+              >
+                {{ pending() ? 'Vraćanje…' : 'Potvrdi vraćanje' }}
+              </button>
+              <button class="button" type="button" [disabled]="busy()" (click)="cancel()">
+                Otkaži
+              </button>
+            </div>
+          </form>
+        }
+        @default {
+          <div class="actions">
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="busy()"
+              (click)="choose('publish')"
+            >
+              Odobri i objavi
+            </button>
+            <button class="button" type="button" [disabled]="busy()" (click)="choose('return')">
+              Vrati na doradu
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  @if (quest.hasValue()) {
+    <app-quest-review-content [quest]="quest.value()" [photoBaseUrl]="photoBaseUrl()" />
+  }
+</div>

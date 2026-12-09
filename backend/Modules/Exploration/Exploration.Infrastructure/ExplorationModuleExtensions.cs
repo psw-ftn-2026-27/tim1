@@ -5,6 +5,7 @@ using Exploration.Application.KeypointImageUpload;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourPreferenceEditing;
+using Exploration.Application.TourSearching;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
 using Exploration.Infrastructure.Images;
@@ -18,6 +19,7 @@ using Exploration.Infrastructure.Persistence.Tours;
 using Exploration.Infrastructure.Persistence.UserPositions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Search.Contracts;
 using Shared.Infrastructure;
 
 namespace Exploration.Infrastructure;
@@ -55,6 +57,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<UserPositioningService>();
         services.AddScoped<UserPositioningQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
+        services.AddScoped<ISearchSource, TourSearchSource>();
 
         return services;
     }

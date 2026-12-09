@@ -1,0 +1,56 @@
+<div class="games">
+  <a class="back" routerLink="/games">← Games</a>
+
+  <div class="page-header">
+    <div>
+      <h1>Social challenges</h1>
+      <p>Meet other players at a challenge location during its active hours.</p>
+    </div>
+  </div>
+
+  @if (challenges.isLoading() && !challenges.hasValue()) {
+    <p class="empty empty--boxed" role="status">Loading social challenges…</p>
+  } @else if (challenges.error()) {
+    <div class="alert alert--danger" role="alert">
+      <p>Could not load social challenges.</p>
+    </div>
+    <button type="button" class="button" (click)="challenges.reload()">Try again</button>
+  } @else if (challenges.hasValue()) {
+    @let result = challenges.value();
+    @if (result.items.length > 0) {
+      <div class="quiz-grid">
+        @for (challenge of result.items; track challenge.challengeId) {
+          <a class="quiz-card" [routerLink]="['/games/play/social-challenges', challenge.challengeId]">
+            <h2 class="quiz-card__name">{{ challenge.name }}</h2>
+            <p>{{ challenge.requiredParticipants }} players needed</p>
+            <p>{{ challenge.activeFrom.slice(0, 5) }}–{{ challenge.activeUntil.slice(0, 5) }} UTC</p>
+            <div class="quiz-card__footer">
+              <span class="xp">{{ challenge.experiencePoints }} XP</span>
+              <span class="tile-cta">Open →</span>
+            </div>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="empty empty--boxed">
+        <h2>No social challenges available on this page.</h2>
+      </div>
+    }
+
+    @if (page() > 1 || page() * pageSize < result.totalCount) {
+      <nav class="pagination list-pages" aria-label="Social challenge pages">
+        <button type="button" class="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">
+          Previous
+        </button>
+        <button
+          type="button"
+          class="button"
+          [disabled]="page() * pageSize >= result.totalCount"
+          (click)="page.set(page() + 1)"
+        >
+          Next
+        </button>
+      </nav>
+    }
+  }
+</div>

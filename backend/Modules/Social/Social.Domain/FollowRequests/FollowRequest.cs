@@ -84,9 +84,15 @@ public sealed class FollowRequest : AggregateRoot
         }
     }
 
+    // Still waiting for the recipient's answer; a notification action uses it as a guard.
+    public bool IsPending()
+    {
+        return Status == FollowRequestStatus.Pending;
+    }
+
     private void EnsurePending(string action)
     {
-        if (Status != FollowRequestStatus.Pending)
+        if (!IsPending())
         {
             throw new DomainException($"Only a pending follow request can be {action}.");
         }

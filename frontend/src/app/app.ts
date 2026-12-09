@@ -1,12 +1,15 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './core/auth/auth';
 import { Analytics } from './core/analytics/analytics';
+import { GlobalSearch } from './core/search/global-search/global-search';
 import { Consent } from './core/consent/consent';
 import { ConsentBanner } from './core/consent/consent-banner/consent-banner';
+import { NotificationToasts } from './core/notifications/notification-toasts/notification-toasts';
+import { Notifications } from './core/notifications/notifications';
 
 @Component({
-  imports: [ConsentBanner, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ConsentBanner, GlobalSearch, NotificationToasts, RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -14,6 +17,21 @@ import { ConsentBanner } from './core/consent/consent-banner/consent-banner';
 export class App {
   protected readonly auth = inject(Auth);
   protected readonly consent = inject(Consent);
+  protected readonly notifications = inject(Notifications);
   // Samo se stvara, da bi počeo da prati izbor i navigaciju
   private readonly analytics = inject(Analytics);
+
+  // Broj na zvonu: iznad 9 piše „9+“, a bez nepročitanih nema broja
+  protected readonly bellCount = computed(() => {
+    const count = this.notifications.unreadCount();
+    if (count === 0) {
+      return '';
+    }
+    return count > 9 ? '9+' : `${count}`;
+  });
+
+  protected readonly bellLabel = computed(() => {
+    const count = this.notifications.unreadCount();
+    return count === 0 ? 'Notifikacije' : `Notifikacije, nepročitanih: ${count}`;
+  });
 }

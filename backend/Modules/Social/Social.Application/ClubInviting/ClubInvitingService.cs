@@ -1,3 +1,5 @@
+using Identity.Contracts;
+using Notifications.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Clubs;
 using Social.Domain.Clubs;
@@ -8,11 +10,19 @@ public sealed class ClubInvitingService
 {
     private readonly IClubRepository _clubRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IIdentityApi _identityApi;
+    private readonly INotificationsApi _notificationsApi;
 
-    public ClubInvitingService(IClubRepository clubRepository, IUnitOfWork unitOfWork)
+    public ClubInvitingService(
+        IClubRepository clubRepository,
+        IUnitOfWork unitOfWork,
+        IIdentityApi identityApi,
+        INotificationsApi notificationsApi)
     {
         _clubRepository = clubRepository;
         _unitOfWork = unitOfWork;
+        _identityApi = identityApi;
+        _notificationsApi = notificationsApi;
     }
 
     public async Task InviteMemberAsync(Guid clubId, Guid inviterId, Guid userId)
@@ -21,6 +31,22 @@ public sealed class ClubInvitingService
 
         club.InviteMember(inviterId, userId);
         await _unitOfWork.SaveChangesAsync();
+
+        // The invited user answers with the buttons, which ClubInvitationActionHandler carries out.
+        var inviters = await _identityApi.GetUsersAsync([inviterId]);
+        var inviterName = inviters.FirstOrDefault()?.DisplayName ?? "Korisnik";
+        await _notificationsApi.SendAsync(new NotificationRequest(
+            [userId],
+            NotificationType.Club,
+            "Poziv u klub",
+            $"{inviterName} te poziva u klub „{club.Name}“.",
+            Link: "/social/invitations",
+            ReferenceId: club.Id,
+            Actions:
+            [
+                new NotificationActionRequest(ClubInvitationActionHandler.AcceptKey, "Prihvati"),
+                new NotificationActionRequest(ClubInvitationActionHandler.DeclineKey, "Odbij")
+            ]));
     }
 
     public async Task AcceptInvitationAsync(Guid clubId, Guid userId)
