@@ -16,6 +16,7 @@
       </a>
       <a routerLink="/payment/gift-cards" routerLinkActive="active" ariaCurrentWhenActive="page">Gift cards</a>
       <a routerLink="/payment/coupons" routerLinkActive="active" ariaCurrentWhenActive="page">My coupons</a>
+      <a routerLink="/payment/promotions" routerLinkActive="active" ariaCurrentWhenActive="page">My promotions</a>
       <a routerLink="/payment/wishlist" routerLinkActive="active" ariaCurrentWhenActive="page">Wishlist</a>
     </nav>
   </div>
@@ -78,7 +79,21 @@
           </div>
 
           <div class="product-footer">
-            @if (product.price === 0) {
+            @if (product.promotionalPrice !== null) {
+              <span class="promotion">
+                <span class="promotion-top">
+                  <span class="amount--old">{{ formatAmount(product.price) }} EC</span>
+                  <span class="badge badge--danger">−{{ product.promotionPercent }}%</span>
+                </span>
+                <span>
+                  <span class="price">{{ formatAmount(product.promotionalPrice) }}</span>
+                  <span class="currency">EC</span>
+                </span>
+                @if (product.promotionEndsAt; as endsAt) {
+                  <span class="meta">On sale until {{ formatDate(endsAt) }}</span>
+                }
+              </span>
+            } @else if (product.price === 0) {
               <span class="badge badge--success free">Free</span>
             } @else {
               <span>

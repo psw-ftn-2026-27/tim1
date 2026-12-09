@@ -35,6 +35,35 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Product_on_promotion_shows_the_promotional_price_the_discount_and_when_it_ends()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+
+        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+
+        var tour = products!.Single(product => product.Id == ProductSeed.DemoExplorersTour.Id);
+        tour.Price.Should().Be(ProductSeed.DemoExplorersTour.Price);
+        tour.PromotionalPrice.Should().Be(PromotionSeed.RunningPromotionPrice);
+        tour.PromotionPercent.Should().Be(PromotionSeed.RunningPercent);
+        tour.PromotionEndsAt.Should().BeCloseTo(
+            PromotionSeed.RunningPromotion.Period.EndsAt, TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public async Task Product_whose_promotion_is_over_shows_the_regular_price_alone()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+
+        var products = await client.GetFromJsonAsync<List<ProductDto>>("/api/payment/products", JsonOptions);
+
+        var tour = products!.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id);
+        tour.Price.Should().Be(ProductSeed.TourOfAForgottenOwner.Price);
+        tour.PromotionalPrice.Should().BeNull();
+        tour.PromotionPercent.Should().BeNull();
+        tour.PromotionEndsAt.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Product_whose_owner_is_not_found_stays_in_the_offer_without_a_name()
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");

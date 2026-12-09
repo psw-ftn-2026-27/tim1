@@ -14,11 +14,8 @@ internal sealed class ProductReadRepository : IProductReadRepository
         _dbContext = dbContext;
     }
 
-    public Task<List<ProductDto>> GetProductsAsync()
-    {
-        return SearchProductsAsync(null, null, null);
-    }
-
+    // The search answers other modules, which are offered the regular price alone, so the
+    // promotion fields stay empty here; the catalogue derives them in the domain.
     public Task<List<ProductDto>> SearchProductsAsync(decimal? minPrice, decimal? maxPrice, ProductType? type)
     {
         return _dbContext.Products
@@ -33,11 +30,23 @@ internal sealed class ProductReadRepository : IProductReadRepository
                 product.Reference.EntityId,
                 product.Name,
                 product.Price,
+                null,
+                null,
+                null,
                 product.OwnerId,
                 "",
                 false,
                 false,
                 false))
+            .ToListAsync();
+    }
+
+    public Task<List<OwnedProductDto>> GetOwnedProductsAsync(Guid ownerId)
+    {
+        return _dbContext.Products
+            .Where(product => product.OwnerId == ownerId)
+            .OrderBy(product => product.Name)
+            .Select(product => new OwnedProductDto(product.Id, product.Name))
             .ToListAsync();
     }
 }

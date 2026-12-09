@@ -1,4 +1,5 @@
 using Payment.Application.Products;
+using Payment.Application.Promotions;
 using Payment.Application.Purchases;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.Wallets;
@@ -14,6 +15,7 @@ public sealed class CheckoutService
 {
     private readonly IShoppingCartRepository _cartRepository;
     private readonly IProductRepository _productRepository;
+    private readonly IPromotionRepository _promotionRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly IPurchaseRepository _purchaseRepository;
     private readonly IWishlistRepository _wishlistRepository;
@@ -24,6 +26,7 @@ public sealed class CheckoutService
     public CheckoutService(
         IShoppingCartRepository cartRepository,
         IProductRepository productRepository,
+        IPromotionRepository promotionRepository,
         IWalletRepository walletRepository,
         IPurchaseRepository purchaseRepository,
         IWishlistRepository wishlistRepository,
@@ -33,6 +36,7 @@ public sealed class CheckoutService
     {
         _cartRepository = cartRepository;
         _productRepository = productRepository;
+        _promotionRepository = promotionRepository;
         _walletRepository = walletRepository;
         _purchaseRepository = purchaseRepository;
         _wishlistRepository = wishlistRepository;
@@ -46,7 +50,8 @@ public sealed class CheckoutService
     /// emptied cart are written by the single save at the end, together with the bought tours
     /// taken off the customer's wishlist, so a checkout the domain refuses leaves the database
     /// untouched. The coupon and the gift card, when given, are looked up here and spent by the
-    /// domain, which prices the cart itself instead of trusting a price from the client.
+    /// domain, which prices the cart itself instead of trusting a price from the client, at the
+    /// moment of the payment and with the promotion that applies then.
     /// </summary>
     public async Task CheckoutAsync(Guid customerId, string? couponCode, Guid? giftCardId)
     {
@@ -58,6 +63,8 @@ public sealed class CheckoutService
 
         var references = cart.Items.Select(item => item.Reference).ToList();
         var products = await ProductsOfAsync(references);
+        var promotions = await _promotionRepository.GetActiveForProductsAsync(
+            [.. products.Select(product => product.Id)]);
         var buyerWallet = await WalletOfAsync(customerId);
         var sellerWallets = await SellerWalletsOfAsync(products);
         var ownedPurchases = await _purchaseRepository.GetOfBuyerAsync(customerId, references);
@@ -66,7 +73,7 @@ public sealed class CheckoutService
         var giftCard = await _discounts.FindGiftCardAsync(giftCardId);
 
         var purchases = _cartCheckout.Checkout(
-            cart, products, buyerWallet, sellerWallets, ownedPurchases, coupon, giftCard);
+            cart, products, promotions, buyerWallet, sellerWallets, ownedPurchases, coupon, giftCard);
         foreach (var purchase in purchases)
         {
             _purchaseRepository.Add(purchase);

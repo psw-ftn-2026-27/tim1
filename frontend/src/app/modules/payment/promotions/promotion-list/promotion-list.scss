@@ -1,0 +1,57 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+// Dugme „Create promotion" stoji iznad tabele, poravnato desno
+.above-table {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// Tabela se ne sabija ispod ove širine; na telefonu se pomera vodoravno
+.table {
+  min-width: 52rem;
+}
+
+td {
+  font-size: var(--font-size-sm);
+}
+
+.percent {
+  color: var(--color-link);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-display);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+// Prošla ili prekinuta akcija: prigušen popust
+.inactive .percent {
+  color: var(--color-text-muted);
+}
+
+.row-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.table-footer {
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+}
+
+.pages {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}

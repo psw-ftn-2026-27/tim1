@@ -13,6 +13,11 @@ internal sealed class ProductRepository : IProductRepository
         _dbContext = dbContext;
     }
 
+    public Task<Product?> GetByIdAsync(Guid id)
+    {
+        return _dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
+    }
+
     public Task<Product?> GetByReferenceAsync(ProductReference reference)
     {
         return _dbContext.Products.FirstOrDefaultAsync(product =>
@@ -38,6 +43,12 @@ internal sealed class ProductRepository : IProductRepository
     public Task<List<Product>> GetByOwnerAsync(Guid ownerId)
     {
         return _dbContext.Products.Where(product => product.OwnerId == ownerId).ToListAsync();
+    }
+
+    /// <summary>The whole offer, as the catalogue prices it; the offer is not paged.</summary>
+    public Task<List<Product>> GetAllAsync()
+    {
+        return _dbContext.Products.OrderBy(product => product.Name).ToListAsync();
     }
 
     public void Add(Product product)

@@ -17,6 +17,6 @@ public sealed class CartAddition
             throw new DomainException($"You already own {product.Name}.");
         }
 
-        cart.AddItem(product.Reference, product.Name, product.Price);
+        cart.AddItem(product.Reference);
     }
 }

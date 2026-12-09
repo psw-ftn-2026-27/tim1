@@ -1,0 +1,82 @@
+<div class="page">
+  <a class="back" routerLink="/payment/promotions">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+    My promotions
+  </a>
+
+  <div class="intro">
+    <h1>Edit promotion</h1>
+    <p class="meta">The new discount and period apply from the moment you save them.</p>
+  </div>
+
+  @if (promotion.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading the promotion...</p>
+  } @else if (promotion.error()) {
+    <p class="alert alert--danger" role="alert">This promotion does not exist.</p>
+  } @else if (promotion.value(); as details) {
+    <form class="card promotion-form" (submit)="submit($event)">
+      @if (error()) {
+        <p class="alert alert--danger" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v6M12 16.5v.5" />
+          </svg>
+          <span>{{ error() }}</span>
+        </p>
+      }
+
+      <div class="product">
+        <span class="hint">Product</span>
+        <strong>{{ details.productName }}</strong>
+        <span class="hint">The product of a promotion cannot be changed.</span>
+      </div>
+
+      <div class="row">
+        <div class="field" [class.field--error]="form.percent().touched() && form.percent().invalid()">
+          <label for="percent">Discount</label>
+          <div class="suffix-input">
+            <input id="percent" type="number" aria-describedby="percent-hint" [formField]="form.percent" />
+            <span class="suffix" aria-hidden="true">%</span>
+          </div>
+          <span id="percent-hint" class="hint">A whole number from 1 to 100.</span>
+          @if (form.percent().touched()) {
+            @for (message of form.percent().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field" [class.field--error]="form.startsOn().touched() && form.startsOn().invalid()">
+          <label for="starts-on">First day</label>
+          <input id="starts-on" type="date" aria-describedby="starts-hint" [formField]="form.startsOn" />
+          <span id="starts-hint" class="hint">May be in the past; the promotion then already runs.</span>
+          @if (form.startsOn().touched()) {
+            @for (message of form.startsOn().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field" [class.field--error]="form.endsOn().touched() && form.endsOn().invalid()">
+          <label for="ends-on">Last day</label>
+          <input id="ends-on" type="date" aria-describedby="ends-hint" [min]="today" [formField]="form.endsOn" />
+          <span id="ends-hint" class="hint">The promotion ends at the end of this day.</span>
+          @if (form.endsOn().touched()) {
+            @for (message of form.endsOn().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="form-actions actions">
+        <a class="button" routerLink="/payment/promotions">Cancel</a>
+        <button class="button button--primary" type="submit" [disabled]="!form().valid() || pending()">
+          Save
+        </button>
+      </div>
+    </form>
+  }
+</div>

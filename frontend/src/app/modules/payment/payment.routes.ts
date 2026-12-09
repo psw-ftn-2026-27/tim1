@@ -5,6 +5,9 @@ import { BuyGiftCard } from './gift-cards/buy-gift-card/buy-gift-card';
 import { ChooseRecipient } from './gift-cards/choose-recipient/choose-recipient';
 import { GiftCardList } from './gift-cards/gift-card-list/gift-card-list';
 import { Products } from './product-catalog/products/products';
+import { CreatePromotion } from './promotions/create-promotion/create-promotion';
+import { EditPromotion } from './promotions/edit-promotion/edit-promotion';
+import { PromotionList } from './promotions/promotion-list/promotion-list';
 import { Cart } from './shopping-cart/cart/cart';
 import { Wallet } from './wallet-funding/wallet/wallet';
 import { WalletRequests } from './wallet-request-review/wallet-requests/wallet-requests';
@@ -18,6 +21,9 @@ export const paymentRoutes: Routes = [
   { path: 'products', component: Products },
   { path: 'coupons', component: CouponList },
   { path: 'coupons/create', component: CreateCoupon },
+  { path: 'promotions', component: PromotionList },
+  { path: 'promotions/create', component: CreatePromotion },
+  { path: 'promotions/:id/edit', component: EditPromotion },
   { path: 'cart', component: Cart },
   { path: 'wishlist', component: Wishlist },
   { path: 'admin/requests', component: WalletRequests },

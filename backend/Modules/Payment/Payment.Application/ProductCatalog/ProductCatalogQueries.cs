@@ -1,9 +1,11 @@
 using Identity.Contracts;
 using Payment.Application.Products;
+using Payment.Application.Promotions;
 using Payment.Application.Purchases;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.Wishlists;
 using Payment.Domain.Products;
+using Payment.Domain.Promotions;
 
 namespace Payment.Application.ProductCatalog;
 
@@ -13,6 +15,9 @@ public sealed class ProductCatalogQueries
     public const string UnknownOwnerName = "Unknown owner";
 
     private readonly IProductReadRepository _productReadRepository;
+    private readonly IProductRepository _productRepository;
+    private readonly IPromotionRepository _promotionRepository;
+    private readonly PromotionPricing _promotionPricing;
     private readonly IShoppingCartReadRepository _cartReadRepository;
     private readonly IPurchaseReadRepository _purchaseReadRepository;
     private readonly IWishlistReadRepository _wishlistReadRepository;
@@ -20,12 +25,18 @@ public sealed class ProductCatalogQueries
 
     public ProductCatalogQueries(
         IProductReadRepository productReadRepository,
+        IProductRepository productRepository,
+        IPromotionRepository promotionRepository,
+        PromotionPricing promotionPricing,
         IShoppingCartReadRepository cartReadRepository,
         IPurchaseReadRepository purchaseReadRepository,
         IWishlistReadRepository wishlistReadRepository,
         IIdentityApi identityApi)
     {
         _productReadRepository = productReadRepository;
+        _productRepository = productRepository;
+        _promotionRepository = promotionRepository;
+        _promotionPricing = promotionPricing;
         _cartReadRepository = cartReadRepository;
         _purchaseReadRepository = purchaseReadRepository;
         _wishlistReadRepository = wishlistReadRepository;
@@ -35,11 +46,18 @@ public sealed class ProductCatalogQueries
     /// <summary>
     /// The whole offer as one customer sees it: every product carries whether that customer has
     /// already bought it, whether it is waiting in their cart, and whether it is on their wishlist.
+    /// The products and their promotions are loaded as aggregates, because the promotional price
+    /// is derived in the domain and never in SQL; the offer is not paged, so it loads all of them.
     /// </summary>
     public async Task<List<ProductDto>> GetProductsAsync(Guid viewerId)
     {
-        var products = await _productReadRepository.GetProductsAsync();
-        var named = await WithOwnerNamesAsync(products);
+        var products = await _productRepository.GetAllAsync();
+        var promotions = await _promotionRepository.GetActiveForProductsAsync(
+            [.. products.Select(product => product.Id)]);
+        var now = DateTime.UtcNow;
+
+        var offer = products.Select(product => ToDto(product, promotions, now)).ToList();
+        var named = await WithOwnerNamesAsync(offer);
 
         var purchased = await _purchaseReadRepository.GetPurchasedReferencesAsync(viewerId);
         var inCart = await _cartReadRepository.GetItemReferencesAsync(viewerId);
@@ -53,6 +71,26 @@ public sealed class ProductCatalogQueries
                 InWishlist = inWishlist.Any(reference => Matches(reference, product))
             })
             .ToList();
+    }
+
+    private ProductDto ToDto(Product product, IReadOnlyList<Promotion> promotions, DateTime now)
+    {
+        var promotion = _promotionPricing.PromotionFor(product, promotions, now);
+
+        return new ProductDto(
+            product.Id,
+            product.Reference.EntityType,
+            product.Reference.EntityId,
+            product.Name,
+            product.Price,
+            promotion is null ? null : _promotionPricing.PriceOf(product, promotions, now),
+            promotion?.Percent,
+            promotion?.Period.EndsAt,
+            product.OwnerId,
+            "",
+            false,
+            false,
+            false);
     }
 
     private static bool Matches(ProductReferenceDto reference, ProductDto product)

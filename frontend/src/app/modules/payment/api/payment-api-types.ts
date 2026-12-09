@@ -70,6 +70,9 @@ export interface ProductDto {
   entityId: string;
   name: string;
   price: number;
+  promotionalPrice: number | null;
+  promotionPercent: number | null;
+  promotionEndsAt: string | null;
   ownerId: string;
   ownerName: string;
   purchased: boolean;
@@ -82,6 +85,8 @@ export interface CartItemDto {
   entityId: string;
   name: string;
   price: number;
+  promotionalPrice: number | null;
+  promotionPercent: number | null;
 }
 
 export interface CartDto {
@@ -149,6 +154,31 @@ export interface CreateCouponDto {
   productId: string | null;
   percent: number;
   expiresAt: string;
+}
+
+export type PromotionStatus = 'Scheduled' | 'Running' | 'Past' | 'Cancelled';
+
+export interface PromotionDto {
+  id: string;
+  productId: string;
+  productName: string;
+  percent: number;
+  startsAt: string;
+  endsAt: string;
+  status: PromotionStatus;
+}
+
+export interface StartPromotionDto {
+  productId: string;
+  percent: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface ChangePromotionDto {
+  percent: number;
+  startsAt: string;
+  endsAt: string;
 }
 
 export interface CheckoutDto {

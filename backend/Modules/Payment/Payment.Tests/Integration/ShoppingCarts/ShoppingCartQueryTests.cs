@@ -23,22 +23,37 @@ public class ShoppingCartQueryTests : BaseIntegrationTest
         cart!.Items.Should().HaveCount(ShoppingCartSeed.ExplorersCart.Items.Count);
         cart.Items.Select(item => item.EntityId).Should().BeEquivalentTo(
             ShoppingCartSeed.ExplorersCart.Items.Select(item => item.Reference.EntityId));
-        cart.Total.Should().Be(ShoppingCartSeed.ExplorersCart.Total());
+        cart.Total.Should().Be(
+            PromotionSeed.RunningPromotionPrice + ProductSeed.TourOfAForgottenOwner.Price);
     }
 
     [Fact]
-    public async Task Item_keeps_the_name_and_the_price_it_had_when_it_was_added()
+    public async Task Item_on_promotion_shows_the_regular_price_beside_the_promotional_one()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-        var seededItem = ShoppingCartSeed.ExplorersCart.Items.Single(item =>
-            item.Reference == ProductSeed.DemoExplorersTour.Reference);
 
         var cart = await client.GetFromJsonAsync<CartDto>("/api/payment/cart", JsonOptions);
 
-        var item = cart!.Items.Single(cartItem => cartItem.EntityId == seededItem.Reference.EntityId);
-        item.Name.Should().Be(seededItem.Name);
-        item.Price.Should().Be(seededItem.Price);
-        item.Price.Should().NotBe(ProductSeed.DemoExplorersTour.Price);
+        var item = cart!.Items.Single(cartItem =>
+            cartItem.EntityId == ProductSeed.DemoExplorersTour.Reference.EntityId);
+        item.Name.Should().Be(ProductSeed.DemoExplorersTour.Name);
+        item.Price.Should().Be(ProductSeed.DemoExplorersTour.Price);
+        item.PromotionalPrice.Should().Be(PromotionSeed.RunningPromotionPrice);
+        item.PromotionPercent.Should().Be(PromotionSeed.RunningPercent);
+    }
+
+    [Fact]
+    public async Task Item_whose_promotion_is_over_shows_the_regular_price_alone()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var cart = await client.GetFromJsonAsync<CartDto>("/api/payment/cart", JsonOptions);
+
+        var item = cart!.Items.Single(cartItem =>
+            cartItem.EntityId == ProductSeed.TourOfAForgottenOwner.Reference.EntityId);
+        item.Price.Should().Be(ProductSeed.TourOfAForgottenOwner.Price);
+        item.PromotionalPrice.Should().BeNull();
+        item.PromotionPercent.Should().BeNull();
     }
 
     [Fact]
@@ -67,7 +82,7 @@ public class ShoppingCartQueryTests : BaseIntegrationTest
 
         cart!.Items.Select(item => item.EntityId).Should().BeEquivalentTo(
             ShoppingCartSeed.SecondExplorersCart.Items.Select(item => item.Reference.EntityId));
-        cart.Total.Should().Be(ShoppingCartSeed.SecondExplorersCart.Total());
+        cart.Total.Should().Be(ProductSeed.TourOfAForgottenOwner.Price);
     }
 
     [Fact]

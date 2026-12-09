@@ -26,6 +26,10 @@ export class Products {
   protected readonly error = signal<string | null>(null);
   protected readonly added = signal<string | null>(null);
 
+  protected formatDate(iso: string): string {
+    return new Date(iso).toLocaleDateString('sr-Latn-RS', { timeZone: 'UTC' });
+  }
+
   protected async addToCart(product: ProductDto): Promise<void> {
     this.pending.set(true);
     this.error.set(null);
