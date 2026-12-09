@@ -346,7 +346,7 @@ export interface ReturnQuestForRevisionDto {
   reason: string | null;
 }
 
-export type ChallengeType = 'Quiz' | 'Social' | 'Location';
+export type ChallengeType = 'Quiz' | 'Social' | 'Location' | 'Quest';
 
 export type CompassDirection =
   | 'North'

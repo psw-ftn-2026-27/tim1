@@ -49,7 +49,7 @@ public sealed class PlayerExploration : AggregateRoot
     /// <summary>Summarizes the discoveries; a discovered challenge counts as solved when its ID is among the solved ones.</summary>
     public ExplorationSummary Summarize(IReadOnlyCollection<Guid> solvedChallengeIds)
     {
-        var discoveredByType = Enum.GetValues<ChallengeType>()
+        var discoveredByType = ExplorableChallenge.Types
             .Select(type => new ChallengeTypeCount(type, _discoveries.Count(discovery => discovery.ChallengeType == type)))
             .ToList();
         var solvedCount = _discoveries.Count(discovery => solvedChallengeIds.Contains(discovery.ChallengeId));

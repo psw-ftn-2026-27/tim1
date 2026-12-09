@@ -26,7 +26,7 @@ public sealed class AreaStatisticsCalculator
             .Where(completion => areaChallengeIds.Contains(completion.ChallengeId))
             .ToList();
 
-        var challengesByType = Enum.GetValues<ChallengeType>()
+        var challengesByType = ExplorableChallenge.Types
             .Select(type => new ChallengeTypeCount(type, areaChallenges.Count(challenge => challenge.Type == type)))
             .ToList();
         var discoveringPlayerCount = discoveries.Select(discovery => discovery.PlayerId).Distinct().Count();

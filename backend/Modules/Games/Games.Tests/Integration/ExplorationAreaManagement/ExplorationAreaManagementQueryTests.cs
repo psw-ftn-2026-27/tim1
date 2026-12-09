@@ -6,6 +6,7 @@ using Games.Application.ExplorationAreaManagement;
 using Games.Application.ExplorationAreas;
 using Games.Application.LocationChallenges;
 using Games.Domain.ChallengeCompletions;
+using Games.Domain.PlayerExplorations;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;
@@ -79,7 +80,7 @@ public sealed class ExplorationAreaManagementQueryTests : BaseIntegrationTest
 
         statistics!.AreaId.Should().Be(area.Id);
         statistics.ChallengeCount.Should().Be(areaChallenges.Count);
-        statistics.ChallengesByType.Should().BeEquivalentTo(Enum.GetValues<ChallengeType>().Select(type =>
+        statistics.ChallengesByType.Should().BeEquivalentTo(ExplorableChallenge.Types.Select(type =>
             new ChallengeTypeCountDto(type, areaChallenges.Count(challenge => challenge.Type == type))));
         statistics.DiscoveringPlayerCount.Should().Be(PlayerExplorationSeed.All.Count(exploration =>
             exploration.Discoveries.Any(discovery => areaChallengeIds.Contains(discovery.ChallengeId))));
