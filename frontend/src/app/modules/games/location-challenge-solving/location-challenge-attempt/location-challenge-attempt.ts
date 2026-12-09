@@ -5,12 +5,13 @@ import { Map, type MapPin } from '../../../../shared/ui/map/map';
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { LocationChallengeAttemptDto } from '../../api/games-api-types';
+import { Compass } from '../../challenge-exploration/compass/compass';
 import { PlayerPositionMap } from '../../social-challenge-participation/player-position-map/player-position-map';
 import { SocialChallengeParticipation } from '../../social-challenge-participation/social-challenge-participation';
 import { LocationChallengeSolving } from '../location-challenge-solving';
 
 @Component({
-  imports: [Map, PlayerPositionMap, ProtectedImage, RouterLink],
+  imports: [Compass, Map, PlayerPositionMap, ProtectedImage, RouterLink],
   selector: 'app-location-challenge-attempt',
   styleUrl: './location-challenge-attempt.scss',
   templateUrl: './location-challenge-attempt.html',
