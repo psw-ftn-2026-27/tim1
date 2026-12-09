@@ -4,7 +4,8 @@ using Payment.Domain.Products;
 namespace Payment.Application.PurchaseVerification;
 
 /// <summary>
-/// Answers who owns a product: whether one user bought it, and whether anyone did. The module
+/// Answers who owns a product: whether one user bought it, whether anyone did, and which
+/// products of one kind a user bought. The module
 /// that owns the content asks this through Payment's contract, because a purchase is Payment's
 /// own record.
 /// </summary>
@@ -25,5 +26,10 @@ public sealed class PurchaseVerificationQueries
     public Task<bool> HasAnyPurchaseAsync(ProductReference reference)
     {
         return _purchaseReadRepository.HasAnyPurchaseAsync(reference);
+    }
+
+    public Task<List<Guid>> GetPurchasedEntityIdsAsync(Guid userId, ProductType type)
+    {
+        return _purchaseReadRepository.GetPurchasedEntityIdsAsync(userId, type);
     }
 }
