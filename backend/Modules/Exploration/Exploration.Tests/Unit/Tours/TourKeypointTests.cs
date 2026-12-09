@@ -26,34 +26,115 @@ public class TourKeypointTests
         return tour;
     }
 
-    [Fact]
-    public void Keypoint_cannot_be_added_to_a_tour_that_is_not_a_draft()
+    private static Tour CreatePublishedTourWithThreeKeypoints()
     {
         var tour = CreatePublishedTour();
+        tour.AddKeypoint("Treća tačka", "Opis treće tačke.", Guid.NewGuid(), null, false, Middle);
+        return tour;
+    }
 
-        var addition = () => tour.AddKeypoint("Nova tačka", "Opis nove tačke.", Guid.NewGuid(), null, false, Middle);
-
-        addition.Should().Throw<DomainException>();
+    private static Tour CreateArchivedTour()
+    {
+        var tour = CreatePublishedTour();
+        tour.Archive();
+        return tour;
     }
 
     [Fact]
-    public void Keypoint_cannot_be_updated_in_a_tour_that_is_not_a_draft()
+    public void Keypoint_can_be_added_to_a_published_tour()
     {
         var tour = CreatePublishedTour();
 
-        var update = () => tour.UpdateKeypoint(tour.Keypoints[0].Id, "Nov naziv", "Opis.", Guid.NewGuid(), null, Middle);
+        tour.AddKeypoint("Nova tačka", "Opis nove tačke.", Guid.NewGuid(), null, false, Middle);
 
-        update.Should().Throw<DomainException>();
+        tour.Keypoints.Should().HaveCount(3);
     }
 
     [Fact]
-    public void Keypoint_cannot_be_removed_from_a_tour_that_is_not_a_draft()
+    public void Keypoint_can_be_removed_from_a_published_tour_without_buyers()
     {
-        var tour = CreatePublishedTour();
+        var tour = CreatePublishedTourWithThreeKeypoints();
+        var keypointId = tour.Keypoints[0].Id;
 
-        var removal = () => tour.RemoveKeypoint(tour.Keypoints[0].Id);
+        tour.RemoveKeypoint(keypointId, false);
+
+        tour.Keypoints.Should().NotContain(keypoint => keypoint.Id == keypointId);
+    }
+
+    [Fact]
+    public void Keypoint_cannot_be_removed_from_a_published_tour_that_has_buyers()
+    {
+        var tour = CreatePublishedTourWithThreeKeypoints();
+
+        var removal = () => tour.RemoveKeypoint(tour.Keypoints[0].Id, true);
 
         removal.Should().Throw<DomainException>();
+        tour.Keypoints.Should().HaveCount(3);
+    }
+
+    [Fact]
+    public void Published_tour_without_buyers_cannot_be_left_with_fewer_than_two_keypoints()
+    {
+        var tour = CreatePublishedTour();
+
+        var removal = () => tour.RemoveKeypoint(tour.Keypoints[0].Id, false);
+
+        removal.Should().Throw<DomainException>();
+        tour.Keypoints.Should().HaveCount(2);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Existing_secret_of_a_keypoint_cannot_be_emptied_in_a_tour_that_has_buyers(string? emptiedSecret)
+    {
+        var tour = CreateTourWithSecretKeypoint();
+
+        var update = () => tour.UpdateKeypoint(tour.Keypoints[0].Id, "Prva tačka", "Opis prve tačke.", Guid.NewGuid(), emptiedSecret, Start, true);
+
+        update.Should().Throw<DomainException>();
+        tour.Keypoints[0].Secret.Should().Be("Tajna");
+    }
+
+    [Fact]
+    public void Secret_can_be_added_to_a_keypoint_without_one_in_a_tour_that_has_buyers()
+    {
+        var tour = CreatePublishedTour();
+
+        tour.UpdateKeypoint(tour.Keypoints[0].Id, "Prva tačka", "Opis prve tačke.", Guid.NewGuid(), "Nova tajna", Start, true);
+
+        tour.Keypoints[0].Secret.Should().Be("Nova tajna");
+    }
+
+    [Fact]
+    public void Keypoints_of_an_archived_tour_cannot_be_added_updated_or_removed_and_its_length_cannot_change()
+    {
+        var tour = CreateArchivedTour();
+        var keypointId = tour.Keypoints[0].Id;
+        var lengthBefore = tour.Length;
+
+        var addition = () => tour.AddKeypoint("Nova tačka", "Opis nove tačke.", Guid.NewGuid(), null, false, Middle);
+        var update = () => tour.UpdateKeypoint(keypointId, "Nov naziv", "Opis.", Guid.NewGuid(), null, Middle, false);
+        var removal = () => tour.RemoveKeypoint(keypointId, false);
+        var lengthChange = () => tour.SetLength(5);
+
+        addition.Should().Throw<DomainException>();
+        update.Should().Throw<DomainException>();
+        removal.Should().Throw<DomainException>();
+        lengthChange.Should().Throw<DomainException>();
+        tour.Keypoints.Should().HaveCount(2);
+        tour.Length.Should().Be(lengthBefore);
+    }
+
+    private static Tour CreateTourWithSecretKeypoint()
+    {
+        var tour = CreateDraftTour();
+        tour.AddTransportTime(TransportMode.Car, 30);
+        tour.AddKeypoint("Prva tačka", "Opis prve tačke.", Guid.NewGuid(), "Tajna", false, Start);
+        tour.AddKeypoint("Druga tačka", "Opis druge tačke.", Guid.NewGuid(), null, false, End);
+        tour.Publish(0);
+        return tour;
     }
 
     [Fact]
@@ -116,9 +197,9 @@ public class TourKeypointTests
     }
 
     [Fact]
-    public void Tour_length_cannot_be_set_in_a_tour_that_is_not_a_draft()
+    public void Tour_length_cannot_be_set_in_an_archived_tour()
     {
-        var tour = CreatePublishedTour();
+        var tour = CreateArchivedTour();
 
         var change = () => tour.SetLength(5);
 

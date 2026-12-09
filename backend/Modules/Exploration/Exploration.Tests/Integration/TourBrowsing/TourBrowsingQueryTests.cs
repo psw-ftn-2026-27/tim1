@@ -221,6 +221,41 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tours_with_a_length_exactly_on_the_range_limits_are_listed_and_longer_ones_are_not()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?minLength=2.5&maxLength=3.2", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedBelgradeFortress.Id);
+        tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
+        tours.Items.Should().OnlyContain(tour => tour.Length >= 2.5 && tour.Length <= 3.2);
+    }
+
+    [Fact]
+    public async Task Tours_with_at_least_one_keypoint_inside_the_circle_are_listed_and_tours_with_all_keypoints_outside_are_not()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?centerLatitude=44.6625&centerLongitude=21.6814&radiusKm=5", JsonOptions);
+
+        tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedIronGate.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedBelgradeFortress.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
+    [Fact]
+    public async Task Search_with_a_partially_given_area_is_rejected()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync("/api/exploration/tours/published?centerLatitude=44.6625&centerLongitude=21.6814");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_list_published_tours()
     {
         var client = Factory.CreateClient();

@@ -13,6 +13,7 @@ using Payment.Application.TopUpRequests;
 using Payment.Application.WalletFunding;
 using Payment.Application.WalletRequestReview;
 using Payment.Application.Wallets;
+using Payment.Application.Wishlists;
 using Payment.Application.WithdrawalRequests;
 using Payment.Contracts;
 using Payment.Domain.Coupons;
@@ -25,6 +26,7 @@ using Payment.Infrastructure.Persistence.Purchases;
 using Payment.Infrastructure.Persistence.ShoppingCarts;
 using Payment.Infrastructure.Persistence.TopUpRequests;
 using Payment.Infrastructure.Persistence.Wallets;
+using Payment.Infrastructure.Persistence.Wishlists;
 using Payment.Infrastructure.Persistence.WithdrawalRequests;
 using Shared.Infrastructure;
 
@@ -60,6 +62,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<IShoppingCartReadRepository, ShoppingCartReadRepository>();
         services.AddScoped<IPurchaseRepository, PurchaseRepository>();
         services.AddScoped<IPurchaseReadRepository, PurchaseReadRepository>();
+        services.AddScoped<IWishlistRepository, WishlistRepository>();
+        services.AddScoped<IWishlistReadRepository, WishlistReadRepository>();
         services.AddScoped<IGiftCardRepository, GiftCardRepository>();
         services.AddScoped<IGiftCardReadRepository, GiftCardReadRepository>();
         services.AddScoped<ICouponRepository, CouponRepository>();
@@ -69,6 +73,7 @@ public static class PaymentModuleExtensions
     private static void AddDomainServices(IServiceCollection services)
     {
         services.AddScoped<CartAddition>();
+        services.AddScoped<WishlistAddition>();
         services.AddScoped<CartCheckout>();
         services.AddScoped<CartPricing>();
         services.AddScoped<CouponIssuance>();
@@ -86,6 +91,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<ProductCatalogQueries>();
         services.AddScoped<ShoppingCartService>();
         services.AddScoped<ShoppingCartQueries>();
+        services.AddScoped<WishlistService>();
+        services.AddScoped<WishlistQueries>();
         services.AddScoped<CheckoutDiscounts>();
         services.AddScoped<CheckoutService>();
         services.AddScoped<CheckoutQueries>();

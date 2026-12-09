@@ -1,7 +1,7 @@
 using Exploration.Application.TourBrowsing;
-using Exploration.Application.Tours;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Api;
 using Shared.Domain;
 
 namespace Exploration.Api;
@@ -11,10 +11,12 @@ namespace Exploration.Api;
 [Authorize]
 public sealed class TourBrowsingController : ControllerBase
 {
+    private readonly TourBrowsingService _browsingService;
     private readonly TourBrowsingQueries _browsingQueries;
 
-    public TourBrowsingController(TourBrowsingQueries browsingQueries)
+    public TourBrowsingController(TourBrowsingService browsingService, TourBrowsingQueries browsingQueries)
     {
+        _browsingService = browsingService;
         _browsingQueries = browsingQueries;
     }
 
@@ -22,5 +24,13 @@ public sealed class TourBrowsingController : ControllerBase
     public async Task<ActionResult<PageResult<PricedTourDto>>> GetPublished([FromQuery] TourSearchDto search, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         return await _browsingQueries.GetPublishedAsync(search, page, pageSize);
+    }
+
+    [HttpPost("location-searches")]
+    [Authorize(Roles = "explorer")]
+    public async Task<ActionResult> RecordLocationSearch(TourSearchDto search)
+    {
+        await _browsingService.RecordLocationSearchAsync(User.GetUserId(), search);
+        return NoContent();
     }
 }

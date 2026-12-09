@@ -64,6 +64,26 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.ToTable("Images", "exploration");
                 });
 
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ResultCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SearchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LocationSearches", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
                     b.Property<Guid>("Id")
@@ -218,6 +238,87 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("UserPositions", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchArea", "Area", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId");
+
+                            b1.Property<double>("RadiusKm");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1
+                                .ToJson("Area")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+
+                            b1.OwnsOne("Exploration.Domain.Tours.Coordinate", "Center", b2 =>
+                                {
+                                    b2.Property<Guid>("SearchAreaLocationSearchId");
+
+                                    b2.Property<double>("Latitude");
+
+                                    b2.Property<double>("Longitude");
+
+                                    b2.HasKey("SearchAreaLocationSearchId");
+
+                                    b2.ToTable("LocationSearches", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SearchAreaLocationSearchId");
+                                });
+
+                            b1.Navigation("Center")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchCriteria", "Criteria", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId");
+
+                            b1.PrimitiveCollection<string>("Difficulties")
+                                .IsRequired();
+
+                            b1.Property<double?>("MaxLength");
+
+                            b1.Property<decimal?>("MaxPrice");
+
+                            b1.Property<double?>("MinLength");
+
+                            b1.Property<decimal?>("MinPrice");
+
+                            b1.PrimitiveCollection<string>("Tags")
+                                .IsRequired();
+
+                            b1.Property<string>("Title");
+
+                            b1.PrimitiveCollection<string>("Transports")
+                                .IsRequired();
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1
+                                .ToJson("Criteria")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+                        });
+
+                    b.Navigation("Area")
+                        .IsRequired();
+
+                    b.Navigation("Criteria")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
