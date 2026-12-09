@@ -170,3 +170,53 @@ export interface UsableGiftCardDto {
   amount: number;
   expiresAt: string;
 }
+
+export type DemandAssessmentKind = 'Suggestions' | 'SellingWell' | 'NotEnoughData' | 'Neutral';
+
+export type SuggestionKind = 'Discount' | 'PriceReview' | 'Bundle';
+
+export type DemandMinimum = 'SettledAdders' | 'CatalogTours' | 'EarlierPurchases';
+
+export interface TourDemandDto {
+  tourId: string;
+  name: string;
+  waiting: number;
+  everAdded: number;
+  purchasedFromWishlist: number;
+  conversion: number | null;
+  potentialRevenue: number;
+}
+
+export interface DemandFigureDto {
+  name: string;
+  value: number;
+}
+
+export interface SuggestionDto {
+  kind: SuggestionKind;
+  reason: string;
+  figures: DemandFigureDto[];
+}
+
+export interface MissingMinimumDto {
+  what: DemandMinimum;
+  has: number;
+  needs: number;
+}
+
+export interface DemandAssessmentDto {
+  kind: DemandAssessmentKind;
+  suggestions: SuggestionDto[];
+  missingMinimums: MissingMinimumDto[];
+}
+
+export interface DailyPurchasesDto {
+  day: string;
+  purchases: number;
+}
+
+export interface TourDemandDetailsDto {
+  name: string;
+  assessment: DemandAssessmentDto;
+  dailyPurchases: DailyPurchasesDto[];
+}

@@ -25,6 +25,21 @@ internal static class WishlistSeed
     /// </summary>
     public static readonly Wishlist BuyersWishlist;
 
+    /// <summary>
+    /// Holds the tour of a forgotten owner after adding it, removing it and adding it again, so
+    /// the tourist has added it twice but counts once.
+    /// </summary>
+    public static readonly Wishlist ReturningTouristsWishlist;
+
+    /// <summary>Holds no tour: the tour of a forgotten owner was added and then removed by the tourist.</summary>
+    public static readonly Wishlist DoubtingTouristsWishlist;
+
+    /// <summary>
+    /// Holds no tour: the tour of a forgotten owner left the list when the tourist bought it,
+    /// the purchase <see cref="PurchaseSeed.RideBoughtFromTheWishlist"/>.
+    /// </summary>
+    public static readonly Wishlist WishlistBuyersWishlist;
+
     static WishlistSeed()
     {
         ExplorersWishlist = new Wishlist(WellKnownUsers.Explorer);
@@ -51,7 +66,35 @@ internal static class WishlistSeed
         BuyersWishlist.Add(
             new ProductReference(ProductType.Tour, ProductSeed.DemoExplorersTour.Reference.EntityId),
             ProductSeed.DemoExplorersTour.Price);
+
+        ReturningTouristsWishlist = new Wishlist(Guid.Parse("70000000-0000-0000-0000-000000000001"));
+        ReturningTouristsWishlist.Add(
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
+            ProductSeed.TourOfAForgottenOwner.Price);
+        ReturningTouristsWishlist.Remove(
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
+        ReturningTouristsWishlist.Add(
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
+            ProductSeed.TourOfAForgottenOwner.Price);
+
+        DoubtingTouristsWishlist = new Wishlist(Guid.Parse("70000000-0000-0000-0000-000000000002"));
+        DoubtingTouristsWishlist.Add(
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
+            ProductSeed.TourOfAForgottenOwner.Price);
+        DoubtingTouristsWishlist.Remove(
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
+
+        WishlistBuyersWishlist = new Wishlist(Guid.Parse("70000000-0000-0000-0000-000000000003"));
+        WishlistBuyersWishlist.Add(
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
+            ProductSeed.TourOfAForgottenOwner.Price);
+        WishlistBuyersWishlist.MarkPurchased(
+            [new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId)]);
     }
 
-    public static Wishlist[] All => [ExplorersWishlist, SecondExplorersWishlist, BuyersWishlist];
+    public static Wishlist[] All =>
+    [
+        ExplorersWishlist, SecondExplorersWishlist, BuyersWishlist,
+        ReturningTouristsWishlist, DoubtingTouristsWishlist, WishlistBuyersWishlist
+    ];
 }
