@@ -40,6 +40,9 @@ public sealed class LocationChallengeSolvingService
         _unitOfWork = unitOfWork;
     }
 
+    public Task SavePositionAsync(Guid playerId, SaveLocationChallengePositionDto position)
+        => _explorationApi.SaveCurrentPositionAsync(playerId, position.Latitude, position.Longitude);
+
     public async Task ActivateAsync(Guid challengeId, Guid userId)
     {
         var challenge = await _locationChallengeRepository.GetByIdAsync(challengeId);

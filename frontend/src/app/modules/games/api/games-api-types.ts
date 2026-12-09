@@ -144,6 +144,7 @@ export interface ChallengeOverviewDto {
 export interface NearbyLocationChallengeDto {
   id: string;
   name: string;
+  startLocation: LocationDto;
   experiencePoints: number;
   distanceMeters: number;
   canActivate: boolean;
@@ -153,6 +154,11 @@ export interface NearbyLocationChallengeDto {
 export interface NearbyLocationChallengesDto {
   position: LocationDto | null;
   challenges: NearbyLocationChallengeDto[];
+}
+
+export interface SaveLocationChallengePositionDto {
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface SearchCircleDto {

@@ -23,6 +23,8 @@ export class LocationChallengeAttempt {
   );
 
   protected readonly checking = signal(false);
+  protected readonly savingPosition = signal(false);
+  protected readonly positionSaved = signal(false);
   protected readonly error = signal<string | null>(null);
 
   // The shared map cannot draw a circle yet, so it shows the circle's center as a pin and
@@ -37,6 +39,21 @@ export class LocationChallengeAttempt {
 
   protected diameter(meters: number): string {
     return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
+  }
+
+  protected async savePosition(position: MapPin): Promise<void> {
+    this.savingPosition.set(true);
+    this.positionSaved.set(false);
+    this.error.set(null);
+    try {
+      await this.locationChallengeSolving.savePosition(position);
+      this.positionSaved.set(true);
+      this.attempt.reload();
+    } catch (failure) {
+      this.error.set(serverMessage(failure, 'Could not save your position.'));
+    } finally {
+      this.savingPosition.set(false);
+    }
   }
 
   protected async checkLocation(): Promise<void> {

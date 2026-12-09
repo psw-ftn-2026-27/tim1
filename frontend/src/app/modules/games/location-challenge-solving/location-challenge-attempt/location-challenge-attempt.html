@@ -21,21 +21,30 @@
           <button
             class="button button--primary"
             type="button"
-            [disabled]="checking()"
+            [disabled]="checking() || savingPosition()"
             (click)="checkLocation()"
           >
             {{ checking() ? 'Checking…' : 'Check' }}
           </button>
-          <p class="meta">
-            Go where a photo was taken (<a routerLink="/exploration/position-test">set my position</a>),
-            come back with Continue, then check.
-          </p>
+          <p class="meta">Click the map where you are, then check.</p>
         </div>
       }
-      <app-map [pins]="centerPins()" />
+      <app-map
+        [pins]="centerPins()"
+        [selectionEnabled]="!attempt.value().isSolved && !savingPosition() && !checking()"
+        (locationSelected)="savePosition($event)"
+      />
+      @if (savingPosition()) {
+        <p class="meta" role="status">Saving your position…</p>
+      } @else if (positionSaved()) {
+        <p class="meta" role="status">Position saved where you clicked.</p>
+      }
       <p class="meta">
         The hidden places are in a circle {{ diameter(attempt.value().circle.diameterMeters) }}
-        across, centered on the pin.
+        across, centered on the first pin.
+        @if (!attempt.value().isSolved) {
+          A click adds a second pin where you are.
+        }
       </p>
     </section>
 
