@@ -3,12 +3,14 @@ using Exploration.Domain.Images;
 using Exploration.Domain.LocationSearches;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourPreferences;
+using Exploration.Domain.TourReviews;
 using Exploration.Domain.Tours;
 using Exploration.Domain.UserPositions;
 using Exploration.Infrastructure.Persistence.Images;
 using Exploration.Infrastructure.Persistence.LocationSearches;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourPreferences;
+using Exploration.Infrastructure.Persistence.TourReviews;
 using Exploration.Infrastructure.Persistence.Tours;
 using Exploration.Infrastructure.Persistence.UserPositions;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +28,7 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
     public DbSet<UserPosition> UserPositions => Set<UserPosition>();
     public DbSet<TourExecution> TourExecutions => Set<TourExecution>();
     public DbSet<LocationSearch> LocationSearches => Set<LocationSearch>();
+    public DbSet<TourReview> TourReviews => Set<TourReview>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -37,5 +40,6 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
         builder.ConfigureUserPositions();
         builder.ConfigureTourExecutions();
         builder.ConfigureLocationSearches();
+        builder.ConfigureTourReviews();
     }
 }
