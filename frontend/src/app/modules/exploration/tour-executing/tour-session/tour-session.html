@@ -1,0 +1,94 @@
+<div class="exploration">
+  <a class="back" routerLink="/exploration/purchased">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Kupljene ture
+  </a>
+
+  @if (session.isLoading() && !session.hasValue()) {
+    <p class="empty empty--boxed" role="status">Učitavanje sesije…</p>
+  } @else if (session.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Sesiju nije moguće učitati. <a routerLink="/exploration/purchased">Nazad na kupljene ture</a></p>
+    </div>
+  } @else if (session.hasValue()) {
+    @let details = session.value();
+    @let active = details.status === 'Active';
+
+    <div class="page-header">
+      <div>
+        <h1>{{ details.tourName }}</h1>
+        <p>Dostignuto tačaka: {{ reachedCount() }} od {{ details.keypoints.length }}</p>
+      </div>
+      <a class="button" href="/exploration/position-test" target="_blank" rel="noopener">
+        Simulator pozicije
+      </a>
+    </div>
+
+    @if (error(); as message) {
+      <div class="alert alert--danger" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <p>{{ message }}</p>
+        <button class="alert__dismiss" type="button" aria-label="Zatvori poruku" (click)="error.set(null)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    }
+
+    @if (!active) {
+      <div class="alert alert--warning" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <p>
+          {{ details.status === 'Completed' ? 'Ova sesija je završena.' : 'Ova sesija je napuštena.' }}
+          <a routerLink="/exploration/purchased">Nazad na kupljene ture</a>
+        </p>
+      </div>
+    } @else {
+      <div class="form-actions">
+        <button class="button button--primary" type="button" [disabled]="pending()" (click)="checkPosition()">
+          {{ pending() ? 'Provera…' : 'Proveri poziciju' }}
+        </button>
+        <button class="button" type="button" [disabled]="pending() || !allReached()" (click)="complete()">
+          Završi turu
+        </button>
+        <button class="button button--danger" type="button" [disabled]="pending()" (click)="abandon()">
+          Napusti turu
+        </button>
+      </div>
+    }
+
+    <section class="card stack">
+      @if (nextKeypoint(); as next) {
+        <h2>Sledeća tačka: {{ next.name }}</h2>
+      } @else {
+        <h2>Sve tačke su dostignute</h2>
+      }
+      @if (position.hasValue() && !position.value()) {
+        <p class="meta">Još nemaš sačuvanu poziciju. Postavi je u simulatoru pozicije.</p>
+      }
+      <app-map [pins]="pins()" [routeRequest]="routeRequest()" />
+    </section>
+
+    <section class="stack">
+      <h2>Ključne tačke</h2>
+      <ol class="keypoints">
+        @for (keypoint of details.keypoints; track keypoint.id) {
+          <li class="card stack">
+            <div class="keypoint-head">
+              <strong>{{ keypoint.name }}</strong>
+              @if (keypoint.reached) {
+                <span class="badge badge--success">Dostignuta</span>
+              } @else if (keypoint.id === details.nextKeypointId) {
+                <span class="badge badge--accent">Sledeća</span>
+              }
+            </div>
+            <p class="meta">{{ keypoint.description }}</p>
+            @if (keypoint.secret; as secret) {
+              <p class="secret"><span class="badge badge--gold">Tajna</span> {{ secret }}</p>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</div>

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Exploration.Application.KeypointAuthoring;
+using Exploration.Application.Tours;
 using Exploration.Domain.Images;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
