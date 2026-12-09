@@ -12,7 +12,7 @@ namespace Exploration.Tests.Integration.TourBrowsing;
 
 public class TourBrowsingQueryTests : BaseIntegrationTest
 {
-    private static readonly Tour[] ListedTours = [TourSeed.PublishedVineyards, TourSeed.PublishedMonasteries, TourSeed.PublishedLakeside];
+    private static readonly Tour[] ListedTours = [TourSeed.PublishedVineyards, TourSeed.PublishedMonasteries, TourSeed.PublishedLakeside, TourSeed.PublishedIronGate, TourSeed.PublishedBelgradeFortress];
 
     public TourBrowsingQueryTests(ExplorationApiFactory factory) : base(factory) { }
 
@@ -58,7 +58,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
 
         tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
     }
@@ -70,7 +70,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
 
         tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
     }
@@ -80,7 +80,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?title=golubacki grad", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?title=golubacki grad", JsonOptions);
 
         tours!.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
     }
@@ -234,6 +234,8 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         if (tour.Id == TourSeed.PublishedVineyards.Id) return TourPriceSeed.Vineyards;
         if (tour.Id == TourSeed.PublishedMonasteries.Id) return TourPriceSeed.Monasteries;
+        if (tour.Id == TourSeed.PublishedIronGate.Id) return TourPriceSeed.IronGate;
+        if (tour.Id == TourSeed.PublishedBelgradeFortress.Id) return TourPriceSeed.BelgradeFortress;
         return TourPriceSeed.Lakeside;
     }
 }

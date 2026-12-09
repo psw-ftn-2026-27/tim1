@@ -12,4 +12,6 @@ internal static class TourPriceSeed
     public const decimal Vineyards = 900m;
     public const decimal Monasteries = 900m;
     public const decimal Lakeside = 0m;
+    public const decimal IronGate = 1500m;
+    public const decimal BelgradeFortress = 1200m;
 }

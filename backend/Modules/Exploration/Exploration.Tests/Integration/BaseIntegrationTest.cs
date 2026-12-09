@@ -81,6 +81,8 @@ public abstract class BaseIntegrationTest
         RegisterTourPrice(paymentApi, TourSeed.PublishedVineyards, TourPriceSeed.Vineyards);
         RegisterTourPrice(paymentApi, TourSeed.PublishedMonasteries, TourPriceSeed.Monasteries);
         RegisterTourPrice(paymentApi, TourSeed.PublishedLakeside, TourPriceSeed.Lakeside);
+        RegisterTourPrice(paymentApi, TourSeed.PublishedIronGate, TourPriceSeed.IronGate);
+        RegisterTourPrice(paymentApi, TourSeed.PublishedBelgradeFortress, TourPriceSeed.BelgradeFortress);
     }
 
     private static void RegisterTourPrice(IPaymentApi paymentApi, Tour tour, decimal price)
