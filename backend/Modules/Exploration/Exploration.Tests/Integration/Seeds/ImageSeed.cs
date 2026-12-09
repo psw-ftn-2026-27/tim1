@@ -26,6 +26,9 @@ internal static class ImageSeed
     public static readonly Image TrailFirstPhoto;
     public static readonly Image TrailSecondPhoto;
     public static readonly Image TrailThirdPhoto;
+    public static readonly Image SoldTrailFirstPhoto;
+    public static readonly Image SoldTrailSecondPhoto;
+    public static readonly Image SoldTrailThirdPhoto;
     public static readonly Image ExplorersUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000);
     public static readonly Image SecondExplorersUnattachedImage = new(WellKnownUsers.SecondExplorer, 800, 600, 1000);
     public static readonly Image ExpiredUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000, DateTime.UtcNow.AddHours(-30));
@@ -94,6 +97,15 @@ internal static class ImageSeed
 
         TrailThirdPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         TrailThirdPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        SoldTrailFirstPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        SoldTrailFirstPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        SoldTrailSecondPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        SoldTrailSecondPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+
+        SoldTrailThirdPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        SoldTrailThirdPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
     }
 
     public static Image[] All =>
@@ -119,6 +131,9 @@ internal static class ImageSeed
         TrailFirstPhoto,
         TrailSecondPhoto,
         TrailThirdPhoto,
+        SoldTrailFirstPhoto,
+        SoldTrailSecondPhoto,
+        SoldTrailThirdPhoto,
         ExplorersUnattachedImage,
         SecondExplorersUnattachedImage,
         ExpiredUnattachedImage

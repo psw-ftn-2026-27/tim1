@@ -4,6 +4,7 @@ using Exploration.Domain.Images;
 using Exploration.Domain.Tours;
 using Microsoft.Extensions.DependencyInjection;
 using Payment.Contracts;
+using Payment.Infrastructure.Persistence;
 using Exploration.Infrastructure.Images;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
@@ -69,6 +70,7 @@ public abstract class BaseIntegrationTest
         Factory = factory;
         Factory.Reseed<ExplorationDbContext>(ExplorationSeed.All);
         Factory.ReseedImageFiles(ImageSeed.All);
+        Factory.Reseed<PaymentDbContext>(PurchaseSeed.All);
         RegisterTourPrices();
     }
 
@@ -82,8 +84,7 @@ public abstract class BaseIntegrationTest
         RegisterTourPrice(paymentApi, TourSeed.PublishedMonasteries, TourPriceSeed.Monasteries);
         RegisterTourPrice(paymentApi, TourSeed.PublishedLakeside, TourPriceSeed.Lakeside);
         RegisterTourPrice(paymentApi, TourSeed.PublishedIronGate, TourPriceSeed.IronGate);
-        RegisterTourPrice(paymentApi, TourSeed.PublishedBelgradeFortress, TourPriceSeed.BelgradeFortress);
-    }
+        RegisterTourPrice(paymentApi, TourSeed.PublishedBelgradeFortress, TourPriceSeed.BelgradeFortress);    }
 
     private static void RegisterTourPrice(IPaymentApi paymentApi, Tour tour, decimal price)
     {

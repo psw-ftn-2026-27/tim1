@@ -18,6 +18,7 @@ internal static class TourSeed
     public static readonly Tour PublishedBelgradeFortress;
     public static readonly Tour DraftWithKeypoints;
     public static readonly Tour PublishedThreePointTrail;
+    public static readonly Tour PublishedSoldTrail;
 
     static TourSeed()
     {
@@ -89,7 +90,15 @@ internal static class TourSeed
         PublishedThreePointTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.TrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
         PublishedThreePointTrail.SetLength(2.0);
         PublishedThreePointTrail.Publish(0);
+
+        PublishedSoldTrail = new(WellKnownUsers.Explorer, "Prodata staza", "Staza sa tri ključne tačke kroz stari deo grada koju je već kupio jedan putnik, sa pauzama na trgu, kod česme i na vidikovcu iznad reke.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 10));
+        PublishedSoldTrail.AddTransportTime(TransportMode.Walking, 60);
+        PublishedSoldTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.SoldTrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
+        PublishedSoldTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.SoldTrailSecondPhoto.Id, "Tajna česme", false, new Coordinate(45.2600, 19.8350));
+        PublishedSoldTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.SoldTrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedSoldTrail.SetLength(2.0);
+        PublishedSoldTrail.Publish(0);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints,PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints,PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail, PublishedSoldTrail];
 }

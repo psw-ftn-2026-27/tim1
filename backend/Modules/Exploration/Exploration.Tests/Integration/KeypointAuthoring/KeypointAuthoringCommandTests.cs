@@ -20,6 +20,10 @@ public class KeypointAuthoringCommandTests : BaseIntegrationTest
     private static readonly Guid ThreePointId = TourSeed.PublishedThreePointTrail.Id;
     private static readonly Guid ThreePointKeypointId = TourSeed.PublishedThreePointTrail.Keypoints[0].Id;
     private static readonly Guid ThreePointKeypointImageId = TourSeed.PublishedThreePointTrail.Keypoints[0].ImageId;
+    private static readonly Guid SoldId = TourSeed.PublishedSoldTrail.Id;
+    private static readonly Guid SoldKeypointId = TourSeed.PublishedSoldTrail.Keypoints[0].Id;
+    private static readonly Guid SoldSecretKeypointId = TourSeed.PublishedSoldTrail.Keypoints[1].Id;
+    private static readonly Guid SoldSecretKeypointImageId = TourSeed.PublishedSoldTrail.Keypoints[1].ImageId;
     private static readonly Guid PublishedId =TourSeed.PublishedVineyards.Id;
     private static readonly Guid PublishedKeypointId = TourSeed.PublishedVineyards.Keypoints[0].Id;
     private static readonly Guid UnattachedImageId = ImageSeed.ExplorersUnattachedImage.Id;
@@ -298,6 +302,32 @@ public class KeypointAuthoringCommandTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<ExplorationDbContext>();
         assertContext.Tours.Single(tour => tour.Id == ThreePointId).Keypoints.Should().NotContain(keypoint => keypoint.Id == ThreePointKeypointId);
         assertContext.Images.Single(image => image.Id == ThreePointKeypointImageId).Status.Should().Be(ImageStatus.Unattached);
+    }
+
+    [Fact]
+    public async Task Author_cannot_remove_a_keypoint_of_a_published_tour_that_has_buyers()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.DeleteAsync(KeypointUrl(SoldId, SoldKeypointId));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Single(tour => tour.Id == SoldId).Keypoints.Should().Contain(keypoint => keypoint.Id == SoldKeypointId);
+    }
+
+    [Fact]
+    public async Task Author_cannot_empty_the_secret_of_a_keypoint_of_a_published_tour_that_has_buyers()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new UpdateKeypointDto("Česma", "Druga tačka kod česme.", SoldSecretKeypointImageId, null, new CoordinateDto(45.2600, 19.8350), 2.0);
+
+        var response = await client.PutAsJsonAsync(KeypointUrl(SoldId, SoldSecretKeypointId), request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Single(tour => tour.Id == SoldId).Keypoints.Single(keypoint => keypoint.Id == SoldSecretKeypointId)
+            .Secret.Should().Be("Tajna česme");
     }
 
     [Fact]
