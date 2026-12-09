@@ -1,4 +1,5 @@
 using Games.Application.Images;
+using Games.Domain.QuestAttempts;
 using Games.Domain.Quests;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,6 +38,27 @@ internal sealed class ImageReadRepository : IImageReadRepository
             .Where(image => reviewSteps.Any(challenge => challenge.PhotoId == image.Id))
             .Select(image => new ImageFileDto(image.StoredFileName))
             .FirstOrDefaultAsync();
+    }
+
+    public Task<ImageFileDto?> GetQuestStepPhotoAsync(Guid attemptId, Guid stepId, Guid photoId, Guid playerId)
+    {
+        var unlockedStep = _dbContext.QuestAttempts
+            .Where(attempt => attempt.Id == attemptId && attempt.PlayerId == playerId
+                && attempt.Status == QuestAttemptStatus.Active)
+            .SelectMany(attempt => attempt.Steps
+                .Where(step => step.Id == stepId && step.Kind == QuestAttemptStepKind.Location
+                    && step.UnlockedAt != null && step.CompletedAt == null),
+                (attempt, step) => new { attempt.QuestId, step.ContentId });
+
+        var currentClue = unlockedStep.Join(_dbContext.QuestLocationChallenges,
+            step => new { step.QuestId, Id = step.ContentId },
+            challenge => new { challenge.QuestId, challenge.Id }, (_, challenge) => challenge);
+
+        return _dbContext.Images
+            .Where(image => image.Id == photoId)
+            .Where(image => currentClue.Any(challenge => challenge.PhotoId == image.Id && challenge.QuestId == image.QuestId))
+            .Select(image => new ImageFileDto(image.StoredFileName))
+            .SingleOrDefaultAsync();
     }
 
     public Task<ImageFileDto?> GetByIdAsync(Guid id)

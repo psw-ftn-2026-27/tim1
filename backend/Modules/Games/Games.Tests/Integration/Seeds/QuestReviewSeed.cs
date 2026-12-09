@@ -28,7 +28,7 @@ internal static class QuestReviewSeed
 
     static QuestReviewSeed()
     {
-        PendingQuest = new Quest(WellKnownUsers.Explorer, "River walk", "Follow the Danube.");
+        PendingQuest = new Quest(WellKnownUsers.Explorer, "River walk", "Follow the Danube.", 20);
         PendingQuiz = new Quiz(PendingQuest.Name, PendingQuest.Description, 0,
             [new QuizQuestion("Which river?", [new("Danube", true), new("Tisa", false)])],
             45.25, 19.85, PendingQuest.Id);
@@ -44,7 +44,7 @@ internal static class QuestReviewSeed
         PendingQuest.ReorderLocationSteps([SquareStep.Id, BridgeStep.Id]);
         new QuestReadiness().Submit(PendingQuest, PendingQuiz, [BridgeStep, SquareStep]);
 
-        PublishedQuest = new Quest(WellKnownUsers.Explorer, "Fortress walk", "Follow the old walls.");
+        PublishedQuest = new Quest(WellKnownUsers.Explorer, "Fortress walk", "Follow the old walls.", 20);
         PublishedQuiz = new Quiz(PublishedQuest.Name, PublishedQuest.Description, 0,
             [new QuizQuestion("Which gate?", [new("Main gate", true), new("Water gate", false)])],
             45.27, 19.87, PublishedQuest.Id);

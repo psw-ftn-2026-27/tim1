@@ -19,6 +19,16 @@
         }
       }
     </div>
+    <div class="field">
+      <label for="quest-xp-reward">XP reward</label>
+      <input id="quest-xp-reward" type="number" step="1" [formField]="form.xpReward" />
+      <p>Set a positive reward before submitting the quest for review.</p>
+      @if (form.xpReward().touched()) {
+        @for (problem of form.xpReward().errors(); track problem.kind) {
+          <p class="error">{{ problem.message }}</p>
+        }
+      }
+    </div>
     @if (error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     }

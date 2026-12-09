@@ -1,5 +1,6 @@
 using Games.Application.QuestManagement;
 using Games.Application.QuestReview;
+using Games.Application.QuestPlaying;
 using Games.Application.Quests;
 using Games.Application.QuizManagement;
 using Games.Domain.Quests;
@@ -29,7 +30,7 @@ internal sealed class QuestReadRepository : IQuestReadRepository
     public async Task<QuestDetailDto?> GetByIdAsync(Guid questId, Guid authorId)
     {
         var details = await GetDetailsAsync(questId, _dbContext.Quests.Where(quest => quest.AuthorId == authorId));
-        return details is null ? null : new QuestDetailDto(details.Id, details.Name, details.Description, details.Status,
+        return details is null ? null : new QuestDetailDto(details.Id, details.Name, details.Description, details.XpReward, details.Status,
             details.ReturnReason, details.StartingQuiz, details.Steps);
     }
 
@@ -61,12 +62,67 @@ internal sealed class QuestReadRepository : IQuestReadRepository
             || quest.Status == QuestStatus.Published));
     }
 
+    public async Task<PageResult<PublishedQuestDto>> GetPublishedAsync(int page, int pageSize)
+    {
+        var published = PublishedQuests();
+        var totalCount = await published.CountAsync();
+        var offset = (long)(page - 1) * pageSize;
+        if (offset >= totalCount)
+        {
+            return new PageResult<PublishedQuestDto>([], totalCount);
+        }
+
+        var items = await published.OrderBy(quest => quest.Name)
+            .ThenBy(quest => quest.Id)
+            .Skip((int)offset)
+            .Take(pageSize)
+            .Select(quest => new PublishedQuestDto(quest.Id, quest.Name, quest.Description,
+                quest.Latitude, quest.Longitude, quest.XpReward))
+            .ToListAsync();
+        return new PageResult<PublishedQuestDto>(items, totalCount);
+    }
+
+    public Task<PublishedQuestDto?> GetPublishedByIdAsync(Guid questId)
+    {
+        return PublishedQuests().Where(quest => quest.Id == questId)
+            .Select(quest => new PublishedQuestDto(quest.Id, quest.Name, quest.Description,
+                quest.Latitude, quest.Longitude, quest.XpReward))
+            .SingleOrDefaultAsync();
+    }
+
+    private IQueryable<PublishedQuestRow> PublishedQuests()
+    {
+        return from quest in _dbContext.Quests
+               join quiz in _dbContext.Quizzes on quest.QuizId equals quiz.Id
+               where quest.Status == QuestStatus.Published && quiz.QuestId == quest.Id
+                   && quiz.Latitude != null && quiz.Longitude != null
+               select new PublishedQuestRow
+               {
+                   Id = quest.Id,
+                   Name = quest.Name,
+                   Description = quest.Description,
+                   XpReward = quest.XpReward,
+                   Latitude = quiz.Latitude!.Value,
+                   Longitude = quiz.Longitude!.Value
+               };
+    }
+
+    private sealed class PublishedQuestRow
+    {
+        public Guid Id { get; init; }
+        public required string Name { get; init; }
+        public required string Description { get; init; }
+        public int XpReward { get; init; }
+        public double Latitude { get; init; }
+        public double Longitude { get; init; }
+    }
+
     private async Task<QuestReviewDetailDto?> GetDetailsAsync(Guid questId, IQueryable<Quest> accessibleQuests)
     {
         var questQuery = accessibleQuests.Where(quest => quest.Id == questId);
         var details = await questQuery.Select(quest => new
         {
-            quest.Id, quest.Name, quest.Description, quest.AuthorId, quest.Status,
+            quest.Id, quest.Name, quest.Description, quest.XpReward, quest.AuthorId, quest.Status,
             quest.PublishedAt, quest.ReturnReason, quest.QuizId
         }).SingleOrDefaultAsync();
         if (details is null)
@@ -94,7 +150,7 @@ internal sealed class QuestReadRepository : IQuestReadRepository
                 step.Challenge.PhotoId))
             .ToListAsync();
 
-        return new QuestReviewDetailDto(details.Id, details.Name, details.Description, details.AuthorId,
+        return new QuestReviewDetailDto(details.Id, details.Name, details.Description, details.XpReward, details.AuthorId,
             details.Status, details.PublishedAt, details.ReturnReason, quiz, steps);
     }
 }

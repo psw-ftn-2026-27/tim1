@@ -35,7 +35,7 @@ public sealed class QuestManagementService
 
     public async Task<Guid> CreateAsync(Guid authorId, SaveQuestDto dto)
     {
-        var quest = new Quest(authorId, dto.Name, dto.Description);
+        var quest = new Quest(authorId, dto.Name, dto.Description, dto.XpReward);
         _quests.Add(quest);
         await _unitOfWork.SaveChangesAsync();
         return quest.Id;
@@ -45,7 +45,7 @@ public sealed class QuestManagementService
     {
         return EditAsync(questId, authorId, async quest =>
         {
-            quest.UpdateDetails(dto.Name, dto.Description);
+            quest.UpdateDetails(dto.Name, dto.Description, dto.XpReward);
             if (quest.QuizId is Guid quizId)
             {
                 var quiz = await _quizzes.GetQuestQuizAsync(quest.Id, quizId)

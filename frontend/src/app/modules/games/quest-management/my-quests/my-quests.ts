@@ -24,7 +24,7 @@ export class MyQuests {
   protected readonly error = signal<string | null>(null);
 
   protected startDraft(): void {
-    this.fields().reset({ name: '', description: '' });
+    this.fields().reset({ name: '', description: '', xpReward: 0 });
     this.error.set(null);
     this.creating.set(true);
   }

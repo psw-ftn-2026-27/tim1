@@ -1,0 +1,141 @@
+<div class="stack">
+  <div><a routerLink="/games/quests/play">Nazad na objavljene potrage</a></div>
+  @if (success() && !state.error() && (!state.hasValue() || !state.value().attempt?.currentLocationStep)) {
+    <p class="success" role="status">{{ success() }}.</p>
+  }
+
+  @if (state.isLoading()) {
+    <p role="status">Učitavanje stanja potrage…</p>
+  } @else if (state.error()) {
+    <p class="error" role="alert">
+      @if (success(); as message) {
+        {{ message }}, ali osvežavanje nije uspelo.
+      } @else if (unavailable()) {
+        Potraga nije dostupna za igranje.
+      } @else {
+        Stanje potrage nije moguće učitati.
+      }
+    </p>
+    @if (!unavailable() || success()) {
+      <div>
+        <button class="button" type="button" (click)="state.reload()">Ponovo učitaj</button>
+      </div>
+    }
+  } @else if (state.hasValue()) {
+    @let current = state.value();
+    @let attempt = current.attempt;
+    <div class="page-header">
+      <div>
+        <h1>{{ current.quest.name }}</h1>
+        <p>{{ current.quest.description }}</p>
+        <p>Nagrada za prvi završetak: {{ current.quest.xpReward }} XP</p>
+      </div>
+    </div>
+
+    @if (!attempt?.currentLocationStep && error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    @if (pending()) {
+      <p role="status">Slanje zahteva…</p>
+    }
+
+    <app-player-position-map
+      [referencePins]="attempt?.status === 'Active' ? [] : startPins()"
+      [initialPosition]="playerPosition()"
+      [savePosition]="savePosition"
+      [disabled]="disabled()"
+      (saving)="savingPosition.set($event)"
+      (saved)="playerPosition.set($event)"
+    />
+
+    @if (attempt && attempt.status === 'Active') {
+      @if (attempt.currentQuestion; as question) {
+        <app-quest-question
+          [question]="question"
+          [disabled]="disabled() || confirmingAbandon()"
+          [selected]="selectedAnswer(question.id)"
+          (selectAnswer)="selected.set({ questionId: question.id, answerIndex: $event })"
+          (submitAnswer)="answer(attempt.id, question.id)"
+        />
+      }
+      @if (attempt.currentLocationStep; as step) {
+        <app-quest-location-clue
+          [step]="step"
+          [disabled]="disabled() || confirmingAbandon()"
+          [photoUrl]="photoUrl(attempt.id, step)"
+          [error]="error()"
+          [success]="success()"
+          (confirm)="confirmLocation(attempt.id, step.id)"
+        />
+      }
+      <section class="stack">
+        @if (confirmingAbandon()) {
+          <p>Napustiti trenutni pokušaj?</p>
+          <div class="actions">
+            <button
+              class="button button--danger"
+              type="button"
+              [disabled]="disabled()"
+              (click)="abandon(attempt.id)"
+            >
+              Potvrdi napuštanje
+            </button>
+            <button class="button" type="button" [disabled]="disabled()" (click)="cancelAbandon()">
+              Nastavi igranje
+            </button>
+          </div>
+        } @else {
+          <div>
+            <button
+              class="button"
+              type="button"
+              [disabled]="disabled()"
+              (click)="showAbandonConfirmation()"
+            >
+              Napusti potragu
+            </button>
+          </div>
+        }
+      </section>
+    } @else {
+      @if (attempt; as previous) {
+        <section class="card stack">
+          @if (previous.status === 'Completed') {
+            <h2>Potraga završena</h2>
+            <p>Osvojeno XP za potragu: {{ previous.awardedExperiencePoints ?? 0 }}</p>
+            @if (previous.completedAt; as completedAt) {
+              <p>
+                Završetak
+                <time [attr.datetime]="completedAt">{{ completedAt | date: 'medium' }}</time>
+              </p>
+            }
+          } @else {
+            <h2>Pokušaj napušten</h2>
+            @if (previous.abandonedAt; as abandonedAt) {
+              <p>
+                Napuštanje
+                <time [attr.datetime]="abandonedAt">{{ abandonedAt | date: 'medium' }}</time>
+              </p>
+            }
+          }
+        </section>
+      }
+
+      <section class="card stack">
+        <h2>Početna lokacija</h2>
+        <p>{{ current.quest.latitude.toFixed(5) }}, {{ current.quest.longitude.toFixed(5) }}</p>
+        <p>Potragu možeš da započneš na najviše 50 m od početne lokacije.</p>
+        <div>
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="disabled()"
+            (click)="start()"
+          >
+            {{ attempt ? 'Započni novi pokušaj' : 'Započni potragu' }}
+          </button>
+        </div>
+      </section>
+    }
+  }
+</div>

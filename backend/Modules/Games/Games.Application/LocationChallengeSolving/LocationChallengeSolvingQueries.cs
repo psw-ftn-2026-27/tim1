@@ -98,7 +98,6 @@ public sealed class LocationChallengeSolvingQueries
         return new NearbyLocationChallengeDto(
             challenge.Id,
             challenge.Name,
-            challenge.StartLocation,
             challenge.ExperiencePoints,
             distance,
             distance <= LocationChallengeActivation.MaxDistanceMeters,

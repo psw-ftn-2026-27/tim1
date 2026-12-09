@@ -37,6 +37,22 @@
   justify-content: space-between;
 }
 
+// Desno u redu bedževa: status i srce liste želja
+.product-status {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+
+// Srce liste želja; popunjeno je narandžasto
+.heart {
+  padding: 0 var(--space-2);
+}
+
+.heart--filled {
+  color: var(--color-accent);
+}
+
 .product-name {
   display: flex;
   flex: 1 1 auto;

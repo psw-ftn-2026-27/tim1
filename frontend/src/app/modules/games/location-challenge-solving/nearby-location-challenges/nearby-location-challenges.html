@@ -12,30 +12,21 @@
     <p class="alert alert--danger">{{ error() }}</p>
   }
 
-  @if (nearby.isLoading() && !nearby.hasValue()) {
+  <app-player-position-map
+    [initialPosition]="nearby.hasValue() ? nearby.value().position : null"
+    [savePosition]="savePosition"
+    [disabled]="activatingId() !== null"
+    (saving)="savingPosition.set($event)"
+    (saved)="nearby.reload()"
+  />
+
+  @if (nearby.isLoading()) {
     <p>Loading challenges…</p>
   } @else if (nearby.error()) {
     <p class="alert alert--danger">
       Could not load the challenges. Log in as an explorer and try again.
     </p>
   } @else if (nearby.hasValue()) {
-    <section class="card stack">
-      <p class="instruction">
-        Click the map where you are. The pins show your position and where each challenge starts.
-      </p>
-      <app-map
-        [pins]="pins()"
-        [selectionEnabled]="!savingPosition()"
-        [showSelectionPin]="false"
-        (locationSelected)="savePosition($event)"
-      />
-      @if (savingPosition()) {
-        <p class="meta" role="status">Saving your position…</p>
-      } @else if (nearby.value().position; as position) {
-        <p class="meta">Your position: {{ coordinates(position) }}</p>
-      }
-    </section>
-
     @if (nearby.value().position) {
       <div class="card table-card">
         <table class="table">
@@ -81,7 +72,9 @@
         }
       </div>
     } @else {
-      <p class="alert alert--info">Click the map where you are, so you can see how far the challenges are.</p>
+      <div class="alert alert--info stack">
+        <p>Set your position first, so you can see how far the challenges are.</p>
+     </div>
     }
   }
 </div>

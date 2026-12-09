@@ -144,7 +144,6 @@ export interface ChallengeOverviewDto {
 export interface NearbyLocationChallengeDto {
   id: string;
   name: string;
-  startLocation: LocationDto;
   experiencePoints: number;
   distanceMeters: number;
   canActivate: boolean;
@@ -154,11 +153,6 @@ export interface NearbyLocationChallengeDto {
 export interface NearbyLocationChallengesDto {
   position: LocationDto | null;
   challenges: NearbyLocationChallengeDto[];
-}
-
-export interface SaveLocationChallengePositionDto {
-  latitude: number | null;
-  longitude: number | null;
 }
 
 export interface SearchCircleDto {
@@ -272,6 +266,7 @@ export type QuestStatus = 'Draft' | 'SubmittedForReview' | 'Returned' | 'Publish
 export interface SaveQuestDto {
   name: string | null;
   description: string | null;
+  xpReward: number;
 }
 
 export interface SaveStartingQuizDto {
@@ -303,6 +298,7 @@ export interface QuestDetailDto {
   id: string;
   name: string;
   description: string;
+  xpReward: number;
   status: QuestStatus;
   returnReason: string | null;
   startingQuiz: QuestStartingQuizDto | null;
@@ -336,6 +332,7 @@ export interface QuestReviewDetailDto {
   id: string;
   name: string;
   description: string;
+  xpReward: number;
   authorId: string;
   status: QuestStatus;
   publishedAt: string | null;
@@ -346,4 +343,57 @@ export interface QuestReviewDetailDto {
 
 export interface ReturnQuestForRevisionDto {
   reason: string | null;
+}
+
+export type QuestAttemptStatus = 'Active' | 'Completed' | 'Abandoned';
+
+export interface PublishedQuestDto {
+  id: string;
+  name: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  xpReward: number;
+}
+
+export interface QuestPlayStateDto {
+  quest: PublishedQuestDto;
+  attempt: QuestAttemptStateDto | null;
+}
+
+export interface QuestAttemptStateDto {
+  id: string;
+  status: QuestAttemptStatus;
+  startedAt: string;
+  completedAt: string | null;
+  abandonedAt: string | null;
+  quizExperiencePoints: number | null;
+  awardedExperiencePoints: number | null;
+  currentQuestion: QuestPlayQuestionDto | null;
+  currentLocationStep: QuestPlayLocationStepDto | null;
+}
+
+export interface QuestPlayQuestionDto {
+  id: string;
+  text: string;
+  answers: string[];
+  number: number;
+  totalCount: number;
+}
+
+export interface QuestPlayLocationStepDto {
+  id: string;
+  position: number;
+  task: string;
+  textClue: string | null;
+  photoId: string | null;
+}
+
+export interface SubmitQuestQuizAnswerDto {
+  questionId: string;
+  answerIndex: number;
+}
+
+export interface ConfirmQuestLocationDto {
+  stepId: string;
 }

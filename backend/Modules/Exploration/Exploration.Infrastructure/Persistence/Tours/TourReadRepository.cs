@@ -2,6 +2,7 @@ using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourSearching;
 using Exploration.Application.Tours;
+using Exploration.Domain.LocationSearches;
 using Exploration.Domain.Tours;
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
@@ -23,12 +24,54 @@ internal sealed class TourReadRepository : ITourReadRepository
         return ProjectToDtos(_dbContext.Tours.Where(tour => tour.AuthorId == authorId)).ToListAsync();
     }
 
-    public Task<List<TourDto>> GetPublishedAsync(TourSearchDto search, List<Guid> tourIds)
+    public async Task<List<LocatedTourDto>> GetPublishedAsync(TourSearchDto search, SearchArea? area, List<Guid> tourIds)
     {
         var published = _dbContext.Tours.Where(tour => tour.Status == TourStatus.Published && tourIds.Contains(tour.Id));
         published = ApplyFilters(published, search);
 
-        return ProjectToDtos(published).ToListAsync();
+        var tours = await published
+            .Select(tour => new
+            {
+                Tour = new TourDto(
+                    tour.Id,
+                    tour.AuthorId,
+                    tour.Name,
+                    tour.Description,
+                    tour.Difficulty,
+                    tour.Tags,
+                    tour.Status,
+                    tour.PublishedAt,
+                    tour.TransportTimes
+                        .Select(time => new TransportTimeDto(time.Transport, time.Minutes))
+                        .ToList(),
+                    new GroupSizeDto(tour.GroupSize.Min, tour.GroupSize.Max),
+                    tour.Length),
+                KeypointLocations = tour.Keypoints
+                    .Select(keypoint => new CoordinateDto(keypoint.Location.Latitude, keypoint.Location.Longitude))
+                    .ToList()
+            })
+            .ToListAsync();
+
+        // The area is checked in memory, after the SQL filters, so the distance is measured
+        // by the same Coordinate.DistanceTo the domain uses.
+        return tours
+            .Where(tour => area is null || tour.KeypointLocations.Any(location => IsInside(area, location)))
+            .Select(tour => new LocatedTourDto(tour.Tour, tour.KeypointLocations[0]))
+            .ToList();
+    }
+
+    private static bool IsInside(SearchArea area, CoordinateDto location)
+    {
+        var point = new Coordinate(location.Latitude, location.Longitude);
+        return area.Center.DistanceTo(point) <= area.RadiusKm * 1000;
+    }
+
+    public Task<List<Guid>> GetPublishedIdsAsync()
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.Status == TourStatus.Published)
+            .Select(tour => tour.Id)
+            .ToListAsync();
     }
 
     public Task<List<string>> GetPublishedTagsAsync()
@@ -137,6 +180,16 @@ internal sealed class TourReadRepository : ITourReadRepository
         if (search.Transports.Count > 0)
         {
             tours = tours.Where(tour => tour.TransportTimes.Any(time => search.Transports.Contains(time.Transport)));
+        }
+
+        if (search.MinLength is not null)
+        {
+            tours = tours.Where(tour => tour.Length >= search.MinLength);
+        }
+
+        if (search.MaxLength is not null)
+        {
+            tours = tours.Where(tour => tour.Length <= search.MaxLength);
         }
 
         foreach (var tag in search.Tags)

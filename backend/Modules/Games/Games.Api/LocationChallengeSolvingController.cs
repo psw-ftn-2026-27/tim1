@@ -27,13 +27,6 @@ public sealed class LocationChallengeSolvingController : ControllerBase
         return await _solvingQueries.GetNearbyAsync(User.GetUserId());
     }
 
-    [HttpPut("position")]
-    public async Task<ActionResult> SavePosition(SaveLocationChallengePositionDto dto)
-    {
-        await _solvingService.SavePositionAsync(User.GetUserId(), dto);
-        return NoContent();
-    }
-
     [HttpPost("{id:guid}/activate")]
     public async Task<ActionResult> Activate(Guid id)
     {

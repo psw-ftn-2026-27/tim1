@@ -76,14 +76,14 @@
   padding: 0 var(--space-1);
 }
 
-// The two price fields share the row in equal parts
+// The two price fields (and the two length fields) share the row in equal parts
 .price-row {
   display: grid;
   gap: var(--space-1-5);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-// The browser's up and down arrows are hidden in the price fields
+// The browser's up and down arrows are hidden in the price and length fields
 .price-row input[type='number'] {
   appearance: textfield;
   -moz-appearance: textfield;

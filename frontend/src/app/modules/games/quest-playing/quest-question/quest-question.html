@@ -1,0 +1,28 @@
+<section class="card stack" aria-labelledby="quest-question">
+  <p>Pitanje {{ question().number }} od {{ question().totalCount }}</p>
+  <h2 id="quest-question">{{ question().text }}</h2>
+  <div class="answers" role="group" aria-label="Ponuđeni odgovori">
+    @for (answer of question().answers; track $index) {
+      <button
+        class="button answer"
+        type="button"
+        [class.button--primary]="selected() === $index"
+        [attr.aria-pressed]="selected() === $index"
+        [disabled]="disabled()"
+        (click)="selectAnswer.emit($index)"
+      >
+        {{ answer }}
+      </button>
+    }
+  </div>
+  <div>
+    <button
+      class="button button--primary"
+      type="button"
+      [disabled]="disabled() || selected() === null"
+      (click)="submitAnswer.emit()"
+    >
+      Potvrdi odgovor
+    </button>
+  </div>
+</section>

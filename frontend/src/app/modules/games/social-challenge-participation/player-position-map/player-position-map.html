@@ -1,0 +1,25 @@
+<section class="stack">
+  <h2>Tvoja simulirana pozicija</h2>
+  <p>Klikni na mapu da postaviš poziciju.</p>
+  <app-map
+    [pins]="pins()"
+    [selectionEnabled]="!disabled() && !pending()"
+    [showSelectionPin]="false"
+    (locationSelected)="select($event)"
+  />
+  @if (position(); as point) {
+    <p>{{ point.latitude.toFixed(5) }}, {{ point.longitude.toFixed(5) }}</p>
+  }
+  @if (pending()) {
+    <p role="status">Čuvanje pozicije…</p>
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+    @if (selected(); as point) {
+      <button class="button" type="button" [disabled]="disabled()" (click)="select(point)">
+        Pokušaj ponovo
+      </button>
+    }
+  } @else if (succeeded()) {
+    <p role="status">Pozicija je sačuvana.</p>
+  }
+</section>

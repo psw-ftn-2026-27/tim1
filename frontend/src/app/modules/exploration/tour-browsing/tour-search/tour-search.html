@@ -32,9 +32,9 @@
         (keydown.enter)="addTag()"
       />
     </div>
-    @if (criteria().tags.length > 0) {
+    @if (current().tags.length > 0) {
       <ul class="chips" aria-label="Chosen tags">
-        @for (tag of criteria().tags; track tag) {
+        @for (tag of current().tags; track tag) {
           <li class="chip chip--outline">
             {{ tag }}
             <button type="button" [attr.aria-label]="'Remove tag ' + tag" (click)="removeTag(tag)">
@@ -74,6 +74,34 @@
     }
   </div>
 
+  <div class="field" role="group" aria-labelledby="length-label" [class.field--error]="lengthError() !== null">
+    <span id="length-label" class="label">Length (km)</span>
+    <div class="price-row">
+      <input
+        id="min-length"
+        type="number"
+        placeholder="From"
+        aria-label="Shortest length in kilometres"
+        [attr.aria-describedby]="lengthError() ? 'length-error' : 'length-hint'"
+        [formField]="form.minLengthInput"
+        (keydown.enter)="applyLength()"
+      />
+      <input
+        id="max-length"
+        type="number"
+        placeholder="To"
+        aria-label="Longest length in kilometres"
+        [attr.aria-describedby]="lengthError() ? 'length-error' : 'length-hint'"
+        [formField]="form.maxLengthInput"
+        (keydown.enter)="applyLength()"
+      />
+    </div>
+    <span id="length-hint" class="visually-hidden">Press Enter to filter by length.</span>
+    @if (lengthError(); as message) {
+      <p class="error" id="length-error" role="alert">{{ message }}</p>
+    }
+  </div>
+
   <div class="field" role="group" aria-labelledby="transport-label">
     <span id="transport-label" class="label">Transport</span>
     <div class="options options--3">
@@ -81,8 +109,8 @@
         <button
           type="button"
           class="button"
-          [class.is-selected]="criteria().transports.includes(transport)"
-          [attr.aria-pressed]="criteria().transports.includes(transport)"
+          [class.is-selected]="current().transports.includes(transport)"
+          [attr.aria-pressed]="current().transports.includes(transport)"
           (click)="toggleTransport(transport)"
         >
           {{ transport }}
@@ -97,8 +125,8 @@
       <button
         type="button"
         class="button"
-        [class.is-selected]="criteria().difficulties.length === 0"
-        [attr.aria-pressed]="criteria().difficulties.length === 0"
+        [class.is-selected]="current().difficulties.length === 0"
+        [attr.aria-pressed]="current().difficulties.length === 0"
         (click)="clearDifficulties()"
       >
         All
@@ -107,8 +135,8 @@
         <button
           type="button"
           class="button"
-          [class.is-selected]="criteria().difficulties.includes(difficulty.value)"
-          [attr.aria-pressed]="criteria().difficulties.includes(difficulty.value)"
+          [class.is-selected]="current().difficulties.includes(difficulty.value)"
+          [attr.aria-pressed]="current().difficulties.includes(difficulty.value)"
           (click)="toggleDifficulty(difficulty.value)"
         >
           {{ difficulty.label }}

@@ -10,7 +10,6 @@ public sealed record NearbyLocationChallengesDto(
 public sealed record NearbyLocationChallengeDto(
     Guid Id,
     string Name,
-    LocationDto StartLocation,
     int ExperiencePoints,
     double DistanceMeters,
     bool CanActivate,

@@ -24,7 +24,7 @@
             </p>
           </div>
         </div>
-        <app-quiz-activation [state]="state" [pending]="pending()" [error]="error()" (activated)="activate($event)" />
+        <app-quiz-activation [state]="state" [pending]="pending()" [error]="error()" [savePosition]="savePosition" (activated)="activate($event)" />
       }
       @case ('InProgress') {
         <div class="play-head">
@@ -47,6 +47,12 @@
             <div class="progress__fill" [style.width.%]="percentAnswered(state)"></div>
           </div>
         </div>
+
+        <app-player-position-map
+          [savePosition]="savePosition"
+          [disabled]="pending()"
+          (saving)="savingPosition.set($event)"
+        />
 
         @if (showFeedback()) {
           <section class="card card--flush" aria-live="polite">
@@ -71,7 +77,7 @@
             </div>
           </section>
         } @else if (state.question; as question) {
-          <app-quiz-question [question]="question" [pending]="pending()" [error]="error()" (answered)="answer(question.id, $event)" />
+          <app-quiz-question [question]="question" [pending]="pending() || savingPosition()" [error]="error()" (answered)="answer(question.id, $event)" />
         }
       }
       @case ('Completed') {

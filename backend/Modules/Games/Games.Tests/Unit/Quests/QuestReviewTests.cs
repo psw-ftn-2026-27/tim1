@@ -18,7 +18,7 @@ public sealed class QuestReviewTests
     public void An_incomplete_quest_stays_editable_instead_of_going_for_review(
         bool hasQuiz, bool hasLocation, bool hasCompleteQuestion, int challengeCount)
     {
-        var quest = new Quest(Guid.NewGuid(), "Town walk", "Find the clock.");
+        var quest = new Quest(Guid.NewGuid(), "Town walk", "Find the clock.", 10);
         var quiz = hasQuiz ? StartingQuiz(quest.Id, hasLocation, hasCompleteQuestion) : null;
         if (quiz is not null)
         {
