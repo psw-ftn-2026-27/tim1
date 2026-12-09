@@ -59,6 +59,7 @@
                       class="button button--danger button--small"
                       type="button"
                       [disabled]="pending()"
+                      title="Delete it permanently"
                       (click)="confirmDelete(challenge.id)"
                     >
                       Confirm
@@ -80,6 +81,7 @@
                         class="button button--primary button--small"
                         type="button"
                         [disabled]="pending()"
+                        title="Make it visible to players"
                         (click)="publish(challenge.id)"
                       >
                         Publish
@@ -90,6 +92,7 @@
                         class="button button--small"
                         type="button"
                         [disabled]="pending()"
+                        title="Stop offering it to new players; it stays saved"
                         (click)="retire(challenge.id)"
                       >
                         Retire
@@ -100,6 +103,7 @@
                         class="button button--small"
                         type="button"
                         [disabled]="pending()"
+                        title="Move it to the archive; it can be deleted afterwards"
                         (click)="archive(challenge.id)"
                       >
                         Archive
@@ -110,6 +114,7 @@
                         class="button button--danger button--small"
                         type="button"
                         [disabled]="pending()"
+                        title="Delete it permanently"
                         (click)="startDelete(challenge.id)"
                       >
                         Delete
