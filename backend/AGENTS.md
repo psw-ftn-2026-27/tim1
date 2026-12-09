@@ -16,20 +16,26 @@ backend/
   Directory.Build.props            net10.0, Nullable, TreatWarningsAsErrors  [platform]
   Directory.Packages.props         central package versions                  [platform]
   Host.Api/                        composition root: program, JWT validation,
-                                   exception middleware, OpenAPI + Scalar    [platform]
+                                   exception middleware, ConfirmedEmail 403
+                                   response, OpenAPI + Scalar                [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException       [platform]
-    Shared.Api/                    ClaimsPrincipal.GetUserId()               [platform]
+    Shared.Api/                    ClaimsPrincipal.GetUserId(),
+                                   AuthorizationPolicies (ConfirmedEmail)    [platform]
     Shared.Infrastructure/         AddModuleDbContext (Npgsql, schema-per-
                                    module, per-schema migrations history)    [platform]
                                    Images/: ImageProcessor, LocalImageStorage
                                    (shared image upload, see its README)     [platform]
                                    Search/: smart search matching and ranking
                                    (unaccent, pg_trgm; see its README)       [platform]
+                                   Email/: IEmailSender, in-memory queue sent
+                                   over SMTP in the background, templates
+                                   (see its README)                          [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
-                                   reseed, test JWTs), WellKnownUsers        [platform]
+                                   reseed, test JWTs, RecordingEmailSender),
+                                   WellKnownUsers                            [platform]
   Modules/
     Identity/
       Identity/                    single project, platform-owned, see below [platform]
@@ -102,7 +108,14 @@ IDs, `DisplayName` is currently the e-mail), which other modules may reference; 
 single `Identity` project implements it, since Identity has no Application layer.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are
-`[Authorize(Roles = ...)]` attributes on controllers or actions. Controllers read the
+`[Authorize(Roles = ...)]` attributes on controllers or actions. A user may sign in before
+confirming their email address; an action that requires a confirmed address (buying,
+commenting, publishing) carries `[Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]`
+from `Shared.Api`, which checks the `email_verified` claim Identity writes into the token.
+Its 403 carries the title "Potvrdite email adresu da biste nastavili." (set by
+`ConfirmedEmailResultHandler` in `Host.Api`), which the frontend shows like any other error.
+Test tokens from `ExplorerApiFactory` carry a confirmed address; the rejection test of such an
+action uses `Factory.CreateClientWithUnconfirmedEmailFor(userId, role)`. Controllers read the
 caller's ID with `User.GetUserId()` from `Shared.Api` and pass it to application
 services as an explicit `Guid userId` parameter. There is no ambient current-user
 abstraction.
@@ -220,6 +233,17 @@ callee's own transaction, so there is no atomicity across modules. This is a kno
 deliberately accepted trade-off: it keeps inter-module calls on the RPC model students
 already know, and the consistency gap is planned course material mid-semester, alongside
 distributed transactions. Do not introduce compensating machinery for it.
+
+## Email
+
+The shared mail service is in `Shared.Infrastructure/Email/`, registered once by `Host.Api`
+(`AddEmail`). A sender fills an embedded HTML template with `EmailTemplate` and hands the
+mail to `IEmailSender.Send` after its own `SaveChangesAsync`; the mail leaves in the
+background, so a failed send never fails the caller. A layered module declares its own port
+in `Application` and adapts `IEmailSender` in `Infrastructure`, as with `Images/`. No test
+sends a real mail: `ExplorerApiFactory` replaces `IEmailSender` with `RecordingEmailSender`,
+read through `Factory.Emails`. Locally the mails land in Mailpit. Details in
+`Shared/Shared.Infrastructure/Email/README.md`.
 
 ## Notifications
 

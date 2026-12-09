@@ -37,6 +37,12 @@ internal sealed class IdentityModuleInitializer : IHostedService
         var dbContext = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
         await dbContext.Database.MigrateAsync();
 
+        // Accounts made before email confirmation existed have no registration time and count as
+        // confirmed, so their owners keep every right they had.
+        await dbContext.Users
+            .Where(user => user.RegisteredAt == null && !user.EmailConfirmed)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(user => user.EmailConfirmed, true));
+
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
         foreach (var role in Roles)
         {
@@ -51,7 +57,7 @@ internal sealed class IdentityModuleInitializer : IHostedService
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             foreach (var (id, email, role) in DemoUsers)
             {
-                var user = new ApplicationUser { Id = id, UserName = email, Email = email };
+                var user = new ApplicationUser { Id = id, UserName = email, Email = email, EmailConfirmed = true };
                 await userManager.CreateAsync(user, DemoPassword);
                 await userManager.AddToRoleAsync(user, role);
             }

@@ -216,4 +216,18 @@ public class CheckoutCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    [Fact]
+    public async Task Customer_who_has_not_confirmed_their_email_buys_nothing()
+    {
+        var client = Factory.CreateClientWithUnconfirmedEmailFor(DemoUsers.SecondExplorer, "explorer");
+
+        var response = await client.PostAsync("/api/payment/cart/checkout", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.Purchases.Should().NotContain(purchase => purchase.BuyerId == DemoUsers.SecondExplorer);
+        var buyersWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.BuyersWallet.Id);
+        buyersWallet.AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance);
+    }
 }

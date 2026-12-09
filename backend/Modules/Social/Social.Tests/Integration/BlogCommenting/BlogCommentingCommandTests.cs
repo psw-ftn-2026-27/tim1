@@ -100,4 +100,19 @@ public class BlogCommentingCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task User_who_has_not_confirmed_their_email_cannot_comment()
+    {
+        var client = Factory.CreateClientWithUnconfirmedEmailFor(WellKnownUsers.Administrator, "administrator");
+        var request = new CreateCommentDto("Odličan blog!");
+
+        var response = await client.PostAsJsonAsync($"/api/social/blogs/{BlogSeed.PublishedRiverbank.Id}/comments",
+            request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.Blogs.Single(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
+        stored.Comments.Should().NotContain(comment => comment.UserId == WellKnownUsers.Administrator);
+    }
 }

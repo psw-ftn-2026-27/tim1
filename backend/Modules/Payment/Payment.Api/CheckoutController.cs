@@ -33,6 +33,7 @@ public sealed class CheckoutController : ControllerBase
     }
 
     // The body is optional, so a client that posts nothing still buys the cart without a discount.
+    [Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]
     [HttpPost("checkout")]
     public async Task<ActionResult> Checkout([FromBody] CheckoutDto? dto = null)
     {

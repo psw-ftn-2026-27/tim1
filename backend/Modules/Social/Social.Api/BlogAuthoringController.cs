@@ -38,6 +38,7 @@ public sealed class BlogAuthoringController : ControllerBase
         return await _authoringService.UploadImageAsync(User.GetUserId(), content);
     }
 
+    [Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]
     [HttpPost("{id:guid}/publish")]
     public async Task<ActionResult> Publish(Guid id)
     {

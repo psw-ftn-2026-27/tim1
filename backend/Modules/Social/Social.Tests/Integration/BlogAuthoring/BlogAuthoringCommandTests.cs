@@ -364,4 +364,17 @@ public class BlogAuthoringCommandTests : BaseIntegrationTest
         form.Add(new ByteArrayContent(content), "file", "photo.png");
         return form;
     }
+
+    [Fact]
+    public async Task Author_who_has_not_confirmed_their_email_cannot_publish()
+    {
+        var client = Factory.CreateClientWithUnconfirmedEmailFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"/api/social/blogs/{BlogSeed.FortressImpressions.Id}/publish", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.Blogs.Single(blog => blog.Id == BlogSeed.FortressImpressions.Id);
+        stored.Status.Should().Be(BlogStatus.Draft);
+    }
 }

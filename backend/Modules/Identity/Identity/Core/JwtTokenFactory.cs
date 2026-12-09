@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Shared.Api;
 
 namespace Identity.Core;
 
@@ -22,7 +23,8 @@ public sealed class JwtTokenFactory
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email, user.Email!)
+            new(JwtRegisteredClaimNames.Email, user.Email!),
+            new(AuthorizationPolicies.EmailVerifiedClaim, user.EmailConfirmed ? "true" : "false")
         };
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 

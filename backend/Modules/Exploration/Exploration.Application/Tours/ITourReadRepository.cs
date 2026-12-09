@@ -8,7 +8,7 @@ namespace Exploration.Application.Tours;
 public interface ITourReadRepository
 {
     Task<List<TourDto>> GetByAuthorAsync(Guid authorId);
-    Task<PageResult<TourDto>> GetPublishedAsync(TourSearchDto search, int page, int pageSize);
+    Task<List<TourDto>> GetPublishedAsync(TourSearchDto search, List<Guid> tourIds);
     Task<List<string>> GetPublishedTagsAsync();
     Task<TourSearchResultDto> SearchPublishedAsync(string text, int limit);
     Task<TourDto?> GetByIdAsync(Guid tourId, Guid authorId);

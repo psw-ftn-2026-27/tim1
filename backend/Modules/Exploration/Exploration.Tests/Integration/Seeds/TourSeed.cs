@@ -12,6 +12,7 @@ internal static class TourSeed
     public static readonly Tour PublishedVineyards;
     public static readonly Tour PublishedMonasteries;
     public static readonly Tour PublishedLakeside;
+    public static readonly Tour PublishedUnregistered;
     public static readonly Tour ArchivedOrchards;
     public static readonly Tour PublishedIronGate;
     public static readonly Tour PublishedBelgradeFortress;
@@ -52,6 +53,13 @@ internal static class TourSeed
         PublishedLakeside.SetLength(3.2);
         PublishedLakeside.Publish(0);
 
+        PublishedUnregistered = new(WellKnownUsers.Explorer, "Tura bez ponude", "Tura koja je objavljena, ali nije registrovana u Payment-u, pa se ne prikazuje u spisku sve dok Payment ne dobije njen proizvod.", TourDifficulty.Moderate, ["tišina"], new GroupSize(1, 10));
+        PublishedUnregistered.AddTransportTime(TransportMode.Walking, 30);
+        PublishedUnregistered.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.UnregisteredStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
+        PublishedUnregistered.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.UnregisteredEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedUnregistered.SetLength(1.5);
+        PublishedUnregistered.Publish(0);
+
         ArchivedOrchards = new(WellKnownUsers.Explorer, "Voćnjaci Fruške gore", "Tura vodi kroz voćnjake na južnim padinama Fruške gore, uz zaustavljanje kod seoskih domaćinstava i degustaciju domaćih sokova i rakija.", TourDifficulty.Moderate, ["priroda"], new GroupSize(4, 16));
         ArchivedOrchards.AddTransportTime(TransportMode.Bicycle, 75);
         ArchivedOrchards.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.OrchardsStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
@@ -83,5 +91,5 @@ internal static class TourSeed
         PublishedThreePointTrail.Publish(0);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, ArchivedOrchards, DraftWithKeypoints, PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints,PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail];
 }
