@@ -9,6 +9,7 @@ public interface ITourReadRepository
 {
     Task<List<TourDto>> GetByAuthorAsync(Guid authorId);
     Task<List<TourDto>> GetPublishedAsync(TourSearchDto search, List<Guid> tourIds);
+    Task<List<Guid>> GetPublishedIdsAsync();
     Task<List<string>> GetPublishedTagsAsync();
     Task<TourSearchResultDto> SearchPublishedAsync(string text, int limit);
     Task<TourDto?> GetByIdAsync(Guid tourId, Guid authorId);

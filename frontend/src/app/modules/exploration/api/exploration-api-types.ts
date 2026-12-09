@@ -114,3 +114,37 @@ export interface SetTourLengthDto {
 export interface SetKeypointVisibilityDto {
   publiclyVisible: boolean;
 }
+
+export type TourExecutionStatus = 'Active' | 'Completed' | 'Abandoned';
+
+export interface StartTourExecutionDto {
+  tourId: string;
+}
+
+export interface ExecutionKeypointDto {
+  id: string;
+  name: string;
+  description: string;
+  imageId: string;
+  location: CoordinateDto;
+  reached: boolean;
+  secret: string | null;
+}
+
+export interface TourExecutionDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  status: TourExecutionStatus;
+  startPosition: CoordinateDto;
+  nextKeypointId: string | null;
+  keypoints: ExecutionKeypointDto[];
+}
+
+export interface PurchasedTourDto {
+  id: string;
+  name: string;
+  description: string;
+  difficulty: TourDifficulty;
+  activeExecutionId: string | null;
+}

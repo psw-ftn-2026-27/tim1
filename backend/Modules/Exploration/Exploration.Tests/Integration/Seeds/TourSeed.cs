@@ -69,8 +69,8 @@ internal static class TourSeed
 
         PublishedIronGate = new(WellKnownUsers.Explorer, "Đerdapska klisura", "Vožnja kroz najdužu probojnicu Dunava u Evropi, sa pauzama na vidikovcima iznad reke, a tura se završava povratkom do Kalemegdana.", TourDifficulty.Moderate, ["priroda"], new GroupSize(2, 12));
         PublishedIronGate.AddTransportTime(TransportMode.Car, 240);
-        PublishedIronGate.AddKeypoint("Lepenski vir", "Arheološko nalazište na obali Dunava.", ImageSeed.IronGateStartPhoto.Id, null, true, new Coordinate(44.5571, 22.0271));
-        PublishedIronGate.AddKeypoint("Golubački grad", "Srednjovekovna tvrđava na ulazu u klisuru.", ImageSeed.IronGateEndPhoto.Id, null, false, new Coordinate(44.6625, 21.6814));
+        PublishedIronGate.AddKeypoint("Lepenski vir", "Arheološko nalazište na obali Dunava.", ImageSeed.IronGateStartPhoto.Id, "Najstarije naselje je ispod današnjeg nivoa reke.", true, new Coordinate(44.5571, 22.0271));
+        PublishedIronGate.AddKeypoint("Golubački grad", "Srednjovekovna tvrđava na ulazu u klisuru.", ImageSeed.IronGateEndPhoto.Id, "Jedna kula tvrđave stoji u samom Dunavu.", false, new Coordinate(44.6625, 21.6814));
         PublishedIronGate.SetLength(110);
         PublishedIronGate.Publish(0);
 
