@@ -9,6 +9,9 @@ import { EditKeypoint } from './keypoint-authoring/edit-keypoint/edit-keypoint';
 import { EditTour } from './tour-authoring/edit-tour/edit-tour';
 import { MyTours } from './tour-authoring/my-tours/my-tours';
 import { TourList } from './tour-browsing/tour-list/tour-list';
+import { TourMap } from './tour-browsing/tour-map/tour-map';
+import { PurchasedTours } from './tour-executing/purchased-tours/purchased-tours';
+import { TourSession } from './tour-executing/tour-session/tour-session';
 import { TourPreferences } from './tour-preference-editing/tour-preferences/tour-preferences';
 
 export const explorationRoutes: Routes = [
@@ -25,4 +28,7 @@ export const explorationRoutes: Routes = [
   { path: 'tour/:id/add-keypoint', component: AddKeypoint },
   { path: 'tour/:id/keypoint/:keypointId/edit', component: EditKeypoint },
   { path: 'preferences', component: TourPreferences },
+  { path: 'purchased', component: PurchasedTours },
+  { path: 'map', component: TourMap },
+  { path: 'execution/:id', component: TourSession },
 ];

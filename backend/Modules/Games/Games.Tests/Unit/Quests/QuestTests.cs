@@ -93,7 +93,7 @@ public sealed class QuestTests
             quest.ReturnForRevision("Clarify the second clue.");
         }
 
-        var edit = () => quest.UpdateDetails("A clearer name", "A clearer description.");
+        var edit = () => quest.UpdateDetails("A clearer name", "A clearer description.", 20);
 
         if (returned)
         {
@@ -107,5 +107,5 @@ public sealed class QuestTests
         }
     }
 
-    private static Quest NewQuest() => new(Guid.NewGuid(), "Town walk", "Find the clock.");
+    private static Quest NewQuest() => new(Guid.NewGuid(), "Town walk", "Find the clock.", 10);
 }

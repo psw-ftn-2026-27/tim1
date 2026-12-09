@@ -38,6 +38,7 @@
         />
       } @else {
         <p>{{ current.description }}</p>
+        <p>Completion reward: {{ current.xpReward }} XP</p>
         @if (editable) {
           <div>
             <button class="button" type="button" [disabled]="busy || editing !== null" (click)="editDetails(current)">
@@ -135,10 +136,13 @@
           <p class="error" role="alert">{{ message }}</p>
         }
         <div>
-          <button class="button button--primary" type="button" [disabled]="busy || editing !== null" (click)="submit()">
+          <button class="button button--primary" type="button" [disabled]="busy || editing !== null || current.xpReward <= 0" (click)="submit()">
             Submit for review
           </button>
         </div>
+        @if (current.xpReward <= 0) {
+          <p>Set a positive XP reward before submitting the quest for review.</p>
+        }
       </section>
     }
   } @else if (quest.isLoading()) {

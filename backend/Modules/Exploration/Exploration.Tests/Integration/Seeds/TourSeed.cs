@@ -17,6 +17,8 @@ internal static class TourSeed
     public static readonly Tour PublishedIronGate;
     public static readonly Tour PublishedBelgradeFortress;
     public static readonly Tour DraftWithKeypoints;
+    public static readonly Tour PublishedThreePointTrail;
+    public static readonly Tour PublishedSoldTrail;
 
     static TourSeed()
     {
@@ -69,8 +71,8 @@ internal static class TourSeed
 
         PublishedIronGate = new(WellKnownUsers.Explorer, "Đerdapska klisura", "Vožnja kroz najdužu probojnicu Dunava u Evropi, sa pauzama na vidikovcima iznad reke, a tura se završava povratkom do Kalemegdana.", TourDifficulty.Moderate, ["priroda"], new GroupSize(2, 12));
         PublishedIronGate.AddTransportTime(TransportMode.Car, 240);
-        PublishedIronGate.AddKeypoint("Lepenski vir", "Arheološko nalazište na obali Dunava.", ImageSeed.IronGateStartPhoto.Id, null, true, new Coordinate(44.5571, 22.0271));
-        PublishedIronGate.AddKeypoint("Golubački grad", "Srednjovekovna tvrđava na ulazu u klisuru.", ImageSeed.IronGateEndPhoto.Id, null, false, new Coordinate(44.6625, 21.6814));
+        PublishedIronGate.AddKeypoint("Lepenski vir", "Arheološko nalazište na obali Dunava.", ImageSeed.IronGateStartPhoto.Id, "Najstarije naselje je ispod današnjeg nivoa reke.", true, new Coordinate(44.5571, 22.0271));
+        PublishedIronGate.AddKeypoint("Golubački grad", "Srednjovekovna tvrđava na ulazu u klisuru.", ImageSeed.IronGateEndPhoto.Id, "Jedna kula tvrđave stoji u samom Dunavu.", false, new Coordinate(44.6625, 21.6814));
         PublishedIronGate.SetLength(110);
         PublishedIronGate.Publish(0);
 
@@ -80,7 +82,23 @@ internal static class TourSeed
         PublishedBelgradeFortress.AddKeypoint("Pobednik", "Spomenik iznad ušća.", ImageSeed.BelgradeFortressEndPhoto.Id, null, true, new Coordinate(44.8233, 20.4497));
         PublishedBelgradeFortress.SetLength(2.5);
         PublishedBelgradeFortress.Publish(0);
+
+        PublishedThreePointTrail = new(WellKnownUsers.Explorer, "Staza sa tri tačke", "Staza sa tri ključne tačke kroz stari deo grada, sa pauzama na trgu, kod česme i na vidikovcu iznad reke, pogodna za sve uzraste.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 10));
+        PublishedThreePointTrail.AddTransportTime(TransportMode.Walking, 60);
+        PublishedThreePointTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.TrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
+        PublishedThreePointTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.TrailSecondPhoto.Id, null, false, new Coordinate(45.2600, 19.8350));
+        PublishedThreePointTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.TrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedThreePointTrail.SetLength(2.0);
+        PublishedThreePointTrail.Publish(0);
+
+        PublishedSoldTrail = new(WellKnownUsers.Explorer, "Prodata staza", "Staza sa tri ključne tačke kroz stari deo grada koju je već kupio jedan putnik, sa pauzama na trgu, kod česme i na vidikovcu iznad reke.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 10));
+        PublishedSoldTrail.AddTransportTime(TransportMode.Walking, 60);
+        PublishedSoldTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.SoldTrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
+        PublishedSoldTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.SoldTrailSecondPhoto.Id, "Tajna česme", false, new Coordinate(45.2600, 19.8350));
+        PublishedSoldTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.SoldTrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedSoldTrail.SetLength(2.0);
+        PublishedSoldTrail.Publish(0);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints,PublishedIronGate, PublishedBelgradeFortress];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints,PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail, PublishedSoldTrail];
 }

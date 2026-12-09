@@ -77,6 +77,8 @@ export class EditSocialChallenge {
   protected readonly editing = signal(false);
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+  // True after the first Save of this edit, so the message under the form waits until then.
+  protected readonly submitted = signal(false);
 
   // The server sends "HH:mm:ss"; the page shows and edits only hours and minutes (24-hour time).
   protected hoursAndMinutes(time: string): string {
@@ -85,6 +87,7 @@ export class EditSocialChallenge {
 
   protected startEdit(challenge: SocialChallengeDto): void {
     this.error.set(null);
+    this.submitted.set(false);
     this.form().reset({
       name: challenge.name,
       activeFrom: this.hoursAndMinutes(challenge.activeFrom),
@@ -109,13 +112,32 @@ export class EditSocialChallenge {
     this.editing.set(false);
   }
 
+  // The XP field takes digits only, typed or pasted, so a stray space or sign cannot
+  // make the form invalid without the author noticing.
+  protected allowDigitsOnly(event: InputEvent): void {
+    if (event.data !== null && /\D/.test(event.data)) {
+      event.preventDefault();
+    }
+  }
+
   protected async submit(event: Event): Promise<void> {
     event.preventDefault();
+    if (this.pending()) {
+      return;
+    }
+
+    this.submitted.set(true);
+    if (!this.form().valid()) {
+      // Marks every field, the location included, so each error shows.
+      this.form().markAsTouched();
+      return;
+    }
+
     this.pending.set(true);
     this.error.set(null);
     try {
       // The server expects "HH:mm:ss"; the time input gives "HH:mm".
-      // The submit button is enabled only when the form is valid, so the numbers are set.
+      // The form is valid here, so the numbers are set.
       await this.socialChallengeManagement.update(this.id(), {
         name: this.form.name().value(),
         activeFrom: `${this.form.activeFrom().value()}:00`,

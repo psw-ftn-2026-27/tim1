@@ -39,7 +39,15 @@
 
     <div class="field xp-field" [class.field--error]="form.experiencePoints().touched() && form.experiencePoints().invalid()">
       <label for="quiz-xp">XP</label>
-      <input id="quiz-xp" type="number" step="1" placeholder="0" aria-describedby="quiz-xp-hint" [formField]="form.experiencePoints" />
+      <input
+        id="quiz-xp"
+        type="number"
+        step="1"
+        placeholder="0"
+        aria-describedby="quiz-xp-hint"
+        [formField]="form.experiencePoints"
+        (beforeinput)="allowDigitsOnly($event)"
+      />
       <p id="quiz-xp-hint" class="help">Whole number, 0 or more.</p>
       @if (form.experiencePoints().touched()) {
         @for (error of form.experiencePoints().errors(); track error.kind) {
@@ -165,14 +173,18 @@
   </div>
 
   <div class="card-footer">
-    <span class="meta">{{ note() }}</span>
+    @if (submitted() && form().invalid()) {
+      <span class="error" role="alert">Fix the highlighted fields before saving.</span>
+    } @else {
+      <span class="meta">{{ note() }}</span>
+    }
     <div class="form-actions">
       @if (cancelLink(); as link) {
         <a class="button" [routerLink]="link">Cancel</a>
       } @else {
         <button type="button" class="button" [disabled]="pending()" (click)="cancelled.emit()">Cancel</button>
       }
-      <button type="submit" class="button button--primary" [disabled]="pending() || !form().valid()">
+      <button type="submit" class="button button--primary" [disabled]="pending()">
         {{ pending() ? 'Saving…' : saveLabel() }}
       </button>
     </div>

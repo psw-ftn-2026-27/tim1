@@ -9,6 +9,8 @@ using Games.Domain.QuizAttempts;
 using Games.Domain.Quizzes;
 using Games.Domain.QuestLocationChallenges;
 using Games.Domain.Quests;
+using Games.Domain.QuestAttempts;
+using Games.Infrastructure.Persistence.QuestAttempts;
 using Games.Infrastructure.Persistence.QuestLocationChallenges;
 using Games.Infrastructure.Persistence.Quests;
 using Games.Domain.SocialChallengeExecutions;
@@ -36,6 +38,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<SocialChallengeExecution> SocialChallengeExecutions => Set<SocialChallengeExecution>();
     public DbSet<Quiz> Quizzes => Set<Quiz>();
     public DbSet<Quest> Quests => Set<Quest>();
+    public DbSet<QuestAttempt> QuestAttempts => Set<QuestAttempt>();
     public DbSet<QuestLocationChallenge> QuestLocationChallenges => Set<QuestLocationChallenge>();
     public DbSet<LocationChallenge> LocationChallenges => Set<LocationChallenge>();
     public DbSet<Image> Images => Set<Image>();
@@ -53,6 +56,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureSocialChallengeExecutions();
         builder.ConfigureQuizzes();
         builder.ConfigureQuests();
+        builder.ConfigureQuestAttempts();
         builder.ConfigureQuestLocationChallenges();
         builder.ConfigureLocationChallenges();
         builder.ConfigureImages();

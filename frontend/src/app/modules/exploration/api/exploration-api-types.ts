@@ -52,6 +52,29 @@ export interface PricedTourDto {
   groupSize: GroupSizeDto;
   length: number;
   price: number;
+  firstKeypointLocation: CoordinateDto;
+}
+
+export type TourSortOrder =
+  | 'Newest'
+  | 'DifficultyAscending'
+  | 'DifficultyDescending'
+  | 'PriceAscending'
+  | 'PriceDescending';
+
+export interface TourSearchDto {
+  title: string | null;
+  difficulties: TourDifficulty[];
+  transports: TransportMode[];
+  tags: string[];
+  minPrice: number | null;
+  maxPrice: number | null;
+  minLength: number | null;
+  maxLength: number | null;
+  centerLatitude: number | null;
+  centerLongitude: number | null;
+  radiusKm: number | null;
+  sort: TourSortOrder;
 }
 
 export interface CreateTourDto {
@@ -113,4 +136,38 @@ export interface SetTourLengthDto {
 
 export interface SetKeypointVisibilityDto {
   publiclyVisible: boolean;
+}
+
+export type TourExecutionStatus = 'Active' | 'Completed' | 'Abandoned';
+
+export interface StartTourExecutionDto {
+  tourId: string;
+}
+
+export interface ExecutionKeypointDto {
+  id: string;
+  name: string;
+  description: string;
+  imageId: string;
+  location: CoordinateDto;
+  reached: boolean;
+  secret: string | null;
+}
+
+export interface TourExecutionDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  status: TourExecutionStatus;
+  startPosition: CoordinateDto;
+  nextKeypointId: string | null;
+  keypoints: ExecutionKeypointDto[];
+}
+
+export interface PurchasedTourDto {
+  id: string;
+  name: string;
+  description: string;
+  difficulty: TourDifficulty;
+  activeExecutionId: string | null;
 }
