@@ -10,6 +10,7 @@ public sealed class Quiz : AggregateRoot
 
     private readonly List<QuizQuestion> _questions = [];
 
+    public Guid? QuestId { get; private set; }
     public string Name { get; private set; } = null!;
     public string Instructions { get; private set; } = null!;
     public int ExperiencePoints { get; private set; }
@@ -22,10 +23,11 @@ public sealed class Quiz : AggregateRoot
     private Quiz() { }
 
     public Quiz(string? name, string? instructions, int? experiencePoints, IReadOnlyList<QuizQuestion> questions,
-        double? latitude = null, double? longitude = null)
+        double? latitude = null, double? longitude = null, Guid? questId = null)
         : base(Guid.NewGuid())
     {
         SetContent(name, instructions, experiencePoints, questions, latitude, longitude);
+        QuestId = questId;
         Status = QuizStatus.Draft;
         CreatedAt = DateTime.UtcNow;
     }
@@ -48,6 +50,12 @@ public sealed class Quiz : AggregateRoot
             throw new DomainException("Only a draft quiz can be published.");
         }
 
+        EnsureComplete();
+        Status = QuizStatus.Published;
+    }
+
+    public void EnsureComplete()
+    {
         if (_questions.Count == 0)
         {
             throw new DomainException("A quiz needs at least one question before it can be published.");

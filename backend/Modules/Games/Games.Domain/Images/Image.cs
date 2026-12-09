@@ -9,6 +9,7 @@ namespace Games.Domain.Images;
 /// </summary>
 public sealed class Image : AggregateRoot
 {
+    public Guid? QuestId { get; private set; }
     public string StoredFileName { get; private set; }
     public int Width { get; private set; }
     public int Height { get; private set; }
@@ -19,10 +20,11 @@ public sealed class Image : AggregateRoot
         StoredFileName = null!;
     }
 
-    public Image(int width, int height, long sizeBytes)
+    public Image(int width, int height, long sizeBytes, Guid? questId = null)
         : base(Guid.NewGuid())
     {
         StoredFileName = $"{Id:N}.webp";
+        QuestId = questId;
         Width = width;
         Height = height;
         SizeBytes = sizeBytes;

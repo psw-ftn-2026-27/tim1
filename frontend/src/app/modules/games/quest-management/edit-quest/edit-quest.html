@@ -1,0 +1,203 @@
+<div class="stack">
+  <div><a routerLink="/games/quests">Moje potrage</a></div>
+
+  @if (success(); as message) {
+    <p role="status" class="success">{{ message }}</p>
+  }
+
+  @if (quest.hasValue()) {
+    @let current = quest.value();
+    @let editable = current.status === 'Draft' || current.status === 'Returned';
+    @let busy = working();
+    @let editing = editor();
+
+    <div class="page-header">
+      <h1>{{ current.name }}</h1>
+      <p>{{ statusLabel[current.status] }}</p>
+    </div>
+
+    @if (current.returnReason; as reason) {
+      <section class="card">
+        <h2>Obrazloženje vraćanja</h2>
+        <p>{{ reason }}</p>
+      </section>
+    }
+
+
+    <section class="card stack">
+      <h2>Podaci potrage</h2>
+      @if (editing === 'details') {
+        <app-quest-details-form
+          [fields]="detailsFields"
+          [pending]="busy"
+          [error]="error()"
+          [canCancel]="true"
+          saveLabel="Sačuvaj podatke"
+          (save)="saveDetails($event)"
+          (cancelled)="cancel()"
+        />
+      } @else {
+        <p>{{ current.description }}</p>
+        @if (editable) {
+          <div>
+            <button class="button" type="button" [disabled]="busy || editing !== null" (click)="editDetails(current)">
+              Izmeni podatke
+            </button>
+          </div>
+        }
+      }
+    </section>
+
+    <section class="card stack">
+      <h2>Početni kviz</h2>
+      @if (editing === 'quiz') {
+        <app-quest-quiz-form
+          [fields]="quizFields"
+          [pending]="busy"
+          [error]="error()"
+          (save)="saveQuiz($event)"
+          (cancelled)="cancel()"
+        />
+      } @else {
+        @if (current.startingQuiz; as quiz) {
+          @if (quiz.latitude !== null && quiz.longitude !== null) {
+            <p>Početna lokacija {{ quiz.latitude.toFixed(5) }}, {{ quiz.longitude.toFixed(5) }}</p>
+          } @else {
+            <p>Početna lokacija nije izabrana.</p>
+          }
+          @if (quiz.questions.length > 0) {
+            <ol class="question-list">
+              @for (question of quiz.questions; track question.id) {
+                <li>
+                  <strong>{{ question.text || 'Pitanje bez teksta' }}</strong>
+                  <ul>
+                    @for (answer of question.answers; track $index) {
+                      <li>{{ answer.text || 'Odgovor bez teksta' }} @if (answer.isCorrect) { (tačan) }</li>
+                    }
+                  </ul>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p>Kviz još nema pitanja.</p>
+          }
+        } @else {
+          <p>Početni kviz još nije dodat.</p>
+        }
+        @if (editable) {
+          <div>
+            <button class="button" type="button" [disabled]="busy || editing !== null" (click)="editQuiz(current.startingQuiz)">
+              {{ current.startingQuiz ? 'Izmeni početni kviz' : 'Dodaj početni kviz' }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+
+    <section class="card stack">
+      <h2>Lokacijski koraci</h2>
+      <ol class="step-list">
+        @for (step of editing === 'order' ? arrangedSteps() : current.steps; track step.id; let index = $index) {
+          <li class="step">
+            <div class="stack">
+              <strong>{{ step.task }}</strong>
+              <span>Skrivena tačka {{ step.latitude.toFixed(5) }}, {{ step.longitude.toFixed(5) }}</span>
+              @if (step.textClue) {
+                <p>{{ step.textClue }}</p>
+              }
+              @if (step.photoId; as photoId) {
+                <app-protected-image [src]="photoBaseUrl() + '/' + photoId" />
+              }
+              @if (editing === 'order') {
+                <div class="actions">
+                  <button class="button button--small" type="button"
+                    [disabled]="busy || $first" (click)="moveStep(index, -1)"
+                    [attr.aria-label]="'Pomeri korak ' + (index + 1) + ' nagore'">Nagore</button>
+                  <button class="button button--small" type="button"
+                    [disabled]="busy || $last" (click)="moveStep(index, 1)"
+                    [attr.aria-label]="'Pomeri korak ' + (index + 1) + ' nadole'">Nadole</button>
+                </div>
+              } @else if (editable && editing === null) {
+                <div class="actions">
+                  <button class="button button--small" type="button" [disabled]="busy" (click)="editStep(step)">
+                    Izmeni korak
+                  </button>
+                  <button class="button button--small button--danger" type="button" [disabled]="busy" (click)="confirmRemoval(step)">
+                    Ukloni korak
+                  </button>
+                </div>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li>Nema lokacijskih koraka.</li>
+        }
+      </ol>
+
+      @if (editing === 'step') {
+        <app-quest-step-form
+          [fields]="stepFields"
+          [pending]="busy"
+          [error]="error()"
+          [upload]="uploadPhoto"
+          [photoBaseUrl]="photoBaseUrl()"
+          [existingPhotoId]="selectedStep()?.photoId ?? null"
+          [saveLabel]="selectedStep() ? 'Sačuvaj korak' : 'Dodaj korak'"
+          (save)="saveStep($event)"
+          (cancelled)="cancel()"
+        />
+      } @else if (editing === 'order') {
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        <div class="actions">
+          <button class="button button--primary" type="button" [disabled]="busy" (click)="saveOrder()">Sačuvaj redosled</button>
+          <button class="button" type="button" [disabled]="busy" (click)="cancel()">Otkaži</button>
+        </div>
+      } @else if (editing === 'remove') {
+        @if (selectedStep(); as step) {
+          <p>Ukloniti korak „{{ step.task }}“?</p>
+          @if (error(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+          <div class="actions">
+            <button class="button button--danger" type="button" [disabled]="busy" (click)="removeStep(step)">Ukloni</button>
+            <button class="button" type="button" [disabled]="busy" (click)="cancel()">Otkaži</button>
+          </div>
+        }
+      } @else if (editable) {
+        <div class="actions">
+          <button class="button" type="button" [disabled]="busy || editing !== null" (click)="editStep(null)">Dodaj lokacijski korak</button>
+          @if (current.steps.length > 1) {
+            <button class="button" type="button" [disabled]="busy || editing !== null" (click)="arrangeSteps(current.steps)">
+              Promeni redosled
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (editable) {
+      <section class="stack">
+        @if (!canSubmit(current)) {
+          <p>Za pregled su potrebni potpun početni kviz sa lokacijom i najmanje dva lokacijska koraka.</p>
+        }
+        @if (editing === null && error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        <div>
+          <button class="button button--primary" type="button" [disabled]="busy || editing !== null || !canSubmit(current)" (click)="submit()">
+            Pošalji na pregled
+          </button>
+        </div>
+      </section>
+    }
+  } @else if (quest.isLoading()) {
+    <p role="status">Učitavanje potrage…</p>
+  } @else if (unavailable()) {
+    <p class="error" role="alert">Potraga nije dostupna.</p>
+  } @else if (quest.error()) {
+    <p class="error" role="alert">Potragu nije moguće učitati.</p>
+    <div><button class="button" type="button" (click)="quest.reload()">Pokušaj ponovo</button></div>
+  }
+</div>

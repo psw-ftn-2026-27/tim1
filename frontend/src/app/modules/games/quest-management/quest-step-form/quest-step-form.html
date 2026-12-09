@@ -1,0 +1,50 @@
+<form class="stack" (submit)="submit($event)" novalidate>
+  @let form = fields();
+  <fieldset class="stack" [disabled]="pending()">
+    <legend>Lokacijski korak</legend>
+    <p>Klikni na mapu da označiš skrivenu tačku.</p>
+    <div class="map-frame">
+      <app-map
+        [pins]="pins()"
+        [selectionEnabled]="!pending()"
+        [showSelectionPin]="false"
+        (locationSelected)="form.location().value.set($event)"
+      />
+    </div>
+    @if (form.location().value(); as location) {
+      <p>{{ location.latitude.toFixed(5) }}, {{ location.longitude.toFixed(5) }}</p>
+    }
+    <div class="field">
+      <label for="quest-step-task">Zadatak</label>
+      <textarea id="quest-step-task" rows="2" [formField]="form.task"></textarea>
+    </div>
+    <div class="field">
+      <label for="quest-step-clue">Tekstualni trag</label>
+      <textarea id="quest-step-clue" rows="2" [formField]="form.textClue"></textarea>
+      <p>Dovoljan je tekstualni trag ili fotografija.</p>
+    </div>
+    @if (existingPhotoId(); as photoId) {
+      @if (keepExistingPhoto() && form.photoId().value() === photoId) {
+        <app-protected-image [src]="photoBaseUrl() + '/' + photoId" />
+        <div>
+          <button class="button button--small" type="button" (click)="removeExistingPhoto()">
+            Ukloni fotografiju
+          </button>
+        </div>
+      }
+    }
+    <div class="field">
+      <p>Fotografija traga. Koristi se poslednja uspešno otpremljena fotografija.</p>
+      <app-image-upload [upload]="upload()" (imageIds)="selectPhoto($event)" (sending)="sending.set($event)" />
+    </div>
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+      <button class="button button--primary" type="submit" [disabled]="sending() || !canSave()">
+        {{ pending() ? 'Čuvanje…' : saveLabel() }}
+      </button>
+      <button class="button" type="button" [disabled]="sending()" (click)="cancelled.emit()">Otkaži</button>
+    </div>
+  </fieldset>
+</form>

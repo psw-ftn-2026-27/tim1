@@ -62,6 +62,6 @@ public abstract class BaseIntegrationTest
     {
         Factory = factory;
         Factory.Reseed<GamesDbContext>([.. GamesSeed.All, .. additionalSeeds]);
-        Factory.ReseedImageFiles(ImageSeed.All);
+        Factory.ReseedImageFiles([.. ImageSeed.All, .. additionalSeeds.OfType<Image>()]);
     }
 }

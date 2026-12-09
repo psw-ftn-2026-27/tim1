@@ -1,0 +1,43 @@
+<div class="stack">
+  <div><a routerLink="/games">Nazad na Games</a></div>
+  <div class="page-header">
+    <h1>Moje potrage</h1>
+    @if (!creating()) {
+      <button class="button button--primary" type="button" (click)="startDraft()">Nova potraga</button>
+    }
+  </div>
+
+  @if (creating()) {
+    <section class="card stack">
+      <h2>Nova potraga</h2>
+      <app-quest-details-form
+        [fields]="fields"
+        [pending]="pending()"
+        [error]="error()"
+        [canCancel]="true"
+        saveLabel="Sačuvaj nacrt"
+        (save)="create($event)"
+        (cancelled)="creating.set(false)"
+      />
+    </section>
+  }
+
+  @if (quests.isLoading()) {
+    <p role="status">Učitavanje potraga…</p>
+  } @else if (quests.error()) {
+    <p class="error" role="alert">Potrage nije moguće učitati.</p>
+    <div><button class="button" type="button" (click)="quests.reload()">Pokušaj ponovo</button></div>
+  } @else if (quests.hasValue()) {
+    <ul class="quest-list">
+      @for (quest of quests.value(); track quest.id) {
+        <li class="card">
+          <h2><a [routerLink]="['/games/quests', quest.id, 'edit']">{{ quest.name }}</a></h2>
+          <p>{{ quest.description }}</p>
+          <p>{{ statusLabel[quest.status] }}</p>
+        </li>
+      } @empty {
+        <li>Još nemaš potrage.</li>
+      }
+    </ul>
+  }
+</div>
