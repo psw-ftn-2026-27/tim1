@@ -15,15 +15,18 @@ public sealed class IdentityController : ControllerBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtTokenFactory _tokenFactory;
     private readonly EmailConfirmation _emailConfirmation;
+    private readonly PasswordReset _passwordReset;
 
     public IdentityController(
         UserManager<ApplicationUser> userManager,
         JwtTokenFactory tokenFactory,
-        EmailConfirmation emailConfirmation)
+        EmailConfirmation emailConfirmation,
+        PasswordReset passwordReset)
     {
         _userManager = userManager;
         _tokenFactory = tokenFactory;
         _emailConfirmation = emailConfirmation;
+        _passwordReset = passwordReset;
     }
 
     [HttpPost("register")]
@@ -83,5 +86,20 @@ public sealed class IdentityController : ControllerBase
         }
 
         return new AccessTokenDto(_tokenFactory.CreateToken(user, await _userManager.GetRolesAsync(user)));
+    }
+
+    // Always 204, whether the account exists or not, so the form tells nothing about who is registered.
+    [HttpPost("password/forgot")]
+    public async Task<ActionResult> ForgotPassword(ForgotPasswordDto dto)
+    {
+        await _passwordReset.RequestAsync(dto);
+        return NoContent();
+    }
+
+    [HttpPost("password/reset")]
+    public async Task<ActionResult> ResetPassword(ResetPasswordDto dto)
+    {
+        await _passwordReset.ResetAsync(dto);
+        return NoContent();
     }
 }

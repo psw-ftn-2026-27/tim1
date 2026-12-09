@@ -29,7 +29,8 @@ frontend/src/
     _components.scss         global classes: button, card, form field, table
   app/
     core/                    auth (state, interceptor, login, register, confirm-email,
-                             email-confirmation-banner), consent (state, banner),
+                             email-confirmation-banner, forgot-password,
+                             reset-password), consent (state, banner),
                              analytics (service, event catalog, README), search (header search,
                              types, README), notifications (hub connection, toasts, README),
                              home,
