@@ -110,7 +110,7 @@ public sealed class QuestDecisionTests
         quest.ReturnReason.Should().BeNull();
     }
 
-    private static Quest NewQuest() => new(Guid.NewGuid(), "Town walk", "Find the gate.");
+    private static Quest NewQuest() => new(Guid.NewGuid(), "Town walk", "Find the gate.", 10);
 
     private static Quest InState(QuestStatus status)
     {

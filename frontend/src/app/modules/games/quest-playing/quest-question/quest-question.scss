@@ -1,0 +1,12 @@
+.answers {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.answer {
+  justify-content: flex-start;
+  text-align: start;
+  min-block-size: var(--control-height);
+  height: auto;
+  white-space: normal;
+}

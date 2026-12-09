@@ -23,7 +23,7 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
     public async Task An_explorer_creates_a_quest_draft_as_its_author()
     {
         using var client = Explorer();
-        var request = new SaveQuestDto("Hill walk", "Find the best view.");
+        var request = new SaveQuestDto("Hill walk", "Find the best view.", 30);
 
         var response = await client.PostAsJsonAsync(Url, request);
 
@@ -35,6 +35,54 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
         quest.Status.Should().Be(QuestStatus.Draft);
         quest.Name.Should().Be(request.Name);
         quest.Description.Should().Be(request.Description);
+        quest.XpReward.Should().Be(30);
+    }
+
+    [Fact]
+    public async Task A_negative_xp_reward_cannot_be_saved()
+    {
+        using var client = Explorer();
+        var request = new SaveQuestDto("Negative reward", "Find the best view.", -1);
+
+        var response = await client.PostAsJsonAsync(Url, request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.Quests.Any(quest => quest.Name == request.Name).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_draft_can_have_zero_xp_but_requires_a_positive_reward_to_be_submitted()
+    {
+        using var client = Explorer();
+        var quest = QuestSeed.CompleteDraft;
+        var update = await client.PutAsJsonAsync($"{Url}/{quest.Id}",
+            new SaveQuestDto(quest.Name, quest.Description, 0));
+        update.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var response = await client.PostAsync($"{Url}/{quest.Id}/submit", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        var stored = context.Quests.Single(candidate => candidate.Id == quest.Id);
+        stored.XpReward.Should().Be(0);
+        stored.Status.Should().Be(QuestStatus.Draft);
+    }
+
+    [Fact]
+    public async Task A_submitted_quest_keeps_its_original_xp_reward()
+    {
+        using var client = Explorer();
+        var quest = QuestSeed.CompleteDraft;
+        var submission = await client.PostAsync($"{Url}/{quest.Id}/submit", null);
+        submission.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var response = await client.PutAsJsonAsync($"{Url}/{quest.Id}",
+            new SaveQuestDto(quest.Name, quest.Description, 99));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var context = Factory.CreateContext<GamesDbContext>();
+        context.Quests.Single(candidate => candidate.Id == quest.Id).XpReward.Should().Be(quest.XpReward);
     }
 
     [Fact]
@@ -141,7 +189,7 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
         using var client = Explorer();
         var quest = QuestSeed.AnotherAuthorsDraft;
 
-        var response = await client.PutAsJsonAsync($"{Url}/{quest.Id}", new SaveQuestDto("Changed", "Changed."));
+        var response = await client.PutAsJsonAsync($"{Url}/{quest.Id}", new SaveQuestDto("Changed", "Changed.", 50));
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         using var context = Factory.CreateContext<GamesDbContext>();
@@ -197,7 +245,7 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
     {
         using var client = Explorer();
         var quest = QuestSeed.CompleteDraft;
-        var request = new SaveQuestDto("Market walk", "Explore the old market.");
+        var request = new SaveQuestDto("Market walk", "Explore the old market.", 35);
 
         var response = await client.PutAsJsonAsync($"{Url}/{quest.Id}", request);
 
@@ -206,6 +254,8 @@ public sealed class QuestManagementCommandTests : BaseIntegrationTest
         var quiz = context.Quizzes.Single(candidate => candidate.Id == quest.QuizId);
         quiz.Name.Should().Be(request.Name);
         quiz.Instructions.Should().Be(request.Description);
+        quiz.ExperiencePoints.Should().Be(0);
+        context.Quests.Single(candidate => candidate.Id == quest.Id).XpReward.Should().Be(35);
     }
 
     [Theory]

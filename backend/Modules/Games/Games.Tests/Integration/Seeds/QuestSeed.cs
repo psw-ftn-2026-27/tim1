@@ -29,7 +29,7 @@ internal static class QuestSeed
 
     static QuestSeed()
     {
-        CompleteDraft = new Quest(WellKnownUsers.Explorer, "Town walk", "Explore the old town.");
+        CompleteDraft = new Quest(WellKnownUsers.Explorer, "Town walk", "Explore the old town.", 15);
         StartingQuiz = new Quiz(CompleteDraft.Name, CompleteDraft.Description, 0,
             [new QuizQuestion("What is above the gate?", [new("Clock", true), new("Flag", false)])],
             45.25, 19.85, CompleteDraft.Id);
@@ -42,12 +42,12 @@ internal static class QuestSeed
         CompleteDraft.AddLocationStep(ClockStep.Id);
         CompleteDraft.AddLocationStep(GateStep.Id);
 
-        AnotherAuthorsDraft = new Quest(Guid.NewGuid(), "Other town walk", "Explore a different town.");
+        AnotherAuthorsDraft = new Quest(Guid.NewGuid(), "Other town walk", "Explore a different town.", 0);
         AnotherAuthorsPhoto = new Image(800, 600, 1000, AnotherAuthorsDraft.Id);
 
-        EmptyDraft = new Quest(WellKnownUsers.Explorer, "Riverside", "Explore the river.");
+        EmptyDraft = new Quest(WellKnownUsers.Explorer, "Riverside", "Explore the river.", 0);
 
-        ReturnedDraft = new Quest(WellKnownUsers.Explorer, "Returned walk", "Explore the hills.");
+        ReturnedDraft = new Quest(WellKnownUsers.Explorer, "Returned walk", "Explore the hills.", 10);
         ReturnedQuiz = new Quiz(ReturnedDraft.Name, ReturnedDraft.Description, 0,
             [new QuizQuestion("Which tree?", [new("Oak", true), new("Beech", false)])],
             45.25, 19.85, ReturnedDraft.Id);
