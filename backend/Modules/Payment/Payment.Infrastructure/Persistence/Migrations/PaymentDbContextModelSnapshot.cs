@@ -177,9 +177,55 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("ReceiptId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Purchases", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Receipts.Receipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BuyerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("CouponDiscount")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("GiftCardAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("WalletAmount")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerId");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.ToTable("Receipts", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
@@ -436,6 +482,67 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Reference")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Payment.Domain.Receipts.Receipt", b =>
+                {
+                    b.OwnsMany("Payment.Domain.Receipts.ReceiptLine", "Lines", b1 =>
+                        {
+                            b1.Property<Guid>("ReceiptId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<decimal>("PaidPrice")
+                                .HasColumnType("numeric");
+
+                            b1.Property<decimal>("RegularPrice")
+                                .HasColumnType("numeric");
+
+                            b1.HasKey("ReceiptId", "Id");
+
+                            b1.ToTable("ReceiptLines", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReceiptId");
+
+                            b1.OwnsOne("Payment.Domain.Products.ProductReference", "Reference", b2 =>
+                                {
+                                    b2.Property<Guid>("ReceiptLineReceiptId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("ReceiptLineId")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<Guid>("EntityId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("EntityType")
+                                        .IsRequired()
+                                        .HasMaxLength(20)
+                                        .HasColumnType("character varying(20)");
+
+                                    b2.HasKey("ReceiptLineReceiptId", "ReceiptLineId");
+
+                                    b2.ToTable("ReceiptLines", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ReceiptLineReceiptId", "ReceiptLineId");
+                                });
+
+                            b1.Navigation("Reference");
+                        });
+
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
