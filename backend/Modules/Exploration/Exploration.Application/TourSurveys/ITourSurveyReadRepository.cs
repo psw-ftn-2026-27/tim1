@@ -1,5 +1,6 @@
 using Exploration.Application.TourSurveyAuthoring;
 using Exploration.Application.TourSurveyResponding;
+using Exploration.Application.TourSurveyResults;
 using Shared.Domain;
 
 namespace Exploration.Application.TourSurveys;
@@ -14,4 +15,7 @@ public interface ITourSurveyReadRepository
 
     /// <summary>Returns a published survey with the user's own response, or null when it is not published.</summary>
     Task<RespondableTourSurveyDto?> GetPublishedByIdAsync(Guid surveyId, Guid userId);
+
+    /// <summary>Returns a page of the answers to the author's survey, or null when the survey does not exist or is not the author's.</summary>
+    Task<PageResult<TourSurveyAnswerDto>?> GetAnswersByAuthorAsync(Guid surveyId, Guid authorId, int page, int pageSize);
 }

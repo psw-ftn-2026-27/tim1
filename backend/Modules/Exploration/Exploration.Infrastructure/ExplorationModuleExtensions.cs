@@ -14,6 +14,7 @@ using Exploration.Application.TourSearching;
 using Exploration.Application.TourStatistics;
 using Exploration.Application.TourSurveyAuthoring;
 using Exploration.Application.TourSurveyResponding;
+using Exploration.Application.TourSurveyResults;
 using Exploration.Application.TourSurveys;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
@@ -91,6 +92,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourSurveyAuthoringQueries>();
         services.AddScoped<TourSurveyRespondingService>();
         services.AddScoped<TourSurveyRespondingQueries>();
+        services.AddScoped<TourSurveyResultsQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
         services.AddScoped<ISearchSource, TourSearchSource>();
 

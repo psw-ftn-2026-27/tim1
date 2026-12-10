@@ -22,6 +22,7 @@ import { MySurveys } from './tour-survey-authoring/my-surveys/my-surveys';
 import { CreateSurvey } from './tour-survey-authoring/create-survey/create-survey';
 import { PublishedSurveys } from './tour-survey-responding/published-surveys/published-surveys';
 import { RespondSurvey } from './tour-survey-responding/respond-survey/respond-survey';
+import { SurveyResults } from './tour-survey-results/survey-results/survey-results';
 
 export const explorationRoutes: Routes = [
   { path: '', component: TourList },
@@ -49,4 +50,5 @@ export const explorationRoutes: Routes = [
   { path: 'surveys/create', component: CreateSurvey },
   { path: 'surveys/published', component: PublishedSurveys },
   { path: 'surveys/:id/respond', component: RespondSurvey },
+  { path: 'surveys/:id/results', component: SurveyResults },
 ];
