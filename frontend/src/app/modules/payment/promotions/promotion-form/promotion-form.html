@@ -1,0 +1,81 @@
+<form class="card promotion-form" (submit)="submit($event)">
+  @let form = fields();
+
+  @if (error()) {
+    <p class="alert alert--danger" role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6M12 16.5v.5" />
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  }
+
+  @if (products(); as choices) {
+    <div class="field" [class.field--error]="form.productId().touched() && form.productId().invalid()">
+      <label for="product">Product</label>
+      <select id="product" [formField]="form.productId">
+        <option value="">Choose a product…</option>
+        @for (product of choices; track product.id) {
+          <option [value]="product.id">{{ product.name }}</option>
+        }
+      </select>
+      @if (form.productId().touched()) {
+        @for (message of form.productId().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+  } @else {
+    <div class="product">
+      <span class="hint">Product</span>
+      <strong>{{ productName() }}</strong>
+      <span class="hint">The product of a promotion cannot be changed.</span>
+    </div>
+  }
+
+  <div class="row">
+    <div class="field" [class.field--error]="form.percent().touched() && form.percent().invalid()">
+      <label for="percent">Discount</label>
+      <div class="suffix-input">
+        <input id="percent" type="number" aria-describedby="percent-hint" [formField]="form.percent" />
+        <span class="suffix" aria-hidden="true">%</span>
+      </div>
+      <span id="percent-hint" class="hint">A whole number from 1 to 100.</span>
+      @if (form.percent().touched()) {
+        @for (message of form.percent().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field" [class.field--error]="form.startsOn().touched() && form.startsOn().invalid()">
+      <label for="starts-on">First day</label>
+      <input id="starts-on" type="date" aria-describedby="starts-hint" [formField]="form.startsOn" />
+      <span id="starts-hint" class="hint">May be in the past; the promotion then already runs.</span>
+      @if (form.startsOn().touched()) {
+        @for (message of form.startsOn().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field" [class.field--error]="form.endsOn().touched() && form.endsOn().invalid()">
+      <label for="ends-on">Last day</label>
+      <input id="ends-on" type="date" aria-describedby="ends-hint" [min]="today" [formField]="form.endsOn" />
+      <span id="ends-hint" class="hint">The promotion ends at the end of this day.</span>
+      @if (form.endsOn().touched()) {
+        @for (message of form.endsOn().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="form-actions actions">
+    <a class="button" [routerLink]="cancelLink()">Cancel</a>
+    <button class="button button--primary" type="submit" [disabled]="!form().valid() || pending()">
+      {{ saveLabel() }}
+    </button>
+  </div>
+</form>

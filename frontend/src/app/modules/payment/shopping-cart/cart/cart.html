@@ -16,6 +16,7 @@
       </a>
       <a routerLink="/payment/gift-cards" routerLinkActive="active" ariaCurrentWhenActive="page">Gift cards</a>
       <a routerLink="/payment/coupons" routerLinkActive="active" ariaCurrentWhenActive="page">My coupons</a>
+      <a routerLink="/payment/promotions" routerLinkActive="active" ariaCurrentWhenActive="page">My promotions</a>
       <a routerLink="/payment/analytics" routerLinkActive="active" ariaCurrentWhenActive="page">Analytics</a>
       <a routerLink="/payment/wishlist" routerLinkActive="active" ariaCurrentWhenActive="page">Wishlist</a>
     </nav>
@@ -66,18 +67,24 @@
                 <div class="item-name">
                   <strong>{{ item.name }}</strong>
                   <span class="meta">{{ item.type }}</span>
+                  @if (item.promotionPercent; as percent) {
+                    <span class="badge badge--danger">Sale −{{ percent }}%</span>
+                  }
                   @if (couponPercent(item); as percent) {
                     <span class="badge badge--success">Coupon −{{ percent }}%</span>
                   }
                 </div>
                 <span class="item-price">
-                  @if (couponPercent(item)) {
+                  @if (item.promotionalPrice !== null) {
                     <span class="old-price">{{ formatAmount(item.price) }} EC</span>
-                    <span class="amount">{{ formatAmount(item.price - (price.value()?.couponDiscount ?? 0)) }} EC</span>
-                  } @else if (item.price === 0) {
+                  }
+                  @if (couponPercent(item)) {
+                    <span class="old-price">{{ formatAmount(cartPrice(item)) }} EC</span>
+                    <span class="amount">{{ formatAmount(cartPrice(item) - (price.value()?.couponDiscount ?? 0)) }} EC</span>
+                  } @else if (cartPrice(item) === 0) {
                     <span class="amount amount--positive">Free</span>
                   } @else {
-                    <span class="amount">{{ formatAmount(item.price) }} EC</span>
+                    <span class="amount">{{ formatAmount(cartPrice(item)) }} EC</span>
                   }
                 </span>
                 <button

@@ -8,6 +8,7 @@ using Payment.Application.GiftCards;
 using Payment.Application.ProductCatalog;
 using Payment.Application.PurchaseVerification;
 using Payment.Application.Products;
+using Payment.Application.Promotions;
 using Payment.Application.Purchases;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.TopUpRequests;
@@ -18,12 +19,14 @@ using Payment.Application.Wishlists;
 using Payment.Application.WithdrawalRequests;
 using Payment.Contracts;
 using Payment.Domain.Coupons;
+using Payment.Domain.Promotions;
 using Payment.Domain.Products;
 using Payment.Domain.Purchases;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Coupons;
 using Payment.Infrastructure.Persistence.GiftCards;
 using Payment.Infrastructure.Persistence.Products;
+using Payment.Infrastructure.Persistence.Promotions;
 using Payment.Infrastructure.Persistence.Purchases;
 using Payment.Infrastructure.Persistence.ShoppingCarts;
 using Payment.Infrastructure.Persistence.TopUpRequests;
@@ -60,6 +63,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<IWithdrawalRequestRepository, WithdrawalRequestRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IProductReadRepository, ProductReadRepository>();
+        services.AddScoped<IPromotionRepository, PromotionRepository>();
+        services.AddScoped<IPromotionReadRepository, PromotionReadRepository>();
         services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
         services.AddScoped<IShoppingCartReadRepository, ShoppingCartReadRepository>();
         services.AddScoped<IPurchaseRepository, PurchaseRepository>();
@@ -79,6 +84,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<CartCheckout>();
         services.AddScoped<CartPricing>();
         services.AddScoped<CouponIssuance>();
+        services.AddScoped<PromotionScheduling>();
+        services.AddScoped<PromotionPricing>();
         services.AddScoped<DemandAdvisor>();
     }
 
@@ -90,6 +97,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<GiftCardsQueries>();
         services.AddScoped<WalletRequestReviewService>();
         services.AddScoped<WalletRequestReviewQueries>();
+        services.AddScoped<ProductOffers>();
         services.AddScoped<ProductCatalogService>();
         services.AddScoped<ProductCatalogQueries>();
         services.AddScoped<ShoppingCartService>();
@@ -102,6 +110,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<PurchaseVerificationQueries>();
         services.AddScoped<CouponsService>();
         services.AddScoped<CouponsQueries>();
+        services.AddScoped<PromotionsService>();
+        services.AddScoped<PromotionsQueries>();
         services.AddScoped<DemandAnalyticsQueries>();
     }
 }

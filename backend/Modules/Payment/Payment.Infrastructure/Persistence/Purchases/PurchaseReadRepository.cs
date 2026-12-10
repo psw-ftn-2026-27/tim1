@@ -62,4 +62,5 @@ internal sealed class PurchaseReadRepository : IPurchaseReadRepository
             .Select(day => new DailyPurchasesDto(DateOnly.FromDateTime(day.Day), day.Purchases))
             .ToList();
     }
+
 }
