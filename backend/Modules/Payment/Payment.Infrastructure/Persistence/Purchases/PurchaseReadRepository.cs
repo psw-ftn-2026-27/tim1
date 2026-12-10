@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Payment.Application.DemandAnalytics;
 using Payment.Application.Products;
 using Payment.Application.Purchases;
 using Payment.Domain.Products;
@@ -36,4 +37,30 @@ internal sealed class PurchaseReadRepository : IPurchaseReadRepository
             .Select(purchase => purchase.Reference.EntityId)
             .ToListAsync();
     }
+
+    public Task<List<ProductReferenceDto>> GetPurchasedReferencesAsync(Guid buyerId)
+    {
+        return _dbContext.Purchases
+            .Where(purchase => purchase.BuyerId == buyerId)
+            .Select(purchase => new ProductReferenceDto(
+                purchase.Reference.EntityType, purchase.Reference.EntityId))
+            .ToListAsync();
+    }
+
+    public async Task<List<DailyPurchasesDto>> GetDailyPurchasesAsync(ProductReference reference, DateTime since)
+    {
+        var days = await _dbContext.Purchases
+            .Where(purchase =>
+                purchase.Reference.EntityType == reference.EntityType
+                && purchase.Reference.EntityId == reference.EntityId
+                && purchase.PurchasedAt >= since)
+            .GroupBy(purchase => purchase.PurchasedAt.Date)
+            .Select(day => new { Day = day.Key, Purchases = day.Count() })
+            .ToListAsync();
+
+        return days
+            .Select(day => new DailyPurchasesDto(DateOnly.FromDateTime(day.Day), day.Purchases))
+            .ToList();
+    }
+
 }
