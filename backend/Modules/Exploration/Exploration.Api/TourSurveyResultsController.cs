@@ -24,6 +24,12 @@ public sealed class TourSurveyResultsController : ControllerBase
         return await _resultsQueries.GetTourSurveyResultsAsync(id, User.GetUserId());
     }
 
+    [HttpGet("{id:guid}/tour-suggestion")]
+    public async Task<ActionResult<TourSuggestionDto?>> GetTourSuggestion(Guid id)
+    {
+        return await _resultsQueries.GetTourSuggestionAsync(id, User.GetUserId());
+    }
+
     [HttpGet("{id:guid}/responses")]
     public async Task<ActionResult<PageResult<TourSurveyAnswerDto>>> GetResponses(Guid id, int page = 1, int pageSize = 10)
     {

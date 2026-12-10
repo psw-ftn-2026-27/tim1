@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.Tours;
 using Exploration.Domain.Tours;
@@ -278,6 +279,86 @@ public class TourAuthoringCommandTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
         var response = await client.PostAsync($"/api/exploration/tours/{TourSeed.ArchivedOrchards.Id}/reactivate", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    private static string FromSurveyUrl(Guid surveyId) => $"/api/exploration/tours/from-survey/{surveyId}";
+
+    private static CreateTourFromSurveyDto FromSurveyRequest(Guid imageId) => new(
+        new CreateTourDto("Tura iz upitnika", "Opis ture iz upitnika.", TourDifficulty.Easy, ["priroda"], new GroupSizeDto(2, 10)),
+        new AddKeypointDto("Prva tačka", "Opis prve tačke.", imageId, null, new CoordinateDto(45.15, 19.80), 3.5));
+
+    [Fact]
+    public async Task Author_creates_a_tour_from_their_survey_with_its_first_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var survey = TourSurveySeed.ExplorersSurveyWithFiveAnswers;
+        var request = FromSurveyRequest(ImageSeed.ExplorersUnattachedImage.Id);
+        using var arrangeContext = Factory.CreateContext<ExplorationDbContext>();
+        var tourCountBefore = arrangeContext.Tours.Count();
+
+        var response = await client.PostAsJsonAsync(FromSurveyUrl(survey.Id), request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Count().Should().Be(tourCountBefore + 1);
+        var stored = assertContext.Tours.Single(tour => tour.Name == request.Tour.Name);
+        stored.AuthorId.Should().Be(WellKnownUsers.Explorer);
+        stored.SourceSurveyId.Should().Be(survey.Id);
+        stored.Keypoints.Should().ContainSingle(keypoint => keypoint.Name == request.Keypoint.Name);
+        stored.Length.Should().Be(request.Keypoint.LengthKm);
+    }
+
+    [Fact]
+    public async Task Author_cannot_create_a_tour_from_another_authors_survey()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var request = FromSurveyRequest(ImageSeed.SecondExplorersUnattachedImage.Id);
+        using var arrangeContext = Factory.CreateContext<ExplorationDbContext>();
+        var tourCountBefore = arrangeContext.Tours.Count();
+
+        var response = await client.PostAsJsonAsync(FromSurveyUrl(TourSurveySeed.ExplorersSurveyWithFiveAnswers.Id), request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Count().Should().Be(tourCountBefore);
+    }
+
+    [Fact]
+    public async Task Author_cannot_create_a_tour_from_their_survey_without_a_name()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var valid = FromSurveyRequest(ImageSeed.ExplorersUnattachedImage.Id);
+        var request = valid with { Tour = valid.Tour with { Name = "   " } };
+        using var arrangeContext = Factory.CreateContext<ExplorationDbContext>();
+        var tourCountBefore = arrangeContext.Tours.Count();
+
+        var response = await client.PostAsJsonAsync(FromSurveyUrl(TourSurveySeed.ExplorersSurveyWithFiveAnswers.Id), request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Count().Should().Be(tourCountBefore);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_create_a_tour_from_a_survey()
+    {
+        var client = Factory.CreateClient();
+        var request = FromSurveyRequest(ImageSeed.ExplorersUnattachedImage.Id);
+
+        var response = await client.PostAsJsonAsync(FromSurveyUrl(TourSurveySeed.ExplorersSurveyWithFiveAnswers.Id), request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_create_a_tour_from_a_survey()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var request = FromSurveyRequest(ImageSeed.ExplorersUnattachedImage.Id);
+
+        var response = await client.PostAsJsonAsync(FromSurveyUrl(TourSurveySeed.ExplorersSurveyWithFiveAnswers.Id), request);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }

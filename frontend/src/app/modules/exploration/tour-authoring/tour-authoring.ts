@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   CreateTourDto,
+  CreateTourFromSurveyDto,
   PublishTourDto,
   SetTourLengthDto,
   TransportTimeDto,
@@ -16,6 +17,10 @@ export class TourAuthoring {
 
   async create(dto: CreateTourDto): Promise<void> {
     await firstValueFrom(this.http.post<void>(BASE_URL, dto));
+  }
+
+  async createFromSurvey(surveyId: string, dto: CreateTourFromSurveyDto): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/from-survey/${surveyId}`, dto));
   }
 
   async publish(id: string, dto: PublishTourDto): Promise<void> {
