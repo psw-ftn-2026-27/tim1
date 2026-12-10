@@ -41,13 +41,4 @@ internal sealed class CouponReadRepository : ICouponReadRepository
 
         return new PageResult<CouponDto>(items, totalCount);
     }
-
-    public Task<List<OwnedProductDto>> GetOwnedProductsAsync(Guid ownerId)
-    {
-        return _dbContext.Products
-            .Where(product => product.OwnerId == ownerId)
-            .OrderBy(product => product.Name)
-            .Select(product => new OwnedProductDto(product.Id, product.Name))
-            .ToListAsync();
-    }
 }
