@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormField, email, form, minLength, required } from '@angular/forms/signals';
+import { FormField, form, minLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { serverMessage } from '../../../shared/util/server-message';
 import { Auth } from '../auth';
@@ -14,9 +14,8 @@ export class Login {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
-  protected readonly form = form(signal({ email: '', password: '' }), (path) => {
-    required(path.email, { message: 'Email is required.' });
-    email(path.email, { message: 'Enter a valid email address.' });
+  protected readonly form = form(signal({ usernameOrEmail: '', password: '' }), (path) => {
+    required(path.usernameOrEmail, { message: 'Username or email is required.' });
     required(path.password, { message: 'Password is required.' });
     minLength(path.password, 6, { message: 'Password must be at least 6 characters.' });
   });
@@ -29,7 +28,7 @@ export class Login {
     this.pending.set(true);
     this.error.set(null);
     try {
-      await this.auth.login(this.form.email().value(), this.form.password().value());
+      await this.auth.login(this.form.usernameOrEmail().value(), this.form.password().value());
       await this.router.navigate(['/']);
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Login failed. Please try again.'));

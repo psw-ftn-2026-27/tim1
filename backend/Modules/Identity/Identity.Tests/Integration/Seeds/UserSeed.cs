@@ -7,7 +7,8 @@ namespace Identity.Tests.Integration.Seeds;
 /// <summary>
 /// Explorer is a confirmed account. AnaJovic and MarkoNovak come from before email confirmation
 /// (no registration time). RecentlyRegisteredUnconfirmed and LongUnconfirmed have not confirmed
-/// their address, one day and eight days after registration.
+/// their address, one day and eight days after registration. JelenaPetrovic registered with a
+/// username of her own; every other account comes from before usernames and has its e-mail as one.
 /// Unlike feature-module seeds, these rows cannot come from a domain constructor:
 /// Reseed inserts them straight into the database, bypassing UserManager, so the
 /// normalized columns and the password hash must be filled in here.
@@ -77,7 +78,20 @@ internal static class UserSeed
         RegisteredAt = DateTime.UtcNow.AddDays(-8)
     };
 
+    public static readonly ApplicationUser JelenaPetrovic = new()
+    {
+        Id = Guid.Parse("10000000-0000-0000-0000-000000000003"),
+        UserName = "jelena_p",
+        NormalizedUserName = "JELENA_P",
+        Email = "jelena.petrovic@test.com",
+        NormalizedEmail = "JELENA.PETROVIC@TEST.COM",
+        PasswordHash = Hasher.HashPassword(null!, Password),
+        SecurityStamp = "e5f6a7b8-8b1c-4d6e-9a0b-7c2d1e3f4a5b",
+        EmailConfirmed = true,
+        RegisteredAt = DateTime.UtcNow.AddDays(-3)
+    };
+
     public static readonly IdentityUserRole<Guid> ExplorerRole = new() { UserId = WellKnownUsers.Explorer, RoleId = RoleSeed.Explorer.Id };
 
-    public static object[] All => [Explorer, AnaJovic, MarkoNovak, RecentlyRegisteredUnconfirmed, LongUnconfirmed, ExplorerRole];
+    public static object[] All => [Explorer, AnaJovic, MarkoNovak, RecentlyRegisteredUnconfirmed, LongUnconfirmed, JelenaPetrovic, ExplorerRole];
 }
