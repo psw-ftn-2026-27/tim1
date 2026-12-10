@@ -1,3 +1,4 @@
+using Exploration.Domain.Tours;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -14,6 +15,9 @@ public sealed class TourSurvey : AggregateRoot
     public string Name { get; private set; }
     public string Description { get; private set; }
     public TourSurveyStatus Status { get; private set; }
+
+    private readonly List<TourSurveyResponse> _responses = [];
+    public IReadOnlyList<TourSurveyResponse> Responses => _responses;
 
     private TourSurvey()
     {
@@ -67,5 +71,48 @@ public sealed class TourSurvey : AggregateRoot
         }
 
         Status = TourSurveyStatus.Deleted;
+    }
+
+    public void AddResponse(Guid userId, List<TourDifficulty> difficulties, List<string> tags, Coordinate location, TransportMode? transport)
+    {
+        RequirePublished();
+        if (_responses.Any(response => response.UserId == userId))
+        {
+            throw new DomainException("The tourist has already answered this survey.");
+        }
+
+        _responses.Add(new TourSurveyResponse(userId, difficulties, tags, location, transport));
+    }
+
+    public void ChangeResponse(Guid userId, List<TourDifficulty> difficulties, List<string> tags, Coordinate location, TransportMode? transport)
+    {
+        RequirePublished();
+
+        FindResponse(userId).Change(difficulties, tags, location, transport);
+    }
+
+    public void DeleteResponse(Guid userId)
+    {
+        RequirePublished();
+
+        _responses.Remove(FindResponse(userId));
+    }
+
+    private void RequirePublished()
+    {
+        if (Status != TourSurveyStatus.Published)
+        {
+            throw new DomainException("Only a published survey can be answered.");
+        }
+    }
+
+    private TourSurveyResponse FindResponse(Guid userId)
+    {
+        var response = _responses.FirstOrDefault(response => response.UserId == userId);
+        if (response is null)
+        {
+            throw new DomainException("The tourist has not answered this survey.");
+        }
+        return response;
     }
 }
