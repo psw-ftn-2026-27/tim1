@@ -280,3 +280,17 @@ export interface TourStatisticsDto {
   dropOffKeypointId: string | null;
   keypoints: KeypointStatisticsDto[];
 }
+
+export type TourSurveyStatus = 'Published' | 'Closed' | 'Deleted';
+
+export interface CreateTourSurveyDto {
+  name: string;
+  description: string;
+}
+
+export interface TourSurveyDto {
+  id: string;
+  name: string;
+  description: string;
+  status: TourSurveyStatus;
+}
