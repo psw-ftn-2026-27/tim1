@@ -2,6 +2,7 @@ using FluentAssertions;
 using Payment.Domain.Coupons;
 using Payment.Domain.GiftCards;
 using Payment.Domain.Products;
+using Payment.Domain.Promotions;
 using Payment.Domain.Purchases;
 using Payment.Domain.ShoppingCarts;
 using Payment.Domain.Wallets;
@@ -29,8 +30,8 @@ public class CartCheckoutTests
     private static ShoppingCart CreateCartWithBothTours()
     {
         var cart = new ShoppingCart(Buyer);
-        cart.AddItem(FortressTour, FortressTourName, 1200m);
-        cart.AddItem(MountainRide, MountainRideName, 900m);
+        cart.AddItem(FortressTour);
+        cart.AddItem(MountainRide);
         return cart;
     }
 
@@ -59,7 +60,11 @@ public class CartCheckoutTests
         };
     }
 
-    private static CartCheckout CreateCheckout() => new(new CartPricing());
+    private static CartCheckout CreateCheckout() => new(new CartPricing(new PromotionPricing()));
+
+    private static Promotion CreatePromotion(Product product, int percent) =>
+        new(product.OwnerId, product.Id, percent, new PromotionPeriod(
+            DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1)));
 
     [Fact]
     public void Bought_cart_takes_its_total_from_the_buyer_and_pays_every_owner_the_price_of_their_item()
@@ -68,7 +73,7 @@ public class CartCheckoutTests
         var buyerWallet = CreateBuyerWallet();
         var ownerWallets = CreateOwnerWallets();
 
-        CreateCheckout().Checkout(cart, CreateBothProducts(), buyerWallet, ownerWallets, []);
+        CreateCheckout().Checkout(cart, CreateBothProducts(), [], buyerWallet, ownerWallets, []);
 
         buyerWallet.AvailableBalance.Should().Be(2900m);
         ownerWallets[FortressTourOwner].AvailableBalance.Should().Be(1200m);
@@ -82,7 +87,7 @@ public class CartCheckoutTests
         var startedAt = DateTime.UtcNow;
 
         var purchases = CreateCheckout().Checkout(
-            cart, CreateBothProducts(), CreateBuyerWallet(), CreateOwnerWallets(), []).Purchases;
+            cart, CreateBothProducts(), [], CreateBuyerWallet(), CreateOwnerWallets(), []).Purchases;
 
         purchases.Should().HaveCount(2);
         var fortressPurchase = purchases.Single(purchase => purchase.Reference == FortressTour);
@@ -98,10 +103,26 @@ public class CartCheckoutTests
     {
         var cart = CreateCartWithBothTours();
 
-        CreateCheckout().Checkout(cart, CreateBothProducts(), CreateBuyerWallet(), CreateOwnerWallets(), []);
+        CreateCheckout().Checkout(cart, CreateBothProducts(), [], CreateBuyerWallet(), CreateOwnerWallets(), []);
 
         cart.Items.Should().BeEmpty();
-        cart.Total().Should().Be(0);
+    }
+
+    [Fact]
+    public void Item_on_promotion_is_charged_at_its_promotional_price_and_earns_its_owner_that_much()
+    {
+        var cart = CreateCartWithBothTours();
+        var products = CreateBothProducts();
+        var promotion = CreatePromotion(products[0], 25);
+        var buyerWallet = CreateBuyerWallet();
+        var ownerWallets = CreateOwnerWallets();
+
+        var purchases = CreateCheckout().Checkout(
+            cart, products, [promotion], buyerWallet, ownerWallets, []).Purchases;
+
+        buyerWallet.AvailableBalance.Should().Be(3200m);
+        ownerWallets[FortressTourOwner].AvailableBalance.Should().Be(900m);
+        purchases.Single(purchase => purchase.Reference == FortressTour).Price.Should().Be(900m);
     }
 
     [Fact]
@@ -113,7 +134,7 @@ public class CartCheckoutTests
         Purchase[] ownedPurchases = [new Purchase(Buyer, FortressTour, 1200m)];
 
         var buying = () => CreateCheckout().Checkout(
-            cart, CreateBothProducts(), buyerWallet, ownerWallets, ownedPurchases);
+            cart, CreateBothProducts(), [], buyerWallet, ownerWallets, ownedPurchases);
 
         buying.Should().Throw<DomainException>();
         cart.Items.Should().HaveCount(2);
@@ -128,7 +149,7 @@ public class CartCheckoutTests
         var cart = new ShoppingCart(Buyer);
         var buyerWallet = CreateBuyerWallet();
 
-        var buying = () => CreateCheckout().Checkout(cart, [], buyerWallet, CreateOwnerWallets(), []);
+        var buying = () => CreateCheckout().Checkout(cart, [], [], buyerWallet, CreateOwnerWallets(), []);
 
         buying.Should().Throw<DomainException>();
         buyerWallet.AvailableBalance.Should().Be(5000m);
@@ -144,7 +165,7 @@ public class CartCheckoutTests
         var ownerWallets = CreateOwnerWallets();
         var giftCard = new GiftCard(FortressTourOwner, Buyer, 1000m, "Enjoy the tours!");
 
-        CreateCheckout().Checkout(cart, CreateBothProducts(), buyerWallet, ownerWallets, [], null, giftCard);
+        CreateCheckout().Checkout(cart, CreateBothProducts(), [], buyerWallet, ownerWallets, [], null, giftCard);
 
         buyerWallet.AvailableBalance.Should().Be(3900m);
         ownerWallets[FortressTourOwner].AvailableBalance.Should().Be(1200m);
@@ -161,7 +182,7 @@ public class CartCheckoutTests
         var coupon = new Coupon(FortressTourOwner, null, 25, DateTime.UtcNow.AddDays(7));
 
         var purchases = CreateCheckout().Checkout(
-            cart, CreateBothProducts(), buyerWallet, ownerWallets, [], coupon, null).Purchases;
+            cart, CreateBothProducts(), [], buyerWallet, ownerWallets, [], coupon, null).Purchases;
 
         buyerWallet.AvailableBalance.Should().Be(3200m);
         ownerWallets[FortressTourOwner].AvailableBalance.Should().Be(900m);
@@ -180,7 +201,7 @@ public class CartCheckoutTests
         var giftCard = new GiftCard(FortressTourOwner, Buyer, 1000m, "Enjoy the tours!");
 
         var result = CreateCheckout().Checkout(
-            cart, CreateBothProducts(), CreateBuyerWallet(), CreateOwnerWallets(), [], coupon, giftCard);
+            cart, CreateBothProducts(), [], CreateBuyerWallet(), CreateOwnerWallets(), [], coupon, giftCard);
 
         var receipt = result.Receipt;
         receipt.BuyerId.Should().Be(Buyer);

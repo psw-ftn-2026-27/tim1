@@ -5,9 +5,9 @@ using Shared.Domain.Exceptions;
 namespace Payment.Domain.ShoppingCarts;
 
 /// <summary>
-/// What one customer has chosen to buy, with the total it comes to. The cart holds a snapshot
-/// of every product it carries and never touches a wallet, so choosing costs nothing until the
-/// customer pays.
+/// What one customer has chosen to buy. The cart holds only which products it carries and
+/// never touches a wallet, so choosing costs nothing until the customer pays. What it comes
+/// to is worked out by <see cref="Purchases.CartPricing"/> at the moment it is read.
 /// </summary>
 public sealed class ShoppingCart : AggregateRoot
 {
@@ -23,14 +23,14 @@ public sealed class ShoppingCart : AggregateRoot
         OwnerId = ownerId;
     }
 
-    public void AddItem(ProductReference reference, string name, decimal price)
+    public void AddItem(ProductReference reference)
     {
         if (_items.Any(item => item.Reference == reference))
         {
             throw new DomainException("The product is already in the cart.");
         }
 
-        _items.Add(new OrderItem(reference, name, price));
+        _items.Add(new OrderItem(reference));
     }
 
     public void RemoveItem(ProductReference reference)
@@ -48,10 +48,5 @@ public sealed class ShoppingCart : AggregateRoot
     public void Clear()
     {
         _items.Clear();
-    }
-
-    public decimal Total()
-    {
-        return _items.Sum(item => item.Price);
     }
 }

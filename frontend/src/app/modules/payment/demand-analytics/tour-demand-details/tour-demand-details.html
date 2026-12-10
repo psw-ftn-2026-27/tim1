@@ -1,0 +1,135 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Analytics</h1>
+      <p>Suggestions for one of your tours and how its sales moved over the last 30 days.</p>
+    </div>
+
+    <nav class="tabs" aria-label="Payment">
+      <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Wallet</a>
+      <a routerLink="/payment/products" routerLinkActive="active" ariaCurrentWhenActive="page">Products</a>
+      <a routerLink="/payment/cart" routerLinkActive="active" ariaCurrentWhenActive="page">Cart</a>
+      <a routerLink="/payment/gift-cards" routerLinkActive="active" ariaCurrentWhenActive="page">Gift cards</a>
+      <a routerLink="/payment/coupons" routerLinkActive="active" ariaCurrentWhenActive="page">My coupons</a>
+      <a routerLink="/payment/analytics" routerLinkActive="active" ariaCurrentWhenActive="page">Analytics</a>
+      <a routerLink="/payment/wishlist" routerLinkActive="active" ariaCurrentWhenActive="page">Wishlist</a>
+    </nav>
+  </div>
+
+  @if (details.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading the tour analytics...</p>
+  } @else if (notFound()) {
+    <div class="tour-title">
+      <p class="alert alert--danger" role="alert">Tour not found.</p>
+      <a routerLink="/payment/analytics">← Back to analytics</a>
+    </div>
+  } @else if (details.error()) {
+    <p class="alert alert--danger" role="alert">Could not load the tour analytics. Try again later.</p>
+  } @else if (details.value(); as tour) {
+    <div class="tour-title">
+      <h2>{{ tour.name }}</h2>
+      <a routerLink="/payment/analytics">← Back to analytics</a>
+    </div>
+
+    <section class="section" aria-labelledby="suggestions-heading">
+      <h2 id="suggestions-heading">Suggestions</h2>
+
+      @switch (tour.assessment.kind) {
+        @case ('Suggestions') {
+          <ul class="suggestions">
+            @for (suggestion of tour.assessment.suggestions; track suggestion.kind) {
+              <li class="card suggestion">
+                <h3>{{ suggestionTitles[suggestion.kind] }}</h3>
+                <p>{{ suggestion.reason }}</p>
+                <dl class="figures">
+                  @for (figure of suggestion.figures; track figure.name) {
+                    <div class="figure">
+                      <dt>{{ figure.name }}</dt>
+                      <dd>{{ formatAmount(figure.value) }}</dd>
+                    </div>
+                  }
+                </dl>
+              </li>
+            }
+          </ul>
+        }
+        @case ('SellingWell') {
+          <p class="alert alert--success">Sales are going well. There is nothing to change for now.</p>
+        }
+        @case ('NotEnoughData') {
+          <div class="alert alert--info">
+            <div class="missing">
+              <strong>Not enough data</strong>
+              <p>Suggestions appear once the tour reaches these minimums:</p>
+              <ul>
+                @for (minimum of tour.assessment.missingMinimums; track minimum.what) {
+                  <li>{{ minimumLabels[minimum.what] }}: {{ minimum.has }} of {{ minimum.needs }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+        @case ('Neutral') {
+          <p class="empty empty--boxed">There are no suggestions for this tour right now.</p>
+        }
+      }
+    </section>
+
+    <section class="section" aria-labelledby="purchases-heading">
+      <h2 id="purchases-heading">Purchases in the last 30 days</h2>
+
+      <div class="card chart-card">
+        <p class="chart-summary">
+          <span><strong>{{ totalPurchases() }}</strong> {{ totalPurchases() === 1 ? 'purchase' : 'purchases' }} in total</span>
+          <span><strong>{{ maxPurchases() }}</strong> on the busiest day</span>
+        </p>
+
+        <!-- Mreža: naziv y-ose | podeoci | stubovi, a ispod stubova datumi i naziv x-ose -->
+        <div class="chart">
+          <span class="chart-y-title">Purchases</span>
+
+          <ol class="chart-y-axis" aria-hidden="true">
+            @for (tick of axisTicks(); track tick) {
+              <li [style.bottom.%]="heightOf(tick)">{{ tick }}</li>
+            }
+          </ol>
+
+          <div class="chart-plot">
+            @for (tick of axisTicks(); track tick) {
+              <span class="chart-grid-line" [class.chart-grid-line--base]="tick === 0" [style.bottom.%]="heightOf(tick)"></span>
+            }
+
+            <!-- Svaki dan je jedan stub; dan bez kupovina ima stub visine 0 (P14). -->
+            <ol class="chart-bars">
+              @for (day of tour.dailyPurchases; track day.day) {
+                <li class="chart-day" [title]="describeDay(day)" [attr.aria-label]="describeDay(day)">
+                  <span class="bar" [style.height.%]="heightOf(day.purchases)">
+                    @if (day.purchases > 0) {
+                      <span class="bar-value">{{ day.purchases }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ol>
+          </div>
+
+          <ol class="chart-x-axis" aria-hidden="true">
+            @for (day of tour.dailyPurchases; track day.day) {
+              <li>
+                @if (isLabelledDay(day, tour.dailyPurchases)) {
+                  <span>{{ formatDay(day.day) }}</span>
+                }
+              </li>
+            }
+          </ol>
+
+          <span class="chart-x-title">Day (UTC)</span>
+        </div>
+
+        @if (totalPurchases() === 0) {
+          <p class="meta chart-empty">No purchases in the last 30 days.</p>
+        }
+      </div>
+    </section>
+  }
+</div>

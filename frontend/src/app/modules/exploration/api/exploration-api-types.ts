@@ -280,3 +280,40 @@ export interface TourStatisticsDto {
   dropOffKeypointId: string | null;
   keypoints: KeypointStatisticsDto[];
 }
+
+export type TourSurveyStatus = 'Published' | 'Closed' | 'Deleted';
+
+export interface CreateTourSurveyDto {
+  name: string;
+  description: string;
+}
+
+export interface TourSurveyDto {
+  id: string;
+  name: string;
+  description: string;
+  status: TourSurveyStatus;
+}
+
+export type TourSurveyAnswerFilter = 'All' | 'Answered' | 'Unanswered';
+
+export interface PublishedTourSurveyDto {
+  id: string;
+  name: string;
+  description: string;
+  answered: boolean;
+}
+
+export interface TourSurveyResponseDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: CoordinateDto;
+  transport: TransportMode | null;
+}
+
+export interface RespondableTourSurveyDto {
+  id: string;
+  name: string;
+  description: string;
+  response: TourSurveyResponseDto | null;
+}

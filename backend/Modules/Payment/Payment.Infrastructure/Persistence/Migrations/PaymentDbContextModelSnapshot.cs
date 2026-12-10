@@ -105,6 +105,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("ListedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -119,6 +124,36 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Products", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Promotions.Promotion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Percent")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("Promotions", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.Purchases.Purchase", b =>
@@ -351,6 +386,31 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Payment.Domain.Promotions.Promotion", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Promotions.PromotionPeriod", "Period", b1 =>
+                        {
+                            b1.Property<Guid>("PromotionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("EndsAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<DateTime>("StartsAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("PromotionId");
+
+                            b1.ToTable("Promotions", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PromotionId");
+                        });
+
+                    b.Navigation("Period")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Payment.Domain.Purchases.Purchase", b =>
                 {
                     b.OwnsOne("Payment.Domain.Products.ProductReference", "Reference", b1 =>
@@ -390,14 +450,6 @@ namespace Payment.Infrastructure.Persistence.Migrations
                                 .HasColumnType("integer");
 
                             NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
-
-                            b1.Property<string>("Name")
-                                .IsRequired()
-                                .HasMaxLength(200)
-                                .HasColumnType("character varying(200)");
-
-                            b1.Property<decimal>("Price")
-                                .HasColumnType("numeric");
 
                             b1.HasKey("ShoppingCartId", "Id");
 

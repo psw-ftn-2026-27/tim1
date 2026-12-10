@@ -1,0 +1,31 @@
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+// The page starts as close to the navigation as the pages of the other modules
+.exploration {
+  padding-top: 0;
+}
+
+// The title, and the tabs under it
+.title-block {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.name strong {
+  color: var(--color-text-strong);
+}
+
+// Name and description on one line, cut with "…" when they are longer
+.name,
+.description {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

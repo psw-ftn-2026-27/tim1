@@ -1,0 +1,29 @@
+<div class="page">
+  <a class="back" routerLink="/payment/promotions">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+    My promotions
+  </a>
+
+  <div class="intro">
+    <h1>Edit promotion</h1>
+    <p class="meta">The new discount and period apply from the moment you save them.</p>
+  </div>
+
+  @if (promotion.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading the promotion...</p>
+  } @else if (promotion.error()) {
+    <p class="alert alert--danger" role="alert">This promotion does not exist.</p>
+  } @else if (promotion.value(); as details) {
+    <app-promotion-form
+      [fields]="fields"
+      [productName]="details.productName"
+      saveLabel="Save"
+      cancelLink="/payment/promotions"
+      [pending]="pending()"
+      [error]="error()"
+      (save)="change($event)"
+    />
+  }
+</div>

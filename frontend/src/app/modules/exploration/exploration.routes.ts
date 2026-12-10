@@ -18,6 +18,10 @@ import { StatisticsOverview } from './tour-statistics/statistics-overview/statis
 import { TourStatisticsDetails } from './tour-statistics/tour-statistics-details/tour-statistics-details';
 import { ReviewTour } from './tour-reviewing/review-tour/review-tour';
 import { TourReviews } from './tour-reviewing/tour-reviews/tour-reviews';
+import { MySurveys } from './tour-survey-authoring/my-surveys/my-surveys';
+import { CreateSurvey } from './tour-survey-authoring/create-survey/create-survey';
+import { PublishedSurveys } from './tour-survey-responding/published-surveys/published-surveys';
+import { RespondSurvey } from './tour-survey-responding/respond-survey/respond-survey';
 
 export const explorationRoutes: Routes = [
   { path: '', component: TourList },
@@ -41,4 +45,8 @@ export const explorationRoutes: Routes = [
   { path: 'stats/:tourId', component: TourStatisticsDetails },
   { path: 'tour/:id/review', component: ReviewTour },
   { path: 'tour/:id/reviews', component: TourReviews },
+  { path: 'surveys', component: MySurveys },
+  { path: 'surveys/create', component: CreateSurvey },
+  { path: 'surveys/published', component: PublishedSurveys },
+  { path: 'surveys/:id/respond', component: RespondSurvey },
 ];

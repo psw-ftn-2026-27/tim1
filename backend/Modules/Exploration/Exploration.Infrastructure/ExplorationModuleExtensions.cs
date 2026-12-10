@@ -12,6 +12,9 @@ using Exploration.Application.TourReviewing;
 using Exploration.Application.TourReviews;
 using Exploration.Application.TourSearching;
 using Exploration.Application.TourStatistics;
+using Exploration.Application.TourSurveyAuthoring;
+using Exploration.Application.TourSurveyResponding;
+using Exploration.Application.TourSurveys;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.Tours;
 using Exploration.Infrastructure.Images;
@@ -25,6 +28,7 @@ using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourReviews;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourReviews;
+using Exploration.Infrastructure.Persistence.TourSurveys;
 using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.Tours;
 using Exploration.Infrastructure.Persistence.UserPositions;
@@ -64,6 +68,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ITourReviewReadRepository, TourReviewReadRepository>();
         services.AddScoped<TourReviewWriter>();
         services.AddScoped<TourRatingCalculator>();
+        services.AddScoped<ITourSurveyRepository, TourSurveyRepository>();
+        services.AddScoped<ITourSurveyReadRepository, TourSurveyReadRepository>();
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();
@@ -81,6 +87,10 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourStatisticsQueries>();
         services.AddScoped<TourReviewingService>();
         services.AddScoped<TourReviewingQueries>();
+        services.AddScoped<TourSurveyAuthoringService>();
+        services.AddScoped<TourSurveyAuthoringQueries>();
+        services.AddScoped<TourSurveyRespondingService>();
+        services.AddScoped<TourSurveyRespondingQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
         services.AddScoped<ISearchSource, TourSearchSource>();
 

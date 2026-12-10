@@ -1,0 +1,21 @@
+// Room under the form, so it does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+// The form card and the map card side by side; one under the other on a phone
+.columns {
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27.5rem), 1fr));
+}
+
+.map-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3-5);
+}
+
+.map-label {
+  margin: 0;
+}

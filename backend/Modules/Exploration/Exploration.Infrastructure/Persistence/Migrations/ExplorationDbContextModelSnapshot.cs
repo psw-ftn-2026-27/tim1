@@ -19,7 +19,7 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("exploration")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -198,6 +198,34 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("TourReviews", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourSurveys.TourSurvey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TourSurveys", "exploration");
                 });
 
             modelBuilder.Entity("Exploration.Domain.Tours.Tour", b =>
@@ -390,6 +418,63 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("ReachedKeypoints");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourSurveys.TourSurvey", b =>
+                {
+                    b.OwnsMany("Exploration.Domain.TourSurveys.TourSurveyResponse", "Responses", b1 =>
+                        {
+                            b1.Property<Guid>("TourSurveyId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.PrimitiveCollection<string>("Difficulties")
+                                .IsRequired();
+
+                            b1.Property<Guid>("Id");
+
+                            b1.PrimitiveCollection<string>("Tags")
+                                .IsRequired();
+
+                            b1.Property<string>("Transport");
+
+                            b1.Property<Guid>("UserId");
+
+                            b1.HasKey("TourSurveyId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourSurveys", "exploration");
+
+                            b1
+                                .ToJson("Responses")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourSurveyId");
+
+                            b1.OwnsOne("Exploration.Domain.Tours.Coordinate", "Location", b2 =>
+                                {
+                                    b2.Property<Guid>("TourSurveyResponseTourSurveyId");
+
+                                    b2.Property<int>("TourSurveyResponse__synthesizedOrdinal");
+
+                                    b2.Property<double>("Latitude");
+
+                                    b2.Property<double>("Longitude");
+
+                                    b2.HasKey("TourSurveyResponseTourSurveyId", "TourSurveyResponse__synthesizedOrdinal");
+
+                                    b2.ToTable("TourSurveys", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("TourSurveyResponseTourSurveyId", "TourSurveyResponse__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Location")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Responses");
                 });
 
             modelBuilder.Entity("Exploration.Domain.Tours.Tour", b =>
