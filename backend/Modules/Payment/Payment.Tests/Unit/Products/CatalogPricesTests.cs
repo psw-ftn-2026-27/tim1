@@ -7,18 +7,19 @@ namespace Payment.Tests.Unit.Products;
 public class CatalogPricesTests
 {
     [Fact]
-    public void Median_of_an_odd_number_of_tours_is_the_middle_price()
-    {
-        var catalog = new CatalogPrices([1200m, 900m, 1000m]);
-
-        catalog.Median.Should().Be(1000m);
-    }
-
-    [Fact]
-    public void Median_of_an_even_number_of_tours_is_the_average_of_the_two_middle_prices()
+    public void Average_is_the_sum_of_the_tour_prices_divided_by_their_number()
     {
         var catalog = new CatalogPrices([1500m, 900m, 1200m, 1000m]);
 
-        catalog.Median.Should().Be(1100m);
+        catalog.Average.Should().Be(1150m);
+    }
+
+    [Fact]
+    public void Empty_catalog_has_no_tours_and_an_average_of_zero()
+    {
+        var catalog = new CatalogPrices([]);
+
+        catalog.TourCount.Should().Be(0);
+        catalog.Average.Should().Be(0m);
     }
 }

@@ -10,7 +10,7 @@ public class DemandAdvisorTests
 
     private static readonly CatalogPrices SmallCatalog = new([900m, 1000m, 1100m]);
 
-    /// <summary>Five tours with a median of 1000.</summary>
+    /// <summary>Five tours with an average price of 1000.</summary>
     private static readonly CatalogPrices FullCatalog = new([800m, 900m, 1000m, 1100m, 1200m]);
 
     /// <summary>A tour listed ten days ago that nobody has added or bought yet.</summary>
@@ -25,7 +25,7 @@ public class DemandAdvisorTests
         new(10, 25, 1, 20, 1, 0, 0, 1, 1000m, Now.AddDays(-100));
 
     /// <summary>
-    /// Exactly at the price review threshold against the full catalog: 25% above its median, and
+    /// Exactly at the price review threshold against the full catalog: 25% above its average, and
     /// 7 purchases now against 10 before (70%).
     /// </summary>
     private static TourDemand CreateTourAtThePriceReviewThreshold() =>
@@ -105,6 +105,17 @@ public class DemandAdvisorTests
     {
         var demand = CreateTourAtThePriceReviewThreshold();
         var catalog = new CatalogPrices([900m, 1000m, 1000m, 1100m]);
+
+        var assessment = new DemandAdvisor().Evaluate(demand, catalog, Now);
+
+        KindsOf(assessment).Should().NotContain(SuggestionKind.PriceReview);
+    }
+
+    [Fact]
+    public void Tour_priced_above_the_catalog_median_but_not_above_its_average_gets_no_price_review_suggestion()
+    {
+        var demand = CreateTourAtThePriceReviewThreshold();
+        var catalog = new CatalogPrices([800m, 900m, 1000m, 1100m, 2200m]);
 
         var assessment = new DemandAdvisor().Evaluate(demand, catalog, Now);
 

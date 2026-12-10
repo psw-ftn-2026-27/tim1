@@ -30,6 +30,21 @@ public sealed record TourDemand(
         return PurchasedFromWishlist * 100m / EverAdded;
     }
 
+    /// <summary>
+    /// The share of the settled adders that bought the tour from the list, in percent. Unlike
+    /// <see cref="Conversion"/>, it leaves out the tourists who added the tour too recently to
+    /// have decided; call it only when there are settled adders.
+    /// </summary>
+    public decimal SettledConversion()
+    {
+        return SettledAddersPurchasedFromWishlist * 100m / SettledAdders;
+    }
+
+    public int DaysInCatalog(DateTime now)
+    {
+        return (int)(now - ListedAt).TotalDays;
+    }
+
     public decimal PotentialRevenue()
     {
         return Waiting * CurrentPrice;
