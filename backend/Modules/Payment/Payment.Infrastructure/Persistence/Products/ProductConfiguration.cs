@@ -15,6 +15,9 @@ internal static class ProductConfiguration
     {
         builder.Property(product => product.Name).HasMaxLength(200);
 
+        // Products listed before ListedAt existed get the moment of the migration.
+        builder.Property(product => product.ListedAt).HasDefaultValueSql("now()");
+
         builder.OwnsOne(product => product.Reference, reference =>
         {
             reference.Property(entity => entity.EntityType).HasConversion<string>().HasMaxLength(20);

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Payment.Application;
 using Payment.Application.Checkout;
 using Payment.Application.Coupons;
+using Payment.Application.DemandAnalytics;
 using Payment.Application.GiftCards;
 using Payment.Application.ProductCatalog;
 using Payment.Application.PurchaseVerification;
@@ -17,6 +18,7 @@ using Payment.Application.Wishlists;
 using Payment.Application.WithdrawalRequests;
 using Payment.Contracts;
 using Payment.Domain.Coupons;
+using Payment.Domain.Products;
 using Payment.Domain.Purchases;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Coupons;
@@ -77,6 +79,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<CartCheckout>();
         services.AddScoped<CartPricing>();
         services.AddScoped<CouponIssuance>();
+        services.AddScoped<DemandAdvisor>();
     }
 
     private static void AddUseCases(IServiceCollection services)
@@ -99,5 +102,6 @@ public static class PaymentModuleExtensions
         services.AddScoped<PurchaseVerificationQueries>();
         services.AddScoped<CouponsService>();
         services.AddScoped<CouponsQueries>();
+        services.AddScoped<DemandAnalyticsQueries>();
     }
 }

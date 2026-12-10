@@ -1,0 +1,71 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Analytics</h1>
+      <p>Demand for your tours: how many tourists wait for each one, how many bought it from a wishlist, and what the waiting could earn.</p>
+    </div>
+
+    <nav class="tabs" aria-label="Payment">
+      <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Wallet</a>
+      <a routerLink="/payment/products" routerLinkActive="active" ariaCurrentWhenActive="page">Products</a>
+      <a routerLink="/payment/cart" routerLinkActive="active" ariaCurrentWhenActive="page">Cart</a>
+      <a routerLink="/payment/gift-cards" routerLinkActive="active" ariaCurrentWhenActive="page">Gift cards</a>
+      <a routerLink="/payment/coupons" routerLinkActive="active" ariaCurrentWhenActive="page">My coupons</a>
+      <a routerLink="/payment/analytics" routerLinkActive="active" ariaCurrentWhenActive="page">Analytics</a>
+      <a routerLink="/payment/wishlist" routerLinkActive="active" ariaCurrentWhenActive="page">Wishlist</a>
+    </nav>
+  </div>
+
+  @if (tours.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading analytics...</p>
+  } @else if (tours.error()) {
+    <p class="alert alert--danger" role="alert">Could not load the analytics. Try again later.</p>
+  } @else if (tours.value(); as result) {
+    @if (result.length === 0) {
+      <div class="empty empty--boxed">
+        <span class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+          </svg>
+        </span>
+        <p>You don't have any tours yet.</p>
+      </div>
+    } @else {
+      <section class="table-card" aria-label="Tour demand">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Tour</th>
+                <th scope="col" class="number">Waiting</th>
+                <th scope="col" class="number">Ever added</th>
+                <th scope="col" class="number">Bought from wishlist</th>
+                <th scope="col" class="number">Conversion</th>
+                <th scope="col" class="number">Potential revenue</th>
+                <th scope="col" class="actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (tour of result; track tour.tourId) {
+                <tr>
+                  <td class="name">{{ tour.name }}</td>
+                  <td class="number">{{ tour.waiting }}</td>
+                  <td class="number">{{ tour.everAdded }}</td>
+                  <td class="number">{{ tour.purchasedFromWishlist }}</td>
+                  <!-- Kad niko nije dodao turu, konverzija se ne prikazuje (P6). -->
+                  <td class="number" [class.muted]="tour.conversion === null">
+                    {{ tour.conversion === null ? '—' : formatAmount(tour.conversion) + '%' }}
+                  </td>
+                  <td class="number">{{ formatAmount(tour.potentialRevenue) }} EC</td>
+                  <td class="actions">
+                    <a class="button button--small" [routerLink]="['/payment/analytics', tour.tourId]">Details</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>
