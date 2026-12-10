@@ -1,10 +1,10 @@
 using Payment.Application.Products;
-using Payment.Application.Promotions;
 using Payment.Application.Purchases;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.Wallets;
 using Payment.Application.Wishlists;
 using Payment.Domain.Products;
+using Payment.Domain.Promotions;
 using Payment.Domain.Purchases;
 using Payment.Domain.Wallets;
 using Shared.Domain.Exceptions;
@@ -14,8 +14,7 @@ namespace Payment.Application.Checkout;
 public sealed class CheckoutService
 {
     private readonly IShoppingCartRepository _cartRepository;
-    private readonly IProductRepository _productRepository;
-    private readonly IPromotionRepository _promotionRepository;
+    private readonly ProductOffers _productOffers;
     private readonly IWalletRepository _walletRepository;
     private readonly IPurchaseRepository _purchaseRepository;
     private readonly IWishlistRepository _wishlistRepository;
@@ -25,8 +24,7 @@ public sealed class CheckoutService
 
     public CheckoutService(
         IShoppingCartRepository cartRepository,
-        IProductRepository productRepository,
-        IPromotionRepository promotionRepository,
+        ProductOffers productOffers,
         IWalletRepository walletRepository,
         IPurchaseRepository purchaseRepository,
         IWishlistRepository wishlistRepository,
@@ -35,8 +33,7 @@ public sealed class CheckoutService
         IUnitOfWork unitOfWork)
     {
         _cartRepository = cartRepository;
-        _productRepository = productRepository;
-        _promotionRepository = promotionRepository;
+        _productOffers = productOffers;
         _walletRepository = walletRepository;
         _purchaseRepository = purchaseRepository;
         _wishlistRepository = wishlistRepository;
@@ -62,9 +59,9 @@ public sealed class CheckoutService
         }
 
         var references = cart.Items.Select(item => item.Reference).ToList();
-        var products = await ProductsOfAsync(references);
-        var promotions = await _promotionRepository.GetActiveForProductsAsync(
-            [.. products.Select(product => product.Id)]);
+        var offers = await OffersOfAsync(references);
+        var products = offers.Select(offer => offer.Product).ToList();
+        var promotions = offers.Select(offer => offer.Promotion).OfType<Promotion>().ToList();
         var buyerWallet = await WalletOfAsync(customerId);
         var sellerWallets = await SellerWalletsOfAsync(products);
         var ownedPurchases = await _purchaseRepository.GetOfBuyerAsync(customerId, references);
@@ -85,19 +82,22 @@ public sealed class CheckoutService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    /// <summary>The products the cart items stand for; an item the offer no longer holds is an error.</summary>
-    private async Task<List<Product>> ProductsOfAsync(IReadOnlyList<ProductReference> references)
+    /// <summary>
+    /// The products the cart items stand for, each with the promotion that applies to it now; an
+    /// item the offer no longer holds is an error.
+    /// </summary>
+    private async Task<List<OfferedProduct>> OffersOfAsync(IReadOnlyList<ProductReference> references)
     {
-        var products = await _productRepository.GetByReferencesAsync(references);
+        var offers = await _productOffers.GetByReferencesAsync(references, DateTime.UtcNow);
 
         var missing = references.FirstOrDefault(reference =>
-            !products.Any(product => product.Reference == reference));
+            !offers.Any(offer => offer.Product.Reference == reference));
         if (missing is not null)
         {
             throw new NotFoundException($"Product {missing.EntityType} {missing.EntityId} is not registered.");
         }
 
-        return products;
+        return offers;
     }
 
     /// <summary>The wallet of every owner who earns from the cart, one entry per owner.</summary>

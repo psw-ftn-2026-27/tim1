@@ -94,6 +94,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<GiftCardsQueries>();
         services.AddScoped<WalletRequestReviewService>();
         services.AddScoped<WalletRequestReviewQueries>();
+        services.AddScoped<ProductOffers>();
         services.AddScoped<ProductCatalogService>();
         services.AddScoped<ProductCatalogQueries>();
         services.AddScoped<ShoppingCartService>();

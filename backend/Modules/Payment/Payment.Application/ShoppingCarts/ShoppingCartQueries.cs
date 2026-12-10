@@ -1,6 +1,4 @@
 using Payment.Application.Products;
-using Payment.Application.Promotions;
-using Payment.Domain.Products;
 using Payment.Domain.Promotions;
 using Payment.Domain.Purchases;
 using Payment.Domain.ShoppingCarts;
@@ -12,23 +10,20 @@ public sealed class ShoppingCartQueries
 {
     private readonly IShoppingCartReadRepository _cartReadRepository;
     private readonly IShoppingCartRepository _cartRepository;
-    private readonly IProductRepository _productRepository;
-    private readonly IPromotionRepository _promotionRepository;
+    private readonly ProductOffers _productOffers;
     private readonly PromotionPricing _promotionPricing;
     private readonly CartPricing _cartPricing;
 
     public ShoppingCartQueries(
         IShoppingCartReadRepository cartReadRepository,
         IShoppingCartRepository cartRepository,
-        IProductRepository productRepository,
-        IPromotionRepository promotionRepository,
+        ProductOffers productOffers,
         PromotionPricing promotionPricing,
         CartPricing cartPricing)
     {
         _cartReadRepository = cartReadRepository;
         _cartRepository = cartRepository;
-        _productRepository = productRepository;
-        _promotionRepository = promotionRepository;
+        _productOffers = productOffers;
         _promotionPricing = promotionPricing;
         _cartPricing = cartPricing;
     }
@@ -46,34 +41,33 @@ public sealed class ShoppingCartQueries
             return new CartDto([], 0);
         }
 
-        var products = await _productRepository.GetByReferencesAsync(
-            [.. cart.Items.Select(item => item.Reference)]);
-        var promotions = await _promotionRepository.GetActiveForProductsAsync(
-            [.. products.Select(product => product.Id)]);
         var now = DateTime.UtcNow;
+        var offers = await _productOffers.GetByReferencesAsync(
+            [.. cart.Items.Select(item => item.Reference)], now);
+        var products = offers.Select(offer => offer.Product).ToList();
+        var promotions = offers.Select(offer => offer.Promotion).OfType<Promotion>().ToList();
 
         var items = cart.Items
-            .Select(item => ToDto(item, products, promotions, now))
+            .Select(item => ToDto(item, offers))
             .ToList();
 
         return new CartDto(items, _cartPricing.Total(cart, products, promotions, now));
     }
 
-    private CartItemDto ToDto(
-        OrderItem item, IReadOnlyList<Product> products, IReadOnlyList<Promotion> promotions, DateTime now)
+    private CartItemDto ToDto(OrderItem item, IReadOnlyList<OfferedProduct> offers)
     {
-        var product = products.FirstOrDefault(product => product.Reference == item.Reference)
+        var offer = offers.FirstOrDefault(offer => offer.Product.Reference == item.Reference)
             ?? throw new NotFoundException(
                 $"Product {item.Reference.EntityType} {item.Reference.EntityId} is not registered.");
-        var promotion = _promotionPricing.PromotionFor(product, promotions, now);
+        var product = offer.Product;
 
         return new CartItemDto(
             product.Reference.EntityType,
             product.Reference.EntityId,
             product.Name,
             product.Price,
-            promotion is null ? null : _promotionPricing.PriceOf(product, promotions, now),
-            promotion?.Percent);
+            offer.Promotion is null ? null : _promotionPricing.PriceOf(product.Price, offer.Promotion.Percent),
+            offer.Promotion?.Percent);
     }
 
     public Task<int> GetCartItemCountAsync(Guid ownerId)
