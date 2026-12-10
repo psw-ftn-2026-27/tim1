@@ -1,3 +1,4 @@
+using Exploration.Domain.Tours;
 using Exploration.Domain.TourSurveys;
 using Shared.Tests;
 
@@ -10,6 +11,7 @@ internal static class TourSurveySeed
     public static readonly TourSurvey ExplorersDeletedSurvey;
     public static readonly TourSurvey SecondExplorersPublishedSurvey;
     public static readonly TourSurvey SecondExplorersClosedSurvey;
+    public static readonly TourSurvey ExplorersAnsweredSurvey;
 
     static TourSurveySeed()
     {
@@ -26,6 +28,10 @@ internal static class TourSurveySeed
 
         SecondExplorersClosedSurvey = new TourSurvey(WellKnownUsers.SecondExplorer, "Vinske ture", "Da li vas zanimaju vinske ture?");
         SecondExplorersClosedSurvey.Close();
+
+        ExplorersAnsweredSurvey = new TourSurvey(WellKnownUsers.Explorer, "Jezerske ture", "Koje jezerske ture vas zanimaju?");
+        ExplorersAnsweredSurvey.AddResponse(WellKnownUsers.SecondExplorer, [TourDifficulty.Easy], ["jezero"], new Coordinate(44.8, 20.4), TransportMode.Bicycle);
+        ExplorersAnsweredSurvey.AddResponse(WellKnownUsers.Administrator, [TourDifficulty.Hard], ["planina"], new Coordinate(43.3, 21.9), null);
     }
 
     public static TourSurvey[] All =>
@@ -34,6 +40,7 @@ internal static class TourSurveySeed
         ExplorersClosedSurvey,
         ExplorersDeletedSurvey,
         SecondExplorersPublishedSurvey,
-        SecondExplorersClosedSurvey
+        SecondExplorersClosedSurvey,
+        ExplorersAnsweredSurvey
     ];
 }

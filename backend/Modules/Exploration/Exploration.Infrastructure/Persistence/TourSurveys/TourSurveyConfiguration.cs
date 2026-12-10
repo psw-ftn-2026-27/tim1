@@ -15,5 +15,13 @@ internal static class TourSurveyConfiguration
     {
         builder.Property(survey => survey.Name).HasMaxLength(200);
         builder.Property(survey => survey.Status).HasConversion<string>().HasMaxLength(20);
+
+        builder.OwnsMany(survey => survey.Responses, responses =>
+        {
+            responses.ToJson();
+            responses.Property(response => response.Id).ValueGeneratedNever();
+            responses.Property(response => response.Transport).HasConversion<string>();
+            responses.OwnsOne(response => response.Location);
+        });
     }
 }
