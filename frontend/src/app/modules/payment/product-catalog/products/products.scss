@@ -95,22 +95,34 @@
   min-height: 1.875rem;
 }
 
-// Proizvod na akciji: redovna cena i procenat iznad akcijske cene, rok ispod nje
+// Proizvod na akciji: precrtana redovna cena iznad akcijske, procenat pored akcijske
+// cene, rok ispod nje
 .promotion {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.promotion-top {
-  align-items: center;
+// Redovna cena je sitnija od akcijske; precrtana je i prigušena globalnom .amount--old
+.promotion-regular {
   display: flex;
   font-size: var(--font-size-sm);
+}
+
+.promotion-price {
+  align-items: center;
+  display: flex;
   gap: var(--space-2);
 }
 
 .promotion .price {
   color: var(--color-danger);
+}
+
+// Rok koji ističe za tri dana ili manje
+.deadline-soon {
+  color: var(--color-warning);
+  font-weight: var(--font-weight-bold);
 }
 
 .catalog-controls {

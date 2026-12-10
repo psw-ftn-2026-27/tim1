@@ -96,16 +96,30 @@
           <div class="product-footer">
             @if (product.promotionalPrice !== null) {
               <span class="promotion">
-                <span class="promotion-top">
+                <span class="promotion-regular">
                   <span class="amount--old">{{ formatAmount(product.price) }} EC</span>
-                  <span class="badge badge--danger">−{{ product.promotionPercent }}%</span>
                 </span>
-                <span>
+                <span class="promotion-price">
                   <span class="price">{{ formatAmount(product.promotionalPrice) }}</span>
                   <span class="currency">EC</span>
+                  <span class="badge badge--danger">−{{ product.promotionPercent }}%</span>
                 </span>
                 @if (product.promotionEndsAt; as endsAt) {
-                  <span class="meta">On sale until {{ formatDate(endsAt) }}</span>
+                  @let left = daysLeft(endsAt);
+                  <span class="meta">
+                    On sale until {{ formatDate(endsAt) }}
+                    @if (left <= 3) {
+                      <span class="deadline-soon">
+                        @if (left === 0) {
+                          · last day
+                        } @else if (left === 1) {
+                          · 1 day left
+                        } @else {
+                          · {{ left }} days left
+                        }
+                      </span>
+                    }
+                  </span>
                 }
               </span>
             } @else if (product.price === 0) {

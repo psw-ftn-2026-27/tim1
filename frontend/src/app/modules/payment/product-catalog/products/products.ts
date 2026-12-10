@@ -62,6 +62,14 @@ export class Products {
     return new Date(iso).toLocaleDateString('sr-Latn-RS', { timeZone: 'UTC' });
   }
 
+  // Koliko dana akcija još važi, po UTC danu kao ostatak modula: 0 je poslednji dan
+  protected daysLeft(iso: string): number {
+    const day = 24 * 60 * 60 * 1000;
+    const endsOn = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+    const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+    return Math.round((endsOn - today) / day);
+  }
+
   protected async addToCart(product: ProductDto): Promise<void> {
     this.pending.set(true);
     this.error.set(null);
