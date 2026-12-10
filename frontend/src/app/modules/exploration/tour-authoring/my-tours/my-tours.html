@@ -9,10 +9,13 @@
         <a routerLink="/exploration/map">Mapa</a>
       </nav>
     </div>
-    <a class="button button--primary" routerLink="/exploration/create">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
-      Create tour
-    </a>
+    <div class="header-actions">
+      <a class="button" routerLink="/exploration/stats">Statistika</a>
+      <a class="button button--primary" routerLink="/exploration/create">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
+        Create tour
+      </a>
+    </div>
   </div>
 
   @if (error(); as message) {

@@ -2,16 +2,16 @@ using Exploration.Application.Images;
 using Exploration.Application.Tours;
 using Exploration.Domain.Images;
 
-namespace Exploration.Application.KeypointImageUpload;
+namespace Exploration.Application.ImageUpload;
 
-public sealed class KeypointImageUploadService
+public sealed class ImageUploadService
 {
     private readonly IImageRepository _imageRepository;
     private readonly IImageProcessor _imageProcessor;
     private readonly IImageStorage _imageStorage;
     private readonly IUnitOfWork _unitOfWork;
 
-    public KeypointImageUploadService(
+    public ImageUploadService(
         IImageRepository imageRepository,
         IImageProcessor imageProcessor,
         IImageStorage imageStorage,
@@ -26,7 +26,7 @@ public sealed class KeypointImageUploadService
     // The record is saved before the file is written, so a failure can leave a record
     // without a file, which the cleanup below removes later, but never a file without a
     // record. An expired image loses its file before its record, for the same reason.
-    public async Task<Guid> UploadKeypointImageAsync(Guid userId, Stream content)
+    public async Task<Guid> UploadImageAsync(Guid userId, Stream content)
     {
         var processed = _imageProcessor.Process(content);
         var image = new Image(userId, processed.Width, processed.Height, processed.Content.Length);

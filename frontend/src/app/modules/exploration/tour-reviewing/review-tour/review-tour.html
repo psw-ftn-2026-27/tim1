@@ -1,0 +1,98 @@
+<div class="exploration exploration--narrow">
+  <a class="back" routerLink="/exploration/purchased">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Kupljene ture
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>{{ existing() ? 'Izmeni recenziju' : 'Oceni turu' }}</h1>
+      <p>Recenziju možeš da ostaviš i menjaš kad pređeš više od 35% ture, najkasnije 7 dana posle poslednje aktivnosti na njoj.</p>
+    </div>
+  </div>
+
+  @if (myReview.isLoading()) {
+    <p class="empty empty--boxed" role="status">Učitavanje recenzije…</p>
+  } @else if (myReview.error() && !noReviewYet()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Recenziju nije moguće učitati. Prijavi se i pokušaj ponovo.</p>
+    </div>
+  } @else {
+    <form class="card card--flush" (submit)="submit($event)" novalidate>
+      <div class="card-body">
+        @if (error(); as message) {
+          <div class="alert alert--danger" role="alert">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+            <p>{{ message }}</p>
+            <button class="alert__dismiss" type="button" aria-label="Zatvori poruku" (click)="error.set(null)">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+            </button>
+          </div>
+        }
+
+        @let ratingError = form.rating().touched() && form.rating().invalid();
+        <div class="field rating" [class.field--error]="ratingError">
+          <label for="rating">Ocena (1–5)</label>
+          <input
+            id="rating"
+            type="number"
+            [attr.aria-describedby]="ratingError ? 'rating-error' : null"
+            [formField]="form.rating"
+          />
+          @if (ratingError) {
+            @for (problem of form.rating().errors(); track problem.kind) {
+              <p class="error" id="rating-error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+
+        @let commentError = form.comment().touched() && form.comment().invalid();
+        <div class="field" [class.field--error]="commentError">
+          <label for="comment">Komentar</label>
+          <textarea
+            id="comment"
+            rows="5"
+            placeholder="Šta ti se dopalo, a šta bi moglo bolje?"
+            [attr.aria-describedby]="commentError ? 'comment-error' : null"
+            [formField]="form.comment"
+          ></textarea>
+          @if (commentError) {
+            @for (problem of form.comment().errors(); track problem.kind) {
+              <p class="error" id="comment-error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <span class="label">Slike</span>
+          @if (keptImageIds().length > 0) {
+            <ul class="kept-images">
+              @for (imageId of keptImageIds(); track imageId) {
+                <li>
+                  <app-protected-image class="thumb" [src]="imageUrl(imageId)" />
+                  <button class="button button--small" type="button" (click)="removeImage(imageId)">Ukloni</button>
+                </li>
+              }
+            </ul>
+          }
+          <app-image-upload
+            [upload]="uploadImage"
+            (imageIds)="uploadedImageIds.set($event)"
+            (sending)="imagesSending.set($event)"
+          />
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span class="meta">Turu možeš da oceniš samo jednom, a recenziju kasnije da menjaš.</span>
+        <div class="form-actions">
+          <a class="button" routerLink="/exploration/purchased">Odustani</a>
+          <button class="button button--primary" type="submit" [disabled]="pending() || imagesSending()">
+            {{ existing() ? 'Sačuvaj izmene' : 'Sačuvaj recenziju' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</div>

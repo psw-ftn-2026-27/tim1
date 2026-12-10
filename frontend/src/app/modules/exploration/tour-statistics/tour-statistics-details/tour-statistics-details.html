@@ -1,0 +1,83 @@
+<div class="exploration">
+  <a class="back" routerLink="/exploration/stats">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Nazad na statistiku
+  </a>
+
+  @if (statistics.isLoading() && !statistics.hasValue()) {
+    <p class="empty empty--boxed" role="status">Učitavanje statistike…</p>
+  } @else if (statistics.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>
+        {{ notFound() ? 'Ova tura nije tvoja objavljena tura.' : 'Statistiku ture nije moguće učitati.' }}
+        <a routerLink="/exploration/stats">Nazad na statistiku</a>
+      </p>
+    </div>
+  } @else if (statistics.hasValue()) {
+    @let details = statistics.value();
+
+    <div class="page-header">
+      <h1>{{ details.tourName }}</h1>
+    </div>
+
+    <div class="cols-3 totals">
+      <section class="card stack">
+        <p class="meta">Pokrenuto</p>
+        <strong class="total">{{ details.startedCount }}</strong>
+      </section>
+      <section class="card stack">
+        <p class="meta">Kompletirano</p>
+        <strong class="total">{{ details.completedCount }}</strong>
+      </section>
+      <section class="card stack">
+        <p class="meta">Napušteno</p>
+        <strong class="total">{{ details.abandonedCount }}</strong>
+      </section>
+      <section class="card stack">
+        <p class="meta">Prosečno trajanje</p>
+        <strong class="total">
+          @if (details.averageDurationSeconds !== null) {
+            {{ formatDuration(details.averageDurationSeconds) }}
+          } @else {
+            —
+          }
+        </strong>
+      </section>
+    </div>
+
+    <div class="split">
+      <section class="card stack">
+        <h2>Mapa ključnih tačaka</h2>
+        <app-map [pins]="pins()" />
+      </section>
+
+      <section class="stack">
+        <h2>Ključne tačke</h2>
+        <ol class="keypoints">
+          @for (keypoint of details.keypoints; track keypoint.id; let first = $first) {
+            @let level = reachLevel(keypoint.reachedPercentage);
+            <li class="card stack">
+              <div class="keypoint-head">
+                <strong>{{ keypoint.name }}</strong>
+                <span [class]="'badge ' + level.badge">{{ level.label }}</span>
+                @if (keypoint.id === details.dropOffKeypointId) {
+                  <span class="badge badge--accent">Najčešće odustajanje posle ove tačke</span>
+                }
+              </div>
+              <p class="meta">
+                Dostiglo: {{ keypoint.reachedCount }} ({{ formatPercentage(keypoint.reachedPercentage) }})
+                · Prosečno od {{ first ? 'početka' : 'prethodne tačke' }}:
+                @if (keypoint.averageSecondsFromPrevious !== null) {
+                  {{ formatDuration(keypoint.averageSecondsFromPrevious) }}
+                } @else {
+                  —
+                }
+              </p>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,14 @@
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+.totals {
+  margin-bottom: var(--space-5);
+}
+
+.total {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-title-sm);
+}

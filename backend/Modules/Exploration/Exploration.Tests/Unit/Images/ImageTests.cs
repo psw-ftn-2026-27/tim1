@@ -15,7 +15,7 @@ public class ImageTests
     {
         var image = CreateImage();
 
-        image.AttachToKeypoint(WellKnownUsers.Explorer);
+        image.Attach(WellKnownUsers.Explorer);
 
         image.Status.Should().Be(ImageStatus.Attached);
         image.AttachedAt.Should().NotBeNull();
@@ -26,7 +26,7 @@ public class ImageTests
     {
         var image = CreateImage();
 
-        var attaching = () => image.AttachToKeypoint(WellKnownUsers.SecondExplorer);
+        var attaching = () => image.Attach(WellKnownUsers.SecondExplorer);
 
         attaching.Should().Throw<DomainException>();
     }
@@ -35,9 +35,9 @@ public class ImageTests
     public void Attached_image_cannot_be_attached_again()
     {
         var image = CreateImage();
-        image.AttachToKeypoint(WellKnownUsers.Explorer);
+        image.Attach(WellKnownUsers.Explorer);
 
-        var attaching = () => image.AttachToKeypoint(WellKnownUsers.Explorer);
+        var attaching = () => image.Attach(WellKnownUsers.Explorer);
 
         attaching.Should().Throw<DomainException>();
     }
@@ -46,7 +46,7 @@ public class ImageTests
     public void Attached_image_can_be_detached_and_then_attached_again()
     {
         var image = CreateImage();
-        image.AttachToKeypoint(WellKnownUsers.Explorer);
+        image.Attach(WellKnownUsers.Explorer);
 
         image.Detach();
 
@@ -68,7 +68,7 @@ public class ImageTests
     public void Detached_image_expires_at_once()
     {
         var image = new Image(WellKnownUsers.Explorer, 800, 600, 1000, DateTime.UtcNow.AddDays(-10));
-        image.AttachToKeypoint(WellKnownUsers.Explorer);
+        image.Attach(WellKnownUsers.Explorer);
 
         image.Detach();
 
@@ -91,7 +91,7 @@ public class ImageTests
     public void Attached_image_never_expires()
     {
         var image = CreateImage();
-        image.AttachToKeypoint(WellKnownUsers.Explorer);
+        image.Attach(WellKnownUsers.Explorer);
 
         var isExpired = image.IsExpired(image.CreatedAt.AddDays(30));
 

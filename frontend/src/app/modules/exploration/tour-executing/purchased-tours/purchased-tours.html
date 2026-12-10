@@ -55,15 +55,23 @@
                   </td>
                   <td>{{ tour.difficulty }}</td>
                   <td class="end">
-                    @if (tour.activeExecutionId; as executionId) {
-                      <a class="button button--small button--primary" [routerLink]="['/exploration/execution', executionId]">
-                        Nastavi
+                    <div class="row-actions">
+                      <a class="button button--small" [routerLink]="['/exploration/tour', tour.id, 'reviews']">
+                        Recenzije
                       </a>
-                    } @else {
-                      <button class="button button--small button--primary" type="button" [disabled]="pending()" (click)="start(tour.id)">
-                        Pokreni
-                      </button>
-                    }
+                      <a class="button button--small" [routerLink]="['/exploration/tour', tour.id, 'review']">
+                        Oceni
+                      </a>
+                      @if (tour.activeExecutionId; as executionId) {
+                        <a class="button button--small button--primary" [routerLink]="['/exploration/execution', executionId]">
+                          Nastavi
+                        </a>
+                      } @else {
+                        <button class="button button--small button--primary" type="button" [disabled]="pending()" (click)="start(tour.id)">
+                          Pokreni
+                        </button>
+                      }
+                    </div>
                   </td>
                 </tr>
               }

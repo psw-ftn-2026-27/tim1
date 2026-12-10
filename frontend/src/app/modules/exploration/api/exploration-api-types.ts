@@ -111,6 +111,25 @@ export interface KeypointDto {
   publiclyVisible: boolean;
 }
 
+export interface KeypointPreviewDto {
+  id: string;
+  name: string;
+  description: string;
+  imageId: string;
+  location: CoordinateDto;
+  position: number;
+  secret: string | null;
+}
+
+export interface TourPreviewDto {
+  tour: TourDto;
+  price: number | null;
+  isAuthor: boolean;
+  hasPurchased: boolean;
+  keypointCount: number;
+  keypoints: KeypointPreviewDto[];
+}
+
 export interface AddKeypointDto {
   name: string;
   description: string;
@@ -164,10 +183,100 @@ export interface TourExecutionDto {
   keypoints: ExecutionKeypointDto[];
 }
 
+export interface CreateTourReviewDto {
+  tourId: string;
+  rating: number;
+  comment: string;
+  imageIds: string[];
+}
+
+export interface UpdateTourReviewDto {
+  rating: number;
+  comment: string;
+  imageIds: string[];
+}
+
+export interface TourReviewDto {
+  id: string;
+  tourId: string;
+  rating: number;
+  comment: string;
+  imageIds: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string;
+}
+
+export type TourReviewSortOrder = 'Newest' | 'Oldest' | 'HighestRating' | 'LowestRating';
+
+export interface TourReviewListItemDto {
+  id: string;
+  authorId: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  imageIds: string[];
+  completionPercentage: number;
+  createdAt: string;
+  lastModifiedAt: string;
+}
+
+export interface ReviewedTourDto {
+  id: string;
+  name: string;
+  description: string;
+  difficulty: TourDifficulty;
+  tags: string[];
+  length: number;
+}
+
+export interface TourRatingDto {
+  averageRating: number | null;
+  reviewCount: number;
+  ratingCounts: number[];
+}
+
+export interface TourReviewOverviewDto {
+  tour: ReviewedTourDto;
+  rating: TourRatingDto;
+}
+
 export interface PurchasedTourDto {
   id: string;
   name: string;
   description: string;
   difficulty: TourDifficulty;
   activeExecutionId: string | null;
+}
+
+export interface StatisticsTourDto {
+  id: string;
+  name: string;
+  status: TourStatus;
+}
+
+export interface TourStatisticsOverviewDto {
+  sessionCount: number;
+  completedPercentage: number;
+  tours: StatisticsTourDto[];
+}
+
+export interface KeypointStatisticsDto {
+  id: string;
+  name: string;
+  location: CoordinateDto;
+  reachedCount: number;
+  reachedPercentage: number;
+  averageSecondsFromPrevious: number | null;
+}
+
+export interface TourStatisticsDto {
+  tourId: string;
+  tourName: string;
+  startedCount: number;
+  completedCount: number;
+  abandonedCount: number;
+  averageDurationSeconds: number | null;
+  dropOffKeypointId: string | null;
+  keypoints: KeypointStatisticsDto[];
 }
