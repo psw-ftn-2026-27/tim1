@@ -317,3 +317,40 @@ export interface RespondableTourSurveyDto {
   description: string;
   response: TourSurveyResponseDto | null;
 }
+
+export interface DifficultyVotesDto {
+  difficulty: TourDifficulty;
+  votes: number;
+}
+
+export interface TagVotesDto {
+  tag: string;
+  votes: number;
+}
+
+export interface TransportCountDto {
+  transport: TransportMode;
+  count: number;
+}
+
+export interface DemandedAreaDto {
+  center: CoordinateDto;
+  responseCount: number;
+}
+
+export interface TourSurveyResultsDto {
+  name: string;
+  description: string;
+  difficultyVotes: DifficultyVotesDto[];
+  tagVotes: TagVotesDto[];
+  transportDistribution: TransportCountDto[];
+  locations: CoordinateDto[];
+  mostDemandedArea: DemandedAreaDto | null;
+}
+
+export interface TourSurveyAnswerDto {
+  difficulties: TourDifficulty[];
+  tags: string[];
+  location: CoordinateDto;
+  transport: TransportMode | null;
+}

@@ -1,0 +1,165 @@
+<div class="exploration">
+  <a class="back" routerLink="/exploration/surveys">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Nazad na upitnike
+  </a>
+
+  @if (results.isLoading() && !results.hasValue()) {
+    <p class="empty empty--boxed" role="status">Učitavanje rezultata…</p>
+  } @else if (results.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>
+        Rezultate upitnika nije moguće učitati.
+        <a routerLink="/exploration/surveys">Nazad na upitnike</a>
+      </p>
+    </div>
+  } @else if (results.hasValue()) {
+    @let data = results.value();
+
+    <div class="page-header">
+      <div>
+        <h1>Rezultati upitnika: {{ data.name }}</h1>
+        <p>{{ data.description }}</p>
+      </div>
+    </div>
+
+    <div class="split block top-row">
+      <div class="votes-column">
+      <section class="card stack">
+        <h2>Težine</h2>
+        <ul class="votes votes--columns">
+          @for (item of data.difficultyVotes; track item.difficulty) {
+            <li>
+              <span>{{ item.difficulty }}</span>
+              <strong>{{ item.votes }}</strong>
+            </li>
+          } @empty {
+            <li class="meta">Nema glasova.</li>
+          }
+        </ul>
+      </section>
+
+      <section class="card stack">
+        <h2>Tip prevoza</h2>
+        <ul class="votes votes--columns">
+          @for (item of data.transportDistribution; track item.transport) {
+            <li>
+              <span class="transport">
+                @switch (item.transport) {
+                  @case ('Walking') {
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2" /><path d="M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M11 8l-3 2-1 3" /></svg>
+                  }
+                  @case ('Bicycle') {
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="18.5" cy="17.5" r="3.5" /><path d="M15 6h2l3 11.5M5.5 17.5 9 9h7l-4 8.5M9 9 8 6H6" /></svg>
+                  }
+                  @case ('Car') {
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7 17v2M17 17v2" /><circle cx="8" cy="14.5" r=".5" /><circle cx="16" cy="14.5" r=".5" /></svg>
+                  }
+                }
+                {{ item.transport }}
+              </span>
+              <strong>{{ item.count }}</strong>
+            </li>
+          } @empty {
+            <li class="meta">Nema odgovora sa tipom prevoza.</li>
+          }
+        </ul>
+      </section>
+      </div>
+
+      <section class="card stack">
+        <h2>Tagovi</h2>
+        <ul class="votes scrolling">
+          @for (item of data.tagVotes; track item.tag) {
+            <li>
+              <span>{{ item.tag }}</span>
+              <strong>{{ item.votes }}</strong>
+            </li>
+          } @empty {
+            <li class="meta">Nema glasova.</li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section class="card stack block">
+      <h2>Mapa lokacija</h2>
+      <div class="map-toolbar">
+        <button
+          class="button button--small"
+          type="button"
+          [disabled]="data.mostDemandedArea === null"
+          (click)="toggleAreaOnly()"
+        >
+          {{ showAreaOnly() ? 'Prikaži sve lokacije' : 'Prikaži samo najtraženiju oblast' }}
+        </button>
+        @if (focusedLocation() !== null) {
+          <button class="button button--small" type="button" (click)="showAllLocations()">
+            Prikaži sve lokacije
+          </button>
+        }
+        @if (showAreaOnly() && data.mostDemandedArea; as area) {
+          <span class="meta">Najtraženija oblast (2 km): {{ area.responseCount }} odgovora</span>
+        }
+      </div>
+      <app-map [pins]="pins()" />
+    </section>
+
+    <section class="card stack">
+      <h2>Pojedinačni odgovori</h2>
+      @if (data.locations.length === 0) {
+        <p class="meta">Još nema odgovora.</p>
+      } @else {
+        <div class="answers" [class.loading]="answers.isLoading()">
+          <table class="table table--compact">
+            <thead>
+              <tr>
+                <th>Br.</th>
+                <th>Težine</th>
+                <th>Tagovi</th>
+                <th>Prevoz</th>
+                <th>Lokacija</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (answers.error()) {
+                <tr>
+                  <td class="error" colspan="5" role="alert">Odgovore nije moguće učitati.</td>
+                </tr>
+              } @else if (answers.hasValue()) {
+                @for (answer of answers.value().items; track $index) {
+                  <tr>
+                    <td>{{ (page() - 1) * pageSize + $index + 1 }}</td>
+                    <td>{{ answer.difficulties.join(', ') }}</td>
+                    <td>{{ answer.tags.join(', ') || '—' }}</td>
+                    <td>{{ answer.transport ?? '—' }}</td>
+                    <td>
+                      <button class="button button--small" type="button" (click)="showLocation(answer.location)">
+                        Prikaži lokaciju
+                      </button>
+                    </td>
+                  </tr>
+                }
+              } @else {
+                <tr>
+                  <td class="meta" colspan="5" role="status">Učitavanje odgovora…</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <!-- One location per answer, so the count of locations is the count of answers; the
+             pagination stays in place while only the table below reloads. -->
+        <div class="pagination">
+          <app-tour-pagination
+            [page]="page()"
+            [pageSize]="pageSize"
+            [totalCount]="data.locations.length"
+            (pageChange)="goToPage($event)"
+          />
+        </div>
+      }
+    </section>
+  }
+</div>

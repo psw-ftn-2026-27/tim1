@@ -11,6 +11,8 @@ namespace Exploration.Domain.TourSurveys;
 /// </summary>
 public sealed class TourSurvey : AggregateRoot
 {
+    public const double AreaRadiusMeters = 2000;
+
     public Guid AuthorId { get; private set; }
     public string Name { get; private set; }
     public string Description { get; private set; }
@@ -96,6 +98,46 @@ public sealed class TourSurvey : AggregateRoot
         RequirePublished();
 
         _responses.Remove(FindResponse(userId));
+    }
+
+    public Dictionary<TourDifficulty, int> GetDifficultyVotes()
+    {
+        return _responses
+            .SelectMany(response => response.Difficulties)
+            .GroupBy(difficulty => difficulty)
+            .ToDictionary(group => group.Key, group => group.Count());
+    }
+
+    public Dictionary<string, int> GetTagVotes()
+    {
+        return _responses
+            .SelectMany(response => response.Tags)
+            .GroupBy(tag => tag)
+            .ToDictionary(group => group.Key, group => group.Count());
+    }
+
+    public Dictionary<TransportMode, int> GetTransportDistribution()
+    {
+        return _responses
+            .Where(response => response.Transport is not null)
+            .GroupBy(response => response.Transport!.Value)
+            .ToDictionary(group => group.Key, group => group.Count());
+    }
+
+    /// <summary>
+    /// The circle of <see cref="AreaRadiusMeters"/> around one response's location that holds the most responses.
+    /// A tie goes to the more northern center, then to the more western one. Null when there are no responses.
+    /// </summary>
+    public DemandedArea? GetMostDemandedArea()
+    {
+        return _responses
+            .Select(candidate => new DemandedArea(
+                candidate.Location,
+                _responses.Count(response => candidate.Location.DistanceTo(response.Location) <= AreaRadiusMeters)))
+            .OrderByDescending(area => area.ResponseCount)
+            .ThenByDescending(area => area.Center.Latitude)
+            .ThenBy(area => area.Center.Longitude)
+            .FirstOrDefault();
     }
 
     private void RequirePublished()

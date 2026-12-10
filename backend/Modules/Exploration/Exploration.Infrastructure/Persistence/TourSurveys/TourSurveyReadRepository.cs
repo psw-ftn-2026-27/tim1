@@ -1,5 +1,6 @@
 using Exploration.Application.TourSurveyAuthoring;
 using Exploration.Application.TourSurveyResponding;
+using Exploration.Application.TourSurveyResults;
 using Exploration.Application.TourSurveys;
 using Exploration.Application.Tours;
 using Exploration.Domain.TourSurveys;
@@ -71,5 +72,30 @@ internal sealed class TourSurveyReadRepository : ITourSurveyReadRepository
                 new CoordinateDto(response.Location.Latitude, response.Location.Longitude),
                 response.Transport);
         return new RespondableTourSurveyDto(survey.Id, survey.Name, survey.Description, responseDto);
+    }
+
+    public async Task<PageResult<TourSurveyAnswerDto>?> GetAnswersByAuthorAsync(Guid surveyId, Guid authorId, int page, int pageSize)
+    {
+        var survey = await _dbContext.TourSurveys
+            .Where(survey => survey.Id == surveyId && survey.AuthorId == authorId)
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
+        if (survey is null)
+        {
+            return null;
+        }
+
+        // Responses live in a JSON column, so the page is cut in memory; Id gives each answer one fixed place.
+        var items = survey.Responses
+            .OrderBy(response => response.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(response => new TourSurveyAnswerDto(
+                response.Difficulties,
+                response.Tags,
+                new CoordinateDto(response.Location.Latitude, response.Location.Longitude),
+                response.Transport))
+            .ToList();
+        return new PageResult<TourSurveyAnswerDto>(items, survey.Responses.Count);
     }
 }
