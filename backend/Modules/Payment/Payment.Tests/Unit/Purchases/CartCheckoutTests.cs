@@ -82,7 +82,7 @@ public class CartCheckoutTests
         var startedAt = DateTime.UtcNow;
 
         var purchases = CreateCheckout().Checkout(
-            cart, CreateBothProducts(), CreateBuyerWallet(), CreateOwnerWallets(), []);
+            cart, CreateBothProducts(), CreateBuyerWallet(), CreateOwnerWallets(), []).Purchases;
 
         purchases.Should().HaveCount(2);
         var fortressPurchase = purchases.Single(purchase => purchase.Reference == FortressTour);
@@ -161,7 +161,7 @@ public class CartCheckoutTests
         var coupon = new Coupon(FortressTourOwner, null, 25, DateTime.UtcNow.AddDays(7));
 
         var purchases = CreateCheckout().Checkout(
-            cart, CreateBothProducts(), buyerWallet, ownerWallets, [], coupon, null);
+            cart, CreateBothProducts(), buyerWallet, ownerWallets, [], coupon, null).Purchases;
 
         buyerWallet.AvailableBalance.Should().Be(3200m);
         ownerWallets[FortressTourOwner].AvailableBalance.Should().Be(900m);
@@ -170,5 +170,29 @@ public class CartCheckoutTests
         discounted.CouponId.Should().Be(coupon.Id);
         discounted.CouponDiscount.Should().Be(300m);
         coupon.UsedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void Receipt_of_the_checkout_shows_what_the_coupon_and_the_gift_card_took_and_what_the_wallet_paid()
+    {
+        var cart = CreateCartWithBothTours();
+        var coupon = new Coupon(FortressTourOwner, null, 25, DateTime.UtcNow.AddDays(7));
+        var giftCard = new GiftCard(FortressTourOwner, Buyer, 1000m, "Enjoy the tours!");
+
+        var result = CreateCheckout().Checkout(
+            cart, CreateBothProducts(), CreateBuyerWallet(), CreateOwnerWallets(), [], coupon, giftCard);
+
+        var receipt = result.Receipt;
+        receipt.BuyerId.Should().Be(Buyer);
+        receipt.Lines.Should().ContainSingle(line =>
+            line.Reference == FortressTour && line.Name == FortressTourName && line.RegularPrice == 1200m && line.PaidPrice == 900m);
+        receipt.Lines.Should().ContainSingle(line =>
+            line.Reference == MountainRide && line.RegularPrice == 900m && line.PaidPrice == 900m);
+        receipt.CouponCode.Should().Be(coupon.Code);
+        receipt.CouponDiscount.Should().Be(300m);
+        receipt.GiftCardAmount.Should().Be(1000m);
+        receipt.WalletAmount.Should().Be(800m);
+        receipt.Total.Should().Be(1800m);
+        result.Purchases.Should().OnlyContain(purchase => purchase.ReceiptId == receipt.Id);
     }
 }

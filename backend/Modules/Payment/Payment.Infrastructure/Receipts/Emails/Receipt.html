@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sr">
+<body style="font-family: Arial, sans-serif; color: #1f2933; line-height: 1.5;">
+  <h2>Račun {{Number}}</h2>
+  <p>Hvala na kupovini. Datum i vreme kupovine: {{IssuedAt}}</p>
+  <table style="border-collapse: collapse; width: 100%; max-width: 560px;">
+    <thead>
+      <tr>
+        <th style="padding: 6px 8px; border-bottom: 2px solid #1f2933; text-align: left;">Proizvod</th>
+        <th style="padding: 6px 8px; border-bottom: 2px solid #1f2933; text-align: right;">Regularna cena</th>
+        <th style="padding: 6px 8px; border-bottom: 2px solid #1f2933; text-align: right;">Plaćena cena</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{Lines}}
+    </tbody>
+  </table>
+  <table style="border-collapse: collapse; width: 100%; max-width: 560px; margin-top: 12px;">
+    {{Discounts}}
+    <tr><td style="padding: 4px 8px;">Skinuto iz novčanika</td><td style="padding: 4px 8px; text-align: right;">{{WalletAmount}}</td></tr>
+    <tr><td style="padding: 4px 8px; font-weight: bold;">Ukupno</td><td style="padding: 4px 8px; text-align: right; font-weight: bold;">{{Total}}</td></tr>
+  </table>
+  <p>Kupljene proizvode možete da koristite odmah u aplikaciji Explorer.</p>
+</body>
+</html>
