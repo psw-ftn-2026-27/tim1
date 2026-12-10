@@ -265,6 +265,106 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
+    [Fact]
+    public async Task Non_buyer_gets_the_basic_data_of_a_tour_and_only_its_visible_keypoints_without_secrets()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var seeded = TourSeed.PublishedSoldTrail;
+
+        var preview = await client.GetFromJsonAsync<TourPreviewDto>($"/api/exploration/tours/{seeded.Id}/preview", JsonOptions);
+
+        preview!.Tour.Name.Should().Be(seeded.Name);
+        preview.Tour.Description.Should().Be(seeded.Description);
+        preview.Tour.Length.Should().Be(seeded.Length);
+        preview.IsAuthor.Should().BeFalse();
+        preview.HasPurchased.Should().BeFalse();
+        preview.KeypointCount.Should().Be(seeded.Keypoints.Count);
+        preview.Keypoints.Select(keypoint => keypoint.Id).Should().Equal(seeded.Keypoints[0].Id);
+        preview.Keypoints.Select(keypoint => keypoint.Position).Should().Equal(1);
+        preview.Keypoints.Should().OnlyContain(keypoint => keypoint.Secret == null);
+    }
+
+    [Fact]
+    public async Task Buyer_gets_the_flag_that_they_bought_the_tour_and_all_its_keypoints_without_secrets()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var seeded = TourSeed.PublishedSoldTrail;
+
+        var preview = await client.GetFromJsonAsync<TourPreviewDto>($"/api/exploration/tours/{seeded.Id}/preview", JsonOptions);
+
+        preview!.HasPurchased.Should().BeTrue();
+        preview.IsAuthor.Should().BeFalse();
+        preview.Keypoints.Select(keypoint => keypoint.Id).Should().Equal(seeded.Keypoints.Select(keypoint => keypoint.Id));
+        preview.Keypoints.Should().OnlyContain(keypoint => keypoint.Secret == null);
+    }
+
+    [Fact]
+    public async Task Author_gets_all_keypoints_of_their_tour_with_secrets()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var seeded = TourSeed.PublishedSoldTrail;
+
+        var preview = await client.GetFromJsonAsync<TourPreviewDto>($"/api/exploration/tours/{seeded.Id}/preview", JsonOptions);
+
+        preview!.IsAuthor.Should().BeTrue();
+        preview.Keypoints.Select(keypoint => keypoint.Id).Should().Equal(seeded.Keypoints.Select(keypoint => keypoint.Id));
+        preview.Keypoints.Single(keypoint => keypoint.Id == seeded.Keypoints[1].Id).Secret.Should().Be(seeded.Keypoints[1].Secret);
+    }
+
+    [Fact]
+    public async Task Preview_of_a_tour_that_does_not_exist_is_rejected()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync($"/api/exploration/tours/{Guid.NewGuid()}/preview");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Anonymous_visitor_cannot_preview_a_tour()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/exploration/tours/{TourSeed.PublishedSoldTrail.Id}/preview");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Non_buyer_gets_the_image_of_a_visible_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(PreviewImageUrl(TourSeed.PublishedSoldTrail, 0));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsByteArrayAsync()).Should().Equal(ExplorationApiFactory.SeededImageContent);
+    }
+
+    [Fact]
+    public async Task Non_buyer_cannot_get_the_image_of_a_hidden_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(PreviewImageUrl(TourSeed.PublishedSoldTrail, 1));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Anonymous_visitor_cannot_get_the_image_of_a_keypoint()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync(PreviewImageUrl(TourSeed.PublishedSoldTrail, 0));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    private static string PreviewImageUrl(Tour tour, int keypointIndex) =>
+        $"/api/exploration/tours/{tour.Id}/preview/keypoints/{tour.Keypoints[keypointIndex].Id}/image";
+
     private static decimal PriceOf(Tour tour)
     {
         if (tour.Id == TourSeed.PublishedVineyards.Id) return TourPriceSeed.Vineyards;

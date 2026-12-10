@@ -111,6 +111,25 @@ export interface KeypointDto {
   publiclyVisible: boolean;
 }
 
+export interface KeypointPreviewDto {
+  id: string;
+  name: string;
+  description: string;
+  imageId: string;
+  location: CoordinateDto;
+  position: number;
+  secret: string | null;
+}
+
+export interface TourPreviewDto {
+  tour: TourDto;
+  price: number | null;
+  isAuthor: boolean;
+  hasPurchased: boolean;
+  keypointCount: number;
+  keypoints: KeypointPreviewDto[];
+}
+
 export interface AddKeypointDto {
   name: string;
   description: string;
