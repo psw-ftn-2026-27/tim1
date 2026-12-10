@@ -185,6 +185,34 @@ public sealed class Tour : AggregateRoot
         ArchivedAt = null;
     }
 
+    // A draft is visible to its author only, an archived tour to its author and its buyers.
+    public bool CanBePreviewedBy(Guid userId, bool hasPurchased)
+    {
+        return Status switch
+        {
+            TourStatus.Draft => userId == AuthorId,
+            TourStatus.Archived => userId == AuthorId || hasPurchased,
+            _ => true
+        };
+    }
+
+    // The author and the buyers see every keypoint, everyone else only the publicly visible ones.
+    // The position is the keypoint's place in the whole tour, counted from 1, not in the returned list.
+    public List<VisibleKeypoint> KeypointsVisibleTo(Guid userId, bool hasPurchased)
+    {
+        var seesAll = userId == AuthorId || hasPurchased;
+
+        return _keypoints
+            .Select((keypoint, index) => new VisibleKeypoint(keypoint, index + 1))
+            .Where(visible => seesAll || visible.Keypoint.PubliclyVisible)
+            .ToList();
+    }
+
+    public bool CanSeeSecrets(Guid userId)
+    {
+        return userId == AuthorId;
+    }
+
     private void EnsureNotArchived()
     {
         if (Status == TourStatus.Archived)

@@ -90,7 +90,9 @@ is a plain `Microsoft.NET.Sdk` class library. `<Name>.Api` gets the ASP.NET type
 `FrameworkReference`, not a NuGet package, so there is no version to drift.
 
 Central package management: `Directory.Packages.props` pins every version; project files
-carry versionless `PackageReference` lines. `Directory.Build.props` turns on nullable
+carry versionless `PackageReference` lines. Transitive pinning is on, so a vulnerable package that
+comes in only transitively is fixed by adding its `PackageVersion` there, not by a
+`PackageReference` in a project. `Directory.Build.props` turns on nullable
 reference types and treats warnings as errors, solution-wide. Both files are
 platform-owned.
 

@@ -1,0 +1,116 @@
+<div class="exploration">
+  <a class="back" routerLink="/exploration">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    All tours
+  </a>
+
+  @if (preview.isLoading() && !preview.hasValue()) {
+    <p class="empty empty--boxed" role="status">Učitavanje ture…</p>
+  } @else if (preview.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>{{ errorMessage() }} <a routerLink="/exploration">Nazad na ture</a></p>
+    </div>
+  } @else if (preview.hasValue()) {
+    @let details = preview.value();
+    @let tour = details.tour;
+
+    <div class="page-header">
+      <h1>{{ tour.name }}</h1>
+      @if (details.isAuthor) {
+        <a class="button" [routerLink]="['/exploration/tour', tour.id, 'edit']">Uredi turu</a>
+      } @else if (details.hasPurchased) {
+        <a class="button button--primary" routerLink="/exploration/purchased">Kupljene ture</a>
+      }
+    </div>
+
+    <div class="preview">
+      <section class="stack" aria-label="Podaci o turi">
+        <dl class="facts">
+          <div>
+            <dt>Difficulty</dt>
+            <dd>{{ tour.difficulty === 'Moderate' ? 'Medium' : tour.difficulty }}</dd>
+          </div>
+          @if (details.price !== null) {
+            <div>
+              <dt>Price</dt>
+              <dd>{{ details.price === 0 ? 'Free' : details.price + ' EC' }}</dd>
+            </div>
+          }
+          @if (tour.length > 0) {
+            <div>
+              <dt>Length</dt>
+              <dd>{{ formatLength(tour.length) }} km</dd>
+            </div>
+          }
+          <div>
+            <dt>Group size</dt>
+            <dd>{{ tour.groupSize.min }}–{{ tour.groupSize.max }}</dd>
+          </div>
+        </dl>
+
+        <p class="description">{{ tour.description }}</p>
+
+        @if (tour.transportTimes.length > 0) {
+          <ul class="chips" aria-label="Travel times">
+            @for (time of tour.transportTimes; track time.transport) {
+              <li class="chip chip--outline">{{ time.transport }} · {{ time.minutes }} min</li>
+            }
+          </ul>
+        }
+
+        @if (tour.tags.length > 0) {
+          <ul class="chips" aria-label="Tags">
+            @for (tag of tour.tags; track tag) {
+              <li class="chip">#{{ tag }}</li>
+            }
+          </ul>
+        }
+
+        <h2>Ključne tačke ({{ details.keypointCount }})</h2>
+        @if (rows().length === 0) {
+          <p class="empty empty--boxed">Ova tura nema ključnih tačaka.</p>
+        } @else {
+          <ol class="keypoints">
+            @for (row of rows(); track row.position) {
+              <li>
+                @if (row.keypoint; as keypoint) {
+                  <button
+                    class="button keypoint-row"
+                    type="button"
+                    [class.button--primary]="keypoint.id === selectedId()"
+                    (click)="selectedId.set(keypoint.id)"
+                  >
+                    <span class="keypoint-badge">{{ row.position }}</span>
+                    <span>{{ keypoint.name }}</span>
+                  </button>
+                } @else {
+                  <div class="keypoint-row keypoint-row--locked">
+                    <span class="keypoint-badge">
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                    </span>
+                    <span>Ova ključna tačka je dostupna samo kupcima ture</span>
+                  </div>
+                }
+              </li>
+            }
+          </ol>
+        }
+      </section>
+
+      <section class="stack" aria-label="Izabrana ključna tačka">
+        @if (selected(); as keypoint) {
+          <h2>{{ keypoint.position }}. {{ keypoint.name }}</h2>
+          <app-map [pins]="[keypoint.location]" />
+          <p>{{ keypoint.description }}</p>
+          <app-protected-image class="thumb thumb--wide" [src]="imageUrl(keypoint)" />
+          @if (keypoint.secret; as secret) {
+            <p class="secret"><span class="badge badge--gold">Tajna</span> {{ secret }}</p>
+          }
+        } @else {
+          <p class="empty empty--boxed">Izaberi ključnu tačku iz liste.</p>
+        }
+      </section>
+    </div>
+  }
+</div>
