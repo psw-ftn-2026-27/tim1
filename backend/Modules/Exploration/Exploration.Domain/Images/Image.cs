@@ -44,7 +44,7 @@ public sealed class Image : AggregateRoot
         Status = ImageStatus.Unattached;
     }
 
-    public void AttachToKeypoint(Guid userId)
+    public void Attach(Guid userId)
     {
         if (userId != UploaderId)
         {
@@ -52,7 +52,7 @@ public sealed class Image : AggregateRoot
         }
         if (Status != ImageStatus.Unattached)
         {
-            throw new DomainException("The image is already attached to a keypoint.");
+            throw new DomainException("The image is already attached.");
         }
 
         Status = ImageStatus.Attached;
