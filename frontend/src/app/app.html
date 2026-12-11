@@ -30,8 +30,8 @@
             </span>
           }
         </a>
-        <span class="avatar" aria-hidden="true">{{ user.email.charAt(0) }}</span>
-        <span class="email">{{ user.email }}</span>
+        <span class="avatar" aria-hidden="true">{{ user.username.charAt(0) }}</span>
+        <span class="email">{{ user.username }}</span>
         <button class="button button--small" type="button" (click)="auth.logout()">Logout</button>
       } @else {
         <a routerLink="/login">Login</a>

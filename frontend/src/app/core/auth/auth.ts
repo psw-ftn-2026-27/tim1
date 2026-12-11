@@ -7,6 +7,8 @@ const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role
 
 export interface User {
   id: string;
+  // Ime koje se prikazuje svuda; nalozi stariji od korisničkih imena imaju adresu kao ime
+  username: string;
   email: string;
   roles: string[];
   // Potvrđena email adresa; bez nje server odbija kupovinu, komentare i objavu bloga
@@ -36,7 +38,9 @@ function decodeUser(token: string | null): User | null {
     }
     // Server upisuje oznaku kao tekst, a u tokenu ona stiže kao JSON vrednost true ili false
     const emailVerified = String(payload.email_verified) === 'true';
-    return { id: payload.sub, email: payload.email, roles, emailVerified };
+    // Token izdat pre uvođenja korisničkih imena nema polje name, pa se tada prikazuje adresa
+    const username = payload.name ?? payload.email;
+    return { id: payload.sub, username, email: payload.email, roles, emailVerified };
   } catch {
     return null;
   }
@@ -51,12 +55,13 @@ export class Auth {
   readonly user = computed(() => decodeUser(this.token()));
   readonly isLoggedIn = computed(() => this.user() !== null);
 
-  async login(email: string, password: string): Promise<void> {
-    await this.authenticate('/api/identity/login', email, password);
+  // Prijava korisničkim imenom ili adresom; server ih razlikuje po znaku @
+  async login(usernameOrEmail: string, password: string): Promise<void> {
+    await this.authenticate('/api/identity/login', { usernameOrEmail, password });
   }
 
-  async register(email: string, password: string): Promise<void> {
-    await this.authenticate('/api/identity/register', email, password);
+  async register(username: string, email: string, password: string): Promise<void> {
+    await this.authenticate('/api/identity/register', { username, email, password });
   }
 
   // Potvrda adrese linkom iz mejla; radi i kada niko nije prijavljen u ovom browseru
@@ -89,8 +94,8 @@ export class Auth {
     localStorage.removeItem(TOKEN_KEY);
   }
 
-  private async authenticate(url: string, email: string, password: string): Promise<void> {
-    const response = await firstValueFrom(this.http.post<TokenResponse>(url, { email, password }));
+  private async authenticate(url: string, body: object): Promise<void> {
+    const response = await firstValueFrom(this.http.post<TokenResponse>(url, body));
     this.store(response.accessToken);
   }
 
