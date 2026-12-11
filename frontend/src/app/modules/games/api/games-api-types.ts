@@ -177,6 +177,7 @@ export interface LocationChallengeAttemptDto {
   startedAt: string;
   solvedAt: string | null;
   awardedExperiencePoints: number | null;
+  compass: CompassReadingDto | null;
 }
 
 export interface AvailableQuizDto {
@@ -343,6 +344,143 @@ export interface QuestReviewDetailDto {
 
 export interface ReturnQuestForRevisionDto {
   reason: string | null;
+}
+
+export type ChallengeType = 'Quiz' | 'Social' | 'Location' | 'Quest';
+
+export type CompassDirection =
+  | 'North'
+  | 'NorthEast'
+  | 'East'
+  | 'SouthEast'
+  | 'South'
+  | 'SouthWest'
+  | 'West'
+  | 'NorthWest';
+
+export type DistanceBand = 'Near' | 'Medium' | 'Far';
+
+export interface CompassReadingDto {
+  direction: CompassDirection;
+  band: DistanceBand;
+}
+
+export interface ChallengeTypeCountDto {
+  type: ChallengeType;
+  count: number;
+}
+
+export type ExplorationAreaStatus = 'Draft' | 'Published' | 'Archived';
+
+export interface ExplorationAreaDto {
+  id: string;
+  name: string;
+  description: string;
+  center: LocationDto;
+  radiusMeters: number;
+  status: ExplorationAreaStatus;
+  archivedAt: string | null;
+}
+
+export interface ExplorationAreaSummaryDto {
+  id: string;
+  name: string;
+  status: ExplorationAreaStatus;
+  radiusMeters: number;
+  challengeCount: number;
+}
+
+export interface SaveExplorationAreaDto {
+  name: string;
+  description: string;
+  center: LocationDto;
+  radiusMeters: number;
+}
+
+export interface ChallengeSolveRateDto {
+  challengeId: string;
+  name: string;
+  type: ChallengeType;
+  discoveredCount: number;
+  solvedCount: number;
+}
+
+export interface ExplorationAreaStatisticsDto {
+  areaId: string;
+  areaName: string;
+  status: ExplorationAreaStatus;
+  challengeCount: number;
+  challengesByType: ChallengeTypeCountDto[];
+  discoveringPlayerCount: number;
+  conqueredPercentage: number | null;
+  averageMinutesToSolve: number | null;
+  mostDiscoveredLeastSolved: ChallengeSolveRateDto | null;
+}
+
+export interface SaveExplorationPositionDto {
+  latitude: number;
+  longitude: number;
+}
+
+export type DiscoveredChallengeState = 'Discovered' | 'Available' | 'Solved';
+
+export interface DiscoveredChallengeDto {
+  id: string;
+  name: string;
+  type: ChallengeType;
+  location: LocationDto;
+  distanceMeters: number | null;
+  state: DiscoveredChallengeState;
+  discoveredAt: string;
+}
+
+export interface ExplorationSummaryDto {
+  discoveredByType: ChallengeTypeCountDto[];
+  discoveredCount: number;
+  solvedCount: number;
+  solvedPercentage: number;
+  lastDiscoveredAt: string | null;
+}
+
+export interface ExplorationMapDto {
+  position: LocationDto | null;
+  challenges: DiscoveredChallengeDto[];
+  compass: CompassReadingDto | null;
+  summary: ExplorationSummaryDto;
+}
+
+export type AreaProgressStatus = 'Unexplored' | 'Exploring' | 'Explored' | 'Conquered';
+
+export interface AreaProgressDto {
+  areaId: string;
+  name: string;
+  description: string;
+  center: LocationDto;
+  radiusMeters: number;
+  totalCount: number;
+  discoveredCount: number;
+  solvedCount: number;
+  status: AreaProgressStatus;
+  startedAt: string | null;
+  exploredAt: string | null;
+  conqueredAt: string | null;
+}
+
+export interface AreaLeaderboardEntryDto {
+  rank: number;
+  playerId: string;
+  isCurrentPlayer: boolean;
+  solvedCount: number;
+  reachedAt: string;
+  isConqueror: boolean;
+}
+
+export interface AreaLeaderboardDto {
+  areaId: string;
+  areaName: string;
+  status: ExplorationAreaStatus;
+  challengeCount: number;
+  entries: PageResult<AreaLeaderboardEntryDto>;
 }
 
 export type QuestAttemptStatus = 'Active' | 'Completed' | 'Abandoned';

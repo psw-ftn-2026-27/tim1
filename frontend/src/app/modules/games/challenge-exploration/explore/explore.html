@@ -1,0 +1,140 @@
+<div class="stack">
+  <p><a class="back" routerLink="/games">← Games</a></p>
+
+  <div class="page-header">
+    <div>
+      <h1>Explore</h1>
+      <p class="subtitle">
+        Click the map to move there. Every challenge within 500 m of you is discovered and stays on
+        your map; the compass points toward the nearest one you have not found yet.
+      </p>
+    </div>
+    <a class="button areas-link" routerLink="/games/explore/areas">Areas and leaderboards</a>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--danger">{{ error() }}</p>
+  }
+
+  <!-- While the map reloads after a move it keeps its last value, so Leaflet is not rebuilt. -->
+  @if (exploration.hasValue()) {
+    @let view = exploration.value();
+    <div class="explore">
+      <div class="map-column stack">
+        <app-map
+          [pins]="pins()"
+          [routeRequest]="routeRequest()"
+          [selectionEnabled]="!pending()"
+          [showSelectionPin]="false"
+          (locationSelected)="savePosition($event)"
+          (routeLengthKm)="routeLengthKm.set($event)"
+        />
+        <p class="meta">
+          @if (pending()) {
+            Moving…
+          } @else if (view.position; as position) {
+            You are at {{ coordinates(position) }}.
+          } @else {
+            Click the map to set your position.
+          }
+        </p>
+        @if (selected(); as challenge) {
+          <p class="route">
+            Walking route to <strong>{{ challenge.name }}</strong>
+            @if (routeLengthKm(); as length) {
+              · {{ length.toFixed(2) }} km
+            } @else if (view.position === null) {
+              · set your position to see it
+            }
+          </p>
+        }
+      </div>
+
+      <aside class="side stack">
+        <section class="card stack">
+          <h2 class="section-title">Compass</h2>
+          @if (view.position === null) {
+            <p class="meta">Set your position, and the compass shows where to look next.</p>
+          } @else {
+            <app-compass
+              [reading]="view.compass"
+              emptyMessage="You have discovered every published challenge."
+            />
+          }
+        </section>
+
+        <section class="card stack">
+          <h2 class="section-title">Discovered challenges</h2>
+          <ul class="challenge-list">
+            @for (challenge of view.challenges; track challenge.id) {
+              <li class="challenge" [class.challenge--selected]="selectedId() === challenge.id">
+                <div>
+                  <p class="challenge-name">{{ challenge.name }}</p>
+                  <p class="meta">
+                    {{ typeName(challenge.type) }}
+                    @if (challenge.distanceMeters !== null) {
+                      · {{ distance(challenge.distanceMeters) }}
+                    }
+                  </p>
+                </div>
+                <div class="challenge-actions">
+                  <span
+                    class="badge"
+                    [class.badge--success]="challenge.state === 'Solved'"
+                    [class.badge--accent]="challenge.state === 'Available'"
+                  >
+                    {{ challenge.state }}
+                  </span>
+                  @if (challenge.state === 'Available') {
+                    <a class="button button--primary button--small link-button" [routerLink]="playLink(challenge)">
+                      Play
+                    </a>
+                  }
+                  <button
+                    class="button button--small"
+                    type="button"
+                    [class.is-selected]="selectedId() === challenge.id"
+                    [attr.aria-pressed]="selectedId() === challenge.id"
+                    (click)="select(challenge.id)"
+                  >
+                    Route
+                  </button>
+                </div>
+              </li>
+            } @empty {
+              <li class="meta">Nothing discovered yet. Move around the map to find challenges.</li>
+            }
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card summary">
+      <h2 class="section-title">Your exploration</h2>
+      <div class="summary-grid">
+        @for (count of view.summary.discoveredByType; track count.type) {
+          <div>
+            <p class="figure">{{ count.count }}</p>
+            <p class="meta">{{ typeName(count.type) }} discovered</p>
+          </div>
+        }
+        <div>
+          <p class="figure">{{ view.summary.solvedCount }} / {{ view.summary.discoveredCount }}</p>
+          <p class="meta">solved ({{ view.summary.solvedPercentage.toFixed(0) }}% of discovered)</p>
+        </div>
+        <div>
+          <p class="figure">
+            {{ view.summary.lastDiscoveredAt ? formatDate(view.summary.lastDiscoveredAt) : '—' }}
+          </p>
+          <p class="meta">last discovery</p>
+        </div>
+      </div>
+    </section>
+  } @else if (exploration.error()) {
+    <p class="alert alert--danger">
+      Could not load your exploration. Log in as an explorer and try again.
+    </p>
+  } @else {
+    <p>Loading your exploration…</p>
+  }
+</div>

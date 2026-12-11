@@ -1,0 +1,141 @@
+<div class="stack">
+  <p><a class="back" routerLink="/games">← Games</a></p>
+
+  <div class="page-header">
+    <div>
+      <h1>Exploration areas</h1>
+      <p class="subtitle">
+        An area holds the published challenges inside its circle: Draft → Published → Archived.
+      </p>
+    </div>
+    <a class="button button--primary new-area" routerLink="/games/exploration-areas/new">
+      + New area
+    </a>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--danger">{{ error() }}</p>
+  }
+
+  @if (areas.isLoading()) {
+    <p>Loading areas…</p>
+  } @else if (areas.error()) {
+    <p class="alert alert--danger">
+      Could not load the areas. Log in as an administrator and try again.
+    </p>
+  } @else if (areas.hasValue()) {
+    <div class="card table-card">
+      <table class="table">
+        <thead class="column-titles">
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col" class="number">Radius</th>
+            <th scope="col" class="number">Challenges</th>
+            <th scope="col">State</th>
+            <th scope="col" class="actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (area of areas.value(); track area.id) {
+            <tr>
+              <td class="name">{{ area.name }}</td>
+              <td class="number">{{ area.radiusMeters }} m</td>
+              <td class="number">
+                {{ area.challengeCount }}
+                @if (area.status === 'Draft' && area.challengeCount < 3) {
+                  <span
+                    class="badge badge--warning"
+                    title="An area needs at least 3 published challenges inside its circle to be published."
+                  >
+                    too few
+                  </span>
+                }
+              </td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge--warning]="area.status === 'Draft'"
+                  [class.badge--success]="area.status === 'Published'"
+                >
+                  {{ area.status }}
+                </span>
+              </td>
+              <td>
+                @if (deletingId() === area.id) {
+                  <div class="form-actions row-actions">
+                    <span class="meta">Delete this area?</span>
+                    <button
+                      class="button button--danger button--small"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="confirmDelete(area.id)"
+                    >
+                      Confirm
+                    </button>
+                    <button class="button button--small" type="button" (click)="cancelDelete()">
+                      Cancel
+                    </button>
+                  </div>
+                } @else {
+                  <div class="form-actions row-actions">
+                    <a
+                      class="button button--small link-button"
+                      title="Challenges per type, discoveries, conquests and solving times."
+                      [routerLink]="['/games/exploration-areas', area.id, 'statistics']"
+                    >
+                      Statistics
+                    </a>
+                    @if (area.status === 'Draft') {
+                      <a
+                        class="button button--small link-button"
+                        title="Change the name, description, center or radius."
+                        [routerLink]="['/games/exploration-areas', area.id, 'edit']"
+                      >
+                        Edit
+                      </a>
+                      <button
+                        class="button button--primary button--small"
+                        type="button"
+                        title="Needs at least 3 published challenges inside the circle and no overlap with a published area."
+                        [disabled]="pending()"
+                        (click)="publish(area.id)"
+                      >
+                        Publish
+                      </button>
+                    }
+                    @if (area.status === 'Published') {
+                      <button
+                        class="button button--small"
+                        type="button"
+                        title="Players no longer see the area, and its leaderboard locks as it is now."
+                        [disabled]="pending()"
+                        (click)="archive(area.id)"
+                      >
+                        Archive
+                      </button>
+                    }
+                    @if (area.status === 'Draft' || area.status === 'Archived') {
+                      <button
+                        class="button button--danger button--small"
+                        type="button"
+                        title="Only drafts and archived areas can be deleted."
+                        [disabled]="pending()"
+                        (click)="startDelete(area.id)"
+                      >
+                        Delete
+                      </button>
+                    }
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty">No areas yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

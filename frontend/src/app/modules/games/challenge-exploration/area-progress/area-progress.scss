@@ -1,0 +1,75 @@
+.page {
+  margin-inline: auto;
+  max-width: 52rem;
+}
+
+.back {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.area-header {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.area-name {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.bar-label {
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-1);
+}
+
+// A progress bar: the track, and the fill whose width the template binds.
+.bar {
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  height: var(--space-2);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 400ms ease-out;
+}
+
+.bar-fill--discovered {
+  background: var(--color-info);
+}
+
+.bar-fill--solved {
+  background: var(--color-gold);
+}
+
+.milestones {
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  gap: var(--space-1) var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.milestone--reached {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}

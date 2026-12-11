@@ -1,0 +1,74 @@
+<div class="stack page">
+  <p><a class="back" routerLink="/games/exploration-areas">← Exploration areas</a></p>
+
+  <div>
+    <h1>Edit area</h1>
+    <p class="subtitle">Only drafts can be edited. Publish the area from the list when it is ready.</p>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--danger">{{ error() }}</p>
+  }
+
+  @if (area.isLoading()) {
+    <p>Loading the area…</p>
+  } @else if (area.error()) {
+    <p class="alert alert--danger">
+      Could not load the area. It may not exist, or you may need to log in as an administrator.
+    </p>
+  } @else if (area.hasValue()) {
+    @if (!editing()) {
+      <div class="card stack">
+        @if (area.value().status !== 'Draft') {
+          <p class="alert alert--info">
+            This area is {{ area.value().status }}, so it can no longer be edited.
+          </p>
+        }
+
+        <div class="columns">
+          <div class="field">
+            <span class="label">Name</span>
+            <p class="value">{{ area.value().name }}</p>
+          </div>
+          <div class="field">
+            <span class="label">Radius</span>
+            <p class="value">{{ area.value().radiusMeters }} m</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Description</span>
+          <p class="value">{{ area.value().description }}</p>
+        </div>
+
+        <div>
+          <p class="group-label">Center</p>
+          <app-map [pins]="centerPins()" />
+          <p class="meta">{{ coordinates(area.value().center) }}</p>
+        </div>
+
+        <div class="card-footer">
+          <div class="form-actions">
+            <a class="button cancel" routerLink="/games/exploration-areas">Cancel</a>
+            @if (area.value().status === 'Draft') {
+              <button class="button button--primary" type="button" (click)="startEdit(area.value())">
+                Edit
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <section class="card">
+        <app-exploration-area-form
+          [fields]="fields"
+          [pending]="pending()"
+          [showCancel]="true"
+          saveLabel="Save changes"
+          (save)="update($event)"
+          (cancelled)="cancelEdit()"
+        />
+      </section>
+    }
+  }
+</div>

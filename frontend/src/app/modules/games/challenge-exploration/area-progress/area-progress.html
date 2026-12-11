@@ -1,0 +1,83 @@
+<div class="stack page">
+  <p><a class="back" routerLink="/games/explore">← Explore</a></p>
+
+  <div>
+    <h1>Exploration areas</h1>
+    <p class="subtitle">
+      Discover every challenge of an area to explore it, and solve them all to conquer it.
+    </p>
+  </div>
+
+  @if (areas.isLoading()) {
+    <p>Loading the areas…</p>
+  } @else if (areas.error()) {
+    <p class="alert alert--danger">Could not load the areas. Log in as an explorer and try again.</p>
+  } @else if (areas.hasValue()) {
+    @if (areas.value().length > 0) {
+      <app-map [pins]="centers()" />
+      <p class="meta">Each pin is the center of an area.</p>
+    }
+
+    @for (area of areas.value(); track area.areaId) {
+      <section class="card stack area">
+        <div class="area-header">
+          <div>
+            <h2 class="area-name">{{ area.name }}</h2>
+            <p class="meta">{{ area.description }} · {{ area.radiusMeters }} m around its center</p>
+          </div>
+          <span
+            class="badge"
+            [class.badge--info]="area.status === 'Exploring'"
+            [class.badge--accent]="area.status === 'Explored'"
+            [class.badge--gold]="area.status === 'Conquered'"
+          >
+            {{ area.status }}
+          </span>
+        </div>
+
+        <div class="bars">
+          <div>
+            <p class="bar-label">
+              Discovered <strong>{{ area.discoveredCount }} / {{ area.totalCount }}</strong>
+            </p>
+            <div class="bar">
+              <div
+                class="bar-fill bar-fill--discovered"
+                [style.width.%]="percent(area.discoveredCount, area.totalCount)"
+              ></div>
+            </div>
+          </div>
+          <div>
+            <p class="bar-label">
+              Solved <strong>{{ area.solvedCount }} / {{ area.totalCount }}</strong>
+            </p>
+            <div class="bar">
+              <div
+                class="bar-fill bar-fill--solved"
+                [style.width.%]="percent(area.solvedCount, area.totalCount)"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="milestones">
+          <li [class.milestone--reached]="area.startedAt !== null">
+            Exploring {{ area.startedAt ? 'since ' + formatDate(area.startedAt) : '— not yet' }}
+          </li>
+          <li [class.milestone--reached]="area.exploredAt !== null">
+            Explored {{ area.exploredAt ? formatDate(area.exploredAt) : '— not yet' }}
+          </li>
+          <li [class.milestone--reached]="area.conqueredAt !== null">
+            Conquered {{ area.conqueredAt ? formatDate(area.conqueredAt) : '— not yet' }}
+          </li>
+        </ul>
+
+        <p>
+          <a [routerLink]="['/games/explore/areas', area.areaId, 'leaderboard']">Leaderboard →</a>
+        </p>
+      </section>
+    } @empty {
+      <p class="empty">No area is published yet.</p>
+    }
+  }
+</div>
