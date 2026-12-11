@@ -397,3 +397,31 @@ export interface SubmitQuestQuizAnswerDto {
 export interface ConfirmQuestLocationDto {
   stepId: string;
 }
+
+export type QuestAttemptStepKind = 'Quiz' | 'Location';
+
+export interface QuestAnalyticsDto {
+  questId: string;
+  startedAttemptsCount: number;
+  activeAttemptsCount: number;
+  completionRatePercent: number | null;
+  medianDurationSeconds: number | null;
+  mostAbandonedSteps: QuestStepAbandonmentDto[];
+  stepAverages: QuestStepAverageDto[];
+}
+
+export interface QuestStepAbandonmentDto {
+  stepType: QuestAttemptStepKind;
+  contentId: string;
+  position: number;
+  stepLabel: string;
+  abandonmentCount: number;
+}
+
+export interface QuestStepAverageDto {
+  stepType: QuestAttemptStepKind;
+  contentId: string;
+  position: number;
+  stepLabel: string;
+  averageDurationSeconds: number | null;
+}

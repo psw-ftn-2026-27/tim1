@@ -3,6 +3,7 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
 import { ChallengeList } from './challenge-overview/challenge-list/challenge-list';
 import { GamesHome } from './games-home/games-home';
+import { QuestAnalytics } from './quest-analytics/quest-analytics/quest-analytics';
 import { EditQuest } from './quest-management/edit-quest/edit-quest';
 import { MyQuests } from './quest-management/my-quests/my-quests';
 import { PendingQuests } from './quest-review/pending-quests/pending-quests';
@@ -47,6 +48,7 @@ export const gamesRoutes: Routes = [
   { path: 'quests/play', component: PublishedQuests, canActivate: [requireExplorer] },
   { path: 'quests/play/:id', component: PlayQuest, canActivate: [requireExplorer] },
   { path: 'quests/:id/edit', component: EditQuest, canActivate: [requireExplorer] },
+  { path: 'quests/:id/analytics', component: QuestAnalytics, canActivate: [requireExplorer] },
   { path: 'challenges', component: ChallengeList, canActivate: [requireAdministrator] },
   { path: 'quizzes', component: Quizzes, canActivate: [requireAdministrator] },
   { path: 'quizzes/new', component: CreateQuiz, canActivate: [requireAdministrator] },

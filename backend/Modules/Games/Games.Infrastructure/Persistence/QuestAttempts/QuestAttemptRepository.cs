@@ -32,6 +32,15 @@ internal sealed class QuestAttemptRepository : IQuestAttemptRepository
             && attempt.Status == QuestAttemptStatus.Completed);
     }
 
+    public async Task<IReadOnlyList<QuestAttempt>> GetForAnalyticsAsync(Guid questId)
+    {
+        return await _dbContext.QuestAttempts.AsNoTracking()
+            .Where(attempt => attempt.QuestId == questId)
+            .Include(attempt => attempt.Steps)
+            .AsSingleQuery()
+            .ToListAsync();
+    }
+
     public async Task<TResult> WithAttemptLockAsync<TResult>(Guid attemptId, Func<Task<TResult>> operation)
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync();
