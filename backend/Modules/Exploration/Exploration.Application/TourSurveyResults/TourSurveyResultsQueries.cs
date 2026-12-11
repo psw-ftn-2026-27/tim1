@@ -49,6 +49,23 @@ public sealed class TourSurveyResultsQueries
                 : new DemandedAreaDto(new CoordinateDto(area.Center.Latitude, area.Center.Longitude), area.ResponseCount));
     }
 
+    public async Task<TourSuggestionDto?> GetTourSuggestionAsync(Guid surveyId, Guid authorId)
+    {
+        var survey = await _surveyRepository.GetByIdAsync(surveyId);
+        if (survey is null || survey.AuthorId != authorId)
+        {
+            throw new NotFoundException($"Survey {surveyId} does not exist.");
+        }
+
+        var suggestion = survey.GetTourSuggestion();
+        return suggestion is null
+            ? null
+            : new TourSuggestionDto(
+                suggestion.Difficulty,
+                suggestion.Tags,
+                new CoordinateDto(suggestion.Location.Latitude, suggestion.Location.Longitude));
+    }
+
     public async Task<PageResult<TourSurveyAnswerDto>> GetTourSurveyResponsesAsync(Guid surveyId, Guid authorId, int page, int pageSize)
     {
         page = Math.Max(page, 1);
