@@ -7,7 +7,7 @@ namespace Games.Domain.Quizzes;
 
 public sealed class Quiz : AggregateRoot
 {
-    private const double ReachMeters = 50;
+    public const double ReachMeters = 50;
 
     private readonly List<QuizQuestion> _questions = [];
 
@@ -110,12 +110,19 @@ public sealed class Quiz : AggregateRoot
 
     public bool IsWithinReach(GeoPosition position)
     {
+        var distance = DistanceTo(position);
+        return distance is null || distance <= ReachMeters;
+    }
+
+    /// <summary>How far the position is from the quiz, in metres; null for a quiz without a location.</summary>
+    public double? DistanceTo(GeoPosition position)
+    {
         if (Latitude is null || Longitude is null)
         {
-            return true;
+            return null;
         }
 
-        return new GeoPosition(Latitude.Value, Longitude.Value).DistanceTo(position) <= ReachMeters;
+        return new GeoPosition(Latitude.Value, Longitude.Value).DistanceTo(position);
     }
 
     public int ExperiencePointsFor(int correctAnswers)
