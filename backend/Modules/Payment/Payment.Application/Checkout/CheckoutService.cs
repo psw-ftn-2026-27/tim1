@@ -1,5 +1,7 @@
+using Identity.Contracts;
 using Payment.Application.Products;
 using Payment.Application.Purchases;
+using Payment.Application.Receipts;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.Wallets;
 using Payment.Application.Wishlists;
@@ -18,6 +20,9 @@ public sealed class CheckoutService
     private readonly IWalletRepository _walletRepository;
     private readonly IPurchaseRepository _purchaseRepository;
     private readonly IWishlistRepository _wishlistRepository;
+    private readonly IReceiptRepository _receiptRepository;
+    private readonly IReceiptSender _receiptSender;
+    private readonly IIdentityApi _identityApi;
     private readonly CheckoutDiscounts _discounts;
     private readonly CartCheckout _cartCheckout;
     private readonly IUnitOfWork _unitOfWork;
@@ -28,6 +33,9 @@ public sealed class CheckoutService
         IWalletRepository walletRepository,
         IPurchaseRepository purchaseRepository,
         IWishlistRepository wishlistRepository,
+        IReceiptRepository receiptRepository,
+        IReceiptSender receiptSender,
+        IIdentityApi identityApi,
         CheckoutDiscounts discounts,
         CartCheckout cartCheckout,
         IUnitOfWork unitOfWork)
@@ -37,6 +45,9 @@ public sealed class CheckoutService
         _walletRepository = walletRepository;
         _purchaseRepository = purchaseRepository;
         _wishlistRepository = wishlistRepository;
+        _receiptRepository = receiptRepository;
+        _receiptSender = receiptSender;
+        _identityApi = identityApi;
         _discounts = discounts;
         _cartCheckout = cartCheckout;
         _unitOfWork = unitOfWork;
@@ -49,6 +60,8 @@ public sealed class CheckoutService
     /// untouched. The coupon and the gift card, when given, are looked up here and spent by the
     /// domain, which prices the cart itself instead of trusting a price from the client, at the
     /// moment of the payment and with the promotion that applies then.
+    /// The receipt of the checkout is saved with the rest and mailed to the buyer only after the
+    /// save, so a refused checkout sends nothing and a failed mail never undoes the purchase.
     /// </summary>
     public async Task CheckoutAsync(Guid customerId, string? couponCode, Guid? giftCardId)
     {
@@ -69,17 +82,24 @@ public sealed class CheckoutService
         var coupon = await _discounts.FindCouponAsync(couponCode);
         var giftCard = await _discounts.FindGiftCardAsync(giftCardId);
 
-        var purchases = _cartCheckout.Checkout(
+        var result = _cartCheckout.Checkout(
             cart, products, promotions, buyerWallet, sellerWallets, ownedPurchases, coupon, giftCard);
-        foreach (var purchase in purchases)
+        foreach (var purchase in result.Purchases)
         {
             _purchaseRepository.Add(purchase);
         }
+        _receiptRepository.Add(result.Receipt);
 
         var wishlist = await _wishlistRepository.GetByOwnerAsync(customerId);
         wishlist?.MarkPurchased(references);
 
         await _unitOfWork.SaveChangesAsync();
+
+        var buyerEmail = await _identityApi.GetEmailAsync(customerId);
+        if (buyerEmail is not null)
+        {
+            _receiptSender.Send(result.Receipt, buyerEmail);
+        }
     }
 
     /// <summary>

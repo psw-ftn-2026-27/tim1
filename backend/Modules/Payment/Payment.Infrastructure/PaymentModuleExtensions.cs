@@ -10,6 +10,7 @@ using Payment.Application.PurchaseVerification;
 using Payment.Application.Products;
 using Payment.Application.Promotions;
 using Payment.Application.Purchases;
+using Payment.Application.Receipts;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.TopUpRequests;
 using Payment.Application.WalletFunding;
@@ -28,11 +29,13 @@ using Payment.Infrastructure.Persistence.GiftCards;
 using Payment.Infrastructure.Persistence.Products;
 using Payment.Infrastructure.Persistence.Promotions;
 using Payment.Infrastructure.Persistence.Purchases;
+using Payment.Infrastructure.Persistence.Receipts;
 using Payment.Infrastructure.Persistence.ShoppingCarts;
 using Payment.Infrastructure.Persistence.TopUpRequests;
 using Payment.Infrastructure.Persistence.Wallets;
 using Payment.Infrastructure.Persistence.Wishlists;
 using Payment.Infrastructure.Persistence.WithdrawalRequests;
+using Payment.Infrastructure.Receipts;
 using Shared.Infrastructure;
 
 namespace Payment.Infrastructure;
@@ -50,6 +53,7 @@ public static class PaymentModuleExtensions
         AddUseCases(services);
 
         services.AddScoped<IPaymentApi, PaymentApi>();
+        services.AddScoped<IReceiptSender, ReceiptEmailSender>();
 
         return services;
     }
@@ -71,6 +75,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<IPurchaseReadRepository, PurchaseReadRepository>();
         services.AddScoped<IWishlistRepository, WishlistRepository>();
         services.AddScoped<IWishlistReadRepository, WishlistReadRepository>();
+        services.AddScoped<IReceiptRepository, ReceiptRepository>();
         services.AddScoped<IGiftCardRepository, GiftCardRepository>();
         services.AddScoped<IGiftCardReadRepository, GiftCardReadRepository>();
         services.AddScoped<ICouponRepository, CouponRepository>();

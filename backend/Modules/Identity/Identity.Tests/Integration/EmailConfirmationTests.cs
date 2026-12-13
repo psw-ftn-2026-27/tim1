@@ -21,7 +21,7 @@ public sealed class EmailConfirmationTests : BaseIntegrationTest
     public async Task New_user_gets_a_confirmation_link_and_starts_unconfirmed()
     {
         var client = Factory.CreateClient();
-        var request = new RegisterDto("first.trip@test.com", "BrandNewSecret1!");
+        var request = new RegisterDto("first_trip", "first.trip@test.com", "BrandNewSecret1!");
         var mailsBefore = Factory.Emails.SentTo(request.Email).Count;
 
         var response = await client.PostAsJsonAsync("/api/identity/register", request);

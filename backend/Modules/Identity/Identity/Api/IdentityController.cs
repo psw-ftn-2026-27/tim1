@@ -32,7 +32,12 @@ public sealed class IdentityController : ControllerBase
     [HttpPost("register")]
     public async Task<ActionResult<AccessTokenDto>> Register(RegisterDto dto)
     {
-        var user = new ApplicationUser { UserName = dto.Email, Email = dto.Email, RegisteredAt = DateTime.UtcNow };
+        if (!UsernameRules.IsValid(dto.Username))
+        {
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: UsernameRules.Description);
+        }
+
+        var user = new ApplicationUser { UserName = dto.Username, Email = dto.Email, RegisteredAt = DateTime.UtcNow };
         var result = await _userManager.CreateAsync(user, dto.Password);
         if (!result.Succeeded)
         {
@@ -49,10 +54,13 @@ public sealed class IdentityController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<AccessTokenDto>> Login(LoginDto dto)
     {
-        var user = await _userManager.FindByEmailAsync(dto.Email);
+        // A username never holds an @, so the text with one is an e-mail address.
+        var user = dto.UsernameOrEmail.Contains('@')
+            ? await _userManager.FindByEmailAsync(dto.UsernameOrEmail)
+            : await _userManager.FindByNameAsync(dto.UsernameOrEmail);
         if (user is null || !await _userManager.CheckPasswordAsync(user, dto.Password))
         {
-            return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid email or password.");
+            return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid username, email or password.");
         }
 
         return new AccessTokenDto(_tokenFactory.CreateToken(user, await _userManager.GetRolesAsync(user)));

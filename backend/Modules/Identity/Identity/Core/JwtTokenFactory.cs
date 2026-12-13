@@ -24,6 +24,7 @@ public sealed class JwtTokenFactory
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email!),
+            new(JwtRegisteredClaimNames.Name, user.UserName!),
             new(AuthorizationPolicies.EmailVerifiedClaim, user.EmailConfirmed ? "true" : "false")
         };
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
