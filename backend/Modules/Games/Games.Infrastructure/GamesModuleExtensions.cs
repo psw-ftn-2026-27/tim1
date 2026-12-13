@@ -20,6 +20,7 @@ using Games.Application.QuestManagement;
 using Games.Application.QuestReview;
 using Games.Application.QuestAttempts;
 using Games.Application.QuestPlaying;
+using Games.Application.QuestAnalytics;
 using Games.Infrastructure.Persistence.QuestAttempts;
 using Games.Application.Quests;
 using Games.Domain.Quests;
@@ -88,6 +89,8 @@ public static class GamesModuleExtensions
         services.AddScoped<IQuestAttemptReadRepository, QuestAttemptReadRepository>();
         services.AddScoped<QuestPlayingService>();
         services.AddScoped<QuestPlayingQueries>();
+        services.AddScoped<QuestAnalyticsCalculator>();
+        services.AddScoped<QuestAnalyticsQueries>();
         services.AddScoped<QuestManagementService>();
         services.AddScoped<QuestManagementQueries>();
         services.AddScoped<QuestImagesService>();

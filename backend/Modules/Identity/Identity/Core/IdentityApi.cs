@@ -24,16 +24,16 @@ internal sealed class IdentityApi : IIdentityApi
         if (!string.IsNullOrWhiteSpace(text))
         {
             var escaped = text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
-            users = users.Where(user => EF.Functions.ILike(user.Email!, $"%{escaped}%", "\\"));
+            users = users.Where(user => EF.Functions.ILike(user.UserName!, $"%{escaped}%", "\\"));
         }
 
         var totalCount = await users.CountAsync();
         var items = await users
-            .OrderBy(user => user.Email)
+            .OrderBy(user => user.UserName)
             .ThenBy(user => user.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(user => new IdentityUserDto(user.Id, user.Email!))
+            .Select(user => new IdentityUserDto(user.Id, user.UserName!))
             .ToListAsync();
 
         return new IdentityUserPageDto(items, totalCount);
@@ -43,7 +43,15 @@ internal sealed class IdentityApi : IIdentityApi
     {
         return await _userManager.Users
             .Where(user => userIds.Contains(user.Id))
-            .Select(user => new IdentityUserDto(user.Id, user.Email!))
+            .Select(user => new IdentityUserDto(user.Id, user.UserName!))
             .ToListAsync();
+    }
+
+    public async Task<string?> GetEmailAsync(Guid userId)
+    {
+        return await _userManager.Users
+            .Where(user => user.Id == userId)
+            .Select(user => user.Email)
+            .SingleOrDefaultAsync();
     }
 }

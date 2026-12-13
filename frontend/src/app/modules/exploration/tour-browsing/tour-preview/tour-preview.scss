@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+// Left: the tour's data and its keypoint list. Right: the chosen keypoint, as wide as the left;
+// narrow screens stack them.
+.preview {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+
+  @media (min-width: 60rem) {
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 1fr);
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+
+  dt {
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+// The visible keypoints in the tour's order; the chosen one opens right under its button
+.keypoints {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// The global .chips resets its margin, so the stack's spacing does not reach the second list
+.chips + .chips {
+  margin-top: var(--space-3);
+}
+
+// One row per place in the tour: the number (or a lock) in a circle, then the title, all aligned
+.keypoint-row {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-start;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  width: 100%;
+}
+
+.keypoint-badge {
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+.keypoint-row--locked {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  opacity: 0.7;
+}
+
+.secret {
+  margin: 0;
+}

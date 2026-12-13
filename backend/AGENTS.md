@@ -90,7 +90,9 @@ is a plain `Microsoft.NET.Sdk` class library. `<Name>.Api` gets the ASP.NET type
 `FrameworkReference`, not a NuGet package, so there is no version to drift.
 
 Central package management: `Directory.Packages.props` pins every version; project files
-carry versionless `PackageReference` lines. `Directory.Build.props` turns on nullable
+carry versionless `PackageReference` lines. Transitive pinning is on, so a vulnerable package that
+comes in only transitively is fixed by adding its `PackageVersion` there, not by a
+`PackageReference` in a project. `Directory.Build.props` turns on nullable
 reference types and treats warnings as errors, solution-wide. Both files are
 platform-owned.
 
@@ -104,7 +106,7 @@ that students use but never modify or reference, plus `Identity.Contracts`. It h
 ASP.NET Core Identity on the `identity` schema, register/login endpoints issuing JWTs,
 and role seeding at startup (`administrator`, `explorer`); the details live in the
 project itself. `Identity.Contracts` declares `IIdentityApi` (user search and lookup by
-IDs, `DisplayName` is currently the e-mail), which other modules may reference; the
+IDs, `DisplayName` is the username, the e-mail for accounts made before usernames), which other modules may reference; the
 single `Identity` project implements it, since Identity has no Application layer.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are

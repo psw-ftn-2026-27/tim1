@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+// Tabela se ne sabija ispod ove širine; na telefonu se pomera vodoravno
+.table {
+  min-width: 52rem;
+}
+
+td {
+  font-size: var(--font-size-sm);
+}
+
+.name {
+  font-weight: var(--font-weight-bold);
+}
+
+// Brojevi poravnati udesno, cifre iste širine da se kolone lepo slažu
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.actions {
+  text-align: right;
+}

@@ -5,7 +5,7 @@ internal static class PaymentSeed
     public static object[] All =>
     [
         .. WalletSeed.All, .. TopUpRequestSeed.All, .. WithdrawalRequestSeed.All,
-        .. ProductSeed.All, .. ShoppingCartSeed.All, .. PurchaseSeed.All, .. GiftCardSeed.All, .. CouponSeed.All,
-        .. WishlistSeed.All
+        .. ProductSeed.All, .. PromotionSeed.All, .. ShoppingCartSeed.All, .. PurchaseSeed.All,
+        .. GiftCardSeed.All, .. CouponSeed.All, .. WishlistSeed.All
     ];
 }

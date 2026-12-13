@@ -13,6 +13,11 @@ internal sealed class ProductRepository : IProductRepository
         _dbContext = dbContext;
     }
 
+    public Task<Product?> GetByIdAsync(Guid id)
+    {
+        return _dbContext.Products.FirstOrDefaultAsync(product => product.Id == id);
+    }
+
     public Task<Product?> GetByReferenceAsync(ProductReference reference)
     {
         return _dbContext.Products.FirstOrDefaultAsync(product =>

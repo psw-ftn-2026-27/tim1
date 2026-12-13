@@ -21,6 +21,9 @@ public sealed class Purchase : AggregateRoot
     /// <summary>What the coupon took off this item; Price is already the lowered price.</summary>
     public decimal CouponDiscount { get; private set; }
 
+    /// <summary>The receipt of the checkout that bought this item; null for a purchase made before receipts existed.</summary>
+    public Guid? ReceiptId { get; private set; }
+
     private Purchase()
     {
         Reference = null!;
@@ -31,7 +34,8 @@ public sealed class Purchase : AggregateRoot
         ProductReference reference,
         decimal price,
         Guid? couponId = null,
-        decimal couponDiscount = 0) : base(Guid.NewGuid())
+        decimal couponDiscount = 0,
+        Guid? receiptId = null) : base(Guid.NewGuid())
     {
         BuyerId = buyerId;
         Reference = reference;
@@ -39,5 +43,6 @@ public sealed class Purchase : AggregateRoot
         PurchasedAt = DateTime.UtcNow;
         CouponId = couponId;
         CouponDiscount = couponDiscount;
+        ReceiptId = receiptId;
     }
 }

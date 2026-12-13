@@ -24,8 +24,8 @@ Projekat je podeljen na tri direktorijuma koji odgovaraju slojevima funkcionalno
 
 Sadrži klasu `IdentityController` sa sledećim krajnjim tačkama:
 
-- `POST /api/identity/register` pravi nalog, dodeljuje mu ulogu `explorer`, šalje mejl sa linkom za potvrdu adrese i vraća token.
-- `POST /api/identity/login` proverava adresu elektronske pošte i lozinku i vraća token.
+- `POST /api/identity/register` prima korisničko ime, adresu i lozinku, pravi nalog, dodeljuje mu ulogu `explorer`, šalje mejl sa linkom za potvrdu adrese i vraća token.
+- `POST /api/identity/login` prima korisničko ime ili adresu elektronske pošte i lozinku i vraća token. Tekst sa znakom `@` traži se kao adresa, jer korisničko ime taj znak nema; tako se i nalozi napravljeni pre uvođenja korisničkih imena prijavljuju adresom.
 - `POST /api/identity/email-confirmation` prima identifikator korisnika i token iz linka i potvrđuje adresu.
 - `POST /api/identity/email-confirmation/resend` šalje prijavljenom korisniku nov link.
 - `POST /api/identity/token` izdaje prijavljenom korisniku nov token prema trenutnom stanju naloga.
@@ -38,13 +38,15 @@ Sadrži i klasu koja definiše metodu `AddIdentityControllers` kojom `Host.Api` 
 
 ### Core
 
-Sadrži klase koje opisuju korisnika i token. Klasa `ApplicationUser` predstavlja korisnika i nasleđuje gotovu klasu `IdentityUser`. Dodaje joj samo polje `RegisteredAt`, vreme registracije. Prazno polje znači da je nalog napravljen pre uvođenja potvrde adrese. Klasa `JwtSettings` sadrži podešavanja tokena koja se čitaju iz konfiguracije, poput ključa za potpisivanje i roka važenja. Klasa `JwtTokenFactory` od korisnika i njegovih uloga pravi potpisan token. Token nosi identifikator korisnika u polju `sub`, adresu elektronske pošte u polju `email`, oznaku `email_verified` (`true` kada je adresa potvrđena) i po jedno polje za svaku ulogu.
+Sadrži klase koje opisuju korisnika i token. Klasa `ApplicationUser` predstavlja korisnika i nasleđuje gotovu klasu `IdentityUser`. Dodaje joj samo polje `RegisteredAt`, vreme registracije. Prazno polje znači da je nalog napravljen pre uvođenja potvrde adrese. Klasa `JwtSettings` sadrži podešavanja tokena koja se čitaju iz konfiguracije, poput ključa za potpisivanje i roka važenja. Klasa `JwtTokenFactory` od korisnika i njegovih uloga pravi potpisan token. Token nosi identifikator korisnika u polju `sub`, adresu elektronske pošte u polju `email`, korisničko ime u polju `name`, oznaku `email_verified` (`true` kada je adresa potvrđena) i po jedno polje za svaku ulogu.
 
 Klasa `EmailConfirmation` šalje link za potvrdu adrese i potvrđuje nalog kada se link vrati. Token u linku pravi i proverava biblioteka ASP.NET Core Identity. Važi 24 sata i samo dok se ne promeni `SecurityStamp` korisnika. Zato slanje novog linka menja `SecurityStamp`, pa raniji linkovi prestaju da važe. Šablon mejla je `Emails/ConfirmEmail.html`, a šalje se kroz deljeni servis iz `Shared/Shared.Infrastructure/Email/`. Klasa `UnconfirmedAccountRemoval` briše naloge koji nisu potvrđeni u roku od 7 dana od registracije.
 
 Klasa `PasswordReset` šalje link za novu lozinku i postavlja je kada se link vrati. Token pravi klasa `PasswordResetTokenProvider`, poseban dobavljač tokena sa rokom od 1 sata, jer podrazumevani dobavljač ima jedan rok za sve namene, a potvrda adrese traži 24 sata. Postavljanje lozinke menja `SecurityStamp`, pa iskorišćen link i svi raniji prestaju da važe. Uspešan oporavak potvrđuje i adresu, jer je link stigao na nju. Posle promene korisniku stiže mejl o promeni. Šabloni su `Emails/ResetPassword.html` i `Emails/PasswordChanged.html`.
 
 Korisnik sa nepotvrđenom adresom može da se prijavi. Krajnje tačke drugih modula koje to zahtevaju odbijaju ga pravilom `[Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]` iz `Shared.Api`, koje proverava oznaku `email_verified` u tokenu. Danas ga nose naplata korpe (Payment), nov komentar na blogu i objava bloga (Social). Odbijen zahtev dobija 403 sa naslovom „Potvrdite email adresu da biste nastavili.“ (`ConfirmedEmailResultHandler` u `Host.Api`), koji frontend prikazuje kao i svaku drugu grešku. Test odbijanja koristi `Factory.CreateClientWithUnconfirmedEmailFor(userId, role)`.
+
+Klasa `UsernameRules` opisuje kakvo može da bude novo korisničko ime: 3 do 20 slova bez dijakritika, cifara, donjih crta i tačaka. Bez znaka `@` novo ime ne može da liči na adresu, koju stariji nalozi nose kao ime. Pravilo se proverava samo pri registraciji, pa stariji nalozi rade i dalje. Jedinstvenost imena, bez obzira na velika i mala slova, proverava sama biblioteka ASP.NET Core Identity.
 
 Ovde su i DTO klase koje krajnje tačke primaju i vraćaju. Klase `RegisterDto` i `LoginDto` opisuju zahteve, a klasa `AccessTokenDto` odgovor sa tokenom.
 
@@ -58,7 +60,7 @@ Klasa `UnconfirmedAccountsCleanup` u direktorijumu `Cleanup` je pozadinski servi
 
 ## Projekat Identity.Contracts
 
-Sadrži interfejs `IIdentityApi` kroz koji ostali moduli saznaju imena korisnika, a da ne dodiruju korisničke naloge. Metoda `SearchUsersAsync` prima tekst, broj strane i veličinu strane, pa vraća jednu stranu korisnika i ukupan broj pronađenih. Prazan tekst vraća sve korisnike, a svaki drugi tekst sužava rezultate na korisnike čije ime za prikaz sadrži taj tekst, bez obzira na velika i mala slova. Metoda `GetUsersAsync` prima skup identifikatora i vraća korisnike koje nađe, a nepoznate identifikatore izostavlja bez greške.
+Sadrži interfejs `IIdentityApi` kroz koji ostali moduli saznaju imena korisnika, a da ne dodiruju korisničke naloge. Metoda `SearchUsersAsync` prima tekst, broj strane i veličinu strane, pa vraća jednu stranu korisnika i ukupan broj pronađenih. Prazan tekst vraća sve korisnike, a svaki drugi tekst sužava rezultate na korisnike čije korisničko ime sadrži taj tekst, bez obzira na velika i mala slova. Metoda `GetUsersAsync` prima skup identifikatora i vraća korisnike koje nađe, a nepoznate identifikatore izostavlja bez greške. Metoda `GetEmailAsync` vraća adresu korisnika ili `null` za nepostojećeg, za module koji korisniku šalju mejl. Ime za prikaz je korisničko ime, a kod naloga napravljenih pre uvođenja korisničkih imena to je adresa.
 
 Korisnika opisuje `IdentityUserDto` sa identifikatorom i imenom za prikaz, a stranu `IdentityUserPageDto`. Ime za prikaz je zasad adresa elektronske pošte korisnika. Kontrakt implementira klasa `IdentityApi` u projektu `Identity`, jer modul nema aplikacioni sloj. Projekat ne referencira ništa, a ostali moduli smeju da referenciraju samo njega.
 

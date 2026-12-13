@@ -26,6 +26,20 @@ public sealed class TourBrowsingController : ControllerBase
         return await _browsingQueries.GetPublishedAsync(search, page, pageSize);
     }
 
+    [HttpGet("{id:guid}/preview")]
+    public async Task<ActionResult<TourPreviewDto>> GetTourPreview(Guid id)
+    {
+        return await _browsingQueries.GetTourPreviewAsync(User.GetUserId(), id);
+    }
+
+    // Returns the image file itself (image/webp), not a JSON DTO.
+    [HttpGet("{id:guid}/preview/keypoints/{keypointId:guid}/image")]
+    public async Task<ActionResult> GetKeypointImage(Guid id, Guid keypointId)
+    {
+        var image = await _browsingQueries.GetKeypointImageAsync(User.GetUserId(), id, keypointId);
+        return File(image.Content, image.ContentType);
+    }
+
     [HttpPost("location-searches")]
     [Authorize(Roles = "explorer")]
     public async Task<ActionResult> RecordLocationSearch(TourSearchDto search)

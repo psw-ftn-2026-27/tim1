@@ -16,5 +16,10 @@ internal static class PurchaseSeed
         new ProductReference(ProductType.Tour, TourSeed.PublishedSoldTrail.Id),
         900m);
 
-    public static Purchase[] All => [SoldTrailBought];
+    public static readonly Purchase IronGateBoughtByExplorer = new(
+        WellKnownUsers.Explorer,
+        new ProductReference(ProductType.Tour, TourSeed.PublishedIronGate.Id),
+        1200m);
+
+    public static Purchase[] All => [SoldTrailBought, IronGateBoughtByExplorer];
 }

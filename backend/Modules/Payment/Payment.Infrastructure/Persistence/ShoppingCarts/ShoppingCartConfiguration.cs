@@ -18,7 +18,6 @@ internal static class ShoppingCartConfiguration
         builder.OwnsMany(cart => cart.Items, items =>
         {
             items.ToTable("OrderItems");
-            items.Property(item => item.Name).HasMaxLength(200);
 
             items.OwnsOne(item => item.Reference, reference =>
             {

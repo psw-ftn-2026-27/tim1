@@ -1,6 +1,6 @@
 # Deljeno slanje mejlova (serverski deo)
 
-Ovaj direktorijum sadrži zajednički servis za slanje mejlova. Modul koji šalje mejl samo sastavi poruku iz svog šablona i preda je servisu. Kako i kada mejl stvarno ode, modul ne zna. Kod je u vlasništvu platformskog tima. Prvi korisnik je modul Identity, za potvrdu email adrese (`Identity/Core/EmailConfirmation.cs`).
+Ovaj direktorijum sadrži zajednički servis za slanje mejlova. Modul koji šalje mejl samo sastavi poruku iz svog šablona i preda je servisu. Kako i kada mejl stvarno ode, modul ne zna. Kod je u vlasništvu platformskog tima. Prvi korisnik je modul Identity, za potvrdu email adrese (`Identity/Core/EmailConfirmation.cs`). Modul Payment šalje račun posle kupovine (`Payment.Infrastructure/Receipts/`).
 
 ## Kako radi
 
@@ -9,7 +9,7 @@ Ovaj direktorijum sadrži zajednički servis za slanje mejlova. Modul koji šalj
 | `IEmailSender` | Jedina metoda `Send(EmailMessage)` predaje mejl na slanje i odmah se vraća. |
 | `EmailQueue` | Implementira `IEmailSender`. Mejl samo stavlja u red u memoriji, pa predaja nikad ne pada zbog mail servera. |
 | `EmailDispatcher` | Pozadinski servis (`BackgroundService`) koji uzima mejlove iz reda i šalje ih kroz SMTP (`SmtpClient` iz .NET-a). Neuspelo slanje beleži u log i nastavlja sa sledećim mejlom. |
-| `EmailTemplate` | Popunjava HTML šablon: oznake oblika `{{Link}}` zamenjuje vrednostima. Svaku vrednost kodira kao tekst (HTML encoding), pa ono što je korisnik upisao ne može da postane deo HTML-a u tuđem sandučetu. |
+| `EmailTemplate` | Popunjava HTML šablon: oznake oblika `{{Link}}` zamenjuje vrednostima. Svaku vrednost kodira kao tekst (HTML encoding), pa ono što je korisnik upisao ne može da postane deo HTML-a u tuđem sandučetu. Za ponovljene delove (npr. red tabele po proizvodu) modul ima poseban mali šablon: svaki red popuni sa `Render`, spoji ih i preda glavnom šablonu kao gotov deo, drugim parametrom metode `Render`. Gotov deo se ne kodira ponovo, pa tu sme da ide samo izlaz metode `Render`. |
 | `EmailSettings` | Podešavanja iz odeljka `Email` konfiguracije. |
 
 `Host.Api` sve registruje jednim pozivom `AddEmail`. Postoji jedan red za celu aplikaciju.

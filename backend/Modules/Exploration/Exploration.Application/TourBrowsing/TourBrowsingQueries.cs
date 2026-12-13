@@ -1,19 +1,115 @@
+using Exploration.Application.Images;
 using Exploration.Application.Tours;
 using Exploration.Domain.LocationSearches;
+using Exploration.Domain.Tours;
 using Payment.Contracts;
 using Shared.Domain;
+using Shared.Domain.Exceptions;
 
 namespace Exploration.Application.TourBrowsing;
 
 public sealed class TourBrowsingQueries
 {
     private readonly ITourReadRepository _tourReadRepository;
+    private readonly ITourRepository _tourRepository;
+    private readonly IImageReadRepository _imageReadRepository;
+    private readonly IImageStorage _imageStorage;
     private readonly IPaymentApi _paymentApi;
 
-    public TourBrowsingQueries(ITourReadRepository tourReadRepository, IPaymentApi paymentApi)
+    public TourBrowsingQueries(
+        ITourReadRepository tourReadRepository,
+        ITourRepository tourRepository,
+        IImageReadRepository imageReadRepository,
+        IImageStorage imageStorage,
+        IPaymentApi paymentApi)
     {
         _tourReadRepository = tourReadRepository;
+        _tourRepository = tourRepository;
+        _imageReadRepository = imageReadRepository;
+        _imageStorage = imageStorage;
         _paymentApi = paymentApi;
+    }
+
+    // Who sees what is decided by the tour, so this read loads the aggregate instead of projecting.
+    public async Task<TourPreviewDto> GetTourPreviewAsync(Guid userId, Guid tourId)
+    {
+        var (tour, hasPurchased) = await LoadPreviewableTourAsync(userId, tourId);
+
+        var keypoints = tour.KeypointsVisibleTo(userId, hasPurchased)
+            .Select(visible => new KeypointPreviewDto(
+                visible.Keypoint.Id,
+                visible.Keypoint.Name,
+                visible.Keypoint.Description,
+                visible.Keypoint.ImageId,
+                new CoordinateDto(visible.Keypoint.Location.Latitude, visible.Keypoint.Location.Longitude),
+                visible.Position,
+                tour.CanSeeSecrets(userId) ? visible.Keypoint.Secret : null))
+            .ToList();
+
+        return new TourPreviewDto(
+            ToDto(tour),
+            await GetPriceAsync(tour),
+            tour.AuthorId == userId,
+            hasPurchased,
+            tour.Keypoints.Count,
+            keypoints);
+    }
+
+    public async Task<ImageContentDto> GetKeypointImageAsync(Guid userId, Guid tourId, Guid keypointId)
+    {
+        var (tour, hasPurchased) = await LoadPreviewableTourAsync(userId, tourId);
+
+        var visible = tour.KeypointsVisibleTo(userId, hasPurchased).FirstOrDefault(candidate => candidate.Keypoint.Id == keypointId);
+        if (visible is null)
+        {
+            throw new NotFoundException($"Keypoint {keypointId} does not exist.");
+        }
+
+        var storedFileName = await _imageReadRepository.GetStoredFileNameAsync(visible.Keypoint.ImageId);
+        if (storedFileName is null)
+        {
+            throw new NotFoundException($"Image {visible.Keypoint.ImageId} does not exist.");
+        }
+
+        var content = await _imageStorage.ReadAsync(storedFileName);
+        if (content is null)
+        {
+            throw new NotFoundException($"Image {visible.Keypoint.ImageId} does not exist.");
+        }
+        return content;
+    }
+
+    private async Task<(Tour Tour, bool HasPurchased)> LoadPreviewableTourAsync(Guid userId, Guid tourId)
+    {
+        var tour = await _tourRepository.GetByIdAsync(tourId);
+        if (tour is null)
+        {
+            throw new NotFoundException($"Tour {tourId} does not exist.");
+        }
+
+        var hasPurchased = await _paymentApi.HasPurchasedAsync(userId, ProductType.Tour, tourId);
+        if (!tour.CanBePreviewedBy(userId, hasPurchased))
+        {
+            throw new NotFoundException($"Tour {tourId} does not exist.");
+        }
+        return (tour, hasPurchased);
+    }
+
+    // A draft is not registered in Payment, so it has no price yet.
+    private async Task<decimal?> GetPriceAsync(Tour tour)
+    {
+        var offers = await _paymentApi.SearchProductsAsync(null, null, ProductType.Tour);
+        return offers.FirstOrDefault(offer => offer.EntityId == tour.Id)?.Price;
+    }
+
+    private static TourDto ToDto(Tour tour)
+    {
+        return new TourDto(
+            tour.Id, tour.AuthorId, tour.Name, tour.Description, tour.Difficulty, tour.Tags, tour.Status,
+            tour.PublishedAt,
+            tour.TransportTimes.Select(time => new TransportTimeDto(time.Transport, time.Minutes)).ToList(),
+            new GroupSizeDto(tour.GroupSize.Min, tour.GroupSize.Max),
+            tour.Length);
     }
 
     public async Task<PageResult<PricedTourDto>> GetPublishedAsync(TourSearchDto search, int page, int pageSize)

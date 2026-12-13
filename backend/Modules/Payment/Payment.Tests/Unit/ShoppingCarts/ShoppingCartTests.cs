@@ -18,14 +18,14 @@ public class ShoppingCartTests
     private static ShoppingCart CreateCartWithTheFortressTour()
     {
         var cart = new ShoppingCart(WellKnownUsers.Explorer);
-        cart.AddItem(FortressTour, "Walk around the Petrovaradin fortress", 1200m);
+        cart.AddItem(FortressTour);
         return cart;
     }
 
     private static ShoppingCart CreateCartWithBothTours()
     {
         var cart = CreateCartWithTheFortressTour();
-        cart.AddItem(MountainRide, "Ride across Fruska gora", 900m);
+        cart.AddItem(MountainRide);
         return cart;
     }
 
@@ -34,42 +34,30 @@ public class ShoppingCartTests
     {
         var cart = CreateCartWithBothTours();
 
-        var adding = () => cart.AddItem(FortressTour, "Walk around the Petrovaradin fortress at dawn", 1500m);
+        var adding = () => cart.AddItem(FortressTour);
 
         adding.Should().Throw<DomainException>();
         cart.Items.Should().HaveCount(2);
-        cart.Total().Should().Be(2100m);
     }
 
     [Fact]
-    public void Cart_without_items_comes_to_nothing()
-    {
-        var cart = new ShoppingCart(WellKnownUsers.Explorer);
-
-        var total = cart.Total();
-
-        total.Should().Be(0);
-    }
-
-    [Fact]
-    public void Added_product_raises_the_total_by_its_price()
+    public void Added_product_joins_the_items_of_the_cart()
     {
         var cart = CreateCartWithTheFortressTour();
 
-        cart.AddItem(MountainRide, "Ride across Fruska gora", 900m);
+        cart.AddItem(MountainRide);
 
-        cart.Total().Should().Be(2100m);
+        cart.Items.Select(item => item.Reference).Should().BeEquivalentTo([FortressTour, MountainRide]);
     }
 
     [Fact]
-    public void Removed_item_lowers_the_total_by_its_price()
+    public void Removed_item_leaves_the_cart()
     {
         var cart = CreateCartWithBothTours();
 
         cart.RemoveItem(MountainRide);
 
         cart.Items.Should().ContainSingle(item => item.Reference == FortressTour);
-        cart.Total().Should().Be(1200m);
     }
 
     [Fact]

@@ -9,5 +9,6 @@ internal static class DemoUsers
 {
     public static readonly Guid Explorer = Guid.Parse("20000000-0000-0000-0000-000000000001");
     public static readonly Guid SecondExplorer = Guid.Parse("20000000-0000-0000-0000-000000000002");
+    public const string SecondExplorerEmail = "explorer2@explorer.dev";
     public static readonly Guid ThirdExplorer = Guid.Parse("20000000-0000-0000-0000-000000000003");
 }

@@ -35,14 +35,4 @@ internal sealed class WishlistReadRepository : IWishlistReadRepository
                 false))
             .ToListAsync();
     }
-
-    public Task<List<ProductReferenceDto>> GetOpenItemReferencesAsync(Guid ownerId)
-    {
-        return _dbContext.Wishlists
-            .Where(wishlist => wishlist.OwnerId == ownerId)
-            .SelectMany(wishlist => wishlist.Items)
-            .Where(item => item.RemovedAt == null)
-            .Select(item => new ProductReferenceDto(item.Reference.EntityType, item.Reference.EntityId))
-            .ToListAsync();
-    }
 }

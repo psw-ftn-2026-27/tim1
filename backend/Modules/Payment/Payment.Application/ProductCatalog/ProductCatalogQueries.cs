@@ -1,9 +1,8 @@
 using Identity.Contracts;
 using Payment.Application.Products;
-using Payment.Application.Purchases;
-using Payment.Application.ShoppingCarts;
-using Payment.Application.Wishlists;
 using Payment.Domain.Products;
+using Payment.Domain.Promotions;
+using Shared.Domain;
 
 namespace Payment.Application.ProductCatalog;
 
@@ -13,51 +12,47 @@ public sealed class ProductCatalogQueries
     public const string UnknownOwnerName = "Unknown owner";
 
     private readonly IProductReadRepository _productReadRepository;
-    private readonly IShoppingCartReadRepository _cartReadRepository;
-    private readonly IPurchaseReadRepository _purchaseReadRepository;
-    private readonly IWishlistReadRepository _wishlistReadRepository;
+    private readonly PromotionPricing _promotionPricing;
     private readonly IIdentityApi _identityApi;
 
     public ProductCatalogQueries(
         IProductReadRepository productReadRepository,
-        IShoppingCartReadRepository cartReadRepository,
-        IPurchaseReadRepository purchaseReadRepository,
-        IWishlistReadRepository wishlistReadRepository,
+        PromotionPricing promotionPricing,
         IIdentityApi identityApi)
     {
         _productReadRepository = productReadRepository;
-        _cartReadRepository = cartReadRepository;
-        _purchaseReadRepository = purchaseReadRepository;
-        _wishlistReadRepository = wishlistReadRepository;
+        _promotionPricing = promotionPricing;
         _identityApi = identityApi;
     }
 
     /// <summary>
-    /// The whole offer as one customer sees it: every product carries whether that customer has
-    /// already bought it, whether it is waiting in their cart, and whether it is on their wishlist.
+    /// One page of the offer as one customer sees it, in the order and the selection they asked
+    /// for. Every product carries whether that customer has already bought it, whether it is
+    /// waiting in their cart, and whether it is on their wishlist. The database filters, sorts
+    /// and pages; the promotional price is derived here, over the rows of that one page, because
+    /// money arithmetic belongs to the domain.
     /// </summary>
-    public async Task<List<ProductDto>> GetProductsAsync(Guid viewerId)
+    public async Task<PageResult<ProductDto>> GetProductsAsync(
+        Guid viewerId, bool onlyDiscounted, ProductSortOrder sort, int page, int pageSize)
     {
-        var products = await _productReadRepository.GetProductsAsync();
-        var named = await WithOwnerNamesAsync(products);
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 100);
 
-        var purchased = await _purchaseReadRepository.GetPurchasedReferencesAsync(viewerId);
-        var inCart = await _cartReadRepository.GetItemReferencesAsync(viewerId);
-        var inWishlist = await _wishlistReadRepository.GetOpenItemReferencesAsync(viewerId);
+        var offer = await _productReadRepository.GetCatalogPageAsync(
+            viewerId, onlyDiscounted, sort, page, pageSize);
+        var named = await WithOwnerNamesAsync(offer.Items);
 
-        return named
-            .Select(product => product with
-            {
-                Purchased = purchased.Any(reference => Matches(reference, product)),
-                InCart = inCart.Any(reference => Matches(reference, product)),
-                InWishlist = inWishlist.Any(reference => Matches(reference, product))
-            })
+        var priced = named
+            .Select(product => product.PromotionPercent is null
+                ? product
+                : product with
+                {
+                    PromotionalPrice = _promotionPricing.PriceOf(
+                        product.Price, product.PromotionPercent.Value)
+                })
             .ToList();
-    }
 
-    private static bool Matches(ProductReferenceDto reference, ProductDto product)
-    {
-        return reference.Type == product.Type && reference.EntityId == product.EntityId;
+        return new PageResult<ProductDto>(priced, offer.TotalCount);
     }
 
     public async Task<List<ProductDto>> SearchProductsAsync(decimal? minPrice, decimal? maxPrice, ProductType? type)

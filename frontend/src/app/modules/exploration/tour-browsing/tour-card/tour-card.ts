@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { formatLength } from '../../../../shared/util/format-length';
 import { PricedTourDto } from '../../api/exploration-api-types';
 
@@ -6,6 +7,7 @@ import { PricedTourDto } from '../../api/exploration-api-types';
 const SHOWN_TAGS = 3;
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-tour-card',
   styleUrl: './tour-card.scss',
   templateUrl: './tour-card.html',

@@ -1,0 +1,106 @@
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+.block {
+  margin-bottom: var(--space-5);
+}
+
+// The cards of the top row are as tall as the tallest one. In the left column the difficulties
+// card stays at the top and the transport card at the bottom, level with the bottom of the tags card.
+.top-row {
+  align-items: stretch;
+}
+
+.votes-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  justify-content: space-between;
+}
+
+// A name on the left, its number of votes on the right
+.votes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.votes li {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.votes strong {
+  color: var(--color-text-strong);
+}
+
+// Votes side by side: each one a column with the name above its votes, filling the card
+.votes--columns {
+  flex-direction: row;
+  gap: var(--space-3);
+}
+
+.votes--columns li {
+  align-items: center;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  justify-content: center;
+  text-align: center;
+}
+
+// An icon next to the name of a transport
+.transport {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+// The expanded list of tags scrolls inside its own section
+.scrolling {
+  max-block-size: 16rem;
+  overflow-y: auto;
+  // Room on the right, so the scrollbar does not cover the number of votes
+  padding-inline-end: var(--space-4);
+}
+
+// The map takes the whole width of its section
+app-map {
+  display: block;
+}
+
+.map-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+// The answers table scrolls inside its own box; a cell that does not fit in one line wraps
+.answers {
+  max-block-size: 24rem;
+  overflow-y: auto;
+}
+
+// While another page loads, the box keeps its height, so the page below does not jump
+.answers.loading {
+  min-block-size: 24rem;
+}
+
+// Space between the table and the pagination, which stands in the middle
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-4);
+}
+
+.error {
+  color: var(--color-danger);
+}

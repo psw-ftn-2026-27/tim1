@@ -1,0 +1,57 @@
+.promotion-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+// Proizvod se vidi, ali se ne menja
+.product {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: var(--space-3) var(--space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.row .field {
+  flex: 1 1 12rem;
+}
+
+// Polje za procenat sa znakom % unutar polja
+.suffix-input {
+  position: relative;
+}
+
+.suffix-input input {
+  font-weight: var(--font-weight-bold);
+  padding-right: 2.5rem;
+  width: 100%;
+}
+
+.suffix {
+  color: var(--color-text-muted);
+  font-weight: 700;
+  position: absolute;
+  right: var(--space-4);
+  top: 0.65rem;
+}
+
+.hint {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+.actions {
+  border-top: 1px solid var(--color-border);
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+}

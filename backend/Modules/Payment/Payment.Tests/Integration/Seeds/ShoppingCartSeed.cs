@@ -7,21 +7,19 @@ namespace Payment.Tests.Integration.Seeds;
 /// <summary>
 /// Every item builds a <see cref="ProductReference"/> of its own instead of reusing the one the
 /// product seed holds: a reference is an owned value, and one instance belongs to one owner.
+/// An item carries no price, so what a cart comes to follows the products and the promotions.
 /// </summary>
 internal static class ShoppingCartSeed
 {
-    /// <summary>
-    /// Holds both tours. The fortress tour was added while it still cost 1000, so the item
-    /// carries less than the product costs today.
-    /// </summary>
+    /// <summary>Holds both tours.</summary>
     public static readonly ShoppingCart ExplorersCart;
 
     /// <summary>Holds the tour of a forgotten owner alone.</summary>
     public static readonly ShoppingCart SecondExplorersCart;
 
     /// <summary>
-    /// Holds both tours at the price their products carry, for a customer who owns neither of
-    /// them and whose wallet covers the whole cart.
+    /// Holds both tours, for a customer who owns neither of them and whose wallet covers the
+    /// whole cart.
     /// </summary>
     public static readonly ShoppingCart BuyersCart;
 
@@ -32,35 +30,23 @@ internal static class ShoppingCartSeed
     {
         ExplorersCart = new ShoppingCart(WellKnownUsers.Explorer);
         ExplorersCart.AddItem(
-            new ProductReference(ProductType.Tour, ProductSeed.DemoExplorersTour.Reference.EntityId),
-            ProductSeed.DemoExplorersTour.Name,
-            1000m);
+            new ProductReference(ProductType.Tour, ProductSeed.DemoExplorersTour.Reference.EntityId));
         ExplorersCart.AddItem(
-            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
-            ProductSeed.TourOfAForgottenOwner.Name,
-            ProductSeed.TourOfAForgottenOwner.Price);
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
 
         SecondExplorersCart = new ShoppingCart(WellKnownUsers.SecondExplorer);
         SecondExplorersCart.AddItem(
-            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
-            ProductSeed.TourOfAForgottenOwner.Name,
-            ProductSeed.TourOfAForgottenOwner.Price);
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
 
         BuyersCart = new ShoppingCart(DemoUsers.SecondExplorer);
         BuyersCart.AddItem(
-            new ProductReference(ProductType.Tour, ProductSeed.DemoExplorersTour.Reference.EntityId),
-            ProductSeed.DemoExplorersTour.Name,
-            ProductSeed.DemoExplorersTour.Price);
+            new ProductReference(ProductType.Tour, ProductSeed.DemoExplorersTour.Reference.EntityId));
         BuyersCart.AddItem(
-            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
-            ProductSeed.TourOfAForgottenOwner.Name,
-            ProductSeed.TourOfAForgottenOwner.Price);
+            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
 
         CartWithAnUnregisteredProduct = new ShoppingCart(DemoUsers.Explorer);
         CartWithAnUnregisteredProduct.AddItem(
-            new ProductReference(ProductType.Tour, Guid.Parse("30000000-0000-0000-0000-000000000009")),
-            "Tour of the city museums",
-            700m);
+            new ProductReference(ProductType.Tour, Guid.Parse("30000000-0000-0000-0000-000000000009")));
     }
 
     public static ShoppingCart[] All =>

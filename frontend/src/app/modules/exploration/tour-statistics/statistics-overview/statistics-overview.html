@@ -1,0 +1,61 @@
+<div class="exploration">
+  <a class="back" routerLink="/exploration/mine">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    My tours
+  </a>
+
+  <div class="page-header">
+    <h1>Statistika tura</h1>
+  </div>
+
+  @if (overview.isLoading() && !overview.hasValue()) {
+    <p class="empty empty--boxed" role="status">Učitavanje statistike…</p>
+  } @else if (overview.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Statistiku nije moguće učitati. Prijavi se i pokušaj ponovo.</p>
+    </div>
+  } @else if (overview.hasValue()) {
+    @let details = overview.value();
+
+    <div class="cols-2 totals">
+      <section class="card stack">
+        <p class="meta">Ukupno sesija</p>
+        <strong class="total">{{ details.sessionCount }}</strong>
+      </section>
+      <section class="card stack">
+        <p class="meta">Kompletirano</p>
+        <strong class="total">{{ formatPercentage(details.completedPercentage) }}</strong>
+      </section>
+    </div>
+
+    @if (details.tours.length === 0) {
+      <p class="empty empty--boxed">Nemaš objavljenih ni arhiviranih tura.</p>
+    } @else {
+      <section class="table-card">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Tura</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (tour of details.tours; track tour.id) {
+                <tr>
+                  <td class="name">
+                    <a [routerLink]="['/exploration/stats', tour.id]">{{ tour.name }}</a>
+                  </td>
+                  <td>
+                    <span [class]="'badge badge--' + tour.status.toLowerCase()">{{ tour.status }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

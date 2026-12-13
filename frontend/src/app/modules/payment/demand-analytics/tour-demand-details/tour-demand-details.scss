@@ -1,0 +1,249 @@
+// Delovi stranice su razmaknuti preko gap-a roditelja, ne marginom deteta
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+// Naziv ture i veza nazad, ispod trake kartica
+.tour-title {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.tour-title h2,
+.tour-title .alert {
+  margin: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.section h2 {
+  margin: 0;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.suggestion h3,
+.suggestion p {
+  margin: 0;
+}
+
+// Brojevi na kojima se predlog zasniva (P13), u mreži malih polja
+.figures {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+  margin: 0;
+}
+
+.figure {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.figure dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.figure dd {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-display);
+  margin: 0;
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.missing p,
+.missing ul {
+  margin: 0;
+}
+
+// Stubičasti grafikon (P14). Kartica: zbir iznad, grafikon ispod.
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.chart-summary {
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.chart-summary strong {
+  color: var(--color-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+// Mreža od tri kolone (naziv y-ose, podeoci, stubovi) i tri reda (stubovi, datumi, naziv x-ose)
+.chart {
+  column-gap: var(--space-2);
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-rows: 14rem auto auto;
+  padding: var(--space-4) var(--space-4) 0 0;
+}
+
+.chart-y-title,
+.chart-x-title {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}
+
+// Naziv y-ose se čita odozdo nagore, uz osu
+.chart-y-title {
+  grid-column: 1;
+  grid-row: 1;
+  text-align: center;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+}
+
+.chart-x-title {
+  grid-column: 3;
+  grid-row: 3;
+  padding-top: var(--space-2);
+  text-align: center;
+}
+
+// Podeoci y-ose: svaki broj stoji u visini svoje linije mreže
+.chart-y-axis {
+  grid-column: 2;
+  grid-row: 1;
+  list-style: none;
+  margin: 0;
+  min-width: 1.5rem;
+  padding: 0;
+  position: relative;
+}
+
+.chart-y-axis li {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+}
+
+.chart-plot {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+}
+
+.chart-grid-line {
+  border-top: 1px dashed var(--color-border);
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.chart-grid-line--base {
+  border-top: 1px solid var(--color-border-field);
+}
+
+// Stubovi i datumi dele istu mrežu od 30 kolona, pa datum stoji tačno ispod svog stuba
+.chart-bars,
+.chart-x-axis {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(30, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chart-bars {
+  height: 100%;
+  position: relative;
+}
+
+.chart-day {
+  align-items: flex-end;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  display: flex;
+  height: 100%;
+}
+
+.chart-day:hover {
+  background: var(--color-surface-hover);
+}
+
+.bar {
+  background: var(--color-accent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+.chart-day:hover .bar {
+  background: var(--color-accent-hover);
+}
+
+// Broj kupovina iznad stuba
+.bar-value {
+  bottom: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  left: 50%;
+  padding-bottom: 2px;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.chart-x-axis {
+  grid-column: 3;
+  grid-row: 2;
+  padding-top: var(--space-2);
+}
+
+.chart-x-axis li {
+  color: var(--color-text-muted);
+  display: flex;
+  font-size: var(--font-size-xs);
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.chart-empty {
+  margin: 0;
+  text-align: center;
+}

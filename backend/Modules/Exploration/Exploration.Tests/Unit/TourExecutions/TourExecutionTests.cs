@@ -78,6 +78,18 @@ public class TourExecutionTests
     }
 
     [Fact]
+    public void Position_check_records_the_share_of_the_tour_that_has_been_walked()
+    {
+        var keypoints = CreateKeypoints();
+        var execution = StartExecution();
+        execution.CheckPosition(First, keypoints);
+
+        execution.CheckPosition(Second, keypoints);
+
+        execution.CompletionPercentage.Should().BeApproximately(100.0 * 2 / 3, 0.001);
+    }
+
+    [Fact]
     public void Position_check_records_the_last_activity_even_when_no_keypoint_is_near()
     {
         var keypoints = CreateKeypoints();

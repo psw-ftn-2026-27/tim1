@@ -17,8 +17,8 @@ public class CheckoutQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
         var coupon = CouponSeed.DemoExplorersTourCoupon;
         var giftCard = GiftCardSeed.ExplorersGiftCardForSecondExplorer;
-        var total = ShoppingCartSeed.BuyersCart.Total();
-        var couponDiscount = ProductSeed.DemoExplorersTour.Price * coupon.Percent / 100m;
+        var total = PromotionSeed.RunningPromotionPrice + ProductSeed.TourOfAForgottenOwner.Price;
+        var couponDiscount = PromotionSeed.RunningPromotionPrice * coupon.Percent / 100m;
 
         var price = await client.GetFromJsonAsync<PriceDto>(
             $"/api/payment/cart/price?couponCode={coupon.Code}&giftCardId={giftCard.Id}", JsonOptions);
