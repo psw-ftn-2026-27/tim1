@@ -10,4 +10,5 @@ public sealed record ExplorationAreaDto(
     LocationDto Center,
     int RadiusMeters,
     ExplorationAreaStatus Status,
-    DateTime? ArchivedAt);
+    DateTime? ArchivedAt,
+    IReadOnlyList<Guid> ArchivedChallengeIds);

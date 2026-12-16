@@ -59,8 +59,9 @@ public sealed class ExplorationAreaManagementService
     public async Task ArchiveAsync(Guid areaId)
     {
         var area = await GetAreaAsync(areaId);
+        var publishedChallenges = await _challengeReadRepository.GetPublishedAsync();
 
-        area.Archive(DateTime.UtcNow);
+        area.Archive(publishedChallenges.Select(ToExplorable), DateTime.UtcNow);
         await _unitOfWork.SaveChangesAsync();
     }
 

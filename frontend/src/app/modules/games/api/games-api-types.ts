@@ -380,6 +380,7 @@ export interface ExplorationAreaDto {
   radiusMeters: number;
   status: ExplorationAreaStatus;
   archivedAt: string | null;
+  archivedChallengeIds: string[];
 }
 
 export interface ExplorationAreaSummaryDto {

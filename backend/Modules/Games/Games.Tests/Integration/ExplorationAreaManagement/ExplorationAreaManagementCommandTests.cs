@@ -115,7 +115,7 @@ public sealed class ExplorationAreaManagementCommandTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Administrator_archives_a_published_area_noting_when_it_was_archived()
+    public async Task Administrator_archives_a_published_area_noting_when_it_was_archived_and_its_challenges()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
         var seeded = ExplorationAreaSeed.PublishedOldTownArea;
@@ -127,6 +127,9 @@ public sealed class ExplorationAreaManagementCommandTests : BaseIntegrationTest
         var stored = assertContext.ExplorationAreas.Single(area => area.Id == seeded.Id);
         stored.Status.Should().Be(ExplorationAreaStatus.Archived);
         stored.ArchivedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        stored.ArchivedChallengeIds.Should().BeEquivalentTo(ExplorableChallengeSeed.All
+            .Where(challenge => seeded.Boundary.Contains(challenge.Location))
+            .Select(challenge => challenge.Id));
     }
 
     [Fact]

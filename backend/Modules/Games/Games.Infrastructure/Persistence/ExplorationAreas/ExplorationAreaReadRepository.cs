@@ -51,6 +51,7 @@ internal sealed class ExplorationAreaReadRepository : IExplorationAreaReadReposi
                 new LocationDto(area.Boundary.Center.Latitude, area.Boundary.Center.Longitude),
                 area.Boundary.RadiusMeters,
                 area.Status,
-                area.ArchivedAt));
+                area.ArchivedAt,
+                area.ArchivedChallengeIds));
     }
 }

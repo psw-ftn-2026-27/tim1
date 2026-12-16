@@ -140,6 +140,20 @@ public sealed class ChallengeExplorationQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Leaderboard_of_an_archived_area_counts_only_the_challenges_it_held_when_archived()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var area = ExplorationAreaSeed.ArchivedOldTownArea;
+
+        var leaderboard = await client.GetFromJsonAsync<AreaLeaderboardDto>(
+            $"{Url}/areas/{area.Id}/leaderboard", JsonOptions);
+
+        leaderboard!.ChallengeCount.Should().Be(area.ArchivedChallengeIds.Count);
+        leaderboard.ChallengeCount.Should().BeLessThan(
+            ExplorableChallengeSeed.All.Count(challenge => area.Boundary.Contains(challenge.Location)));
+    }
+
+    [Fact]
     public async Task Leaderboard_of_a_draft_area_is_not_found()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

@@ -26,6 +26,7 @@ public sealed class ExplorationAreaTests
 
         area.Status.Should().Be(ExplorationAreaStatus.Draft);
         area.ArchivedAt.Should().BeNull();
+        area.ArchivedChallengeIds.Should().BeEmpty();
     }
 
     [Theory]
@@ -111,10 +112,20 @@ public sealed class ExplorationAreaTests
     {
         var area = PublishedArea();
 
-        area.Archive(Evening);
+        area.Archive([QuizAtTheSquare, SocialNorthOfTheSquare, LocationSouthOfTheSquare], Evening);
 
         area.Status.Should().Be(ExplorationAreaStatus.Archived);
         area.ArchivedAt.Should().Be(Evening);
+    }
+
+    [Fact]
+    public void Archiving_keeps_only_the_published_challenges_inside_the_circle_at_that_moment()
+    {
+        var area = PublishedArea();
+
+        area.Archive([QuizAtTheSquare, LocationSouthOfTheSquare, QuizFarAway], Evening);
+
+        area.ArchivedChallengeIds.Should().BeEquivalentTo([QuizAtTheSquare.Id, LocationSouthOfTheSquare.Id]);
     }
 
     [Fact]
@@ -122,7 +133,7 @@ public sealed class ExplorationAreaTests
     {
         var area = new ExplorationArea("Stari grad", "Ulice oko trga.", AroundTheSquare);
 
-        var archive = () => area.Archive(Evening);
+        var archive = () => area.Archive([QuizAtTheSquare, SocialNorthOfTheSquare, LocationSouthOfTheSquare], Evening);
 
         archive.Should().Throw<DomainException>();
         area.Status.Should().Be(ExplorationAreaStatus.Draft);
@@ -163,7 +174,7 @@ public sealed class ExplorationAreaTests
     private static ExplorationArea ArchivedArea()
     {
         var area = PublishedArea();
-        area.Archive(Evening);
+        area.Archive([QuizAtTheSquare, SocialNorthOfTheSquare, LocationSouthOfTheSquare], Evening);
         return area;
     }
 }

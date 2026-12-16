@@ -51,7 +51,8 @@ public sealed class ExplorationAreaManagementQueryTests : BaseIntegrationTest
                 new LocationDto(seeded.Boundary.Center.Latitude, seeded.Boundary.Center.Longitude),
                 seeded.Boundary.RadiusMeters,
                 seeded.Status,
-                seeded.ArchivedAt),
+                seeded.ArchivedAt,
+                seeded.ArchivedChallengeIds),
             options => options
                 .Using<DateTime>(date => date.Subject.Should().BeCloseTo(date.Expectation, TimeSpan.FromTicks(10)))
                 .WhenTypeIs<DateTime>());

@@ -11,11 +11,13 @@ internal static class ExplorationAreaConfiguration
         ConfigureExplorationArea(modelBuilder.Entity<ExplorationArea>());
     }
 
-    // The area stores no challenges: they are the published challenges inside its circle.
+    // Until it is archived the area stores no challenges: they are the published challenges inside
+    // its circle. Archiving stores the IDs of the challenges inside it at that moment.
     private static void ConfigureExplorationArea(EntityTypeBuilder<ExplorationArea> builder)
     {
         builder.ToTable("ExplorationAreas");
         builder.Property(area => area.Status).HasConversion<string>().HasMaxLength(20);
         builder.ComplexProperty(area => area.Boundary, boundary => boundary.ComplexProperty(circle => circle.Center));
+        builder.PrimitiveCollection(area => area.ArchivedChallengeIds).HasField("_archivedChallengeIds");
     }
 }

@@ -107,7 +107,10 @@ public sealed class ChallengeExplorationQueries
             throw new NotFoundException($"Exploration area {areaId} does not exist.");
         }
 
-        var challengeIds = ChallengeIdsInside(area, await _challengeReadRepository.GetPublishedAsync());
+        // An archived area keeps the challenges it held when it was archived, so its leaderboard is locked.
+        var challengeIds = area.Status == ExplorationAreaStatus.Archived
+            ? area.ArchivedChallengeIds.ToList()
+            : ChallengeIdsInside(area, await _challengeReadRepository.GetPublishedAsync());
         var completions = await _completionRepository.GetByChallengesAsync(challengeIds);
         var entries = _leaderboardCalculator.Rank(challengeIds, completions, area.ArchivedAt);
 
