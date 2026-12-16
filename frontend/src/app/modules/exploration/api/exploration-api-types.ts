@@ -354,3 +354,14 @@ export interface TourSurveyAnswerDto {
   location: CoordinateDto;
   transport: TransportMode | null;
 }
+
+export interface TourSuggestionDto {
+  difficulty: TourDifficulty;
+  tags: string[];
+  location: CoordinateDto;
+}
+
+export interface CreateTourFromSurveyDto {
+  tour: CreateTourDto;
+  keypoint: AddKeypointDto;
+}

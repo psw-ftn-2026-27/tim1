@@ -106,6 +106,32 @@
       <app-map [pins]="pins()" />
     </section>
 
+    @if (!declined() && suggestion.hasValue() && suggestion.value(); as offer) {
+      <section class="card stack block">
+        <h2>Predlog ture</h2>
+        <ul class="votes">
+          <li>
+            <span>Težina</span>
+            <strong>{{ offer.difficulty }}</strong>
+          </li>
+          <li>
+            <span>Tagovi</span>
+            <strong>{{ offer.tags.join(', ') || '—' }}</strong>
+          </li>
+          <li>
+            <span>Najtraženija lokacija</span>
+            <strong>{{ offer.location.latitude.toFixed(4) }}, {{ offer.location.longitude.toFixed(4) }}</strong>
+          </li>
+        </ul>
+        <div class="map-toolbar">
+          <a class="button button--primary button--small" [routerLink]="['/exploration/create/from-survey', id()]">
+            Prihvati predlog
+          </a>
+          <button class="button button--small" type="button" (click)="decline()">Odbij</button>
+        </div>
+      </section>
+    }
+
     <section class="card stack">
       <h2>Pojedinačni odgovori</h2>
       @if (data.locations.length === 0) {
