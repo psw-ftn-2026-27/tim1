@@ -2,8 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
+using Games.Application.ChallengeExploration;
+using Games.Application.Compasses;
 using Games.Application.LocationChallenges;
 using Games.Application.LocationChallengeSolving;
+using Games.Domain.Compasses;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
 using Xunit;
@@ -36,7 +39,7 @@ public sealed class LocationChallengeSolvingQueryTests : BaseIntegrationTest
             .Should().BeEquivalentTo(challenge.HiddenPoints.Select(point => point.ImageId));
         body.EnumerateObject().Select(property => property.Name).Should().BeEquivalentTo(
             "id", "challengeId", "challengeName", "circle", "photos", "remainingPointCount", "isSolved",
-            "startedAt", "solvedAt", "awardedExperiencePoints");
+            "startedAt", "solvedAt", "awardedExperiencePoints", "compass");
         body.GetProperty("photos").EnumerateArray()
             .SelectMany(photo => photo.EnumerateObject().Select(property => property.Name))
             .Should().OnlyContain(name => name == "pointId" || name == "imageId" || name == "isDiscovered");
@@ -78,6 +81,22 @@ public sealed class LocationChallengeSolvingQueryTests : BaseIntegrationTest
         attempt.IsSolved.Should().BeTrue();
         attempt.SolvedAt.Should().BeCloseTo(seeded.SolvedAt!.Value, TimeSpan.FromMilliseconds(1));
         attempt.AwardedExperiencePoints.Should().Be(completion.ExperiencePointsAwarded);
+    }
+
+    // The test saves the position first, because Games' tests cannot seed it in Exploration. From
+    // the square hunt's start, the theatre, its hidden point not yet found, is about 65 m north-west.
+    [Fact]
+    public async Task Attempt_compass_points_toward_the_nearest_hidden_point_not_yet_found()
+    {
+        var client = Factory.CreateClientFor(LocationChallengeAttemptSeed.PlayerSearchingTheSquare, "explorer");
+        var challenge = LocationChallengeSeed.PublishedSquareHunt;
+        await client.PutAsJsonAsync("/api/games/exploration/position", new SaveExplorationPositionDto(
+            challenge.StartLocation.Latitude, challenge.StartLocation.Longitude));
+
+        var attempt = await client.GetFromJsonAsync<LocationChallengeAttemptDto>(
+            $"{Url}/{challenge.Id}/attempt", JsonOptions);
+
+        attempt!.Compass.Should().Be(new CompassReadingDto(CompassDirection.NorthWest, DistanceBand.Near));
     }
 
     [Fact]

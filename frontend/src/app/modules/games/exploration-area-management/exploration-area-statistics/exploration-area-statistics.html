@@ -1,0 +1,76 @@
+<div class="stack page">
+  <p><a class="back" routerLink="/games/exploration-areas">← Exploration areas</a></p>
+
+  @if (statistics.isLoading()) {
+    <p>Loading the statistics…</p>
+  } @else if (statistics.error()) {
+    <p class="alert alert--danger">
+      Could not load the statistics. The area may not exist, or you may need to log in as an
+      administrator.
+    </p>
+  } @else if (statistics.hasValue()) {
+    @let stats = statistics.value();
+    <div>
+      <h1>{{ stats.areaName }}</h1>
+      <p class="subtitle">
+        {{ stats.status }} · {{ stats.challengeCount }}
+        {{ stats.challengeCount === 1 ? 'published challenge' : 'published challenges' }} inside
+        the circle
+      </p>
+    </div>
+
+    <div class="tiles">
+      <section class="card tile">
+        <h2 class="tile-title">Challenges per type</h2>
+        <ul class="type-list">
+          @for (count of stats.challengesByType; track count.type) {
+            <li>
+              <span>{{ count.type }}</span>
+              <strong>{{ count.count }}</strong>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card tile">
+        <h2 class="tile-title">Players who discovered a challenge</h2>
+        <p class="big-number">{{ stats.discoveringPlayerCount }}</p>
+        <p class="meta">At least one challenge of the area discovered on the exploration map.</p>
+      </section>
+
+      <section class="card tile">
+        <h2 class="tile-title">Conquered</h2>
+        @if (stats.conqueredPercentage !== null) {
+          <p class="big-number">{{ stats.conqueredPercentage.toFixed(0) }}%</p>
+          <p class="meta">Of the players who started the area, the share who solved every challenge.</p>
+        } @else {
+          <p class="meta">Nobody has started this area yet.</p>
+        }
+      </section>
+
+      <section class="card tile">
+        <h2 class="tile-title">From discovery to solution</h2>
+        @if (stats.averageMinutesToSolve !== null) {
+          <p class="big-number">{{ duration(stats.averageMinutesToSolve) }}</p>
+          <p class="meta">On average, from discovering a challenge to solving it.</p>
+        } @else {
+          <p class="meta">No challenge has been solved after being discovered yet.</p>
+        }
+      </section>
+
+      <section class="card tile">
+        <h2 class="tile-title">Discovered most, solved least</h2>
+        @if (stats.mostDiscoveredLeastSolved; as challenge) {
+          <p class="challenge-name">{{ challenge.name }}</p>
+          <p class="meta">
+            {{ challenge.type }} · solved by {{ challenge.solvedCount }} of the
+            {{ challenge.discoveredCount }}
+            {{ challenge.discoveredCount === 1 ? 'player' : 'players' }} who discovered it
+          </p>
+        } @else {
+          <p class="meta">No challenge of this area has been discovered yet.</p>
+        }
+      </section>
+    </div>
+  }
+</div>

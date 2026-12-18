@@ -1,0 +1,85 @@
+<form class="stack" (submit)="submit($event)" novalidate>
+  @let form = fields();
+  <div class="columns">
+    <div class="field">
+      <label for="area-name">Name</label>
+      <input id="area-name" type="text" placeholder="e.g. Old town" [formField]="form.name" />
+      @if (form.name().touched()) {
+        @for (message of form.name().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="area-radius">Radius (m)</label>
+      <input
+        id="area-radius"
+        type="number"
+        step="50"
+        placeholder="300 – 3000"
+        [formField]="form.radiusMeters"
+      />
+      @if (form.radiusMeters().touched()) {
+        @for (message of form.radiusMeters().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="area-description">Description</label>
+    <textarea
+      id="area-description"
+      rows="3"
+      placeholder="What players find in this area"
+      [formField]="form.description"
+    ></textarea>
+    @if (form.description().touched()) {
+      @for (message of form.description().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+
+  <div>
+    <p class="group-label">
+      Center
+      <span class="hint">· click the map to place it</span>
+    </p>
+    <app-map
+      [pins]="pins()"
+      [selectionEnabled]="!pending()"
+      [showSelectionPin]="false"
+      (locationSelected)="placeCenter($event)"
+    />
+    @if (form.center().value(); as center) {
+      <p class="meta">
+        Center {{ coordinates(center) }}
+        @if (form.radiusMeters().value(); as radius) {
+          · the circle reaches {{ radius }} m around it
+        }
+      </p>
+    } @else {
+      <p class="meta">Not placed yet.</p>
+    }
+  </div>
+
+  <div class="card-footer">
+    <div class="form-actions">
+      @if (showCancel()) {
+        <button class="button" type="button" [disabled]="pending()" (click)="cancelled.emit()">
+          Cancel
+        </button>
+      }
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="pending() || !form().valid()"
+      >
+        {{ pending() ? 'Saving…' : saveLabel() }}
+      </button>
+    </div>
+  </div>
+</form>
