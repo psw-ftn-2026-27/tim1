@@ -12,6 +12,8 @@ namespace Exploration.Domain.TourSurveys;
 public sealed class TourSurvey : AggregateRoot
 {
     public const double AreaRadiusMeters = 2000;
+    public const int ResponsesRequiredForSuggestion = 5;
+    public const int MaximumSuggestedTags = 3;
 
     public Guid AuthorId { get; private set; }
     public string Name { get; private set; }
@@ -138,6 +140,39 @@ public sealed class TourSurvey : AggregateRoot
             .ThenByDescending(area => area.Center.Latitude)
             .ThenBy(area => area.Center.Longitude)
             .FirstOrDefault();
+    }
+
+    /// <summary>
+    /// A tour suggested by the answers: the difficulty with the most votes (the easier one on a tie), up to
+    /// <see cref="MaximumSuggestedTags"/> tags with the most votes (alphabetical on a tie, ignoring case) and the
+    /// center of the most demanded area. Null when there are fewer than <see cref="ResponsesRequiredForSuggestion"/> responses.
+    /// </summary>
+    public TourSuggestion? GetTourSuggestion()
+    {
+        var area = GetMostDemandedArea();
+        if (_responses.Count < ResponsesRequiredForSuggestion || area is null)
+        {
+            return null;
+        }
+
+        var difficulty = GetDifficultyVotes()
+            .OrderByDescending(vote => vote.Value)
+            .ThenBy(vote => vote.Key)
+            .Select(vote => (TourDifficulty?)vote.Key)
+            .FirstOrDefault();
+        if (difficulty is null)
+        {
+            return null;
+        }
+
+        var tags = GetTagVotes()
+            .OrderByDescending(vote => vote.Value)
+            .ThenBy(vote => vote.Key, StringComparer.OrdinalIgnoreCase)
+            .Take(MaximumSuggestedTags)
+            .Select(vote => vote.Key)
+            .ToList();
+
+        return new TourSuggestion(difficulty.Value, tags, area.Center);
     }
 
     private void RequirePublished()

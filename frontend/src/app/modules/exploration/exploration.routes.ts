@@ -4,6 +4,7 @@ import { Auth } from '../../core/auth/auth';
 import { PositionTest } from './user-positioning/position-test/position-test';
 import { Routes } from '@angular/router';
 import { CreateTour } from './tour-authoring/create-tour/create-tour';
+import { CreateTourFromSurvey } from './tour-authoring/create-tour-from-survey/create-tour-from-survey';
 import { AddKeypoint } from './keypoint-authoring/add-keypoint/add-keypoint';
 import { EditKeypoint } from './keypoint-authoring/edit-keypoint/edit-keypoint';
 import { EditTour } from './tour-authoring/edit-tour/edit-tour';
@@ -34,6 +35,7 @@ export const explorationRoutes: Routes = [
   },
   { path: 'mine', component: MyTours },
   { path: 'create', component: CreateTour },
+  { path: 'create/from-survey/:surveyId', component: CreateTourFromSurvey },
   { path: 'tour/:id', component: TourPreview },
   { path: 'tour/:id/edit', component: EditTour },
   { path: 'tour/:id/add-keypoint', component: AddKeypoint },

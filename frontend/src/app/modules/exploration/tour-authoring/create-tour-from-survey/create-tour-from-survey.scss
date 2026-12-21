@@ -1,0 +1,22 @@
+// Room under the form, so it does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+.block {
+  margin-bottom: var(--space-5);
+}
+
+// The difficulty choice spans the whole form, its options stay on the left
+.segmented--wide {
+  align-self: stretch;
+}
+
+// From and To: two columns, about 420px together
+.group-size {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 26.25rem;
+}
