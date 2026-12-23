@@ -19,5 +19,11 @@ internal static class PurchaseSeed
         new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
         ProductSeed.TourOfAForgottenOwner.Price);
 
-    public static Purchase[] All => [SecondExplorersRide];
+    /// <summary>The ride the tourist of <see cref="WishlistSeed.WishlistBuyersWishlist"/> bought from their wishlist.</summary>
+    public static readonly Purchase RideBoughtFromTheWishlist = new(
+        WishlistSeed.WishlistBuyersWishlist.OwnerId,
+        new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId),
+        ProductSeed.TourOfAForgottenOwner.Price);
+
+    public static Purchase[] All => [SecondExplorersRide, RideBoughtFromTheWishlist];
 }

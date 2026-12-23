@@ -1,5 +1,8 @@
 using System.Net;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Notifications.Contracts;
+using Notifications.Infrastructure.Persistence;
 using Shared.Tests;
 using Social.Domain.FollowRequests;
 using Social.Infrastructure.Persistence;
@@ -18,6 +21,9 @@ public class FollowRequestingCommandTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
         using var arrangeContext = Factory.CreateContext<SocialDbContext>();
         var requestCountBefore = arrangeContext.FollowRequests.Count();
+        using var arrangeNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        var notificationCountBefore = arrangeNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == WellKnownUsers.Administrator);
 
         var response = await client.PostAsync($"/api/social/follow-requests/{WellKnownUsers.Administrator}", null);
 
@@ -27,6 +33,12 @@ public class FollowRequestingCommandTests : BaseIntegrationTest
         var stored = assertContext.FollowRequests.Single(request =>
             request.SenderId == WellKnownUsers.Explorer && request.RecipientId == WellKnownUsers.Administrator);
         stored.Status.Should().Be(FollowRequestStatus.Pending);
+        using var assertNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        assertNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == WellKnownUsers.Administrator)
+            .Should().Be(notificationCountBefore + 1);
+        assertNotificationsContext.Notifications.Should().ContainSingle(notification =>
+            notification.RecipientId == WellKnownUsers.Administrator && notification.ReferenceId == stored.Id);
     }
 
     [Fact]
@@ -216,5 +228,38 @@ public class FollowRequestingCommandTests : BaseIntegrationTest
         var response = await client.PutAsync($"/api/social/follow-requests/{FollowRequestSeed.AdministratorPendingToExplorer.Id}/reject", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Accept_from_the_notification_makes_the_sender_a_follower()
+    {
+        var requestId = FollowRequestSeed.AdministratorPendingToExplorer.Id;
+        using var scope = Factory.Services.CreateScope();
+        var handler = FollowHandler(scope);
+
+        await handler.HandleAsync(WellKnownUsers.Explorer, "accept", requestId);
+
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.FollowRequests.Single(r => r.Id == requestId).Status.Should().Be(FollowRequestStatus.Accepted);
+    }
+
+    [Fact]
+    public async Task Notification_action_on_a_request_already_answered_on_the_social_page_is_done_without_change()
+    {
+        var requestId = FollowRequestSeed.SecondExplorerRejectedToExplorer.Id;
+        using var scope = Factory.Services.CreateScope();
+        var handler = FollowHandler(scope);
+
+        var accept = () => handler.HandleAsync(WellKnownUsers.Explorer, "accept", requestId);
+
+        await accept.Should().NotThrowAsync();
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.FollowRequests.Single(r => r.Id == requestId).Status.Should().Be(FollowRequestStatus.Rejected);
+    }
+
+    private static INotificationActionHandler FollowHandler(IServiceScope scope)
+    {
+        return scope.ServiceProvider.GetServices<INotificationActionHandler>()
+            .Single(handler => handler.Type == NotificationType.Follow);
     }
 }

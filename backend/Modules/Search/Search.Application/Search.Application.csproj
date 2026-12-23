@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Search.Domain\Search.Domain.csproj" />
+    <ProjectReference Include="..\Search.Contracts\Search.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

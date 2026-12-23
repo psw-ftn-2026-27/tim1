@@ -1,0 +1,28 @@
+// Fields side by side; on a narrow screen they wrap one under another.
+.columns {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.group-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  margin: 0 0 var(--space-2);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+}
+
+.meta {
+  margin-top: var(--space-2);
+}
+
+.card-footer {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+}

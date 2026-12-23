@@ -59,14 +59,22 @@ export class Cart {
 
   protected readonly formatAmount = formatAmount;
 
-  // Popust kupona u procentima za stavku na koju se kupon odnosi. Server vraća naziv
-  // proizvoda i iznos popusta, pa se stavka prepoznaje po nazivu; za ostale stavke null.
+  // Cena kojom korpa računa stavku: akcijska dok akcija važi, inače redovna.
+  // Server je čita u momentu čitanja korpe, pa korpa ništa ne pamti.
+  protected cartPrice(item: CartItemDto): number {
+    return item.promotionalPrice ?? item.price;
+  }
+
+  // Popust kupona u procentima za stavku na koju se kupon odnosi, računat od cene kojom
+  // korpa računa. Server vraća naziv proizvoda i iznos popusta, pa se stavka prepoznaje
+  // po nazivu; za ostale stavke null.
   protected couponPercent(item: CartItemDto): number | null {
     const price = this.price.value();
-    if (!price?.couponProductName || price.couponProductName !== item.name || item.price === 0) {
+    const itemPrice = this.cartPrice(item);
+    if (!price?.couponProductName || price.couponProductName !== item.name || itemPrice === 0) {
       return null;
     }
-    return Math.round((price.couponDiscount / item.price) * 100);
+    return Math.round((price.couponDiscount / itemPrice) * 100);
   }
 
   protected formatDate(iso: string): string {

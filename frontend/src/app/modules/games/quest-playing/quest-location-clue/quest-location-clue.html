@@ -1,0 +1,26 @@
+<section class="card stack">
+  <h2>Lokacijski korak {{ step().position }}</h2>
+  <p>{{ step().task }}</p>
+  @if (step().textClue; as text) {
+    <p>{{ text }}</p>
+  }
+  @if (photoUrl(); as url) {
+    <app-protected-image [src]="url" />
+  }
+  <p>Za potvrdu budi na najviše 50 m od skrivene lokacije.</p>
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (success(); as message) {
+    <p class="alert alert--success" role="status">{{ message }}.</p>
+  }
+  <div>
+    <button
+      class="button button--primary"
+      type="button"
+      [disabled]="disabled()"
+      (click)="confirm.emit()"
+    >
+      Proveri lokaciju
+    </button>
+  </div>
+</section>

@@ -50,6 +50,7 @@ public sealed class PaymentApi : IPaymentApi
             .Select(product => new ProductOfferDto(
                 product.Id,
                 ToContractType(product.Type),
+                product.EntityId,
                 product.Name,
                 product.Price,
                 product.OwnerId,
@@ -61,6 +62,17 @@ public sealed class PaymentApi : IPaymentApi
     {
         return _purchaseVerificationQueries.HasPurchasedAsync(
             userId, new DomainProductReference(ToDomainType(type), entityId));
+    }
+
+    public Task<bool> HasAnyPurchaseAsync(ContractProductType type, Guid entityId)
+    {
+        return _purchaseVerificationQueries.HasAnyPurchaseAsync(
+            new DomainProductReference(ToDomainType(type), entityId));
+    }
+
+    public Task<List<Guid>> GetPurchasedEntityIdsAsync(Guid userId, ContractProductType type)
+    {
+        return _purchaseVerificationQueries.GetPurchasedEntityIdsAsync(userId, ToDomainType(type));
     }
 
     private static DomainProductType ToDomainType(ContractProductType type)

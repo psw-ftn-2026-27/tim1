@@ -1,0 +1,42 @@
+<div class="card stack">
+  <h1>Potvrda email adrese</h1>
+
+  @switch (state()) {
+    @case ('confirmed') {
+      <p class="alert alert--success">Adresa je potvrđena.</p>
+      @if (!auth.isLoggedIn()) {
+        <p><a routerLink="/login">Prijavite se</a></p>
+      }
+    }
+    @case ('already-confirmed') {
+      <p class="alert alert--info">Adresa je već potvrđena.</p>
+      @if (!auth.isLoggedIn()) {
+        <p><a routerLink="/login">Prijavite se</a></p>
+      }
+    }
+    @case ('invalid') {
+      <p class="alert alert--danger">Link nije važeći ili je istekao.</p>
+      @if (auth.isLoggedIn()) {
+        <button class="button button--primary" type="button" (click)="resend()">Pošalji nov link</button>
+        @if (resendFailed()) {
+          <p class="error">Link nije poslat. Pokušajte ponovo.</p>
+        }
+      } @else {
+        <p>Prijavite se, pa zatražite nov link sa vrha stranice. <a routerLink="/login">Prijava</a></p>
+      }
+    }
+    @case ('resent') {
+      <p class="alert alert--info">Poslali smo nov link na vašu adresu.</p>
+    }
+    @default {
+      <p>Kliknite na dugme da potvrdite da je adresa vaša.</p>
+      <button class="button button--primary" type="button" [disabled]="state() === 'pending'" (click)="confirm()">
+        @if (state() === 'pending') {
+          Potvrđujemo adresu…
+        } @else {
+          Potvrdi adresu
+        }
+      </button>
+    }
+  }
+</div>

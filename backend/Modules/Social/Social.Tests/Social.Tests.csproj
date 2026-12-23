@@ -18,4 +18,8 @@
     <ProjectReference Include="..\Social.Infrastructure\Social.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Search.Tests" />
+  </ItemGroup>
+
 </Project>

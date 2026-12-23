@@ -7,8 +7,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Npgsql;
+using Shared.Api;
+using Shared.Infrastructure.Email;
 
 namespace Shared.Tests;
 
@@ -35,7 +38,17 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Database", _connection.ConnectionString);
+        builder.ConfigureServices(services =>
+        {
+            // No test sends a real mail: the mails are recorded and read through Emails.
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<RecordingEmailSender>();
+            services.AddSingleton<IEmailSender>(provider => provider.GetRequiredService<RecordingEmailSender>());
+        });
     }
+
+    /// <summary>The mails the host handed over for sending since it started.</summary>
+    public RecordingEmailSender Emails => Services.GetRequiredService<RecordingEmailSender>();
 
     /// <summary>
     /// Restores the database to the seeded baseline: truncates every table mapped by
@@ -85,7 +98,22 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
         return client;
     }
 
-    public string CreateAccessToken(Guid userId, string role)
+    /// <summary>
+    /// Like <see cref="CreateClientFor"/>, but for a user who has not confirmed their email
+    /// address yet. Used to test that an action marked with AuthorizationPolicies.ConfirmedEmail
+    /// refuses them.
+    /// </summary>
+    public HttpClient CreateClientWithUnconfirmedEmailFor(Guid userId, string role)
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", CreateAccessToken(userId, role, emailConfirmed: false));
+        return client;
+    }
+
+    public string CreateAccessToken(Guid userId, string role) => CreateAccessToken(userId, role, emailConfirmed: true);
+
+    private string CreateAccessToken(Guid userId, string role, bool emailConfirmed)
     {
         var jwt = Services.GetRequiredService<IConfiguration>().GetSection("Jwt");
 
@@ -99,7 +127,10 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
             claims:
             [
                 new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
-                new Claim(ClaimTypes.Role, role)
+                new Claim(ClaimTypes.Role, role),
+                // Test users have a confirmed address unless the test asks otherwise, so actions
+                // that require one are open to them.
+                new Claim(AuthorizationPolicies.EmailVerifiedClaim, emailConfirmed ? "true" : "false")
             ],
             expires: DateTime.UtcNow.AddHours(1),
             signingCredentials: credentials);

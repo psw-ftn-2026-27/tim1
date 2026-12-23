@@ -1,8 +1,22 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
+import { AreaLeaderboard } from './challenge-exploration/area-leaderboard/area-leaderboard';
+import { AreaProgress } from './challenge-exploration/area-progress/area-progress';
+import { Explore } from './challenge-exploration/explore/explore';
 import { ChallengeList } from './challenge-overview/challenge-list/challenge-list';
+import { CreateExplorationArea } from './exploration-area-management/create-exploration-area/create-exploration-area';
+import { EditExplorationArea } from './exploration-area-management/edit-exploration-area/edit-exploration-area';
+import { ExplorationAreaStatistics } from './exploration-area-management/exploration-area-statistics/exploration-area-statistics';
+import { ExplorationAreas } from './exploration-area-management/exploration-areas/exploration-areas';
 import { GamesHome } from './games-home/games-home';
+import { QuestAnalytics } from './quest-analytics/quest-analytics/quest-analytics';
+import { EditQuest } from './quest-management/edit-quest/edit-quest';
+import { MyQuests } from './quest-management/my-quests/my-quests';
+import { PendingQuests } from './quest-review/pending-quests/pending-quests';
+import { ReviewQuest } from './quest-review/review-quest/review-quest';
+import { PlayQuest } from './quest-playing/play-quest/play-quest';
+import { PublishedQuests } from './quest-playing/published-quests/published-quests';
 import { CreateLocationChallenge } from './location-challenge-management/create-location-challenge/create-location-challenge';
 import { EditLocationChallenge } from './location-challenge-management/edit-location-challenge/edit-location-challenge';
 import { LocationChallenges } from './location-challenge-management/location-challenges/location-challenges';
@@ -16,6 +30,8 @@ import { EditSocialChallenge } from './social-challenge-management/edit-social-c
 import { AvailableQuizzes } from './quiz-playing/available-quizzes/available-quizzes';
 import { PlayQuiz } from './quiz-playing/play-quiz/play-quiz';
 import { SocialChallenges } from './social-challenge-management/social-challenges/social-challenges';
+import { AvailableSocialChallenges } from './social-challenge-participation/available-social-challenges/available-social-challenges';
+import { PlaySocialChallenge } from './social-challenge-participation/play-social-challenge/play-social-challenge';
 
 const requireAdministrator: CanActivateFn = () => {
   const auth = inject(Auth);
@@ -33,12 +49,21 @@ const requireExplorer: CanActivateFn = () => {
 
 export const gamesRoutes: Routes = [
   { path: '', component: GamesHome },
+  { path: 'quests', component: MyQuests, canActivate: [requireExplorer] },
+  { path: 'quests/review', component: PendingQuests, canActivate: [requireAdministrator] },
+  { path: 'quests/review/:id', component: ReviewQuest, canActivate: [requireAdministrator] },
+  { path: 'quests/play', component: PublishedQuests, canActivate: [requireExplorer] },
+  { path: 'quests/play/:id', component: PlayQuest, canActivate: [requireExplorer] },
+  { path: 'quests/:id/edit', component: EditQuest, canActivate: [requireExplorer] },
+  { path: 'quests/:id/analytics', component: QuestAnalytics, canActivate: [requireExplorer] },
   { path: 'challenges', component: ChallengeList, canActivate: [requireAdministrator] },
   { path: 'quizzes', component: Quizzes, canActivate: [requireAdministrator] },
   { path: 'quizzes/new', component: CreateQuiz, canActivate: [requireAdministrator] },
   { path: 'quizzes/:id/edit', component: EditQuiz, canActivate: [requireAdministrator] },
   { path: 'play/quizzes', component: AvailableQuizzes, canActivate: [requireExplorer] },
   { path: 'play/quizzes/:id', component: PlayQuiz, canActivate: [requireExplorer] },
+  { path: 'play/social-challenges', component: AvailableSocialChallenges, canActivate: [requireExplorer] },
+  { path: 'play/social-challenges/:id', component: PlaySocialChallenge, canActivate: [requireExplorer] },
   { path: 'social-challenges', component: SocialChallenges },
   { path: 'social-challenges/new', component: CreateSocialChallenge },
   { path: 'social-challenges/:id/edit', component: EditSocialChallenge },
@@ -65,6 +90,33 @@ export const gamesRoutes: Routes = [
   {
     path: 'location-challenges/:id/attempt',
     component: LocationChallengeAttempt,
+    canActivate: [requireExplorer],
+  },
+  {
+    path: 'exploration-areas',
+    component: ExplorationAreas,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'exploration-areas/new',
+    component: CreateExplorationArea,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'exploration-areas/:id/edit',
+    component: EditExplorationArea,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'exploration-areas/:id/statistics',
+    component: ExplorationAreaStatistics,
+    canActivate: [requireAdministrator],
+  },
+  { path: 'explore', component: Explore, canActivate: [requireExplorer] },
+  { path: 'explore/areas', component: AreaProgress, canActivate: [requireExplorer] },
+  {
+    path: 'explore/areas/:id/leaderboard',
+    component: AreaLeaderboard,
     canActivate: [requireExplorer],
   },
 ];

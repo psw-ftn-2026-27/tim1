@@ -19,9 +19,9 @@ public sealed class ClubBrowsingController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PageResult<ClubDto>>> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    public async Task<ActionResult<PageResult<ClubDto>>> GetAll([FromQuery] string? q = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        return await _browsingQueries.GetAllAsync(page, pageSize);
+        return await _browsingQueries.GetAllAsync(q, page, pageSize);
     }
 
     [HttpGet("{id:guid}")]

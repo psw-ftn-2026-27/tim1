@@ -12,6 +12,14 @@
     <p class="alert alert--danger">{{ error() }}</p>
   }
 
+  <app-player-position-map
+    [initialPosition]="nearby.hasValue() ? nearby.value().position : null"
+    [savePosition]="savePosition"
+    [disabled]="activatingId() !== null"
+    (saving)="savingPosition.set($event)"
+    (saved)="nearby.reload()"
+  />
+
   @if (nearby.isLoading()) {
     <p>Loading challenges…</p>
   } @else if (nearby.error()) {
@@ -19,12 +27,7 @@
       Could not load the challenges. Log in as an explorer and try again.
     </p>
   } @else if (nearby.hasValue()) {
-    @if (nearby.value().position; as position) {
-      <div class="position">
-        <p class="meta">Your position: {{ coordinates(position) }}</p>
-        <a routerLink="/exploration/position-test">Set my position</a>
-      </div>
-
+    @if (nearby.value().position) {
       <div class="card table-card">
         <table class="table">
           <thead>
@@ -71,8 +74,7 @@
     } @else {
       <div class="alert alert--info stack">
         <p>Set your position first, so you can see how far the challenges are.</p>
-        <p><a routerLink="/exploration/position-test">Set my position</a></p>
-      </div>
+     </div>
     }
   }
 </div>

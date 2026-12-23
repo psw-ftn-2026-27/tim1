@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+// Unread: light green. Read: a see-through grey card on the green page, with muted text,
+// like a used gift card.
+.list-card.notification--unread {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+.list-card.notification:not(.notification--unread) {
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: var(--color-text-muted);
+}
+
+.notification:not(.notification--unread) .open {
+  color: var(--color-text-muted);
+}
+
+// A High notification has a red left border
+.notification--high {
+  border-left: 4px solid var(--color-notification);
+}
+
+// The clickable part of the card: a link when the notification has one, a button otherwise
+.open {
+  background: none;
+  border: 0;
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: left;
+  text-decoration: none;
+}
+
+.open:hover {
+  color: var(--color-text);
+}
+
+.title {
+  font-weight: var(--font-weight-normal);
+}
+
+// An unread notification has a bold title
+.notification--unread .title {
+  font-weight: var(--font-weight-bold);
+}
+
+.meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// Action buttons and the refusal message take a whole row under the text
+.actions {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: var(--space-2);
+}

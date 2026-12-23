@@ -4,6 +4,7 @@ using FluentAssertions;
 using Games.Application.QuizPlaying;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
+using Notifications.Infrastructure.Persistence;
 using Shared.Tests;
 using Xunit;
 
@@ -46,10 +47,17 @@ public sealed class QuizPlayingCommandTests : BaseIntegrationTest
         var requestedAt = DateTime.UtcNow;
         using var arrangeContext = Factory.CreateContext<GamesDbContext>();
         var completionCountBefore = arrangeContext.ChallengeCompletions.Count();
+        using var arrangeNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        var notificationCountBefore = arrangeNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == WellKnownUsers.Explorer);
 
         var response = await client.PostAsJsonAsync($"{Url}/{quiz.Id}/answers", new AnswerQuestionDto(lastQuestion.Id, 0));
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        assertNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == WellKnownUsers.Explorer)
+            .Should().Be(notificationCountBefore + 1);
         using var assertContext = Factory.CreateContext<GamesDbContext>();
         var attempt = assertContext.QuizAttempts.Single(attempt =>
             attempt.PlayerId == WellKnownUsers.Explorer && attempt.QuizId == quiz.Id);

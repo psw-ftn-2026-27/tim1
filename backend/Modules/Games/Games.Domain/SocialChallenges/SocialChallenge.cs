@@ -1,3 +1,4 @@
+using Games.Domain.GeoPositions;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -99,6 +100,22 @@ public sealed class SocialChallenge : AggregateRoot
         {
             throw new DomainException("Only a draft or archived social challenge can be deleted.");
         }
+    }
+
+    public bool IsAvailableAt(DateTime now)
+    {
+        var time = TimeOnly.FromDateTime(now);
+        return Status == SocialChallengeStatus.Published && time >= ActiveFrom && time < ActiveUntil;
+    }
+
+    public DateTime WindowEndOn(DateTime date)
+    {
+        return date.Date.Add(ActiveUntil.ToTimeSpan());
+    }
+
+    public bool IsWithinReach(GeoPosition position)
+    {
+        return position.DistanceTo(new GeoPosition(Latitude, Longitude)) <= RadiusMeters;
     }
 
     private void SetDetails(

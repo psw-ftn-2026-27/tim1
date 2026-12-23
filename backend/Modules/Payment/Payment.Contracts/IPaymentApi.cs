@@ -30,4 +30,19 @@ public interface IPaymentApi
     /// reports an error to the caller.
     /// </summary>
     Task<bool> HasPurchasedAsync(Guid userId, ProductType type, Guid entityId);
+
+    /// <summary>
+    /// Whether anyone has bought the product of the given kind and entity ID, so the module that
+    /// owns the content knows the entity is already sold. An entity nobody bought and an entity
+    /// Payment never sold both answer false. Asking about an unknown kind reports an error to
+    /// the caller.
+    /// </summary>
+    Task<bool> HasAnyPurchaseAsync(ProductType type, Guid entityId);
+
+    /// <summary>
+    /// The entity IDs of all products of the given kind that the user has bought, so the
+    /// module that owns the content can list what the user may use. A user who bought
+    /// nothing gets an empty list. Asking about an unknown kind reports an error to the caller.
+    /// </summary>
+    Task<List<Guid>> GetPurchasedEntityIdsAsync(Guid userId, ProductType type);
 }

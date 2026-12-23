@@ -19,9 +19,11 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("exploration")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Exploration.Domain.Images.Image", b =>
@@ -62,6 +64,73 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.ToTable("Images", "exploration");
                 });
 
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ResultCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SearchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LocationSearches", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LastActivityAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "StartPosition", "Exploration.Domain.TourExecutions.TourExecution.StartPosition#Coordinate", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TouristId", "TourId");
+
+                    b.ToTable("TourExecutions", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.TourPreferences.TourPreference", b =>
                 {
                     b.Property<Guid>("Id")
@@ -89,6 +158,74 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TourPreferences", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourReviews.TourReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<Guid>>("ImageIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TouristId", "TourId")
+                        .IsUnique();
+
+                    b.ToTable("TourReviews", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourSurveys.TourSurvey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TourSurveys", "exploration");
                 });
 
             modelBuilder.Entity("Exploration.Domain.Tours.Tour", b =>
@@ -172,6 +309,172 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("UserPositions", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchArea", "Area", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId");
+
+                            b1.Property<double>("RadiusKm");
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1
+                                .ToJson("Area")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+
+                            b1.OwnsOne("Exploration.Domain.Tours.Coordinate", "Center", b2 =>
+                                {
+                                    b2.Property<Guid>("SearchAreaLocationSearchId");
+
+                                    b2.Property<double>("Latitude");
+
+                                    b2.Property<double>("Longitude");
+
+                                    b2.HasKey("SearchAreaLocationSearchId");
+
+                                    b2.ToTable("LocationSearches", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SearchAreaLocationSearchId");
+                                });
+
+                            b1.Navigation("Center")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Exploration.Domain.LocationSearches.SearchCriteria", "Criteria", b1 =>
+                        {
+                            b1.Property<Guid>("LocationSearchId");
+
+                            b1.PrimitiveCollection<string>("Difficulties")
+                                .IsRequired();
+
+                            b1.Property<double?>("MaxLength");
+
+                            b1.Property<decimal?>("MaxPrice");
+
+                            b1.Property<double?>("MinLength");
+
+                            b1.Property<decimal?>("MinPrice");
+
+                            b1.PrimitiveCollection<string>("Tags")
+                                .IsRequired();
+
+                            b1.Property<string>("Title");
+
+                            b1.PrimitiveCollection<string>("Transports")
+                                .IsRequired();
+
+                            b1.HasKey("LocationSearchId");
+
+                            b1.ToTable("LocationSearches", "exploration");
+
+                            b1
+                                .ToJson("Criteria")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocationSearchId");
+                        });
+
+                    b.Navigation("Area")
+                        .IsRequired();
+
+                    b.Navigation("Criteria")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
+                {
+                    b.OwnsMany("Exploration.Domain.TourExecutions.ReachedKeypoint", "ReachedKeypoints", b1 =>
+                        {
+                            b1.Property<Guid>("TourExecutionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<Guid>("KeypointId");
+
+                            b1.Property<DateTime>("ReachedAt");
+
+                            b1.HasKey("TourExecutionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourExecutions", "exploration");
+
+                            b1
+                                .ToJson("ReachedKeypoints")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourExecutionId");
+                        });
+
+                    b.Navigation("ReachedKeypoints");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourSurveys.TourSurvey", b =>
+                {
+                    b.OwnsMany("Exploration.Domain.TourSurveys.TourSurveyResponse", "Responses", b1 =>
+                        {
+                            b1.Property<Guid>("TourSurveyId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.PrimitiveCollection<string>("Difficulties")
+                                .IsRequired();
+
+                            b1.Property<Guid>("Id");
+
+                            b1.PrimitiveCollection<string>("Tags")
+                                .IsRequired();
+
+                            b1.Property<string>("Transport");
+
+                            b1.Property<Guid>("UserId");
+
+                            b1.HasKey("TourSurveyId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourSurveys", "exploration");
+
+                            b1
+                                .ToJson("Responses")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourSurveyId");
+
+                            b1.OwnsOne("Exploration.Domain.Tours.Coordinate", "Location", b2 =>
+                                {
+                                    b2.Property<Guid>("TourSurveyResponseTourSurveyId");
+
+                                    b2.Property<int>("TourSurveyResponse__synthesizedOrdinal");
+
+                                    b2.Property<double>("Latitude");
+
+                                    b2.Property<double>("Longitude");
+
+                                    b2.HasKey("TourSurveyResponseTourSurveyId", "TourSurveyResponse__synthesizedOrdinal");
+
+                                    b2.ToTable("TourSurveys", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("TourSurveyResponseTourSurveyId", "TourSurveyResponse__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Location")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Responses");
                 });
 
             modelBuilder.Entity("Exploration.Domain.Tours.Tour", b =>

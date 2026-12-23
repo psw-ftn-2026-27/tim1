@@ -34,11 +34,6 @@ public sealed class FollowRequestingQueries
         return new PageResult<ReceivedFollowRequestDto>(items, requests.TotalCount);
     }
 
-    public Task<int> GetPendingReceivedCountAsync(Guid userId)
-    {
-        return _followRequestReadRepository.CountPendingReceivedAsync(userId);
-    }
-
     public async Task<List<FollowRequestDto>> GetSentFollowRequestsAsync(Guid userId)
     {
         var requests = await _followRequestReadRepository.GetSentAsync(userId);

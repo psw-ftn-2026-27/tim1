@@ -68,7 +68,7 @@ public sealed class QuizManagementService
             ?? throw new NotFoundException($"Quiz {id} does not exist.");
     }
 
-    private static QuizQuestion[] MapQuestions(IReadOnlyList<QuizQuestionInputDto>? questions)
+    internal static QuizQuestion[] MapQuestions(IReadOnlyList<QuizQuestionInputDto>? questions)
     {
         return (questions ?? [])
             .Select(question => new QuizQuestion(

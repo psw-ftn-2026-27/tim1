@@ -1,5 +1,6 @@
+using System.Net;
 using System.Net.Http.Json;
-using Exploration.Application.Tours;
+using Exploration.Application.TourBrowsing;
 using Exploration.Domain.Tours;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
@@ -11,6 +12,8 @@ namespace Exploration.Tests.Integration.TourBrowsing;
 
 public class TourBrowsingQueryTests : BaseIntegrationTest
 {
+    private static readonly Tour[] ListedTours = [TourSeed.PublishedVineyards, TourSeed.PublishedMonasteries, TourSeed.PublishedLakeside, TourSeed.PublishedIronGate, TourSeed.PublishedBelgradeFortress];
+
     public TourBrowsingQueryTests(ExplorationApiFactory factory) : base(factory) { }
 
     [Fact]
@@ -18,12 +21,12 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published", JsonOptions);
 
         tours!.Items.Should().OnlyContain(tour => tour.Status == TourStatus.Published);
         tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
         tours.Items.Should().NotContain(tour => tour.Id == TourSeed.FortressWalk.Id);
-        tours.TotalCount.Should().Be(TourSeed.All.Count(tour => tour.Status == TourStatus.Published));
+        tours.TotalCount.Should().Be(ListedTours.Length);
     }
 
     [Fact]
@@ -31,10 +34,10 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?page=2&pageSize=1", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?page=2&pageSize=1", JsonOptions);
 
         tours!.Items.Should().ContainSingle();
-        tours.TotalCount.Should().Be(TourSeed.All.Count(tour => tour.Status == TourStatus.Published));
+        tours.TotalCount.Should().Be(ListedTours.Length);
     }
 
     [Fact]
@@ -42,10 +45,44 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?title=vINOGRADI", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?title=vINOGRADI", JsonOptions);
 
         tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedVineyards.Id);
-        tours.Items.Should().OnlyContain(tour => tour.Name.Contains("vinogradi", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("vinogradi sremskih")]
+    [InlineData("vinogradi sremskih karlovaca")]
+    [InlineData("vinogradj")]
+    public async Task Tours_are_found_by_title_without_diacritics_or_with_a_typo(string title)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
+    [Theory]
+    [InlineData("probojnicu dunava")]
+    [InlineData("lepenski vir")]
+    public async Task Tours_are_found_by_description_or_public_keypoint_name_like_in_the_global_search(string title)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>($"/api/exploration/tours/published?title={title}", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
+    }
+
+    [Fact]
+    public async Task Tours_are_not_found_by_the_name_of_a_hidden_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?title=golubacki grad", JsonOptions);
+
+        tours!.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
     }
 
     [Fact]
@@ -53,7 +90,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?difficulties=Moderate&difficulties=Hard", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?difficulties=Moderate&difficulties=Hard", JsonOptions);
 
         tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
         tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedMonasteries.Id);
@@ -66,7 +103,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?transports=Bicycle&transports=Car", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?transports=Bicycle&transports=Car", JsonOptions);
 
         tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
         tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedMonasteries.Id);
@@ -79,7 +116,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?tags=priroda&tags=vino", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?tags=priroda&tags=vino", JsonOptions);
 
         tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedVineyards.Id);
         tours.Items.Should().OnlyContain(tour => tour.Tags.Contains("priroda") && tour.Tags.Contains("vino"));
@@ -90,7 +127,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?title=fruš&difficulties=Hard&transports=Car&tags=istorija", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?title=fruš&difficulties=Hard&transports=Car&tags=istorija&minPrice=500&maxPrice=1000", JsonOptions);
 
         tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedMonasteries.Id);
     }
@@ -100,7 +137,7 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published?title=fruš&difficulties=Easy&transports=Car&tags=istorija", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?title=fruš&difficulties=Easy&transports=Car&tags=istorija", JsonOptions);
 
         tours!.Items.Should().BeEmpty();
         tours.TotalCount.Should().Be(0);
@@ -113,9 +150,9 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>($"/api/exploration/tours/published?sort={sort}", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>($"/api/exploration/tours/published?sort={sort}", JsonOptions);
 
-        var published = TourSeed.All.Where(tour => tour.Status == TourStatus.Published).Select(tour => tour.Difficulty);
+        var published = ListedTours.Select(tour => tour.Difficulty);
         var expected = reversed ? published.OrderByDescending(difficulty => difficulty) : published.OrderBy(difficulty => difficulty);
         tours!.Items.Select(tour => tour.Difficulty).Should().Equal(expected);
     }
@@ -125,12 +162,215 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var tours = await client.GetFromJsonAsync<PageResult<TourDto>>("/api/exploration/tours/published", JsonOptions);
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published", JsonOptions);
 
-        var expectedIds = TourSeed.All
-            .Where(tour => tour.Status == TourStatus.Published)
+        var expectedIds = ListedTours
             .OrderByDescending(tour => tour.PublishedAt)
             .Select(tour => tour.Id);
         tours!.Items.Select(tour => tour.Id).Should().Equal(expectedIds);
+    }
+
+    [Fact]
+    public async Task Tours_with_a_price_inside_the_range_are_listed_with_their_price_and_others_are_not()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?minPrice=500&maxPrice=1000", JsonOptions);
+
+        tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedVineyards.Id).Which.Price.Should().Be(TourPriceSeed.Vineyards);
+        tours.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedMonasteries.Id).Which.Price.Should().Be(TourPriceSeed.Monasteries);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedLakeside.Id);
+        tours.Items.Should().OnlyContain(tour => tour.Price >= 500 && tour.Price <= 1000);
+    }
+
+    [Fact]
+    public async Task A_free_tour_is_listed_with_price_zero_when_the_range_starts_at_zero()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?minPrice=0&maxPrice=0", JsonOptions);
+
+        tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedLakeside.Id).Which.Price.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task A_published_tour_not_registered_in_payment_is_not_listed()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published", JsonOptions);
+
+        tours!.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedUnregistered.Id);
+        tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
+    [Theory]
+    [InlineData("PriceAscending", false)]
+    [InlineData("PriceDescending", true)]
+    public async Task Tours_are_sorted_by_price_and_tied_tours_come_from_the_most_recently_published(string sort, bool reversed)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>($"/api/exploration/tours/published?sort={sort}", JsonOptions);
+
+        var byPrice = reversed
+            ? ListedTours.OrderByDescending(tour => PriceOf(tour))
+            : ListedTours.OrderBy(tour => PriceOf(tour));
+        var expectedIds = byPrice.ThenByDescending(tour => tour.PublishedAt).Select(tour => tour.Id);
+        tours!.Items.Select(tour => tour.Id).Should().Equal(expectedIds);
+    }
+
+    [Fact]
+    public async Task Tours_with_a_length_exactly_on_the_range_limits_are_listed_and_longer_ones_are_not()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?minLength=2.5&maxLength=3.2", JsonOptions);
+
+        tours!.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedBelgradeFortress.Id);
+        tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedIronGate.Id);
+        tours.Items.Should().OnlyContain(tour => tour.Length >= 2.5 && tour.Length <= 3.2);
+    }
+
+    [Fact]
+    public async Task Tours_with_at_least_one_keypoint_inside_the_circle_are_listed_and_tours_with_all_keypoints_outside_are_not()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?centerLatitude=44.6625&centerLongitude=21.6814&radiusKm=5", JsonOptions);
+
+        tours!.Items.Should().ContainSingle(tour => tour.Id == TourSeed.PublishedIronGate.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedBelgradeFortress.Id);
+        tours.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
+    [Fact]
+    public async Task Search_with_a_partially_given_area_is_rejected()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync("/api/exploration/tours/published?centerLatitude=44.6625&centerLongitude=21.6814");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_list_published_tours()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync("/api/exploration/tours/published");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Non_buyer_gets_the_basic_data_of_a_tour_and_only_its_visible_keypoints_without_secrets()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var seeded = TourSeed.PublishedSoldTrail;
+
+        var preview = await client.GetFromJsonAsync<TourPreviewDto>($"/api/exploration/tours/{seeded.Id}/preview", JsonOptions);
+
+        preview!.Tour.Name.Should().Be(seeded.Name);
+        preview.Tour.Description.Should().Be(seeded.Description);
+        preview.Tour.Length.Should().Be(seeded.Length);
+        preview.IsAuthor.Should().BeFalse();
+        preview.HasPurchased.Should().BeFalse();
+        preview.KeypointCount.Should().Be(seeded.Keypoints.Count);
+        preview.Keypoints.Select(keypoint => keypoint.Id).Should().Equal(seeded.Keypoints[0].Id);
+        preview.Keypoints.Select(keypoint => keypoint.Position).Should().Equal(1);
+        preview.Keypoints.Should().OnlyContain(keypoint => keypoint.Secret == null);
+    }
+
+    [Fact]
+    public async Task Buyer_gets_the_flag_that_they_bought_the_tour_and_all_its_keypoints_without_secrets()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var seeded = TourSeed.PublishedSoldTrail;
+
+        var preview = await client.GetFromJsonAsync<TourPreviewDto>($"/api/exploration/tours/{seeded.Id}/preview", JsonOptions);
+
+        preview!.HasPurchased.Should().BeTrue();
+        preview.IsAuthor.Should().BeFalse();
+        preview.Keypoints.Select(keypoint => keypoint.Id).Should().Equal(seeded.Keypoints.Select(keypoint => keypoint.Id));
+        preview.Keypoints.Should().OnlyContain(keypoint => keypoint.Secret == null);
+    }
+
+    [Fact]
+    public async Task Author_gets_all_keypoints_of_their_tour_with_secrets()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var seeded = TourSeed.PublishedSoldTrail;
+
+        var preview = await client.GetFromJsonAsync<TourPreviewDto>($"/api/exploration/tours/{seeded.Id}/preview", JsonOptions);
+
+        preview!.IsAuthor.Should().BeTrue();
+        preview.Keypoints.Select(keypoint => keypoint.Id).Should().Equal(seeded.Keypoints.Select(keypoint => keypoint.Id));
+        preview.Keypoints.Single(keypoint => keypoint.Id == seeded.Keypoints[1].Id).Secret.Should().Be(seeded.Keypoints[1].Secret);
+    }
+
+    [Fact]
+    public async Task Preview_of_a_tour_that_does_not_exist_is_rejected()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync($"/api/exploration/tours/{Guid.NewGuid()}/preview");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Anonymous_visitor_cannot_preview_a_tour()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/exploration/tours/{TourSeed.PublishedSoldTrail.Id}/preview");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Non_buyer_gets_the_image_of_a_visible_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(PreviewImageUrl(TourSeed.PublishedSoldTrail, 0));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsByteArrayAsync()).Should().Equal(ExplorationApiFactory.SeededImageContent);
+    }
+
+    [Fact]
+    public async Task Non_buyer_cannot_get_the_image_of_a_hidden_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(PreviewImageUrl(TourSeed.PublishedSoldTrail, 1));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Anonymous_visitor_cannot_get_the_image_of_a_keypoint()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync(PreviewImageUrl(TourSeed.PublishedSoldTrail, 0));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    private static string PreviewImageUrl(Tour tour, int keypointIndex) =>
+        $"/api/exploration/tours/{tour.Id}/preview/keypoints/{tour.Keypoints[keypointIndex].Id}/image";
+
+    private static decimal PriceOf(Tour tour)
+    {
+        if (tour.Id == TourSeed.PublishedVineyards.Id) return TourPriceSeed.Vineyards;
+        if (tour.Id == TourSeed.PublishedMonasteries.Id) return TourPriceSeed.Monasteries;
+        if (tour.Id == TourSeed.PublishedIronGate.Id) return TourPriceSeed.IronGate;
+        if (tour.Id == TourSeed.PublishedBelgradeFortress.Id) return TourPriceSeed.BelgradeFortress;
+        return TourPriceSeed.Lakeside;
     }
 }

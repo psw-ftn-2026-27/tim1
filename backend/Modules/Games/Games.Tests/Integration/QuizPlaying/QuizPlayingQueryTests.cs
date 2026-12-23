@@ -2,6 +2,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Games.Application.QuizPlaying;
+using Games.Domain.Quizzes;
+using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Domain;
 using Shared.Tests;
@@ -31,6 +33,23 @@ public sealed class QuizPlayingQueryTests : BaseIntegrationTest
         result.Items.Should().NotContain(quiz => quiz.Id == QuizSeed.PublishedMonumentTrail.Id);
         result.Items.Should().NotContain(quiz => quiz.Id == QuizSeed.RetiredPark.Id);
         result.Items.Should().NotContain(quiz => quiz.Id == QuizSeed.DraftMuseum.Id);
+    }
+
+    [Fact]
+    public async Task A_quest_quiz_is_excluded_from_available_quizzes_even_if_published()
+    {
+        using var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var standaloneQuiz = QuizSeed.PublishedLandmarkWalk;
+        var questQuiz = new Quiz("Starting quiz", "Find the fountain.", 0,
+            [new QuizQuestion("Which stone?", [new("First", true), new("Second", false)])],
+            45, 19, Guid.NewGuid());
+        questQuiz.Publish();
+        Factory.Reseed<GamesDbContext>([standaloneQuiz, questQuiz]);
+
+        var result = await client.GetFromJsonAsync<PageResult<AvailableQuizDto>>(Url, JsonOptions);
+
+        result!.Items.Should().ContainSingle().Which.Id.Should().Be(standaloneQuiz.Id);
+        result.TotalCount.Should().Be(1);
     }
 
     [Fact]

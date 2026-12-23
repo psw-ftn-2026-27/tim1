@@ -9,6 +9,10 @@ internal static class LocationChallengeAttemptSeed
     public static readonly LocationChallengeAttempt ExplorersSquareAttemptWithOnePointDiscovered;
     public static readonly LocationChallengeAttempt SecondExplorersSolvedSquareAttempt;
 
+    // A player of their own, whose position a test may save: Games' tests cannot reset Exploration.
+    public static readonly Guid PlayerSearchingTheSquare = Guid.NewGuid();
+    public static readonly LocationChallengeAttempt SquareAttemptWithTheTheatreLeft;
+
     static LocationChallengeAttemptSeed()
     {
         var oldTownHunt = LocationChallengeSeed.PublishedOldTownHunt;
@@ -29,8 +33,14 @@ internal static class LocationChallengeAttemptSeed
         SecondExplorersSolvedSquareAttempt = new(squareHunt.Id, WellKnownUsers.SecondExplorer, squareCircle);
         SecondExplorersSolvedSquareAttempt.Discover([squareHunt.HiddenPoints[1].Id], squareHunt.HiddenPoints.Count);
         SecondExplorersSolvedSquareAttempt.Discover([squareHunt.HiddenPoints[0].Id], squareHunt.HiddenPoints.Count);
+
+        SquareAttemptWithTheTheatreLeft = new(squareHunt.Id, PlayerSearchingTheSquare, squareCircle);
+        SquareAttemptWithTheTheatreLeft.Discover([squareHunt.HiddenPoints[0].Id], squareHunt.HiddenPoints.Count);
     }
 
     public static LocationChallengeAttempt[] All =>
-        [ExplorersOldTownAttempt, ExplorersSquareAttemptWithOnePointDiscovered, SecondExplorersSolvedSquareAttempt];
+    [
+        ExplorersOldTownAttempt, ExplorersSquareAttemptWithOnePointDiscovered, SecondExplorersSolvedSquareAttempt,
+        SquareAttemptWithTheTheatreLeft
+    ];
 }

@@ -26,7 +26,10 @@ clubs, blogs, leaderboards. Payment monetizes the platform through a product abs
 that can sell tours, games, bundles, or subscriptions. Cross-module synergies (a key
 point that requires completing a game, a purchase that unlocks a tour) are a deliberate
 learning outcome; the module that owns the consequence asks through the other module's
-contract — the module that owns the cause never pushes.
+contract — the module that owns the cause never pushes. Notifications are the one
+exception: telling a user something is a platform service, not a business consequence, and
+there is no event mechanism, so the module where the event happens calls
+`INotificationsApi.SendAsync` itself (see `backend/AGENTS.md`).
 
 **Stack:** ASP.NET Core on .NET 10 (backend), Angular (frontend), one repository, one
 PostgreSQL database. No Docker in this project; students run PostgreSQL natively.

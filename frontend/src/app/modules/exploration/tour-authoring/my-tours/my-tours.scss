@@ -4,12 +4,24 @@
   padding-bottom: var(--space-7);
 }
 
+// The page starts as close to the navigation as the pages of the other modules
+.exploration {
+  padding-top: 0;
+}
+
 // The title, and the tabs under it
 .title-block {
   align-items: flex-start;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+// Statistika and Create tour, side by side
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .name strong {

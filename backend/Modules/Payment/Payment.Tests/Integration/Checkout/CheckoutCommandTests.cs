@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Payment.Application.Checkout;
 using Payment.Domain.Wallets;
+using Payment.Domain.Wishlists;
 using Payment.Infrastructure.Persistence;
 using Payment.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -18,7 +19,7 @@ public class CheckoutCommandTests : BaseIntegrationTest
     public async Task Bought_cart_pays_every_owner_leaves_the_purchases_behind_and_stays_empty()
     {
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
-        var total = ShoppingCartSeed.BuyersCart.Total();
+        var total = PromotionSeed.RunningPromotionPrice + ProductSeed.TourOfAForgottenOwner.Price;
 
         var response = await client.PostAsync("/api/payment/cart/checkout", null);
 
@@ -28,7 +29,7 @@ public class CheckoutCommandTests : BaseIntegrationTest
         buyersWallet.AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance - total);
         var ownersWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.ProductOwnersWallet.Id);
         ownersWallet.AvailableBalance.Should().Be(
-            WalletSeed.ProductOwnersWallet.AvailableBalance + ProductSeed.DemoExplorersTour.Price);
+            WalletSeed.ProductOwnersWallet.AvailableBalance + PromotionSeed.RunningPromotionPrice);
         var forgottenOwnersWallet = assertContext.Wallets.Single(wallet =>
             wallet.OwnerId == ProductSeed.TourOfAForgottenOwner.OwnerId);
         forgottenOwnersWallet.AvailableBalance.Should().Be(ProductSeed.TourOfAForgottenOwner.Price);
@@ -38,7 +39,7 @@ public class CheckoutCommandTests : BaseIntegrationTest
         purchases.Should().HaveCount(ShoppingCartSeed.BuyersCart.Items.Count);
         purchases.Should().ContainSingle(purchase =>
             purchase.Reference == ProductSeed.DemoExplorersTour.Reference
-            && purchase.Price == ProductSeed.DemoExplorersTour.Price);
+            && purchase.Price == PromotionSeed.RunningPromotionPrice);
         purchases.Should().ContainSingle(purchase =>
             purchase.Reference == ProductSeed.TourOfAForgottenOwner.Reference
             && purchase.Price == ProductSeed.TourOfAForgottenOwner.Price);
@@ -62,10 +63,27 @@ public class CheckoutCommandTests : BaseIntegrationTest
         payments.Should().HaveCount(ShoppingCartSeed.BuyersCart.Items.Count);
         payments.Should().ContainSingle(payment =>
             payment.ProductName == ProductSeed.DemoExplorersTour.Name
-            && payment.Amount == ProductSeed.DemoExplorersTour.Price);
+            && payment.Amount == PromotionSeed.RunningPromotionPrice);
         payments.Should().ContainSingle(payment =>
             payment.ProductName == ProductSeed.TourOfAForgottenOwner.Name
             && payment.Amount == ProductSeed.TourOfAForgottenOwner.Price);
+    }
+
+    [Fact]
+    public async Task Bought_tour_leaves_the_wishlist_of_the_buyer()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+
+        var response = await client.PostAsync("/api/payment/cart/checkout", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var storedWishlist = assertContext.Wishlists.Single(wishlist =>
+            wishlist.Id == WishlistSeed.BuyersWishlist.Id);
+        var item = storedWishlist.Items.Single(storedItem =>
+            storedItem.Reference == ProductSeed.DemoExplorersTour.Reference);
+        item.RemovedAt.Should().NotBeNull();
+        item.RemovalReason.Should().Be(WishlistRemovalReason.Purchased);
     }
 
     [Fact]
@@ -74,12 +92,14 @@ public class CheckoutCommandTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
         using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
         var purchaseCountBefore = arrangeContext.Purchases.Count();
+        var receiptCountBefore = arrangeContext.Receipts.Count();
 
         var response = await client.PostAsync("/api/payment/cart/checkout", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
         assertContext.Purchases.Count().Should().Be(purchaseCountBefore);
+        assertContext.Receipts.Count().Should().Be(receiptCountBefore);
         var customersWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.ExplorersWallet.Id);
         customersWallet.AvailableBalance.Should().Be(WalletSeed.ExplorersWallet.AvailableBalance);
         customersWallet.Transactions.Should().BeEmpty();
@@ -135,8 +155,9 @@ public class CheckoutCommandTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
         var coupon = CouponSeed.DemoExplorersTourCoupon;
         var giftCard = GiftCardSeed.ExplorersGiftCardForSecondExplorer;
-        var couponDiscount = ProductSeed.DemoExplorersTour.Price * coupon.Percent / 100m;
-        var finalPrice = ShoppingCartSeed.BuyersCart.Total() - couponDiscount - giftCard.Amount;
+        var couponDiscount = PromotionSeed.RunningPromotionPrice * coupon.Percent / 100m;
+        var total = PromotionSeed.RunningPromotionPrice + ProductSeed.TourOfAForgottenOwner.Price;
+        var finalPrice = total - couponDiscount - giftCard.Amount;
 
         var response = await client.PostAsJsonAsync(
             "/api/payment/cart/checkout", new CheckoutDto(coupon.Code, giftCard.Id));
@@ -147,15 +168,45 @@ public class CheckoutCommandTests : BaseIntegrationTest
         buyersWallet.AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance - finalPrice);
         var ownersWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.ProductOwnersWallet.Id);
         ownersWallet.AvailableBalance.Should().Be(
-            WalletSeed.ProductOwnersWallet.AvailableBalance + ProductSeed.DemoExplorersTour.Price - couponDiscount);
+            WalletSeed.ProductOwnersWallet.AvailableBalance + PromotionSeed.RunningPromotionPrice - couponDiscount);
         var purchase = assertContext.Purchases.Single(purchase =>
             purchase.BuyerId == DemoUsers.SecondExplorer
             && purchase.Reference.EntityId == ProductSeed.DemoExplorersTour.Reference.EntityId);
         purchase.CouponId.Should().Be(coupon.Id);
         purchase.CouponDiscount.Should().Be(couponDiscount);
-        purchase.Price.Should().Be(ProductSeed.DemoExplorersTour.Price - couponDiscount);
+        purchase.Price.Should().Be(PromotionSeed.RunningPromotionPrice - couponDiscount);
         assertContext.Coupons.Single(stored => stored.Id == coupon.Id).UsedAt.Should().NotBeNull();
         assertContext.GiftCards.Single(stored => stored.Id == giftCard.Id).UsedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Bought_cart_leaves_one_receipt_tying_its_purchases_and_mails_it_to_the_buyer()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+        var coupon = CouponSeed.DemoExplorersTourCoupon;
+        var giftCard = GiftCardSeed.ExplorersGiftCardForSecondExplorer;
+        var couponDiscount = PromotionSeed.RunningPromotionPrice * coupon.Percent / 100m;
+        var total = PromotionSeed.RunningPromotionPrice + ProductSeed.TourOfAForgottenOwner.Price - couponDiscount;
+        var mailsBefore = Factory.Emails.SentTo(DemoUsers.SecondExplorerEmail).Count;
+
+        var response = await client.PostAsJsonAsync(
+            "/api/payment/cart/checkout", new CheckoutDto(coupon.Code, giftCard.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var receipt = assertContext.Receipts.Single(receipt => receipt.BuyerId == DemoUsers.SecondExplorer);
+        receipt.Lines.Should().HaveCount(ShoppingCartSeed.BuyersCart.Items.Count);
+        receipt.CouponCode.Should().Be(coupon.Code);
+        receipt.CouponDiscount.Should().Be(couponDiscount);
+        receipt.GiftCardAmount.Should().Be(giftCard.Amount);
+        receipt.WalletAmount.Should().Be(total - giftCard.Amount);
+        receipt.Total.Should().Be(total);
+        assertContext.Purchases
+            .Where(purchase => purchase.BuyerId == DemoUsers.SecondExplorer)
+            .Should().OnlyContain(purchase => purchase.ReceiptId == receipt.Id);
+        var mails = Factory.Emails.SentTo(DemoUsers.SecondExplorerEmail);
+        mails.Should().HaveCount(mailsBefore + 1);
+        mails.Last().Subject.Should().Contain(receipt.Number);
     }
 
     [Fact]
@@ -215,5 +266,19 @@ public class CheckoutCommandTests : BaseIntegrationTest
         var response = await client.PostAsync("/api/payment/cart/checkout", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Customer_who_has_not_confirmed_their_email_buys_nothing()
+    {
+        var client = Factory.CreateClientWithUnconfirmedEmailFor(DemoUsers.SecondExplorer, "explorer");
+
+        var response = await client.PostAsync("/api/payment/cart/checkout", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.Purchases.Should().NotContain(purchase => purchase.BuyerId == DemoUsers.SecondExplorer);
+        var buyersWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.BuyersWallet.Id);
+        buyersWallet.AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance);
     }
 }

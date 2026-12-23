@@ -1,0 +1,43 @@
+.page {
+  margin-inline: auto;
+  max-width: 52rem;
+}
+
+.back {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+// A narrow screen scrolls the table sideways instead of squeezing it.
+.table-card {
+  overflow-x: auto;
+}
+
+.column-titles th {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+// The signed-in player's own row.
+.current td {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-bold);
+}
+
+.table-footer {
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+}

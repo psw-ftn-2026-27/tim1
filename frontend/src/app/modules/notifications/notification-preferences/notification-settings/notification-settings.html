@@ -1,0 +1,51 @@
+<div class="page-narrow">
+  <a class="back" routerLink="/notifications">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+    <span>Notifikacije</span>
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Podešavanja notifikacija</h1>
+      <p>Isključen tip vam više ne stiže. Promena se čuva odmah.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (preferences.error()) {
+    <p class="alert alert--danger">Podešavanja nisu učitana. Prijavite se i pokušajte ponovo.</p>
+  } @else if (preferences.hasValue()) {
+    <div class="stack">
+      @for (preference of preferences.value(); track preference.type) {
+        <div class="list-card">
+          <app-notification-type-icon [type]="preference.type" />
+          <div class="list-card__main">
+            <strong>{{ preference.type }}</strong>
+            @if (preference.mandatory) {
+              <span class="meta">Obavezno</span>
+            }
+          </div>
+          <div class="list-card__end">
+            <button
+              class="button button--small"
+              type="button"
+              role="switch"
+              [class.is-selected]="preference.enabled"
+              [attr.aria-checked]="preference.enabled"
+              [attr.aria-label]="preference.type"
+              [disabled]="preference.mandatory || pending()"
+              (click)="toggle(preference)"
+            >
+              {{ preference.enabled ? 'Uključeno' : 'Isključeno' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="empty empty--boxed">Učitavanje podešavanja…</p>
+  }
+</div>

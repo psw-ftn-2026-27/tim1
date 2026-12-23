@@ -12,6 +12,11 @@ header {
   padding-block: var(--space-3);
 }
 
+// Pretraga u svom redu ispod menija, poravnata sa logom
+.header-search {
+  padding-block-end: var(--space-3);
+}
+
 // Logo levo: narandžasti krug sa planinom i naziv; vodi na početnu stranicu
 .logo {
   align-items: center;
@@ -97,4 +102,28 @@ nav a.active {
 
 main {
   padding-block: var(--space-6) var(--space-7);
+}
+
+// Broj nepročitanih na zvonu, u gornjem desnom uglu; crven kada među njima ima hitna
+.bell-count {
+  align-items: center;
+  background: var(--color-accent);
+  border: 2px solid var(--color-bg);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent-text);
+  display: inline-flex;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  height: 1.25rem;
+  justify-content: center;
+  min-width: 1.25rem;
+  padding-inline: var(--space-1);
+  position: absolute;
+  right: -0.5rem;
+  top: -0.5rem;
+}
+
+.bell-count--high {
+  background: var(--color-notification);
+  color: var(--color-danger-solid-text);
 }

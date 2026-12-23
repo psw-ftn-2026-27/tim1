@@ -4,5 +4,6 @@ public enum ChallengeType
 {
     Quiz,
     Social,
-    Location
+    Location,
+    Quest
 }

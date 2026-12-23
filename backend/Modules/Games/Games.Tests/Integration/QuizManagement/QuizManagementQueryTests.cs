@@ -13,10 +13,10 @@ public sealed class QuizManagementQueryTests : BaseIntegrationTest
 {
     private const string Url = "/api/games/quizzes";
 
-    public QuizManagementQueryTests(GamesApiFactory factory) : base(factory) { }
+    public QuizManagementQueryTests(GamesApiFactory factory) : base(factory, QuestSeed.All) { }
 
     [Fact]
-    public async Task Administrator_can_list_saved_quizzes()
+    public async Task Administrator_can_list_only_standalone_quizzes()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
@@ -25,6 +25,16 @@ public sealed class QuizManagementQueryTests : BaseIntegrationTest
         result.Should().NotBeNull();
         result!.Items.Should().BeEquivalentTo(QuizSeed.All.Select(quiz => new QuizSummaryDto(quiz.Id, quiz.Name, quiz.Status)));
         result.TotalCount.Should().Be(QuizSeed.All.Length);
+    }
+
+    [Fact]
+    public async Task A_quest_quiz_cannot_be_read_as_a_standalone_quiz()
+    {
+        using var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync($"{Url}/{QuestSeed.StartingQuiz.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Theory]

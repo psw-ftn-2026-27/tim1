@@ -1,12 +1,16 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, isDevMode, signal } from '@angular/core';
+import { Component, computed, inject, input, isDevMode, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
-import { TourDto, TourPreferenceDto } from '../../api/exploration-api-types';
+import {
+  PricedTourDto,
+  TourPreferenceDto,
+  TourSortOrder,
+} from '../../api/exploration-api-types';
 import { TourCard } from '../tour-card/tour-card';
 import { TourPagination } from '../tour-pagination/tour-pagination';
-import { TourCriteria, TourSearch, TourSortOrder } from '../tour-search/tour-search';
+import { TourCriteria, TourSearch } from '../tour-search/tour-search';
 
 const PAGE_SIZE = 20;
 
@@ -15,6 +19,10 @@ const EMPTY_CRITERIA: TourCriteria = {
   difficulties: [],
   transports: [],
   tags: [],
+  minPrice: null,
+  maxPrice: null,
+  minLength: null,
+  maxLength: null,
   sort: 'Newest',
 };
 
@@ -49,18 +57,40 @@ export class TourList {
       difficulties: preferences.difficulties,
       transports: preferences.transport === null ? [] : [preferences.transport],
       tags: preferences.tags,
+      minPrice: null,
+      maxPrice: null,
+      minLength: null,
+      maxLength: null,
       sort: 'Newest',
     };
   });
 
+  // The "?q=" of the address ("Show all" in the header). It becomes an applied title filter
+  // and takes the place of the preferences, because the visitor asked for this text.
+  readonly q = input<string>();
+
   // The criteria from the search form. It is null until the user changes the search, and then the preferences apply.
-  private readonly userCriteria = signal<TourCriteria | null>(null);
+  // It starts over whenever the address changes, so a new "?q=" is not hidden by an earlier change of the form.
+  private readonly userCriteria = linkedSignal<TourCriteria | null>(() => {
+    this.q();
+    return null;
+  });
+
+  private readonly addressCriteria = computed<TourCriteria | null>(() => {
+    const text = this.q()?.trim() ?? '';
+    return text === '' ? null : { ...EMPTY_CRITERIA, title: text };
+  });
 
   // The criteria that are actually sent to the server. The search form shows exactly these.
   protected readonly criteria = computed(
-    () => this.userCriteria() ?? this.preferenceCriteria() ?? EMPTY_CRITERIA,
+    () =>
+      this.userCriteria() ?? this.addressCriteria() ?? this.preferenceCriteria() ?? EMPTY_CRITERIA,
   );
-  protected readonly page = signal(1);
+  // Back to the first page whenever the address changes, like the criteria.
+  protected readonly page = linkedSignal(() => {
+    this.q();
+    return 1;
+  });
 
   private readonly query = computed(() => {
     const c = this.criteria();
@@ -78,6 +108,18 @@ export class TourList {
     for (const tag of c.tags) {
       params.append('tags', tag);
     }
+    if (c.minPrice !== null) {
+      params.append('minPrice', String(c.minPrice));
+    }
+    if (c.maxPrice !== null) {
+      params.append('maxPrice', String(c.maxPrice));
+    }
+    if (c.minLength !== null) {
+      params.append('minLength', String(c.minLength));
+    }
+    if (c.maxLength !== null) {
+      params.append('maxLength', String(c.maxLength));
+    }
     params.append('sort', c.sort);
     params.append('page', String(this.page()));
     params.append('pageSize', String(PAGE_SIZE));
@@ -86,7 +128,7 @@ export class TourList {
   });
 
   // Not requested until the preferences are settled, so the first request already has the default filter.
-  protected readonly tours = httpResource<PageResult<TourDto>>(() =>
+  protected readonly tours = httpResource<PageResult<PricedTourDto>>(() =>
     this.preferencesSettled() ? `/api/exploration/tours/published?${this.query()}` : undefined,
   );
 

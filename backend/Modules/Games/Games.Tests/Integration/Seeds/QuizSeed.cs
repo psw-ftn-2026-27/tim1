@@ -16,11 +16,14 @@ internal static class QuizSeed
     public static readonly Quiz PublishedLandmarkWalk;
     public static readonly Quiz PublishedFountainTrail;
     public static readonly Quiz PublishedMonumentTrail;
+    public static readonly Quiz PublishedFortressGate;
+    public static readonly Quiz PublishedClockTower;
 
     public static Quiz[] All =>
     [
         DraftCityWalk, DraftMuseum, PublishedSquare, RetiredPark, ArchivedBridge,
-        PublishedLandmarkWalk, PublishedFountainTrail, PublishedMonumentTrail
+        PublishedLandmarkWalk, PublishedFountainTrail, PublishedMonumentTrail,
+        PublishedFortressGate, PublishedClockTower
     ];
 
     static QuizSeed()
@@ -52,5 +55,13 @@ internal static class QuizSeed
             [new QuizQuestion("Which monument?", [new QuizAnswer("First", true), new QuizAnswer("Second", false)]),
              new QuizQuestion("Which sculptor?", [new QuizAnswer("First", false), new QuizAnswer("Second", true)])]);
         PublishedMonumentTrail.Publish();
+        PublishedFortressGate = new Quiz("The fortress gate", "Read the inscription above the gate.", 20,
+            [new QuizQuestion("Which year?", [new QuizAnswer("First", true), new QuizAnswer("Second", false)])],
+            45.2520, 19.8640);
+        PublishedFortressGate.Publish();
+        PublishedClockTower = new Quiz("The clock tower", "Look at the clock.", 20,
+            [new QuizQuestion("Which hand is longer?", [new QuizAnswer("First", false), new QuizAnswer("Second", true)])],
+            45.2540, 19.8610);
+        PublishedClockTower.Publish();
     }
 }

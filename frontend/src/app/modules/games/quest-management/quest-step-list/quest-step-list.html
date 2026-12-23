@@ -1,0 +1,67 @@
+<ol class="step-list">
+  @for (step of steps(); track step.id; let index = $index) {
+    <li class="step">
+      <div class="stack">
+        <strong>{{ step.task }}</strong>
+        <span>Hidden location {{ step.latitude.toFixed(5) }}, {{ step.longitude.toFixed(5) }}</span>
+        @if (step.textClue) {
+          <p>{{ step.textClue }}</p>
+        }
+        @if (step.photoId; as photoId) {
+          <app-protected-image [src]="photoBaseUrl() + '/' + photoId" />
+        }
+        @if (editing() === 'order') {
+          <div class="actions">
+            <button class="button button--small" type="button"
+              [disabled]="pending() || $first" (click)="moveUp.emit(index)"
+              [attr.aria-label]="'Move step ' + (index + 1) + ' up'">Up</button>
+            <button class="button button--small" type="button"
+              [disabled]="pending() || $last" (click)="moveDown.emit(index)"
+              [attr.aria-label]="'Move step ' + (index + 1) + ' down'">Down</button>
+          </div>
+        } @else if (editable() && editing() === null) {
+          <div class="actions">
+            <button class="button button--small" type="button" [disabled]="pending()" (click)="edit.emit(step)">
+              Edit step
+            </button>
+            <button class="button button--small button--danger" type="button" [disabled]="pending()" (click)="confirmRemoval.emit(step)">
+              Remove step
+            </button>
+          </div>
+        }
+      </div>
+    </li>
+  } @empty {
+    <li>No location steps yet.</li>
+  }
+</ol>
+
+@if (editing() === 'order') {
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  <div class="actions">
+    <button class="button button--primary" type="button" [disabled]="pending()" (click)="saveOrder.emit()">Save order</button>
+    <button class="button" type="button" [disabled]="pending()" (click)="cancelled.emit()">Cancel</button>
+  </div>
+} @else if (editing() === 'remove') {
+  @if (selectedStep(); as step) {
+    <p>Remove the step “{{ step.task }}”?</p>
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+      <button class="button button--danger" type="button" [disabled]="pending()" (click)="remove.emit(step)">Remove</button>
+      <button class="button" type="button" [disabled]="pending()" (click)="cancelled.emit()">Cancel</button>
+    </div>
+  }
+} @else if (editable() && editing() === null) {
+  <div class="actions">
+    <button class="button" type="button" [disabled]="pending()" (click)="edit.emit(null)">Add location step</button>
+    @if (steps().length > 1) {
+      <button class="button" type="button" [disabled]="pending()" (click)="arrange.emit()">
+        Reorder steps
+      </button>
+    }
+  </div>
+}

@@ -18,7 +18,7 @@ namespace Payment.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("payment")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -105,6 +105,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("ListedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -119,6 +124,36 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Products", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Promotions.Promotion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Percent")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("Promotions", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.Purchases.Purchase", b =>
@@ -142,9 +177,55 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("ReceiptId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Purchases", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Receipts.Receipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BuyerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("CouponDiscount")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("GiftCardAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("WalletAmount")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerId");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.ToTable("Receipts", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
@@ -248,6 +329,51 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("Wallets", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Wishlists.Wishlist", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId")
+                        .IsUnique();
+
+                    b.ToTable("Wishlists", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Wishlists.WishlistItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("PriceAtAddition")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("RemovalReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("WishlistId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WishlistId");
+
+                    b.ToTable("WishlistItems", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.WithdrawalRequests.WithdrawalRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -306,6 +432,31 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Payment.Domain.Promotions.Promotion", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Promotions.PromotionPeriod", "Period", b1 =>
+                        {
+                            b1.Property<Guid>("PromotionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("EndsAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<DateTime>("StartsAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("PromotionId");
+
+                            b1.ToTable("Promotions", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PromotionId");
+                        });
+
+                    b.Navigation("Period")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Payment.Domain.Purchases.Purchase", b =>
                 {
                     b.OwnsOne("Payment.Domain.Products.ProductReference", "Reference", b1 =>
@@ -333,11 +484,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
+            modelBuilder.Entity("Payment.Domain.Receipts.Receipt", b =>
                 {
-                    b.OwnsMany("Payment.Domain.ShoppingCarts.OrderItem", "Items", b1 =>
+                    b.OwnsMany("Payment.Domain.Receipts.ReceiptLine", "Lines", b1 =>
                         {
-                            b1.Property<Guid>("ShoppingCartId")
+                            b1.Property<Guid>("ReceiptId")
                                 .HasColumnType("uuid");
 
                             b1.Property<int>("Id")
@@ -351,8 +502,61 @@ namespace Payment.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(200)
                                 .HasColumnType("character varying(200)");
 
-                            b1.Property<decimal>("Price")
+                            b1.Property<decimal>("PaidPrice")
                                 .HasColumnType("numeric");
+
+                            b1.Property<decimal>("RegularPrice")
+                                .HasColumnType("numeric");
+
+                            b1.HasKey("ReceiptId", "Id");
+
+                            b1.ToTable("ReceiptLines", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReceiptId");
+
+                            b1.OwnsOne("Payment.Domain.Products.ProductReference", "Reference", b2 =>
+                                {
+                                    b2.Property<Guid>("ReceiptLineReceiptId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("ReceiptLineId")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<Guid>("EntityId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("EntityType")
+                                        .IsRequired()
+                                        .HasMaxLength(20)
+                                        .HasColumnType("character varying(20)");
+
+                                    b2.HasKey("ReceiptLineReceiptId", "ReceiptLineId");
+
+                                    b2.ToTable("ReceiptLines", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ReceiptLineReceiptId", "ReceiptLineId");
+                                });
+
+                            b1.Navigation("Reference");
+                        });
+
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
+                {
+                    b.OwnsMany("Payment.Domain.ShoppingCarts.OrderItem", "Items", b1 =>
+                        {
+                            b1.Property<Guid>("ShoppingCartId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
 
                             b1.HasKey("ShoppingCartId", "Id");
 
@@ -424,9 +628,47 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Navigation("Reference");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Wishlists.WishlistItem", b =>
+                {
+                    b.HasOne("Payment.Domain.Wishlists.Wishlist", null)
+                        .WithMany("Items")
+                        .HasForeignKey("WishlistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Payment.Domain.Products.ProductReference", "Reference", b1 =>
+                        {
+                            b1.Property<Guid>("WishlistItemId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("EntityId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("EntityType")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("WishlistItemId");
+
+                            b1.ToTable("WishlistItems", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WishlistItemId");
+                        });
+
+                    b.Navigation("Reference")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Wishlists.Wishlist", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

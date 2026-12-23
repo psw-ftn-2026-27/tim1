@@ -19,9 +19,11 @@ namespace Games.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("games")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Games.Domain.ChallengeCompletions.ChallengeCompletion", b =>
@@ -55,6 +57,59 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ChallengeCompletions", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.ExplorationAreas.ExplorationArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<Guid[]>("ArchivedChallengeIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Boundary", "Games.Domain.ExplorationAreas.ExplorationArea.Boundary#AreaBoundary", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<int>("RadiusMeters")
+                                .HasColumnType("integer");
+
+                            b1.ComplexProperty(typeof(Dictionary<string, object>), "Center", "Games.Domain.ExplorationAreas.ExplorationArea.Boundary#AreaBoundary.Center#Location", b2 =>
+                                {
+                                    b2.IsRequired();
+
+                                    b2.Property<double>("Latitude")
+                                        .HasColumnType("double precision");
+
+                                    b2.Property<double>("Longitude")
+                                        .HasColumnType("double precision");
+                                });
+                        });
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExplorationAreas", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.Images.Image", b =>
                 {
                     b.Property<Guid>("Id")
@@ -62,6 +117,9 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Height")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("QuestId")
+                        .HasColumnType("uuid");
 
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint");
@@ -194,6 +252,175 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("LocationChallenges", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.PlayerExplorations.PlayerExploration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .IsUnique();
+
+                    b.ToTable("PlayerExplorations", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.QuestAttempts.QuestAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AbandonedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("AwardedExperiencePoints")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("FirstUnsolvedStepId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("QuizExperiencePoints")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestId", "PlayerId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Active'");
+
+                    b.HasIndex("QuestId", "PlayerId", "StartedAt");
+
+                    b.ToTable("QuestAttempts", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.QuestLocationChallenges.QuestLocationChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PhotoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Task")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TextClue")
+                        .HasColumnType("text");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "HiddenLocation", "Games.Domain.QuestLocationChallenges.QuestLocationChallenge.HiddenLocation#Location", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestId");
+
+                    b.ToTable("QuestLocationChallenges", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.Quests.Quest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("QuizId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReturnReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("XpReward")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("QuizId")
+                        .IsUnique();
+
+                    b.ToTable("Quests", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.Quests.QuestStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("QuestId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChallengeId")
+                        .IsUnique();
+
+                    b.HasIndex("QuestId", "ChallengeId")
+                        .IsUnique();
+
+                    b.ToTable("QuestSteps", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.QuizAttempts.QuizAttempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -246,6 +473,9 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("QuestId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -274,6 +504,30 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.HasKey("QuizId", "Id");
 
                     b.ToTable("QuizQuestions", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.SocialChallengeExecutions.SocialChallengeExecution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChallengeId", "Status");
+
+                    b.ToTable("SocialChallengeExecutions", "games");
                 });
 
             modelBuilder.Entity("Games.Domain.SocialChallenges.SocialChallenge", b =>
@@ -330,6 +584,152 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .WithMany("HiddenPoints")
                         .HasForeignKey("LocationChallengeId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.PlayerExplorations.PlayerExploration", b =>
+                {
+                    b.OwnsMany("Games.Domain.PlayerExplorations.Discovery", "Discoveries", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ChallengeId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("ChallengeType")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<DateTime>("DiscoveredAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("PlayerExplorationId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PlayerExplorationId", "ChallengeId")
+                                .IsUnique();
+
+                            b1.ToTable("Discoveries", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PlayerExplorationId");
+                        });
+
+                    b.Navigation("Discoveries");
+                });
+
+            modelBuilder.Entity("Games.Domain.QuestAttempts.QuestAttempt", b =>
+                {
+                    b.HasOne("Games.Domain.Quests.Quest", null)
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("Games.Domain.QuestAttempts.QuestAttemptStep", "Steps", b1 =>
+                        {
+                            b1.Property<Guid>("QuestAttemptId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime?>("CompletedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("ContentId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<int>("Position")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime?>("UnlockedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("QuestAttemptId", "Id");
+
+                            b1.HasIndex("QuestAttemptId", "Position")
+                                .IsUnique();
+
+                            b1.ToTable("QuestAttemptSteps", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestAttemptId");
+                        });
+
+                    b.OwnsMany("Games.Domain.QuestAttempts.QuestQuizAnswer", "Answers", b1 =>
+                        {
+                            b1.Property<Guid>("QuestAttemptId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("QuestionId")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("AnswerIndex")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("AnsweredAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<bool>("IsCorrect")
+                                .HasColumnType("boolean");
+
+                            b1.Property<int>("Position")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("QuestAttemptId", "QuestionId");
+
+                            b1.ToTable("QuestAttemptAnswers", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestAttemptId");
+                        });
+
+                    b.Navigation("Answers");
+
+                    b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("Games.Domain.QuestLocationChallenges.QuestLocationChallenge", b =>
+                {
+                    b.HasOne("Games.Domain.Quests.Quest", null)
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.Quests.Quest", b =>
+                {
+                    b.HasOne("Games.Domain.Quizzes.Quiz", null)
+                        .WithOne()
+                        .HasForeignKey("Games.Domain.Quests.Quest", "QuizId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Games.Domain.Quests.QuestStep", b =>
+                {
+                    b.HasOne("Games.Domain.Quests.Quest", null)
+                        .WithMany("Steps")
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Games.Domain.QuestLocationChallenges.QuestLocationChallenge", null)
+                        .WithOne()
+                        .HasForeignKey("Games.Domain.Quests.QuestStep", "QuestId", "ChallengeId")
+                        .HasPrincipalKey("Games.Domain.QuestLocationChallenges.QuestLocationChallenge", "QuestId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -401,9 +801,47 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.Navigation("Answers");
                 });
 
+            modelBuilder.Entity("Games.Domain.SocialChallengeExecutions.SocialChallengeExecution", b =>
+                {
+                    b.OwnsMany("Games.Domain.SocialChallengeExecutions.SocialChallengeParticipant", "Participants", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ExecutionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("JoinedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("PlayerId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime?>("PresenceConfirmedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("ExecutionId", "PlayerId")
+                                .IsUnique();
+
+                            b1.ToTable("SocialChallengeParticipants", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ExecutionId");
+                        });
+
+                    b.Navigation("Participants");
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallenges.LocationChallenge", b =>
                 {
                     b.Navigation("HiddenPoints");
+                });
+
+            modelBuilder.Entity("Games.Domain.Quests.Quest", b =>
+                {
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("Games.Domain.Quizzes.Quiz", b =>

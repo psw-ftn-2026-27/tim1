@@ -16,6 +16,9 @@ public sealed class Product : AggregateRoot
     public decimal Price { get; private set; }
     public Guid OwnerId { get; private set; }
 
+    /// <summary>When the product first entered the catalog; registering it again leaves this alone.</summary>
+    public DateTime ListedAt { get; private set; }
+
     private Product()
     {
         Reference = null!;
@@ -30,6 +33,7 @@ public sealed class Product : AggregateRoot
         Name = name;
         Price = price;
         OwnerId = ownerId;
+        ListedAt = DateTime.UtcNow;
     }
 
     public void ChangeDetails(string name, decimal price, Guid ownerId)

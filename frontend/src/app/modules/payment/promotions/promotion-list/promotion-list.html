@@ -1,0 +1,132 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>My promotions</h1>
+      <p>Offer one of your products at a lower price for a period you choose. The regular price returns on its own.</p>
+    </div>
+
+    <nav class="tabs" aria-label="Payment">
+      <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Wallet</a>
+      <a routerLink="/payment/products" routerLinkActive="active" ariaCurrentWhenActive="page">Products</a>
+      <a routerLink="/payment/cart" routerLinkActive="active" ariaCurrentWhenActive="page">Cart</a>
+      <a routerLink="/payment/gift-cards" routerLinkActive="active" ariaCurrentWhenActive="page">Gift cards</a>
+      <a routerLink="/payment/coupons" routerLinkActive="active" ariaCurrentWhenActive="page">My coupons</a>
+      <a routerLink="/payment/promotions" routerLinkActive="active" ariaCurrentWhenActive="page">My promotions</a>
+      <a routerLink="/payment/wishlist" routerLinkActive="active" ariaCurrentWhenActive="page">Wishlist</a>
+    </nav>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--danger" role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6M12 16.5v.5" />
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  }
+
+  @if (promotionPage.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading promotions...</p>
+  } @else if (promotionPage.error()) {
+    <p class="alert alert--danger" role="alert">Could not load the promotions. Try again later.</p>
+  } @else if (promotionPage.value(); as result) {
+    @if (result.totalCount === 0) {
+      <div class="empty empty--boxed">
+        <span class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+        </span>
+        <h2>No promotions yet</h2>
+        <p>Start a promotion on one of your products and give it a second chance.</p>
+        <a class="button button--primary" routerLink="/payment/promotions/create">Create promotion</a>
+      </div>
+    } @else {
+      <div class="above-table">
+        <a class="button button--primary" routerLink="/payment/promotions/create">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Create promotion
+        </a>
+      </div>
+
+      <section class="table-card" aria-label="Promotions">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Discount</th>
+                <th scope="col">Period</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (promotion of result.items; track promotion.id) {
+                <tr [class.inactive]="promotion.status === 'Past' || promotion.status === 'Cancelled'">
+                  <td>{{ promotion.productName }}</td>
+                  <td class="percent">−{{ promotion.percent }}%</td>
+                  <td class="muted">{{ formatDate(promotion.startsAt) }} – {{ formatDate(promotion.endsAt) }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge--success]="promotion.status === 'Running'"
+                      [class.badge--info]="promotion.status === 'Scheduled'"
+                      [class.badge--danger]="promotion.status === 'Cancelled'"
+                    >{{ promotion.status }}</span>
+                  </td>
+                  <td>
+                    @if (promotion.status === 'Scheduled' || promotion.status === 'Running') {
+                      <span class="row-actions">
+                        <a class="button button--small" [routerLink]="['/payment/promotions', promotion.id, 'edit']">
+                          Edit
+                        </a>
+                        <button
+                          class="button button--small"
+                          type="button"
+                          [class.button--danger]="confirmingId() === promotion.id"
+                          [disabled]="pending()"
+                          (click)="stop(promotion)"
+                        >
+                          {{ confirmingId() === promotion.id ? 'Confirm stop' : 'Stop' }}
+                        </button>
+                      </span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <nav class="pages" aria-label="Promotion pages">
+            <button
+              type="button"
+              class="button button--small"
+              aria-label="Previous page"
+              [disabled]="page() === 1"
+              (click)="page.set(page() - 1)"
+            >
+              ←
+            </button>
+            <span class="meta">Page {{ page() }} of {{ pageCount(result.totalCount) }}</span>
+            <button
+              type="button"
+              class="button button--small"
+              aria-label="Next page"
+              [disabled]="page() * pageSize >= result.totalCount"
+              (click)="page.set(page() + 1)"
+            >
+              →
+            </button>
+          </nav>
+        </div>
+      </section>
+    }
+  }
+</div>

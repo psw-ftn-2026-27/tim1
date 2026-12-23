@@ -1,0 +1,117 @@
+<div class="exploration exploration--narrow">
+  <a class="back" routerLink="/exploration">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    All tours
+  </a>
+
+  @if (overview.isLoading() && !overview.hasValue()) {
+    <p class="empty empty--boxed" role="status">Učitavanje ture…</p>
+  } @else if (overview.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Turu nije moguće učitati. Možda ne postoji ili još nije objavljena.</p>
+    </div>
+  } @else if (overview.hasValue()) {
+    @let tour = overview.value().tour;
+    @let rating = overview.value().rating;
+
+    <div class="page-header">
+      <div>
+        <h1>{{ tour.name }}</h1>
+        <p class="meta">
+          {{ tour.difficulty === 'Moderate' ? 'Medium' : tour.difficulty }} · {{ formatLength(tour.length) }}
+          @for (tag of tour.tags; track tag) {
+            · #{{ tag }}
+          }
+        </p>
+      </div>
+    </div>
+
+    <p class="description">{{ tour.description }}</p>
+
+    <section class="card summary" aria-label="Ocena ture">
+      <div class="average">
+        @if (rating.averageRating === null) {
+          <strong>—</strong>
+          <span class="meta">Tura još nema recenzija.</span>
+        } @else {
+          <strong>{{ rating.averageRating | number: '1.1-1' }}</strong>
+          <span class="stars" aria-hidden="true">{{ stars(roundedAverage()) }}</span>
+          <span class="meta">Broj recenzija: {{ rating.reviewCount }}</span>
+        }
+      </div>
+      <ul class="bars" aria-label="Raspodela ocena">
+        @for (bar of ratingBars(); track bar.rating) {
+          <li>
+            <span class="bar-label">{{ bar.rating }} ★</span>
+            <span class="bar"><span class="bar-fill" [style.width.%]="bar.percent"></span></span>
+            <span class="bar-count">{{ bar.count }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <div class="list-header">
+      <h2>Recenzije</h2>
+      <div class="field sort">
+        <label for="sort">Redosled</label>
+        <select id="sort" [formField]="sortForm.sort">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (reviews.isLoading() && !reviews.hasValue()) {
+      <p class="empty" role="status">Učitavanje recenzija…</p>
+    } @else if (reviews.error()) {
+      <div class="alert alert--danger" role="alert">
+        <p>Recenzije nije moguće učitati.</p>
+      </div>
+    } @else if (reviews.hasValue()) {
+      @let result = reviews.value();
+      @if (result.items.length === 0) {
+        <p class="empty empty--boxed">Niko još nije ocenio ovu turu.</p>
+      } @else {
+        <ul class="reviews">
+          @for (review of result.items; track review.id) {
+            <li class="card review">
+              <div class="review-header">
+                <strong>{{ review.authorName || 'Nepoznat korisnik' }}</strong>
+                <span class="stars" [attr.aria-label]="'Ocena ' + review.rating + ' od 5'">{{ stars(review.rating) }}</span>
+              </div>
+              <p class="meta">
+                <time [attr.datetime]="review.createdAt">{{ review.createdAt | date: 'mediumDate' }}</time>
+                @if (review.lastModifiedAt !== review.createdAt) {
+                  · izmenjeno <time [attr.datetime]="review.lastModifiedAt">{{ review.lastModifiedAt | date: 'mediumDate' }}</time>
+                }
+                · pređeno {{ review.completionPercentage | number: '1.0-0' }}% ture
+              </p>
+              <p class="comment">{{ review.comment }}</p>
+              @if (review.imageIds.length > 0) {
+                <div class="images">
+                  @for (imageId of review.imageIds; track imageId) {
+                    <app-protected-image class="thumb" [src]="imageUrl(review.id, imageId)" />
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (pageCount() > 1) {
+          <nav class="pager" aria-label="Stranice recenzija">
+            <button class="button button--small" type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">
+              Prethodna
+            </button>
+            <span class="meta">Strana {{ page() }} od {{ pageCount() }}</span>
+            <button class="button button--small" type="button" [disabled]="page() === pageCount()" (click)="page.set(page() + 1)">
+              Sledeća
+            </button>
+          </nav>
+        }
+      }
+    }
+  }
+</div>

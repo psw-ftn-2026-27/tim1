@@ -61,19 +61,40 @@ export class CreateSocialChallenge {
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+  // True after the first Create, so the message under the form waits until then.
+  protected readonly submitted = signal(false);
 
   protected pickLocation(pin: MapPin): void {
     this.form.latitude().value.set(pin.latitude);
     this.form.longitude().value.set(pin.longitude);
   }
 
+  // The XP field takes digits only, typed or pasted, so a stray space or sign cannot
+  // make the form invalid without the author noticing.
+  protected allowDigitsOnly(event: InputEvent): void {
+    if (event.data !== null && /\D/.test(event.data)) {
+      event.preventDefault();
+    }
+  }
+
   protected async submit(event: Event): Promise<void> {
     event.preventDefault();
+    if (this.pending()) {
+      return;
+    }
+
+    this.submitted.set(true);
+    if (!this.form().valid()) {
+      // Marks every field, the location included, so each error shows.
+      this.form().markAsTouched();
+      return;
+    }
+
     this.pending.set(true);
     this.error.set(null);
     try {
       // The server expects "HH:mm:ss"; the time input gives "HH:mm".
-      // The submit button is enabled only when the form is valid, so the numbers are set.
+      // The form is valid here, so the numbers are set.
       await this.socialChallengeManagement.create({
         name: this.form.name().value(),
         activeFrom: `${this.form.activeFrom().value()}:00`,

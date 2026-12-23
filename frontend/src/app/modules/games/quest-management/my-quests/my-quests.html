@@ -1,0 +1,43 @@
+<div class="stack">
+  <div><a routerLink="/games">Back to games</a></div>
+  <div class="page-header">
+    <h1>My quests</h1>
+    @if (!creating()) {
+      <button class="button button--primary" type="button" (click)="startDraft()">New quest</button>
+    }
+  </div>
+
+  @if (creating()) {
+    <section class="card stack">
+      <h2>New quest</h2>
+      <app-quest-details-form
+        [fields]="fields"
+        [pending]="pending()"
+        [error]="error()"
+        [canCancel]="true"
+        saveLabel="Save draft"
+        (save)="create($event)"
+        (cancelled)="creating.set(false)"
+      />
+    </section>
+  }
+
+  @if (quests.isLoading()) {
+    <p role="status">Loading quests…</p>
+  } @else if (quests.error()) {
+    <p class="error" role="alert">Could not load quests.</p>
+    <div><button class="button" type="button" (click)="quests.reload()">Try again</button></div>
+  } @else if (quests.hasValue()) {
+    <ul class="quest-list">
+      @for (quest of quests.value(); track quest.id) {
+        <li class="card">
+          <h2><a [routerLink]="['/games/quests', quest.id, 'edit']">{{ quest.name }}</a></h2>
+          <p>{{ quest.description }}</p>
+          <p>{{ statusLabel[quest.status] }}</p>
+        </li>
+      } @empty {
+        <li>You have no quests yet.</li>
+      }
+    </ul>
+  }
+</div>

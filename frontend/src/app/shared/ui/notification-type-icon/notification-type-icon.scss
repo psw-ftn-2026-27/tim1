@@ -1,0 +1,16 @@
+:host {
+  display: inline-flex;
+}
+
+// A round badge with the icon; the same look on cards, in settings and on toasts
+.type-icon {
+  align-items: center;
+  background: var(--color-success-bg);
+  border-radius: 50%;
+  color: var(--color-success);
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}

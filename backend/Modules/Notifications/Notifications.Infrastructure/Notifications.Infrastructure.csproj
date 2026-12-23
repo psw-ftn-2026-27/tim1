@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Notifications.Application\Notifications.Application.csproj" />
+    <ProjectReference Include="..\Notifications.Domain\Notifications.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Shared.Infrastructure\Shared.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Notifications.Tests" />
+    <!-- The tests of the modules that send notifications read what arrived, read-only. -->
+    <InternalsVisibleTo Include="Social.Tests" />
+    <InternalsVisibleTo Include="Payment.Tests" />
+    <InternalsVisibleTo Include="Games.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,17 +1,19 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { formatLength } from '../../../../shared/util/format-length';
-import { TourDto } from '../../api/exploration-api-types';
+import { PricedTourDto } from '../../api/exploration-api-types';
 
 // The card shows at most this many tags; the rest are counted as "+N more".
 const SHOWN_TAGS = 3;
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-tour-card',
   styleUrl: './tour-card.scss',
   templateUrl: './tour-card.html',
 })
 export class TourCard {
-  readonly tour = input.required<TourDto>();
+  readonly tour = input.required<PricedTourDto>();
 
   protected readonly formatLength = formatLength;
 

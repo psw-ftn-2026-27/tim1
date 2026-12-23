@@ -15,8 +15,21 @@ internal static class ImageSeed
     public static readonly Image MonasteriesEndPhoto;
     public static readonly Image LakesideStartPhoto;
     public static readonly Image LakesideEndPhoto;
+    public static readonly Image UnregisteredStartPhoto;
+    public static readonly Image UnregisteredEndPhoto;
     public static readonly Image OrchardsStartPhoto;
     public static readonly Image OrchardsEndPhoto;
+    public static readonly Image IronGateStartPhoto;
+    public static readonly Image IronGateEndPhoto;
+    public static readonly Image BelgradeFortressStartPhoto;
+    public static readonly Image BelgradeFortressEndPhoto;
+    public static readonly Image TrailFirstPhoto;
+    public static readonly Image TrailSecondPhoto;
+    public static readonly Image TrailThirdPhoto;
+    public static readonly Image SoldTrailFirstPhoto;
+    public static readonly Image SoldTrailSecondPhoto;
+    public static readonly Image SoldTrailThirdPhoto;
+    public static readonly Image SecondExplorersReviewPhoto;
     public static readonly Image ExplorersUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000);
     public static readonly Image SecondExplorersUnattachedImage = new(WellKnownUsers.SecondExplorer, 800, 600, 1000);
     public static readonly Image ExpiredUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000, DateTime.UtcNow.AddHours(-30));
@@ -24,40 +37,79 @@ internal static class ImageSeed
     static ImageSeed()
     {
         DraftFirstKeypointPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        DraftFirstKeypointPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        DraftFirstKeypointPhoto.Attach(WellKnownUsers.Explorer);
 
         DraftSecondKeypointPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        DraftSecondKeypointPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        DraftSecondKeypointPhoto.Attach(WellKnownUsers.Explorer);
 
         RiversideStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        RiversideStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        RiversideStartPhoto.Attach(WellKnownUsers.Explorer);
 
         RiversideEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        RiversideEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        RiversideEndPhoto.Attach(WellKnownUsers.Explorer);
 
         VineyardsStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        VineyardsStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        VineyardsStartPhoto.Attach(WellKnownUsers.Explorer);
 
         VineyardsEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        VineyardsEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        VineyardsEndPhoto.Attach(WellKnownUsers.Explorer);
 
         MonasteriesStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        MonasteriesStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        MonasteriesStartPhoto.Attach(WellKnownUsers.Explorer);
 
         MonasteriesEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        MonasteriesEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        MonasteriesEndPhoto.Attach(WellKnownUsers.Explorer);
 
         LakesideStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        LakesideStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        LakesideStartPhoto.Attach(WellKnownUsers.Explorer);
 
         LakesideEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        LakesideEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        LakesideEndPhoto.Attach(WellKnownUsers.Explorer);
+
+        UnregisteredStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        UnregisteredStartPhoto.Attach(WellKnownUsers.Explorer);
+
+        UnregisteredEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        UnregisteredEndPhoto.Attach(WellKnownUsers.Explorer);
 
         OrchardsStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        OrchardsStartPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        OrchardsStartPhoto.Attach(WellKnownUsers.Explorer);
 
         OrchardsEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
-        OrchardsEndPhoto.AttachToKeypoint(WellKnownUsers.Explorer);
+        OrchardsEndPhoto.Attach(WellKnownUsers.Explorer);
+
+        IronGateStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        IronGateStartPhoto.Attach(WellKnownUsers.Explorer);
+
+        IronGateEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        IronGateEndPhoto.Attach(WellKnownUsers.Explorer);
+
+        BelgradeFortressStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        BelgradeFortressStartPhoto.Attach(WellKnownUsers.Explorer);
+
+        BelgradeFortressEndPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        BelgradeFortressEndPhoto.Attach(WellKnownUsers.Explorer);
+
+        TrailFirstPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        TrailFirstPhoto.Attach(WellKnownUsers.Explorer);
+
+        TrailSecondPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        TrailSecondPhoto.Attach(WellKnownUsers.Explorer);
+
+        TrailThirdPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        TrailThirdPhoto.Attach(WellKnownUsers.Explorer);
+
+        SoldTrailFirstPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        SoldTrailFirstPhoto.Attach(WellKnownUsers.Explorer);
+
+        SoldTrailSecondPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        SoldTrailSecondPhoto.Attach(WellKnownUsers.Explorer);
+
+        SoldTrailThirdPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        SoldTrailThirdPhoto.Attach(WellKnownUsers.Explorer);
+
+        SecondExplorersReviewPhoto = new(WellKnownUsers.SecondExplorer, 800, 600, 1000);
+        SecondExplorersReviewPhoto.Attach(WellKnownUsers.SecondExplorer);
     }
 
     public static Image[] All =>
@@ -72,8 +124,21 @@ internal static class ImageSeed
         MonasteriesEndPhoto,
         LakesideStartPhoto,
         LakesideEndPhoto,
+        UnregisteredStartPhoto,
+        UnregisteredEndPhoto,
         OrchardsStartPhoto,
         OrchardsEndPhoto,
+        IronGateStartPhoto,
+        IronGateEndPhoto,
+        BelgradeFortressStartPhoto,
+        BelgradeFortressEndPhoto,
+        TrailFirstPhoto,
+        TrailSecondPhoto,
+        TrailThirdPhoto,
+        SoldTrailFirstPhoto,
+        SoldTrailSecondPhoto,
+        SoldTrailThirdPhoto,
+        SecondExplorersReviewPhoto,
         ExplorersUnattachedImage,
         SecondExplorersUnattachedImage,
         ExpiredUnattachedImage

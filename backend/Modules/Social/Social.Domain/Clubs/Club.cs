@@ -213,7 +213,8 @@ public sealed class Club : AggregateRoot
         return _membershipRequests.Any(request => request.UserId == userId);
     }
 
-    private bool HasPendingInvitation(Guid userId)
+    // Also a guard for the invitation notification's buttons.
+    public bool HasPendingInvitation(Guid userId)
     {
         return _invitations.Any(invitation => invitation.UserId == userId);
     }

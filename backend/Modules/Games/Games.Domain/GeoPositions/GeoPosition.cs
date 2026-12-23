@@ -11,12 +11,12 @@ public sealed record GeoPosition
 
     public GeoPosition(double latitude, double longitude)
     {
-        if (!double.IsFinite(latitude) || latitude is < -90 or > 90)
+        if (!IsValidLatitude(latitude))
         {
             throw new DomainException("Latitude must be a finite number between -90 and 90 degrees.");
         }
 
-        if (!double.IsFinite(longitude) || longitude is < -180 or > 180)
+        if (!IsValidLongitude(longitude))
         {
             throw new DomainException("Longitude must be a finite number between -180 and 180 degrees.");
         }
@@ -24,6 +24,17 @@ public sealed record GeoPosition
         Latitude = latitude;
         Longitude = longitude;
     }
+
+    public static GeoPosition? FromCoordinates(double latitude, double longitude)
+    {
+        return IsValidLatitude(latitude) && IsValidLongitude(longitude)
+            ? new GeoPosition(latitude, longitude)
+            : null;
+    }
+
+    private static bool IsValidLatitude(double latitude) => latitude is >= -90 and <= 90;
+
+    private static bool IsValidLongitude(double longitude) => longitude is >= -180 and <= 180;
 
     /// <summary>The haversine distance along the surface of the Earth, in metres.</summary>
     public double DistanceTo(GeoPosition other)

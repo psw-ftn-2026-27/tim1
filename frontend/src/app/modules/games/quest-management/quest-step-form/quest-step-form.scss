@@ -1,0 +1,25 @@
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+legend {
+  font-weight: 600;
+  margin-block-end: var(--space-2);
+}
+
+.map-frame {
+  min-height: 24rem;
+}
+
+app-protected-image {
+  max-width: 18rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

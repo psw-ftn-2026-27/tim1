@@ -1,0 +1,76 @@
+<article
+  class="list-card notification"
+  [class.notification--high]="notification().priority === 'High'"
+  [class.notification--unread]="isUnread()"
+>
+  <app-notification-type-icon [type]="notification().type" />
+  @if (notification().link; as link) {
+    <a class="list-card__main open" [routerLink]="link" (click)="open()">
+      <span class="title">{{ notification().title }}</span>
+      <span>{{ notification().text }}</span>
+      <span class="meta">
+        {{ formatDate(notification().createdAt) }}
+        @if (notification().count > 1) {
+          <span class="badge">+{{ notification().count - 1 }} slične</span>
+        }
+      </span>
+    </a>
+  } @else {
+    <button class="list-card__main open" type="button" (click)="open()">
+      <span class="title">{{ notification().title }}</span>
+      <span>{{ notification().text }}</span>
+      <span class="meta">
+        {{ formatDate(notification().createdAt) }}
+        @if (notification().count > 1) {
+          <span class="badge">+{{ notification().count - 1 }} slične</span>
+        }
+      </span>
+    </button>
+  }
+
+  <div class="list-card__end">
+    @if (resolvedLabel() !== '') {
+      <span class="badge">{{ resolvedLabel() }}</span>
+    }
+    @if (isUnread()) {
+      <button
+        class="icon-btn icon-btn--success"
+        type="button"
+        aria-label="Označi kao pročitanu"
+        [disabled]="disabled()"
+        (click)="readClicked.emit(notification().id)"
+      >
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+      </button>
+    }
+    <button
+      class="icon-btn icon-btn--danger"
+      type="button"
+      aria-label="Obriši notifikaciju"
+      [disabled]="disabled()"
+      (click)="deleteClicked.emit(notification().id)"
+    >
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+    </button>
+  </div>
+
+  @if (showActions()) {
+    <div class="actions">
+      <div class="form-actions">
+        @for (action of notification().actions; track action.key) {
+          <button
+            class="button button--small"
+            type="button"
+            [disabled]="disabled()"
+            (click)="actionClicked.emit(action.key)"
+          >
+            {{ action.label }}
+          </button>
+        }
+      </div>
+      @if (actionError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+    </div>
+  }
+</article>

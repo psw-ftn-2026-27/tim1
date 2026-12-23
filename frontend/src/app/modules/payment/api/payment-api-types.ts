@@ -64,16 +64,22 @@ export interface RejectRequestDto {
 
 export type ProductType = 'Tour';
 
+export type ProductSortOrder = 'Name' | 'DiscountDescending';
+
 export interface ProductDto {
   id: string;
   type: ProductType;
   entityId: string;
   name: string;
   price: number;
+  promotionalPrice: number | null;
+  promotionPercent: number | null;
+  promotionEndsAt: string | null;
   ownerId: string;
   ownerName: string;
   purchased: boolean;
   inCart: boolean;
+  inWishlist: boolean;
 }
 
 export interface CartItemDto {
@@ -81,6 +87,8 @@ export interface CartItemDto {
   entityId: string;
   name: string;
   price: number;
+  promotionalPrice: number | null;
+  promotionPercent: number | null;
 }
 
 export interface CartDto {
@@ -91,6 +99,16 @@ export interface CartDto {
 export interface ProductReferenceDto {
   type: ProductType;
   entityId: string;
+}
+
+export interface WishlistItemDto {
+  type: ProductType;
+  entityId: string;
+  name: string;
+  currentPrice: number;
+  priceAtAddition: number;
+  addedAt: string;
+  inCart: boolean;
 }
 
 export type GiftCardStatus = 'Valid' | 'Used' | 'Expired';
@@ -140,6 +158,31 @@ export interface CreateCouponDto {
   expiresAt: string;
 }
 
+export type PromotionStatus = 'Scheduled' | 'Running' | 'Past' | 'Cancelled';
+
+export interface PromotionDto {
+  id: string;
+  productId: string;
+  productName: string;
+  percent: number;
+  startsAt: string;
+  endsAt: string;
+  status: PromotionStatus;
+}
+
+export interface StartPromotionDto {
+  productId: string;
+  percent: number;
+  startsAt: string;
+  endsAt: string;
+}
+
+export interface ChangePromotionDto {
+  percent: number;
+  startsAt: string;
+  endsAt: string;
+}
+
 export interface CheckoutDto {
   couponCode: string | null;
   giftCardId: string | null;
@@ -158,4 +201,54 @@ export interface UsableGiftCardDto {
   id: string;
   amount: number;
   expiresAt: string;
+}
+
+export type DemandAssessmentKind = 'Suggestions' | 'SellingWell' | 'NotEnoughData' | 'Neutral';
+
+export type SuggestionKind = 'Discount' | 'PriceReview' | 'Bundle';
+
+export type DemandMinimum = 'SettledAdders' | 'CatalogTours' | 'EarlierPurchases';
+
+export interface TourDemandDto {
+  tourId: string;
+  name: string;
+  waiting: number;
+  everAdded: number;
+  purchasedFromWishlist: number;
+  conversion: number | null;
+  potentialRevenue: number;
+}
+
+export interface DemandFigureDto {
+  name: string;
+  value: number;
+}
+
+export interface SuggestionDto {
+  kind: SuggestionKind;
+  reason: string;
+  figures: DemandFigureDto[];
+}
+
+export interface MissingMinimumDto {
+  what: DemandMinimum;
+  has: number;
+  needs: number;
+}
+
+export interface DemandAssessmentDto {
+  kind: DemandAssessmentKind;
+  suggestions: SuggestionDto[];
+  missingMinimums: MissingMinimumDto[];
+}
+
+export interface DailyPurchasesDto {
+  day: string;
+  purchases: number;
+}
+
+export interface TourDemandDetailsDto {
+  name: string;
+  assessment: DemandAssessmentDto;
+  dailyPurchases: DailyPurchasesDto[];
 }

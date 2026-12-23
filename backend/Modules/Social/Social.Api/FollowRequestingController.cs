@@ -56,12 +56,6 @@ public sealed class FollowRequestingController : ControllerBase
         return await _requestingQueries.GetReceivedFollowRequestsAsync(User.GetUserId(), page, pageSize);
     }
 
-    [HttpGet("received/pending-count")]
-    public async Task<ActionResult<int>> GetPendingReceivedCount()
-    {
-        return await _requestingQueries.GetPendingReceivedCountAsync(User.GetUserId());
-    }
-
     [HttpGet("sent")]
     public async Task<ActionResult<List<FollowRequestDto>>> GetSent()
     {

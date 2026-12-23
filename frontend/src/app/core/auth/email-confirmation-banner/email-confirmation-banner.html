@@ -1,0 +1,26 @@
+@if (auth.user(); as user) {
+  @if (!user.emailVerified) {
+    <div class="alert alert--warning confirmation" role="status">
+      <p>
+        Potvrdite email adresu. Link smo poslali na <strong>{{ user.email }}</strong>. Do potvrde ne
+        možete da kupujete, komentarišete ni objavljujete.
+      </p>
+      <div class="actions">
+        <button
+          class="button button--small"
+          type="button"
+          [disabled]="resendState() === 'pending'"
+          (click)="resend()"
+        >
+          Pošalji ponovo
+        </button>
+        @if (resendState() === 'sent') {
+          <span class="meta">Poslali smo nov link.</span>
+        }
+        @if (resendState() === 'failed') {
+          <span class="error">Link nije poslat. Pokušajte ponovo.</span>
+        }
+      </div>
+    </div>
+  }
+}

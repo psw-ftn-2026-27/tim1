@@ -34,4 +34,17 @@
       }
     </ul>
   }
+
+  <div class="footer">
+    @if (tour().price === 0) {
+      <span class="badge badge--success free">Free</span>
+    } @else {
+      <span>
+        <span class="price">{{ tour().price }}</span>
+        <span class="currency">EC</span>
+      </span>
+    }
+    <a class="button button--small" [routerLink]="['/exploration/tour', tour().id, 'reviews']">Recenzije</a>
+    <a class="button button--small" [routerLink]="['/exploration/tour', tour().id]">Show more</a>
+  </div>
 </article>

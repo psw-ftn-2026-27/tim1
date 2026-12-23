@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { MapPin } from '../../../../shared/ui/map/map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { QuizPlayStateDto } from '../../api/games-api-types';
+import { PlayerPositionMap } from '../../social-challenge-participation/player-position-map/player-position-map';
+import { SocialChallengeParticipation } from '../../social-challenge-participation/social-challenge-participation';
 import { QuizActivation } from '../quiz-activation/quiz-activation';
 import { QuizPlaying } from '../quiz-playing';
 import { QuizQuestion } from '../quiz-question/quiz-question';
@@ -11,12 +13,16 @@ import { QuizResult } from '../quiz-result/quiz-result';
 
 @Component({
   selector: 'app-play-quiz',
-  imports: [QuizActivation, QuizQuestion, QuizResult, RouterLink],
+  imports: [PlayerPositionMap, QuizActivation, QuizQuestion, QuizResult, RouterLink],
   templateUrl: './play-quiz.html',
   styleUrl: './play-quiz.scss',
 })
 export class PlayQuiz {
   private readonly playing = inject(QuizPlaying);
+  private readonly positioning = inject(SocialChallengeParticipation);
+  protected readonly savePosition = (position: MapPin): Promise<void> =>
+    this.positioning.savePosition(position);
+  protected readonly savingPosition = signal(false);
 
   readonly id = input.required<string>();
 
@@ -57,7 +63,7 @@ export class PlayQuiz {
   }
 
   protected async answer(questionId: string, answerIndex: number): Promise<void> {
-    if (this.pending()) {
+    if (this.pending() || this.savingPosition()) {
       return;
     }
 

@@ -1,5 +1,7 @@
 using System.Net;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Notifications.Contracts;
 using Shared.Tests;
 using Social.Domain.Clubs;
 using Social.Infrastructure.Persistence;
@@ -109,5 +111,42 @@ public class ClubInvitingCommandTests : BaseIntegrationTest
             $"/api/social/clubs/{ClubSeed.SwimmersClubWithSecondExplorersPendingInvitation.Id}/invitations/mine/decline", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Accept_from_the_notification_makes_the_invited_user_a_member()
+    {
+        var clubId = ClubSeed.SwimmersClubWithSecondExplorersPendingInvitation.Id;
+        using var scope = Factory.Services.CreateScope();
+        var handler = ClubHandler(scope);
+
+        await handler.HandleAsync(WellKnownUsers.SecondExplorer, "accept", clubId);
+
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var club = assertContext.Clubs.Single(c => c.Id == clubId);
+        club.Members.Should().Contain(member => member.UserId == WellKnownUsers.SecondExplorer);
+        club.Invitations.Should().NotContain(invitation => invitation.UserId == WellKnownUsers.SecondExplorer);
+    }
+
+    [Fact]
+    public async Task Notification_action_on_an_invitation_already_answered_on_the_social_page_is_done_without_change()
+    {
+        var clubId = ClubSeed.HikersClub.Id;
+        using var arrangeContext = Factory.CreateContext<SocialDbContext>();
+        var membersBefore = arrangeContext.Clubs.Single(c => c.Id == clubId).Members.Count;
+        using var scope = Factory.Services.CreateScope();
+        var handler = ClubHandler(scope);
+
+        var accept = () => handler.HandleAsync(WellKnownUsers.SecondExplorer, "accept", clubId);
+
+        await accept.Should().NotThrowAsync();
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.Clubs.Single(c => c.Id == clubId).Members.Count.Should().Be(membersBefore);
+    }
+
+    private static INotificationActionHandler ClubHandler(IServiceScope scope)
+    {
+        return scope.ServiceProvider.GetServices<INotificationActionHandler>()
+            .Single(handler => handler.Type == NotificationType.Club);
     }
 }

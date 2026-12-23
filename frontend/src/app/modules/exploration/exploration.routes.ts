@@ -9,7 +9,20 @@ import { EditKeypoint } from './keypoint-authoring/edit-keypoint/edit-keypoint';
 import { EditTour } from './tour-authoring/edit-tour/edit-tour';
 import { MyTours } from './tour-authoring/my-tours/my-tours';
 import { TourList } from './tour-browsing/tour-list/tour-list';
+import { TourPreview } from './tour-browsing/tour-preview/tour-preview';
+import { TourMap } from './tour-browsing/tour-map/tour-map';
+import { PurchasedTours } from './tour-executing/purchased-tours/purchased-tours';
+import { TourSession } from './tour-executing/tour-session/tour-session';
 import { TourPreferences } from './tour-preference-editing/tour-preferences/tour-preferences';
+import { StatisticsOverview } from './tour-statistics/statistics-overview/statistics-overview';
+import { TourStatisticsDetails } from './tour-statistics/tour-statistics-details/tour-statistics-details';
+import { ReviewTour } from './tour-reviewing/review-tour/review-tour';
+import { TourReviews } from './tour-reviewing/tour-reviews/tour-reviews';
+import { MySurveys } from './tour-survey-authoring/my-surveys/my-surveys';
+import { CreateSurvey } from './tour-survey-authoring/create-survey/create-survey';
+import { PublishedSurveys } from './tour-survey-responding/published-surveys/published-surveys';
+import { RespondSurvey } from './tour-survey-responding/respond-survey/respond-survey';
+import { SurveyResults } from './tour-survey-results/survey-results/survey-results';
 
 export const explorationRoutes: Routes = [
   { path: '', component: TourList },
@@ -21,8 +34,21 @@ export const explorationRoutes: Routes = [
   },
   { path: 'mine', component: MyTours },
   { path: 'create', component: CreateTour },
+  { path: 'tour/:id', component: TourPreview },
   { path: 'tour/:id/edit', component: EditTour },
   { path: 'tour/:id/add-keypoint', component: AddKeypoint },
   { path: 'tour/:id/keypoint/:keypointId/edit', component: EditKeypoint },
   { path: 'preferences', component: TourPreferences },
+  { path: 'purchased', component: PurchasedTours },
+  { path: 'map', component: TourMap },
+  { path: 'execution/:id', component: TourSession },
+  { path: 'stats', component: StatisticsOverview },
+  { path: 'stats/:tourId', component: TourStatisticsDetails },
+  { path: 'tour/:id/review', component: ReviewTour },
+  { path: 'tour/:id/reviews', component: TourReviews },
+  { path: 'surveys', component: MySurveys },
+  { path: 'surveys/create', component: CreateSurvey },
+  { path: 'surveys/published', component: PublishedSurveys },
+  { path: 'surveys/:id/respond', component: RespondSurvey },
+  { path: 'surveys/:id/results', component: SurveyResults },
 ];

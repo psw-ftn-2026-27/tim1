@@ -10,6 +10,8 @@ internal static class GamesSeed
         .. ImageSeed.All,
         .. QuizAttemptSeed.All,
         .. ChallengeCompletionSeed.All,
-        .. LocationChallengeAttemptSeed.All
+        .. LocationChallengeAttemptSeed.All,
+        .. ExplorationAreaSeed.All,
+        .. PlayerExplorationSeed.All
     ];
 }

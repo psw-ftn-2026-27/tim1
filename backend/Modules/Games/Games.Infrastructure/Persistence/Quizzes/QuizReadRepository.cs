@@ -18,7 +18,7 @@ internal sealed class QuizReadRepository : IQuizReadRepository
 
     public async Task<PageResult<QuizSummaryDto>> GetAllAsync(int page, int pageSize)
     {
-        var quizzes = _dbContext.Quizzes.OrderBy(quiz => quiz.Name).ThenBy(quiz => quiz.Id);
+        var quizzes = _dbContext.Quizzes.Where(quiz => quiz.QuestId == null).OrderBy(quiz => quiz.Name).ThenBy(quiz => quiz.Id);
         var totalCount = await quizzes.CountAsync();
         var items = await quizzes
             .Skip((page - 1) * pageSize)
@@ -31,7 +31,7 @@ internal sealed class QuizReadRepository : IQuizReadRepository
 
     public async Task<PageResult<AvailableQuizDto>> GetAvailableAsync(Guid playerId, int page, int pageSize)
     {
-        var quizzes = _dbContext.Quizzes
+        var quizzes = _dbContext.Quizzes.Where(quiz => quiz.QuestId == null)
             .AsNoTracking()
             .Where(quiz => quiz.Status == QuizStatus.Published)
             .Where(quiz => !_dbContext.ChallengeCompletions
@@ -55,7 +55,7 @@ internal sealed class QuizReadRepository : IQuizReadRepository
 
     public Task<QuizDto?> GetByIdAsync(Guid id)
     {
-        return _dbContext.Quizzes
+        return _dbContext.Quizzes.Where(quiz => quiz.QuestId == null)
             .AsNoTracking()
             .Where(quiz => quiz.Id == id)
             .Select(quiz => new QuizDto(

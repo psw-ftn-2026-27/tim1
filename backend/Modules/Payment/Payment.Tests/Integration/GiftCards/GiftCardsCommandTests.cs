@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Notifications.Infrastructure.Persistence;
 using Payment.Application.GiftCards;
 using Payment.Domain.Wallets;
 using Payment.Infrastructure.Persistence;
@@ -24,10 +25,17 @@ public class GiftCardsCommandTests : BaseIntegrationTest
         var transactionCountBefore = arrangeContext.Wallets
             .Single(wallet => wallet.Id == WalletSeed.BuyersWallet.Id).Transactions.Count;
         var expectedAvailableBalance = WalletSeed.BuyersWallet.AvailableBalance - 120m;
+        using var arrangeNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        var notificationCountBefore = arrangeNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == DemoUsers.ThirdExplorer);
 
         var response = await client.PostAsJsonAsync("/api/payment/gift-cards", request);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        assertNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == DemoUsers.ThirdExplorer)
+            .Should().Be(notificationCountBefore + 1);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
         assertContext.GiftCards.Count().Should().Be(giftCardCountBefore + 1);
         var storedGiftCard = assertContext.GiftCards.Single(giftCard =>
@@ -42,6 +50,30 @@ public class GiftCardsCommandTests : BaseIntegrationTest
             transaction.Type == TransactionType.GiftCardPurchase
             && transaction.Amount == 120m
             && transaction.BalanceAfter == expectedAvailableBalance);
+    }
+
+    [Fact]
+    public async Task Bought_gift_card_leaves_a_receipt_paid_from_the_wallet_and_mails_it_to_the_buyer()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+        var request = new PurchaseGiftCardDto(DemoUsers.ThirdExplorer, 120m, "Enjoy the tours!");
+        using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
+        var receiptCountBefore = arrangeContext.Receipts.Count(receipt => receipt.BuyerId == DemoUsers.SecondExplorer);
+        var mailsBefore = Factory.Emails.SentTo(DemoUsers.SecondExplorerEmail).Count;
+
+        var response = await client.PostAsJsonAsync("/api/payment/gift-cards", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var receipts = assertContext.Receipts.Where(receipt => receipt.BuyerId == DemoUsers.SecondExplorer).ToList();
+        receipts.Should().HaveCount(receiptCountBefore + 1);
+        var receipt = receipts.OrderBy(receipt => receipt.IssuedAt).Last();
+        receipt.Lines.Should().ContainSingle(line => line.Reference == null && line.PaidPrice == 120m);
+        receipt.WalletAmount.Should().Be(120m);
+        receipt.Total.Should().Be(120m);
+        var mails = Factory.Emails.SentTo(DemoUsers.SecondExplorerEmail);
+        mails.Should().HaveCount(mailsBefore + 1);
+        mails.Last().Subject.Should().Contain(receipt.Number);
     }
 
     [Fact]
@@ -68,6 +100,7 @@ public class GiftCardsCommandTests : BaseIntegrationTest
         var request = new PurchaseGiftCardDto(DemoUsers.ThirdExplorer, 120m, "Enjoy the tours!");
         using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
         var giftCardCountBefore = arrangeContext.GiftCards.Count();
+        var receiptCountBefore = arrangeContext.Receipts.Count();
 
         var response = await client.PostAsJsonAsync("/api/payment/gift-cards", request);
 
@@ -77,6 +110,7 @@ public class GiftCardsCommandTests : BaseIntegrationTest
         var storedWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.ProductOwnersWallet.Id);
         storedWallet.AvailableBalance.Should().Be(WalletSeed.ProductOwnersWallet.AvailableBalance);
         storedWallet.Transactions.Should().BeEmpty();
+        assertContext.Receipts.Count().Should().Be(receiptCountBefore);
     }
 
     [Fact]

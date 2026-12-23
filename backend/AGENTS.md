@@ -16,24 +16,36 @@ backend/
   Directory.Build.props            net10.0, Nullable, TreatWarningsAsErrors  [platform]
   Directory.Packages.props         central package versions                  [platform]
   Host.Api/                        composition root: program, JWT validation,
-                                   exception middleware, OpenAPI + Scalar    [platform]
+                                   exception middleware, ConfirmedEmail 403
+                                   response, OpenAPI + Scalar                [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException       [platform]
-    Shared.Api/                    ClaimsPrincipal.GetUserId()               [platform]
+    Shared.Api/                    ClaimsPrincipal.GetUserId(),
+                                   AuthorizationPolicies (ConfirmedEmail)    [platform]
     Shared.Infrastructure/         AddModuleDbContext (Npgsql, schema-per-
                                    module, per-schema migrations history)    [platform]
                                    Images/: ImageProcessor, LocalImageStorage
                                    (shared image upload, see its README)     [platform]
+                                   Search/: smart search matching and ranking
+                                   (unaccent, pg_trgm; see its README)       [platform]
+                                   Email/: IEmailSender, in-memory queue sent
+                                   over SMTP in the background, templates
+                                   (see its README)                          [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
-                                   reseed, test JWTs), WellKnownUsers        [platform]
+                                   reseed, test JWTs, RecordingEmailSender),
+                                   WellKnownUsers                            [platform]
   Modules/
     Identity/
       Identity/                    single project, platform-owned, see below [platform]
       Identity.Contracts/          IIdentityApi, the only part other modules
                                    may reference                             [platform]
       Identity.Tests/                                                        [platform]
+    Notifications/                 the six feature-module projects, platform-owned;
+                                   INotificationsApi, the SignalR hub, see below [platform]
+    Search/                        global search: composes every module's
+                                   ISearchSource, owns no data, see its README [platform]
     <Name>/
       <Name>.Api/                  API controllers, speaking Application DTOs
       <Name>.Application/          services, DTOs, mapper profile (AutoMapper), port interfaces
@@ -78,7 +90,9 @@ is a plain `Microsoft.NET.Sdk` class library. `<Name>.Api` gets the ASP.NET type
 `FrameworkReference`, not a NuGet package, so there is no version to drift.
 
 Central package management: `Directory.Packages.props` pins every version; project files
-carry versionless `PackageReference` lines. `Directory.Build.props` turns on nullable
+carry versionless `PackageReference` lines. Transitive pinning is on, so a vulnerable package that
+comes in only transitively is fixed by adding its `PackageVersion` there, not by a
+`PackageReference` in a project. `Directory.Build.props` turns on nullable
 reference types and treats warnings as errors, solution-wide. Both files are
 platform-owned.
 
@@ -92,11 +106,18 @@ that students use but never modify or reference, plus `Identity.Contracts`. It h
 ASP.NET Core Identity on the `identity` schema, register/login endpoints issuing JWTs,
 and role seeding at startup (`administrator`, `explorer`); the details live in the
 project itself. `Identity.Contracts` declares `IIdentityApi` (user search and lookup by
-IDs, `DisplayName` is currently the e-mail), which other modules may reference; the
+IDs, `DisplayName` is the username, the e-mail for accounts made before usernames), which other modules may reference; the
 single `Identity` project implements it, since Identity has no Application layer.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are
-`[Authorize(Roles = ...)]` attributes on controllers or actions. Controllers read the
+`[Authorize(Roles = ...)]` attributes on controllers or actions. A user may sign in before
+confirming their email address; an action that requires a confirmed address (buying,
+commenting, publishing) carries `[Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]`
+from `Shared.Api`, which checks the `email_verified` claim Identity writes into the token.
+Its 403 carries the title "Potvrdite email adresu da biste nastavili." (set by
+`ConfirmedEmailResultHandler` in `Host.Api`), which the frontend shows like any other error.
+Test tokens from `ExplorerApiFactory` carry a confirmed address; the rejection test of such an
+action uses `Factory.CreateClientWithUnconfirmedEmailFor(userId, role)`. Controllers read the
 caller's ID with `User.GetUserId()` from `Shared.Api` and pass it to application
 services as an explicit `Guid userId` parameter. There is no ambient current-user
 abstraction.
@@ -153,7 +174,10 @@ Interfaces that do belong, all declared in `Application` and implemented in
 - `I<Aggregate>ReadRepository` for the read side, returning DTOs
 - `IUnitOfWork`
 
-Plus `I<Name>Api` in `Contracts`, implemented in `Application`.
+Plus `I<Name>Api` in `Contracts`, implemented in `Application`. And `ISearchSource` from
+`Search.Contracts`, implemented in a module's `Application` when its content joins the
+global search: here Search declares the interface and the modules depend on it (see
+`Modules/Search/README.md`).
 
 **Repositories.** One per aggregate root, concrete and named. No `IRepository<T>`, no
 `Find(Expression<Func<T, bool>>)`, no `IQueryable` crossing out of `Infrastructure`. Methods
@@ -211,6 +235,54 @@ callee's own transaction, so there is no atomicity across modules. This is a kno
 deliberately accepted trade-off: it keeps inter-module calls on the RPC model students
 already know, and the consistency gap is planned course material mid-semester, alongside
 distributed transactions. Do not introduce compensating machinery for it.
+
+## Email
+
+The shared mail service is in `Shared.Infrastructure/Email/`, registered once by `Host.Api`
+(`AddEmail`). A sender fills an embedded HTML template with `EmailTemplate` and hands the
+mail to `IEmailSender.Send` after its own `SaveChangesAsync`; the mail leaves in the
+background, so a failed send never fails the caller. A layered module declares its own port
+in `Application` and adapts `IEmailSender` in `Infrastructure`, as with `Images/`. No test
+sends a real mail: `ExplorerApiFactory` replaces `IEmailSender` with `RecordingEmailSender`,
+read through `Factory.Emails`. Locally the mails land in Mailpit. Details in
+`Shared/Shared.Infrastructure/Email/README.md`.
+
+## Notifications
+
+Notifications is a platform-owned module with the feature-module shape. How to send, pick a
+link and group key, and add actions is in `Modules/Notifications/README.md`.
+
+- **Sending.** A module tells a user something by referencing `Notifications.Contracts` and
+  calling `INotificationsApi.SendAsync` after its own `SaveChangesAsync`, never before: a
+  failed send must not undo the module's saved change. This is an exception to "the module
+  that owns the cause never pushes" (root `AGENTS.md`): a notification is a platform service,
+  not a business consequence.
+- **Failures.** `NotificationsApi.SendAsync` catches and logs every failure of storing or
+  delivering, so a module's call never turns its saved change into a 500. It is the only
+  try/catch in an application layer; the calling module writes none.
+- **Actions.** A notification may carry buttons. `Notifications.Contracts` declares
+  `INotificationActionHandler`; the module that owns the notification type implements it in
+  its Application layer and registers it in its `Add<Name>Module`. Notifications resolves
+  `IEnumerable<INotificationActionHandler>` and calls the one for the type. The interface
+  reverses the arrow Notifications → owning module, so Notifications knows no module. It is
+  an exception to "an interface in `Contracts` is implemented by its own module": here the
+  other modules implement it. A handler treats an item already answered elsewhere (on the
+  module's own pages) as done, so the notification resolves instead of failing.
+- **Live delivery.** The SignalR hub (`/hubs/notifications`) and the `INotificationDelivery`
+  implementation live in `Notifications.Api`, which registers it in
+  `AddNotificationsControllers`. The interface is declared in Application, so the
+  application layer does not depend on SignalR. It is the one port implemented in `Api`
+  instead of `Infrastructure`, because the hub lives there.
+- **Cleanup.** `LongReadNotificationsCleanup` in `Notifications.Infrastructure/Cleanup/` is a
+  `BackgroundService` that runs `NotificationCleanupService` at startup and then daily,
+  deleting notifications read more than seven days ago. It forwards its stopping token to
+  `Task.Delay` only, the one place a token is forwarded, so stopping the host does not wait
+  a day. It catches and logs a failed run, because an unhandled exception in a `BackgroundService`
+  stops the host; the next run tries again. `Notifications.Tests` removes it, so it never deletes seeds during a test.
+- **Testing senders.** A module that sends asserts, in its success test, that the notification
+  arrived: it reads `NotificationsDbContext` read-only (Notifications.Infrastructure grants
+  `InternalsVisibleTo` to those test projects) and compares counts. Live delivery is tested in
+  `Notifications.Tests` with a real SignalR client (`Microsoft.AspNetCore.SignalR.Client`, tests only).
 
 ## Controllers
 

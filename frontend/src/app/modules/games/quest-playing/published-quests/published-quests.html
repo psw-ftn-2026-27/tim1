@@ -1,0 +1,57 @@
+<div class="stack">
+  <div><a routerLink="/games">Nazad na Games</a></div>
+  <h1>Igraj potrage</h1>
+
+  @if (quests.isLoading()) {
+    <p role="status">Učitavanje potraga…</p>
+  } @else if (quests.error()) {
+    <p class="error" role="alert">Objavljene potrage nije moguće učitati.</p>
+    <div>
+      <button class="button" type="button" (click)="quests.reload()">Ponovo učitaj potrage</button>
+    </div>
+  } @else if (quests.hasValue()) {
+    @let result = quests.value();
+    <ul class="quest-list">
+      @for (quest of result.items; track quest.id) {
+        <li class="card stack">
+          <h2>
+            <a [routerLink]="['/games/quests/play', quest.id]">{{ quest.name }}</a>
+          </h2>
+          <p>{{ quest.description }}</p>
+          <p>Nagrada za prvi završetak: {{ quest.xpReward }} XP</p>
+          <p>Početna lokacija {{ quest.latitude.toFixed(5) }}, {{ quest.longitude.toFixed(5) }}</p>
+        </li>
+      } @empty {
+        <li>
+          {{
+            result.totalCount
+              ? 'Na ovoj stranici nema potraga.'
+              : 'Trenutno nema objavljenih potraga.'
+          }}
+        </li>
+      }
+    </ul>
+
+    @if (page() > 1 || result.totalCount > pageSize) {
+      <nav class="actions" aria-label="Stranice potraga">
+        <button
+          class="button"
+          type="button"
+          [disabled]="page() === 1"
+          (click)="goToPage(page() - 1)"
+        >
+          Prethodna
+        </button>
+        <span>Stranica {{ page() }}</span>
+        <button
+          class="button"
+          type="button"
+          [disabled]="page() * pageSize >= result.totalCount"
+          (click)="goToPage(page() + 1)"
+        >
+          Sledeća
+        </button>
+      </nav>
+    }
+  }
+</div>

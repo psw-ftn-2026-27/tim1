@@ -33,9 +33,11 @@ public sealed class LocationChallengeActivation
         {
             throw new DomainException("Only a published location challenge can be activated.");
         }
-        if (position.DistanceTo(challenge.StartLocation) > MaxDistanceMeters)
+        var distance = position.DistanceTo(challenge.StartLocation);
+        if (distance > MaxDistanceMeters)
         {
-            throw new DomainException($"Come within {MaxDistanceMeters} m of the challenge's start to activate it.");
+            throw new DomainException(
+                $"You are {Math.Round(distance)} m from the challenge's start. Get within {MaxDistanceMeters} m to activate it.");
         }
 
         var hiddenPointLocations = challenge.HiddenPoints.Select(point => point.Location).ToList();

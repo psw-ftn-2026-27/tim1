@@ -1,3 +1,4 @@
+using Notifications.Contracts;
 using Payment.Application.TopUpRequests;
 using Payment.Application.Wallets;
 using Payment.Application.WithdrawalRequests;
@@ -14,17 +15,20 @@ public sealed class WalletRequestReviewService
     private readonly ITopUpRequestRepository _topUpRequestRepository;
     private readonly IWithdrawalRequestRepository _withdrawalRequestRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotificationsApi _notificationsApi;
 
     public WalletRequestReviewService(
         IWalletRepository walletRepository,
         ITopUpRequestRepository topUpRequestRepository,
         IWithdrawalRequestRepository withdrawalRequestRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        INotificationsApi notificationsApi)
     {
         _walletRepository = walletRepository;
         _topUpRequestRepository = topUpRequestRepository;
         _withdrawalRequestRepository = withdrawalRequestRepository;
         _unitOfWork = unitOfWork;
+        _notificationsApi = notificationsApi;
     }
 
     public async Task ApproveTopUpAsync(Guid requestId)
@@ -35,14 +39,21 @@ public sealed class WalletRequestReviewService
         request.Approve();
         wallet.Deposit(request.Amount);
         await _unitOfWork.SaveChangesAsync();
+
+        await NotifyOwnerAsync(wallet, "Dopuna odobrena",
+            $"Tvoj novčanik je dopunjen sa {request.Amount:0.##} EC.", NotificationPriority.Normal);
     }
 
     public async Task RejectTopUpAsync(Guid requestId, RejectRequestDto dto)
     {
         var request = await GetTopUpRequestAsync(requestId);
+        var wallet = await GetWalletAsync(request.WalletId);
 
         request.Reject(dto.Reason);
         await _unitOfWork.SaveChangesAsync();
+
+        await NotifyOwnerAsync(wallet, "Dopuna odbijena",
+            $"Zahtev za dopunu od {request.Amount:0.##} EC je odbijen. Razlog: {dto.Reason}", NotificationPriority.High);
     }
 
     public async Task ApproveWithdrawalAsync(Guid requestId)
@@ -53,6 +64,9 @@ public sealed class WalletRequestReviewService
         request.Approve();
         wallet.PayOutReserved(request.Amount);
         await _unitOfWork.SaveChangesAsync();
+
+        await NotifyOwnerAsync(wallet, "Isplata odobrena",
+            $"Isplaćeno ti je {request.Amount:0.##} EC.", NotificationPriority.Normal);
     }
 
     public async Task RejectWithdrawalAsync(Guid requestId, RejectRequestDto dto)
@@ -63,6 +77,17 @@ public sealed class WalletRequestReviewService
         request.Reject(dto.Reason);
         wallet.ReturnReserved(request.Amount);
         await _unitOfWork.SaveChangesAsync();
+
+        await NotifyOwnerAsync(wallet, "Isplata odbijena",
+            $"Zahtev za isplatu od {request.Amount:0.##} EC je odbijen, iznos je vraćen u novčanik. Razlog: {dto.Reason}",
+            NotificationPriority.High);
+    }
+
+    // Sent after the save, so a failed notification does not undo the review.
+    private Task NotifyOwnerAsync(Wallet wallet, string title, string text, NotificationPriority priority)
+    {
+        return _notificationsApi.SendAsync(new NotificationRequest(
+            [wallet.OwnerId], NotificationType.Payment, title, text, Link: "/payment", Priority: priority));
     }
 
     private async Task<TopUpRequest> GetTopUpRequestAsync(Guid requestId)

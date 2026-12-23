@@ -8,6 +8,11 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Payment.Tests" />
+    <InternalsVisibleTo Include="Exploration.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Receipts\Emails\*.html" />
   </ItemGroup>
 
 </Project>

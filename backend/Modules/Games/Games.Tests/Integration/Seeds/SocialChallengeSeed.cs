@@ -8,6 +8,10 @@ internal static class SocialChallengeSeed
     public static readonly SocialChallenge PublishedFortressYoga;
     public static readonly SocialChallenge RetiredParkRun;
     public static readonly SocialChallenge ArchivedBeachPicnic;
+    public static readonly SocialChallenge ParticipationOpen;
+    public static readonly SocialChallenge ParticipationConcurrent;
+    public static readonly SocialChallenge ParticipationThreshold;
+    public static readonly SocialChallenge ParticipationRollover;
 
     static SocialChallengeSeed()
     {
@@ -22,7 +26,20 @@ internal static class SocialChallengeSeed
         ArchivedBeachPicnic.Publish();
         ArchivedBeachPicnic.Retire();
         ArchivedBeachPicnic.Archive();
+
+        var dayEnd = new TimeOnly(23, 59, 59, 999);
+        ParticipationOpen = new("Vežba prisustva", TimeOnly.MinValue, dayEnd, 3, 100, 60, "Bravo!", 45, 20);
+        ParticipationOpen.Publish();
+        ParticipationConcurrent = new("Zajednički početak", TimeOnly.MinValue, dayEnd, 3, 100, 75, "Bravo!", 45, 20);
+        ParticipationConcurrent.Publish();
+        ParticipationThreshold = new("Zajednički završetak", TimeOnly.MinValue, dayEnd, 2, 100, 90, "Bravo!", 45, 20);
+        ParticipationThreshold.Publish();
+        ParticipationRollover = new("Novi vremenski prozor", TimeOnly.MinValue, dayEnd, 3, 100, 60, "Bravo!", 45, 20);
+        ParticipationRollover.Publish();
     }
 
     public static SocialChallenge[] All => [DraftQuayWalk, PublishedFortressYoga, RetiredParkRun, ArchivedBeachPicnic];
+
+    public static SocialChallenge[] ForParticipation =>
+        [ParticipationOpen, ParticipationConcurrent, ParticipationThreshold, ParticipationRollover];
 }

@@ -1,0 +1,17 @@
+.confirmation {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.confirmation p {
+  margin: 0;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+}

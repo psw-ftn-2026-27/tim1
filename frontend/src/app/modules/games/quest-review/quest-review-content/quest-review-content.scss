@@ -1,0 +1,20 @@
+:host {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.author-id {
+  overflow-wrap: anywhere;
+}
+
+.questions,
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+app-protected-image {
+  max-width: 18rem;
+}

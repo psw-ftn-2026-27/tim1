@@ -2,6 +2,7 @@ using Exploration.Application.Images;
 using Exploration.Application.Tours;
 using Exploration.Domain.Images;
 using Exploration.Domain.Tours;
+using Payment.Contracts;
 using Shared.Domain.Exceptions;
 
 namespace Exploration.Application.KeypointAuthoring;
@@ -11,12 +12,15 @@ public sealed class KeypointAuthoringService
     private readonly ITourRepository _tourRepository;
     private readonly IImageRepository _imageRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPaymentApi _paymentApi;
 
     public KeypointAuthoringService(
         ITourRepository tourRepository,
         IImageRepository imageRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IPaymentApi paymentApi)
     {
+        _paymentApi = paymentApi;
         _tourRepository = tourRepository;
         _imageRepository = imageRepository;
         _unitOfWork = unitOfWork;
@@ -30,7 +34,7 @@ public sealed class KeypointAuthoringService
         tour.AddKeypoint(dto.Name, dto.Description, dto.ImageId, dto.Secret, dto.PubliclyVisible,
             new Coordinate(dto.Location.Latitude, dto.Location.Longitude));
         tour.SetLength(dto.LengthKm);
-        image.AttachToKeypoint(authorId);
+        image.Attach(authorId);
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -39,14 +43,15 @@ public sealed class KeypointAuthoringService
     public async Task UpdateKeypointAsync(Guid tourId, Guid authorId, Guid keypointId, UpdateKeypointDto dto)
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);
+        var hasBuyers = await _paymentApi.HasAnyPurchaseAsync(ProductType.Tour, tourId);
 
         var replacedImageId = tour.UpdateKeypoint(keypointId, dto.Name, dto.Description, dto.ImageId, dto.Secret,
-            new Coordinate(dto.Location.Latitude, dto.Location.Longitude));
+            new Coordinate(dto.Location.Latitude, dto.Location.Longitude), hasBuyers);
         tour.SetLength(dto.LengthKm);
         if (replacedImageId is not null)
         {
             var newImage = await GetImageAsync(dto.ImageId);
-            newImage.AttachToKeypoint(authorId);
+            newImage.Attach(authorId);
             await DetachImageAsync(replacedImageId.Value);
         }
         await _unitOfWork.SaveChangesAsync();
@@ -55,8 +60,9 @@ public sealed class KeypointAuthoringService
     public async Task RemoveKeypointAsync(Guid tourId, Guid authorId, Guid keypointId)
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);
+        var hasBuyers = await _paymentApi.HasAnyPurchaseAsync(ProductType.Tour, tourId);
 
-        var imageId = tour.RemoveKeypoint(keypointId);
+        var imageId = tour.RemoveKeypoint(keypointId, hasBuyers);
         await DetachImageAsync(imageId);
         await _unitOfWork.SaveChangesAsync();
     }

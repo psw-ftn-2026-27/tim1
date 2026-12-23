@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Shared.Infrastructure.Search;
 using Social.Application.BlogReading;
 using Social.Application.Blogs;
+using Social.Application.BlogSearching;
 using Social.Domain.Blogs;
 
 namespace Social.Infrastructure.Persistence.Blogs;
@@ -13,6 +15,32 @@ internal sealed class BlogReadRepository : IBlogReadRepository
     public BlogReadRepository(SocialDbContext dbContext)
     {
         _dbContext = dbContext;
+    }
+
+    public async Task<BlogSearchResultDto> SearchPublishedAsync(string text, int limit)
+    {
+        var query = SearchText.Normalize(text.Trim());
+        var candidates = await _dbContext.Blogs
+            .Where(blog => blog.Status == BlogStatus.Published)
+            .Select(blog => new SearchCandidate
+            {
+                Id = blog.Id,
+                Type = nameof(Blog),
+                Title = blog.Title,
+                Description = blog.Description,
+                TitleSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(blog.Title)),
+                SecondarySimilarity = 0,
+                DescriptionSimilarity = EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(blog.Description))
+            })
+            .Where(SearchRanking.IsCandidate)
+            .ToListAsync();
+
+        var outcome = SearchRanking.Rank(text, candidates);
+        var hits = outcome.Hits
+            .Take(limit)
+            .Select(hit => new BlogSearchHitDto(hit.Id, hit.Title, hit.Description!))
+            .ToList();
+        return new BlogSearchResultDto(hits, outcome.Hits.Count, outcome.SuggestedWord, outcome.SuggestionSimilarity);
     }
 
     public Task<BlogDto?> GetByIdAsync(Guid id)
@@ -64,11 +92,19 @@ internal sealed class BlogReadRepository : IBlogReadRepository
         return ProjectToDtos(_dbContext.Blogs.Where(blog => blog.AuthorId == authorId)).ToListAsync();
     }
 
-    public async Task<PageResult<BlogDto>> GetVisibleAsync(int page, int pageSize)
+    public async Task<PageResult<BlogDto>> GetVisibleAsync(string? text, int page, int pageSize)
     {
-        var visible = _dbContext.Blogs
-            .Where(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived)
-            .OrderByDescending(blog => blog.CreatedAt);
+        var blogs = _dbContext.Blogs
+            .Where(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived);
+        if (text is not null)
+        {
+            var query = SearchText.Normalize(text);
+            blogs = blogs.Where(blog =>
+                EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(blog.Title)) >= SearchRanking.MatchThreshold
+                || EF.Functions.TrigramsWordSimilarity(query, SearchText.Normalize(blog.Description)) >= SearchRanking.MatchThreshold);
+        }
+
+        var visible = blogs.OrderByDescending(blog => blog.CreatedAt);
 
         var totalCount = await visible.CountAsync();
         var items = await ProjectToDtos(visible)
