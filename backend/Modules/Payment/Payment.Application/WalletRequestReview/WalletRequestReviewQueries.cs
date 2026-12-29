@@ -7,6 +7,7 @@ using Payment.Domain.TopUpRequests;
 using Payment.Domain.Wallets;
 using Payment.Domain.WithdrawalRequests;
 using Shared.Domain;
+using Shared.Domain.Exceptions;
 
 namespace Payment.Application.WalletRequestReview;
 
@@ -17,6 +18,7 @@ public sealed class WalletRequestReviewQueries
     private readonly ITopUpRequestRepository _topUpRequestRepository;
     private readonly IWithdrawalRequestRepository _withdrawalRequestRepository;
     private readonly WalletRequestRiskAssessor _riskAssessor;
+    private readonly SimilarRequestFinder _similarRequestFinder;
     private readonly IIdentityApi _identityApi;
 
     public WalletRequestReviewQueries(
@@ -25,6 +27,7 @@ public sealed class WalletRequestReviewQueries
         ITopUpRequestRepository topUpRequestRepository,
         IWithdrawalRequestRepository withdrawalRequestRepository,
         WalletRequestRiskAssessor riskAssessor,
+        SimilarRequestFinder similarRequestFinder,
         IIdentityApi identityApi)
     {
         _walletReadRepository = walletReadRepository;
@@ -32,6 +35,7 @@ public sealed class WalletRequestReviewQueries
         _topUpRequestRepository = topUpRequestRepository;
         _withdrawalRequestRepository = withdrawalRequestRepository;
         _riskAssessor = riskAssessor;
+        _similarRequestFinder = similarRequestFinder;
         _identityApi = identityApi;
     }
 
@@ -93,6 +97,78 @@ public sealed class WalletRequestReviewQueries
         {
             Items = [.. decided.Items.Select(request => request with { SubmitterName = NameOf(names, request.SubmitterId) })]
         };
+    }
+
+    // The assessment of the request under review is worked out here from the aggregates, never
+    // received, so the similar requests follow the current risk. A request that is not waiting
+    // anymore is not found.
+    public async Task<List<SimilarRequestDto>> GetSimilarTopUpsAsync(Guid requestId)
+    {
+        var request = await _topUpRequestRepository.GetByIdAsync(requestId);
+        if (request is null || request.Status != WalletRequestStatus.Pending)
+        {
+            throw new NotFoundException($"Pending top-up request {requestId} does not exist.");
+        }
+
+        var wallet = await GetWalletAsync(request.WalletId);
+        var topUps = await _topUpRequestRepository.GetByWalletsAsync([wallet.Id]);
+        var withdrawals = await _withdrawalRequestRepository.GetByWalletsAsync([wallet.Id]);
+        var assessment = _riskAssessor.Assess(request, wallet, topUps, withdrawals);
+
+        var resolved = await _topUpRequestRepository.GetLatestDecidedByAdministratorAsync();
+        var similar = _similarRequestFinder.FindSimilarTopUps(assessment, resolved);
+
+        var byId = resolved.ToDictionary(other => other.Id);
+        return [.. similar.Select(item => ToDto(item, byId[item.RequestId].Amount, byId[item.RequestId].Status,
+            byId[item.RequestId].RejectionReason, byId[item.RequestId].Decision!))];
+    }
+
+    public async Task<List<SimilarRequestDto>> GetSimilarWithdrawalsAsync(Guid requestId)
+    {
+        var request = await _withdrawalRequestRepository.GetByIdAsync(requestId);
+        if (request is null || request.Status != WalletRequestStatus.Pending)
+        {
+            throw new NotFoundException($"Pending withdrawal request {requestId} does not exist.");
+        }
+
+        var wallet = await GetWalletAsync(request.WalletId);
+        var topUps = await _topUpRequestRepository.GetByWalletsAsync([wallet.Id]);
+        var withdrawals = await _withdrawalRequestRepository.GetByWalletsAsync([wallet.Id]);
+        var assessment = _riskAssessor.Assess(request, wallet, topUps, withdrawals);
+
+        var resolved = await _withdrawalRequestRepository.GetLatestDecidedByAdministratorAsync();
+        var similar = _similarRequestFinder.FindSimilarWithdrawals(assessment, resolved);
+
+        var byId = resolved.ToDictionary(other => other.Id);
+        return [.. similar.Select(item => ToDto(item, byId[item.RequestId].Amount, byId[item.RequestId].Status,
+            byId[item.RequestId].RejectionReason, byId[item.RequestId].Decision!))];
+    }
+
+    private async Task<Wallet> GetWalletAsync(Guid walletId)
+    {
+        var wallet = await _walletRepository.GetByIdAsync(walletId);
+        if (wallet is null)
+        {
+            throw new NotFoundException($"Wallet {walletId} does not exist.");
+        }
+
+        return wallet;
+    }
+
+    // The reason of a rejection is what the administrator wrote; of an approval, the main reason
+    // of the assessment stored with the decision.
+    private static SimilarRequestDto ToDto(
+        SimilarRequest similar,
+        decimal amount,
+        WalletRequestStatus status,
+        string? rejectionReason,
+        RequestDecision decision)
+    {
+        var reason = status == WalletRequestStatus.Rejected
+            ? rejectionReason!
+            : RiskAssessmentTexts.ToDto(decision.Assessment).MainReason;
+
+        return new SimilarRequestDto(similar.RequestId, similar.Similarity, amount, status, reason, decision.DecidedAt);
     }
 
     private static int RankOf(RiskLevel level)

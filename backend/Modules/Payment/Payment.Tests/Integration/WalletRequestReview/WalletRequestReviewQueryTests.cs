@@ -64,6 +64,108 @@ public class WalletRequestReviewQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Pending_top_up_gets_similar_resolved_top_ups_with_their_outcome_and_reason()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var similar = await client.GetFromJsonAsync<List<SimilarRequestDto>>(
+            $"/api/payment/wallet/requests/top-ups/{TopUpRequestSeed.SimilarityPendingTopUp.Id}/similar", JsonOptions);
+
+        similar!.Select(item => item.Id).Should().Equal(
+            TopUpRequestSeed.SimilarityApprovedTopUp.Id, TopUpRequestSeed.SimilarityRejectedTopUp.Id);
+        similar![0].Should().Match<SimilarRequestDto>(item =>
+            item.Similarity > 0.99m && item.Similarity <= 1m
+            && item.Amount == TopUpRequestSeed.SimilarityApprovedTopUp.Amount
+            && item.Outcome == WalletRequestStatus.Approved
+            && item.Reason ==
+                RiskAssessmentTexts.ToDto(TopUpRequestSeed.SimilarityApprovedTopUp.Decision!.Assessment).MainReason);
+        similar[0].DecidedAt.Should().BeCloseTo(TopUpRequestSeed.SimilarityApprovedTopUp.Decision!.DecidedAt, TimeSpan.FromSeconds(1));
+        similar![1].Should().Match<SimilarRequestDto>(item =>
+            item.Similarity < similar[0].Similarity && item.Similarity >= 0.7m
+            && item.Outcome == WalletRequestStatus.Rejected
+            && item.Reason == TopUpRequestSeed.SimilarityRejectedTopUp.RejectionReason);
+        similar.Select(item => item.Id).Should().NotContain(WithdrawalRequestSeed.SimilarForTopUpApprovedWithdrawal.Id);
+    }
+
+    [Fact]
+    public async Task Pending_withdrawal_gets_similar_resolved_withdrawals_with_their_outcome_and_reason()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var similar = await client.GetFromJsonAsync<List<SimilarRequestDto>>(
+            $"/api/payment/wallet/requests/withdrawals/{WithdrawalRequestSeed.SecondExplorersPendingWithdrawal.Id}/similar",
+            JsonOptions);
+
+        similar!.Select(item => item.Id).Should().Equal(
+            WithdrawalRequestSeed.SimilarApprovedWithdrawal.Id, WithdrawalRequestSeed.SimilarRejectedWithdrawal.Id);
+        similar![0].Should().Match<SimilarRequestDto>(item =>
+            item.Similarity > 0.99m && item.Similarity <= 1m
+            && item.Amount == WithdrawalRequestSeed.SimilarApprovedWithdrawal.Amount
+            && item.Outcome == WalletRequestStatus.Approved
+            && item.Reason ==
+                RiskAssessmentTexts.ToDto(WithdrawalRequestSeed.SimilarApprovedWithdrawal.Decision!.Assessment).MainReason);
+        similar![1].Should().Match<SimilarRequestDto>(item =>
+            item.Outcome == WalletRequestStatus.Rejected
+            && item.Reason == WithdrawalRequestSeed.SimilarRejectedWithdrawal.RejectionReason);
+        similar.Select(item => item.Id).Should().NotContain(TopUpRequestSeed.SimilarForWithdrawalApprovedTopUp.Id);
+    }
+
+    [Fact]
+    public async Task Similar_requests_of_a_request_that_is_already_decided_are_not_found()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(
+            $"/api/payment/wallet/requests/top-ups/{TopUpRequestSeed.ExplorersRejectedTopUp.Id}/similar");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_see_similar_top_ups()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync(
+            $"/api/payment/wallet/requests/top-ups/{TopUpRequestSeed.SimilarityPendingTopUp.Id}/similar");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Customer_cannot_see_similar_top_ups()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync(
+            $"/api/payment/wallet/requests/top-ups/{TopUpRequestSeed.SimilarityPendingTopUp.Id}/similar");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_see_similar_withdrawals()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync(
+            $"/api/payment/wallet/requests/withdrawals/{WithdrawalRequestSeed.SecondExplorersPendingWithdrawal.Id}/similar");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Customer_cannot_see_similar_withdrawals()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync(
+            $"/api/payment/wallet/requests/withdrawals/{WithdrawalRequestSeed.SecondExplorersPendingWithdrawal.Id}/similar");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_see_requests_to_review()
     {
         var client = Factory.CreateClient();

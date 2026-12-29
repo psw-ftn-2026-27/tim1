@@ -113,6 +113,19 @@
                         <li>Ukupno zarađeno: {{ formatAmount(request.history.totalEarned) }} EC</li>
                       </ul>
 
+                      <h4>Slični rešeni zahtevi</h4>
+                      @if (similarRequests.isLoading()) {
+                        <p class="muted" role="status">Učitavanje sličnih zahteva...</p>
+                      } @else if (similarRequests.error()) {
+                        <p class="alert alert--danger" role="alert">Slični zahtevi nisu učitani.</p>
+                      } @else if (similarRequests.hasValue()) {
+                        @if (similarRequests.value().length === 0) {
+                          <p class="muted">Nema dovoljno sličnih rešenih zahteva</p>
+                        } @else {
+                          <app-similar-request-list [requests]="similarRequests.value()" />
+                        }
+                      }
+
                       @if (rejectingId() === request.id) {
                         <form class="reject" (submit)="submitReject($event, request)">
                           <div class="field">

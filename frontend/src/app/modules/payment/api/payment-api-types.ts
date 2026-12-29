@@ -116,6 +116,15 @@ export interface DecidedRequestDto {
   risk: RiskAssessmentDto | null;
 }
 
+export interface SimilarRequestDto {
+  id: string;
+  similarity: number;
+  amount: number;
+  outcome: WalletRequestStatus;
+  reason: string;
+  decidedAt: string;
+}
+
 export interface DecideRequestDto {
   seenLevel: RiskLevel;
 }

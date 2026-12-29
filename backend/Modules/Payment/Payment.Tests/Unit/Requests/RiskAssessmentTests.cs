@@ -57,4 +57,68 @@ public class RiskAssessmentTests
 
         assessment.Level.Should().Be(expectedLevel);
     }
+
+    [Fact]
+    public void Similarity_is_one_minus_the_average_difference_of_the_contributions_of_common_signals()
+    {
+        var current = new RiskAssessment(
+        [
+            Calculated(RiskSignalKind.PendingAmount, 0.8m),
+            Calculated(RiskSignalKind.RejectedRequests, 0.2m),
+            Calculated(RiskSignalKind.TimeSinceFirstTransaction, 0.5m)
+        ]);
+        var stored = new RiskAssessment(
+        [
+            Calculated(RiskSignalKind.PendingAmount, 0.6m),
+            Calculated(RiskSignalKind.RejectedRequests, 0.3m),
+            Calculated(RiskSignalKind.TimeSinceFirstTransaction, 0.5m)
+        ]);
+
+        var similarity = current.SimilarityTo(stored);
+
+        similarity.Should().Be(0.9m);
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public void Assessments_are_comparable_only_with_at_least_three_common_signals(int commonSignals, bool comparable)
+    {
+        RiskSignalKind[] kinds =
+        [
+            RiskSignalKind.PendingAmount, RiskSignalKind.TimeSinceFirstTransaction,
+            RiskSignalKind.WithdrawalsAgainstTopUps
+        ];
+        var current = new RiskAssessment(kinds.Select(kind => Calculated(kind, 0.5m)));
+        var stored = new RiskAssessment(
+            kinds.Select((kind, index) => index < commonSignals ? Calculated(kind, 0.5m) : Skipped(kind)));
+
+        var similarity = current.SimilarityTo(stored);
+
+        (similarity is not null).Should().Be(comparable);
+    }
+
+    [Fact]
+    public void Signal_skipped_by_one_assessment_does_not_count_in_the_similarity()
+    {
+        var current = new RiskAssessment(
+        [
+            Calculated(RiskSignalKind.PendingAmount, 0.5m),
+            Calculated(RiskSignalKind.TimeSinceFirstTransaction, 0.5m),
+            Calculated(RiskSignalKind.WithdrawalsAgainstTopUps, 0.5m),
+            Calculated(RiskSignalKind.RejectedRequests, 1m)
+        ]);
+        var stored = new RiskAssessment(
+        [
+            Calculated(RiskSignalKind.PendingAmount, 0.5m),
+            Calculated(RiskSignalKind.TimeSinceFirstTransaction, 0.5m),
+            Calculated(RiskSignalKind.WithdrawalsAgainstTopUps, 0.5m),
+            Skipped(RiskSignalKind.RejectedRequests)
+        ]);
+
+        var similarity = current.SimilarityTo(stored);
+
+        similarity.Should().Be(1m);
+    }
 }

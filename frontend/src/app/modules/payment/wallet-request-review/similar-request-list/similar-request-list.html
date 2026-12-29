@@ -1,0 +1,26 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col" class="number">Sličnost</th>
+      <th scope="col" class="number">Iznos</th>
+      <th scope="col">Ishod</th>
+      <th scope="col">Razlog</th>
+      <th scope="col">Odlučeno</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (request of requests(); track request.id) {
+      <tr>
+        <td class="number">{{ percent(request.similarity) }}</td>
+        <td class="number amount">{{ formatAmount(request.amount) }} EC</td>
+        <td>
+          <span class="badge" [class]="statusBadge(request.outcome)">
+            {{ statusLabel(request.outcome) }}
+          </span>
+        </td>
+        <td>{{ request.reason }}</td>
+        <td class="muted">{{ formatDate(request.decidedAt) }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

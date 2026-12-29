@@ -29,6 +29,18 @@ internal sealed class WithdrawalRequestRepository : IWithdrawalRequestRepository
         return _dbContext.WithdrawalRequests.Where(withdrawalRequest => walletIds.Contains(withdrawalRequest.WalletId)).ToListAsync();
     }
 
+    // Only narrows the candidates, so automatic approvals do not push administrators' decisions out
+    // of the 200; what counts as similar is decided in the domain.
+    public Task<List<WithdrawalRequest>> GetLatestDecidedByAdministratorAsync()
+    {
+        return _dbContext.WithdrawalRequests
+            .AsNoTracking()
+            .Where(request => request.Decision != null && request.Decision.DecidedBy == DecisionMaker.Administrator)
+            .OrderByDescending(request => request.Decision!.DecidedAt)
+            .Take(200)
+            .ToListAsync();
+    }
+
     public void Add(WithdrawalRequest withdrawalRequest)
     {
         _dbContext.WithdrawalRequests.Add(withdrawalRequest);

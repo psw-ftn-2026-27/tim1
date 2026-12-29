@@ -27,8 +27,17 @@ internal static class WalletSeed
     public static readonly Wallet MediumRiskWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000003"));
     public static readonly Wallet LowRiskWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000004"));
 
+    // The wallet of the similar-requests top-up: topped up, with an approved and a rejected request.
+    public static readonly Wallet SimilarityWallet;
+
+    // Holds only resolved requests that serve as examples, so no pending request is assessed on them.
+    public static readonly Wallet ResolvedExamplesWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000005"));
+
     static WalletSeed()
     {
+        SimilarityWallet = new Wallet(Guid.Parse("30000000-0000-0000-0000-000000000006"));
+        SimilarityWallet.Deposit(1000m);
+
         SecondExplorersWallet = new Wallet(WellKnownUsers.SecondExplorer);
         SecondExplorersWallet.Deposit(5000m);
         SecondExplorersWallet.ReserveForWithdrawal(1000m);
@@ -38,5 +47,5 @@ internal static class WalletSeed
     }
 
     public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
-        UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet];
+        UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet];
 }

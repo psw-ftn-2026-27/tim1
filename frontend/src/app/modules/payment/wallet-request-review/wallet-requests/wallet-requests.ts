@@ -10,10 +10,12 @@ import {
   DecidedRequestDto,
   PendingRequestDto,
   RiskLevel,
+  SimilarRequestDto,
 } from '../../api/payment-api-types';
 import { DecidedRequestList } from '../decided-request-list/decided-request-list';
 import { RiskBadge } from '../risk-badge/risk-badge';
 import { RiskDetails } from '../risk-details/risk-details';
+import { SimilarRequestList } from '../similar-request-list/similar-request-list';
 import { WalletRequestReview } from '../wallet-request-review';
 
 const LEVEL_NAMES: Record<RiskLevel, string> = {
@@ -31,7 +33,7 @@ interface Attempt {
 }
 
 @Component({
-  imports: [DecidedRequestList, FormField, RiskBadge, RiskDetails, RouterLink],
+  imports: [DecidedRequestList, FormField, RiskBadge, RiskDetails, RouterLink, SimilarRequestList],
   selector: 'app-wallet-requests',
   styleUrl: './wallet-requests.scss',
   templateUrl: './wallet-requests.html',
@@ -48,6 +50,20 @@ export class WalletRequests {
   protected readonly decidedRequests = httpResource<PageResult<DecidedRequestDto>>(
     () => `/api/payment/wallet/requests/decided?page=${this.page()}&pageSize=${this.pageSize}`,
   );
+
+  // Slični rešeni zahtevi samo za otvoreni red; vrsta zahteva bira adresu
+  protected readonly similarRequests = httpResource<SimilarRequestDto[]>(() => {
+    const id = this.openId();
+    if (id === null) {
+      return undefined;
+    }
+    const request = this.pendingRequests.value()?.find((r) => r.id === id);
+    if (request === undefined) {
+      return undefined;
+    }
+    const kind = request.type === 'TopUp' ? 'top-ups' : 'withdrawals';
+    return `/api/payment/wallet/requests/${kind}/${id}/similar`;
+  });
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -162,6 +178,7 @@ export class WalletRequests {
       this.openId.set(request.id);
     } finally {
       this.pendingRequests.reload();
+      this.similarRequests.reload();
       this.decidedRequests.reload();
       this.pending.set(false);
     }

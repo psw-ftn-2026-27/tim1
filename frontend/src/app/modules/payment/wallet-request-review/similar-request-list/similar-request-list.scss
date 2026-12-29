@@ -1,0 +1,15 @@
+.table {
+  min-width: 0;
+}
+
+td {
+  font-size: var(--font-size-sm);
+}
+
+.number {
+  text-align: right;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

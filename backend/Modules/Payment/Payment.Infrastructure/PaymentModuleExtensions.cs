@@ -94,6 +94,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<PromotionPricing>();
         services.AddScoped<DemandAdvisor>();
         services.AddScoped<WalletRequestRiskAssessor>();
+        services.AddScoped<SimilarRequestFinder>();
         services.AddScoped<TopUpAutoApproval>();
     }
 

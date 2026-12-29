@@ -35,6 +35,18 @@ public sealed class WalletRequestReviewController : ControllerBase
         return await _reviewQueries.GetDecidedRequestsAsync(page, pageSize);
     }
 
+    [HttpGet("top-ups/{id:guid}/similar")]
+    public async Task<ActionResult<List<SimilarRequestDto>>> GetSimilarTopUps(Guid id)
+    {
+        return await _reviewQueries.GetSimilarTopUpsAsync(id);
+    }
+
+    [HttpGet("withdrawals/{id:guid}/similar")]
+    public async Task<ActionResult<List<SimilarRequestDto>>> GetSimilarWithdrawals(Guid id)
+    {
+        return await _reviewQueries.GetSimilarWithdrawalsAsync(id);
+    }
+
     [HttpPost("top-ups/{id:guid}/approve")]
     public async Task<ActionResult> ApproveTopUp(Guid id, DecideRequestDto dto)
     {
