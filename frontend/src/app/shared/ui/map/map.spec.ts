@@ -117,6 +117,8 @@ describe('Mapa', () => {
   it('iscrtava pronađenu geometriju i emituje nezaokruženu dužinu', async () => {
     const length = vi.fn();
     fixture.componentInstance.routeLengthKm.subscribe(length);
+    const durations = vi.fn();
+    fixture.componentInstance.routeLegDurationsSeconds.subscribe(durations);
     const result: RouteResult = {
       coordinates: [
         [45.25, 19.84],
@@ -124,6 +126,7 @@ describe('Mapa', () => {
         [45.25, 19.86],
       ],
       lengthKm: 2.68319,
+      legDurationsSeconds: [600, 900],
     };
     findRoute.mockResolvedValue(result);
     const request: MapRouteRequest = { points: pins, mode: 'Walking' };
@@ -132,6 +135,7 @@ describe('Mapa', () => {
     TestBed.tick();
     expect(element.textContent).toContain('Tražimo rutu…');
     expect(length).toHaveBeenLastCalledWith(null);
+    expect(durations).toHaveBeenLastCalledWith(null);
     await Promise.resolve();
     TestBed.tick();
 
@@ -145,6 +149,7 @@ describe('Mapa', () => {
       result.coordinates.map(([lat, lng]) => ({ lat, lng })),
     );
     expect(length).toHaveBeenLastCalledWith(2.68319);
+    expect(durations).toHaveBeenLastCalledWith([600, 900]);
     expect(element.textContent).not.toContain('Tražimo rutu…');
     expect(
       element.querySelector('a[href="https://www.openstreetmap.org/fixthemap"]'),
@@ -160,6 +165,7 @@ describe('Mapa', () => {
         [45.26, 19.85],
       ],
       lengthKm: 1.22,
+      legDurationsSeconds: [900],
     };
     findRoute.mockResolvedValueOnce(route);
     const staleSuccess = deferredRoute();

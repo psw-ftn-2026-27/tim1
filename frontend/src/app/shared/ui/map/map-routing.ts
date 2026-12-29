@@ -6,12 +6,17 @@ import { ROUTING_PROFILES } from './routing-profiles';
 
 interface RoutingResponse {
   code: string;
-  routes?: { geometry: { coordinates: [longitude: number, latitude: number][] } }[];
+  routes?: {
+    geometry: { coordinates: [longitude: number, latitude: number][] };
+    legs?: { duration: number }[];
+  }[];
 }
 
 interface MapRouteResult {
   coordinates: LatLngTuple[];
   lengthKm: number;
+  // One entry per leg between consecutive request points, in order, as the provider reports it.
+  legDurationsSeconds: number[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -37,7 +42,15 @@ export class MapRouting {
     if (result.code === 'NoRoute' || result.code === 'NoSegment') return null;
 
     const geometry = result.routes?.[0]?.geometry?.coordinates;
-    if (!response.ok || result.code !== 'Ok' || !geometry || geometry.length < 2) {
+    const legs = result.routes?.[0]?.legs;
+    if (
+      !response.ok ||
+      result.code !== 'Ok' ||
+      !geometry ||
+      geometry.length < 2 ||
+      !legs ||
+      legs.length !== request.points.length - 1
+    ) {
       throw new Error('Neispravan odgovor servisa za rutiranje.');
     }
 
@@ -46,6 +59,10 @@ export class MapRouting {
     for (let index = 1; index < coordinates.length; index++) {
       lengthMeters += latLng(coordinates[index - 1]).distanceTo(coordinates[index]);
     }
-    return { coordinates, lengthKm: lengthMeters / 1000 };
+    return {
+      coordinates,
+      lengthKm: lengthMeters / 1000,
+      legDurationsSeconds: legs.map((leg) => leg.duration),
+    };
   }
 }

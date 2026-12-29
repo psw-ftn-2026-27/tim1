@@ -46,6 +46,8 @@ export class Map {
   readonly selectionEnabled = input(false);
   readonly showSelectionPin = input(true);
   readonly routeLengthKm = output<number | null>();
+  // Seconds per leg between consecutive pins, for the mode on screen; null while there is no route.
+  readonly routeLegDurationsSeconds = output<number[] | null>();
   readonly locationSelected = output<MapPin>();
   // When enabled, the map looks up the address of every selected location. addressFound is
   // emitted only when there is one; the consumer decides whether to use it.
@@ -148,6 +150,7 @@ export class Map {
 
       view.route.clearLayers();
       this.routeLengthKm.emit(null);
+      this.routeLegDurationsSeconds.emit(null);
       if (!request || request.points.length < 2) {
         this.routeStatus.set('idle');
         return;
@@ -189,6 +192,7 @@ export class Map {
       if (result === null) {
         this.routeStatus.set('not-found');
         this.routeLengthKm.emit(null);
+        this.routeLegDurationsSeconds.emit(null);
         return;
       }
 
@@ -196,12 +200,14 @@ export class Map {
       view.map.fitBounds(line.getBounds(), { padding: [24, 24], maxZoom: 15, animate: false });
       this.routeStatus.set('idle');
       this.routeLengthKm.emit(result.lengthKm);
+      this.routeLegDurationsSeconds.emit(result.legDurationsSeconds);
     } catch {
       if (signal.aborted || this.routeRequest() !== request) return;
 
       view.route.clearLayers();
       this.routeStatus.set('error');
       this.routeLengthKm.emit(null);
+      this.routeLegDurationsSeconds.emit(null);
     }
   }
 }
