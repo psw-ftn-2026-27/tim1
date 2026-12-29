@@ -88,7 +88,7 @@
                         }
                       </ul>
                     } @else {
-                      <span class="meta">No times yet</span>
+                      <span class="meta">Not measured yet</span>
                     }
                   </td>
                   <td>
@@ -97,17 +97,6 @@
                         <a class="button button--small" [routerLink]="['/exploration/tour', tour.id, 'edit']">
                           Manage tour
                         </a>
-                      }
-                      @if (tour.status !== 'Archived' && transportsWithoutTime(tour).length > 0) {
-                        <button
-                          class="button button--small"
-                          type="button"
-                          [disabled]="pending()"
-                          [attr.aria-expanded]="isOpen(tour.id, 'time')"
-                          (click)="openTime(tour)"
-                        >
-                          Add time
-                        </button>
                       }
                       @if (tour.status === 'Draft') {
                         <button
@@ -174,56 +163,6 @@
                         <div class="form-actions">
                           <button class="button button--primary" type="submit" [disabled]="pending()">
                             Publish tour
-                          </button>
-                          <button class="button" type="button" (click)="closePanel()">Cancel</button>
-                        </div>
-                      </form>
-                    </td>
-                  </tr>
-                }
-
-                @if (isOpen(tour.id, 'time')) {
-                  <tr class="sub-row">
-                    <td colspan="5">
-                      <form class="inline-panel" (submit)="addTime($event, tour.id)" novalidate>
-                        <h3>Add travel time</h3>
-
-                        @if (panelError(); as message) {
-                          <div class="alert alert--danger" role="alert">
-                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
-                            <p>{{ message }}</p>
-                          </div>
-                        }
-
-                        <div class="cols-2 time-fields">
-                          <div class="field">
-                            <label for="transport-{{ tour.id }}">Transport</label>
-                            <select id="transport-{{ tour.id }}" [formField]="timeForm.transport">
-                              @for (transport of freeTransports(); track transport) {
-                                <option [value]="transport">{{ transport }}</option>
-                              }
-                            </select>
-                          </div>
-                          @let minutesError = timeForm.minutes().touched() && timeForm.minutes().invalid();
-                          <div class="field" [class.field--error]="minutesError">
-                            <label for="minutes-{{ tour.id }}">Minutes</label>
-                            <input
-                              id="minutes-{{ tour.id }}"
-                              type="number"
-                              [attr.aria-describedby]="minutesError ? 'minutes-error-' + tour.id : null"
-                              [formField]="timeForm.minutes"
-                            />
-                            @if (minutesError) {
-                              @for (problem of timeForm.minutes().errors(); track problem.kind) {
-                                <p class="error" id="minutes-error-{{ tour.id }}">{{ problem.message }}</p>
-                              }
-                            }
-                          </div>
-                        </div>
-
-                        <div class="form-actions">
-                          <button class="button button--primary" type="submit" [disabled]="!timeForm().valid() || pending()">
-                            Add time
                           </button>
                           <button class="button" type="button" (click)="closePanel()">Cancel</button>
                         </div>

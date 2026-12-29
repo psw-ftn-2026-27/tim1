@@ -28,74 +28,74 @@ internal static class TourSeed
         DraftWithKeypoints.SetLength(4.1);
 
         PublishableRiverside = new(WellKnownUsers.Explorer, "Staza uz Dunav", "Staza kreće od Ribarskog ostrva, prati obalu Dunava pored gradske plaže Štrand i završava se kod Mosta slobode, uz više mesta za predah.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 12));
-        PublishableRiverside.AddTransportTime(TransportMode.Walking, 90);
         PublishableRiverside.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.RiversideStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishableRiverside.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.RiversideEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishableRiverside.SetTransportTimes([new TransportTime(TransportMode.Walking, [5400])]);
         PublishableRiverside.SetLength(3.2);
 
         PublishedVineyards = new(WellKnownUsers.Explorer, "Vinogradi Sremskih Karlovaca", "Tura vodi kroz vinograde na obroncima Fruške gore, uz obilazak dva porodična podruma i degustaciju bermeta u Sremskim Karlovcima.", TourDifficulty.Moderate, ["vino", "priroda"], new GroupSize(2, 20));
-        PublishedVineyards.AddTransportTime(TransportMode.Bicycle, 60);
         PublishedVineyards.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.VineyardsStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedVineyards.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.VineyardsEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedVineyards.SetTransportTimes([new TransportTime(TransportMode.Bicycle, [3600])]);
         PublishedVineyards.SetLength(3.2);
         PublishedVineyards.Publish(0);
 
         PublishedMonasteries = new(WellKnownUsers.Explorer, "Fruškogorski manastiri", "Tura obilazi tri fruškogorska manastira: Krušedol, Grgeteg i Novo Hopovo, sa pauzom za ručak u podnožju nacionalnog parka.", TourDifficulty.Hard, ["istorija"], new GroupSize(4, 16));
-        PublishedMonasteries.AddTransportTime(TransportMode.Car, 45);
         PublishedMonasteries.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.MonasteriesStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedMonasteries.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.MonasteriesEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedMonasteries.SetTransportTimes([new TransportTime(TransportMode.Car, [2700])]);
         PublishedMonasteries.SetLength(3.2);
         PublishedMonasteries.Publish(0);
 
         PublishedLakeside = new(WellKnownUsers.Explorer, "Šetnja oko Ludaškog jezera", "Laka šetnja po stazi oko Ludaškog jezera, sa tornjevima za posmatranje ptica, drvenim mostićima i klupama za odmor tokom cele staze.", TourDifficulty.Easy, ["priroda"], new GroupSize(4, 16));
-        PublishedLakeside.AddTransportTime(TransportMode.Walking, 120);
         PublishedLakeside.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.LakesideStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedLakeside.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.LakesideEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedLakeside.SetTransportTimes([new TransportTime(TransportMode.Walking, [7200])]);
         PublishedLakeside.SetLength(3.2);
         PublishedLakeside.Publish(0);
 
         PublishedUnregistered = new(WellKnownUsers.Explorer, "Tura bez ponude", "Tura koja je objavljena, ali nije registrovana u Payment-u, pa se ne prikazuje u spisku sve dok Payment ne dobije njen proizvod.", TourDifficulty.Moderate, ["tišina"], new GroupSize(1, 10));
-        PublishedUnregistered.AddTransportTime(TransportMode.Walking, 30);
         PublishedUnregistered.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.UnregisteredStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedUnregistered.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.UnregisteredEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedUnregistered.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800])]);
         PublishedUnregistered.SetLength(1.5);
         PublishedUnregistered.Publish(0);
 
         ArchivedOrchards = new(WellKnownUsers.Explorer, "Voćnjaci Fruške gore", "Tura vodi kroz voćnjake na južnim padinama Fruške gore, uz zaustavljanje kod seoskih domaćinstava i degustaciju domaćih sokova i rakija.", TourDifficulty.Moderate, ["priroda"], new GroupSize(4, 16));
-        ArchivedOrchards.AddTransportTime(TransportMode.Bicycle, 75);
         ArchivedOrchards.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.OrchardsStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         ArchivedOrchards.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.OrchardsEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        ArchivedOrchards.SetTransportTimes([new TransportTime(TransportMode.Bicycle, [4500])]);
         ArchivedOrchards.SetLength(3.2);
         ArchivedOrchards.Publish(0);
         ArchivedOrchards.Archive();
 
         PublishedIronGate = new(WellKnownUsers.Explorer, "Đerdapska klisura", "Vožnja kroz najdužu probojnicu Dunava u Evropi, sa pauzama na vidikovcima iznad reke, a tura se završava povratkom do Kalemegdana.", TourDifficulty.Moderate, ["priroda"], new GroupSize(2, 12));
-        PublishedIronGate.AddTransportTime(TransportMode.Car, 240);
         PublishedIronGate.AddKeypoint("Lepenski vir", "Arheološko nalazište na obali Dunava.", ImageSeed.IronGateStartPhoto.Id, "Najstarije naselje je ispod današnjeg nivoa reke.", true, new Coordinate(44.5571, 22.0271));
         PublishedIronGate.AddKeypoint("Golubački grad", "Srednjovekovna tvrđava na ulazu u klisuru.", ImageSeed.IronGateEndPhoto.Id, "Jedna kula tvrđave stoji u samom Dunavu.", false, new Coordinate(44.6625, 21.6814));
+        PublishedIronGate.SetTransportTimes([new TransportTime(TransportMode.Car, [14400])]);
         PublishedIronGate.SetLength(110);
         PublishedIronGate.Publish(0);
 
         PublishedBelgradeFortress = new(WellKnownUsers.Explorer, "Kalemegdan", "Šetnja Beogradskom tvrđavom od Stambol kapije do Pobednika, sa pogledom na ušće Save u Dunav i obilaskom Rimskog bunara.", TourDifficulty.Easy, ["istorija"], new GroupSize(1, 20));
-        PublishedBelgradeFortress.AddTransportTime(TransportMode.Walking, 90);
         PublishedBelgradeFortress.AddKeypoint("Stambol kapija", "Ulaz u tvrđavu.", ImageSeed.BelgradeFortressStartPhoto.Id, null, true, new Coordinate(44.8205, 20.4527));
         PublishedBelgradeFortress.AddKeypoint("Pobednik", "Spomenik iznad ušća.", ImageSeed.BelgradeFortressEndPhoto.Id, null, true, new Coordinate(44.8233, 20.4497));
+        PublishedBelgradeFortress.SetTransportTimes([new TransportTime(TransportMode.Walking, [5400])]);
         PublishedBelgradeFortress.SetLength(2.5);
         PublishedBelgradeFortress.Publish(0);
 
         PublishedThreePointTrail = new(WellKnownUsers.Explorer, "Staza sa tri tačke", "Staza sa tri ključne tačke kroz stari deo grada, sa pauzama na trgu, kod česme i na vidikovcu iznad reke, pogodna za sve uzraste.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 10));
-        PublishedThreePointTrail.AddTransportTime(TransportMode.Walking, 60);
         PublishedThreePointTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.TrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedThreePointTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.TrailSecondPhoto.Id, null, false, new Coordinate(45.2600, 19.8350));
         PublishedThreePointTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.TrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedThreePointTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedThreePointTrail.SetLength(2.0);
         PublishedThreePointTrail.Publish(0);
 
         PublishedSoldTrail = new(WellKnownUsers.Explorer, "Prodata staza", "Staza sa tri ključne tačke kroz stari deo grada koju je već kupio jedan putnik, sa pauzama na trgu, kod česme i na vidikovcu iznad reke.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 10));
-        PublishedSoldTrail.AddTransportTime(TransportMode.Walking, 60);
         PublishedSoldTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.SoldTrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedSoldTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.SoldTrailSecondPhoto.Id, "Tajna česme", false, new Coordinate(45.2600, 19.8350));
         PublishedSoldTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.SoldTrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedSoldTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedSoldTrail.SetLength(2.0);
         PublishedSoldTrail.Publish(0);
     }

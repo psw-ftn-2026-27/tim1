@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Payment.Application;
 using Payment.Domain.Coupons;
 using Payment.Domain.GiftCards;
+using Payment.Domain.PremiumSubscriptions;
 using Payment.Domain.Products;
 using Payment.Domain.Promotions;
 using Payment.Domain.Purchases;
@@ -14,6 +15,7 @@ using Payment.Domain.Wishlists;
 using Payment.Domain.WithdrawalRequests;
 using Payment.Infrastructure.Persistence.Coupons;
 using Payment.Infrastructure.Persistence.GiftCards;
+using Payment.Infrastructure.Persistence.PremiumSubscriptions;
 using Payment.Infrastructure.Persistence.Products;
 using Payment.Infrastructure.Persistence.Promotions;
 using Payment.Infrastructure.Persistence.Purchases;
@@ -44,6 +46,7 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
 
     public DbSet<GiftCard> GiftCards => Set<GiftCard>();
     public DbSet<ScratchReward> ScratchRewards => Set<ScratchReward>();
+    public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -60,5 +63,6 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
         builder.ConfigureWithdrawalRequests();
         builder.ConfigureGiftCards();
         builder.ConfigureScratchRewards();
+        builder.ConfigurePremiumSubscriptions();
     }
 }

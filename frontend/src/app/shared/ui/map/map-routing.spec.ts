@@ -24,6 +24,7 @@ function routeResponse(): Response {
             [1, 1],
           ],
         },
+        legs: [{ duration: 600 }, { duration: 900 }],
       },
     ],
   });
@@ -91,5 +92,35 @@ describe('MapRouting', () => {
     const rejected = expect(second).rejects.toThrow('Neispravan odgovor servisa za rutiranje.');
     await vi.advanceTimersByTimeAsync(1000);
     await rejected;
+  });
+
+  it('vraća trajanje svake deonice redom, u sekundama', async () => {
+    const result = await routing.findRoute(walking, new AbortController().signal);
+
+    expect(result?.legDurationsSeconds).toEqual([600, 900]);
+  });
+
+  it('odbacuje odgovor u kome broj deonica ne odgovara broju tačaka', async () => {
+    request.mockResolvedValueOnce(
+      Response.json({
+        code: 'Ok',
+        routes: [
+          {
+            geometry: {
+              coordinates: [
+                [0, 0],
+                [1, 0],
+                [1, 1],
+              ],
+            },
+            legs: [{ duration: 600 }],
+          },
+        ],
+      }),
+    );
+
+    await expect(routing.findRoute(walking, new AbortController().signal)).rejects.toThrow(
+      'Neispravan odgovor servisa za rutiranje.',
+    );
   });
 });

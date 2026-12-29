@@ -75,21 +75,6 @@ public class TourAuthoringCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
-    [Fact]
-    public async Task Author_adds_a_transport_time_to_a_tour()
-    {
-        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
-        var request = new TransportTimeDto(TransportMode.Walking, 120);
-
-        var response = await client.PostAsJsonAsync($"/api/exploration/tours/{TourSeed.FortressWalk.Id}/transport-times",
-            request);
-
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
-        var stored = assertContext.Tours.Single(tour => tour.Id == TourSeed.FortressWalk.Id);
-        stored.TransportTimes.Should().ContainSingle(time => time.Transport == TransportMode.Walking && time.Minutes == 120);
-    }
-
     [Theory]
     [InlineData(50)]
     [InlineData(0)]

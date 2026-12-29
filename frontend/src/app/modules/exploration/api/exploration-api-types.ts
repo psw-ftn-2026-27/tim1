@@ -153,6 +153,15 @@ export interface SetTourLengthDto {
   lengthKm: number;
 }
 
+export interface MeasuredTransportTimeDto {
+  transport: TransportMode;
+  legSeconds: number[];
+}
+
+export interface SetTransportTimesDto {
+  times: MeasuredTransportTimeDto[];
+}
+
 export interface SetKeypointVisibilityDto {
   publiclyVisible: boolean;
 }

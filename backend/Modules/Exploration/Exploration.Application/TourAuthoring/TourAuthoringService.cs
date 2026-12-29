@@ -27,14 +27,6 @@ public sealed class TourAuthoringService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    public async Task AddTransportTimeAsync(Guid tourId, Guid authorId, TransportTimeDto dto)
-    {
-        var tour = await GetOwnedTourAsync(tourId, authorId);
-
-        tour.AddTransportTime(dto.Transport, dto.Minutes);
-        await _unitOfWork.SaveChangesAsync();
-    }
-
     public async Task PublishAsync(Guid tourId, Guid authorId, PublishTourDto dto)
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);

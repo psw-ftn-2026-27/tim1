@@ -19,9 +19,9 @@ public class TourKeypointTests
     private static Tour CreatePublishedTour()
     {
         var tour = CreateDraftTour();
-        tour.AddTransportTime(TransportMode.Car, 30);
         tour.AddKeypoint("Prva tačka", "Opis prve tačke.", Guid.NewGuid(), null, false, Start);
         tour.AddKeypoint("Druga tačka", "Opis druge tačke.", Guid.NewGuid(), null, false, End);
+        tour.SetTransportTimes([new TransportTime(TransportMode.Car, [1800])]);
         tour.Publish(0);
         return tour;
     }
@@ -130,11 +130,53 @@ public class TourKeypointTests
     private static Tour CreateTourWithSecretKeypoint()
     {
         var tour = CreateDraftTour();
-        tour.AddTransportTime(TransportMode.Car, 30);
         tour.AddKeypoint("Prva tačka", "Opis prve tačke.", Guid.NewGuid(), "Tajna", false, Start);
         tour.AddKeypoint("Druga tačka", "Opis druge tačke.", Guid.NewGuid(), null, false, End);
+        tour.SetTransportTimes([new TransportTime(TransportMode.Car, [1800])]);
         tour.Publish(0);
         return tour;
+    }
+
+    [Fact]
+    public void Adding_a_keypoint_clears_the_measured_transport_times()
+    {
+        var tour = CreatePublishedTour();
+
+        tour.AddKeypoint("Nova tačka", "Opis nove tačke.", Guid.NewGuid(), null, false, Middle);
+
+        tour.TransportTimes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Removing_a_keypoint_clears_the_measured_transport_times()
+    {
+        var tour = CreatePublishedTour();
+        tour.AddKeypoint("Nova tačka", "Opis nove tačke.", Guid.NewGuid(), null, false, Middle);
+        tour.SetTransportTimes([new TransportTime(TransportMode.Walking, [600, 600])]);
+
+        tour.RemoveKeypoint(tour.Keypoints[2].Id, false);
+
+        tour.TransportTimes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Moving_a_keypoint_clears_the_measured_transport_times()
+    {
+        var tour = CreatePublishedTour();
+
+        tour.UpdateKeypoint(tour.Keypoints[0].Id, "Prva tačka", "Opis prve tačke.", tour.Keypoints[0].ImageId, null, Middle, false);
+
+        tour.TransportTimes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Changing_a_keypoint_without_moving_it_keeps_the_measured_transport_times()
+    {
+        var tour = CreatePublishedTour();
+
+        tour.UpdateKeypoint(tour.Keypoints[0].Id, "Nov naziv", "Nov opis.", tour.Keypoints[0].ImageId, null, Start, false);
+
+        tour.TransportTimes.Should().NotBeEmpty();
     }
 
     [Fact]

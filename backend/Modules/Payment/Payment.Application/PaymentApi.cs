@@ -1,3 +1,4 @@
+using Payment.Application.PremiumVerification;
 using Payment.Application.ProductCatalog;
 using Payment.Application.PurchaseVerification;
 using Payment.Contracts;
@@ -17,15 +18,18 @@ public sealed class PaymentApi : IPaymentApi
     private readonly ProductCatalogService _productCatalogService;
     private readonly ProductCatalogQueries _productCatalogQueries;
     private readonly PurchaseVerificationQueries _purchaseVerificationQueries;
+    private readonly PremiumVerificationQueries _premiumVerificationQueries;
 
     public PaymentApi(
         ProductCatalogService productCatalogService,
         ProductCatalogQueries productCatalogQueries,
-        PurchaseVerificationQueries purchaseVerificationQueries)
+        PurchaseVerificationQueries purchaseVerificationQueries,
+        PremiumVerificationQueries premiumVerificationQueries)
     {
         _productCatalogService = productCatalogService;
         _productCatalogQueries = productCatalogQueries;
         _purchaseVerificationQueries = purchaseVerificationQueries;
+        _premiumVerificationQueries = premiumVerificationQueries;
     }
 
     public Task RegisterProductAsync(ProductRegistrationDto product)
@@ -73,6 +77,11 @@ public sealed class PaymentApi : IPaymentApi
     public Task<List<Guid>> GetPurchasedEntityIdsAsync(Guid userId, ContractProductType type)
     {
         return _purchaseVerificationQueries.GetPurchasedEntityIdsAsync(userId, ToDomainType(type));
+    }
+
+    public Task<bool> IsPremiumAsync(Guid ownerId)
+    {
+        return _premiumVerificationQueries.IsPremiumAsync(ownerId);
     }
 
     private static DomainProductType ToDomainType(ContractProductType type)

@@ -12,10 +12,10 @@ public class TourPreviewTests
     private static Tour CreateDraftTour()
     {
         var tour = new Tour(WellKnownUsers.Explorer, "Šetnja tvrđavom", new string('o', 100), TourDifficulty.Easy, ["istorija"], new GroupSize(1, 10));
-        tour.AddTransportTime(TransportMode.Walking, 30);
         tour.AddKeypoint("Prva tačka", "Opis prve tačke.", Guid.NewGuid(), null, true, new Coordinate(45.0, 19.0));
         tour.AddKeypoint("Druga tačka", "Opis druge tačke.", Guid.NewGuid(), "Tajna druge tačke", false, new Coordinate(45.1, 19.1));
         tour.AddKeypoint("Treća tačka", "Opis treće tačke.", Guid.NewGuid(), null, true, new Coordinate(45.2, 19.2));
+        tour.SetTransportTimes([new TransportTime(TransportMode.Walking, [900, 900])]);
         return tour;
     }
 

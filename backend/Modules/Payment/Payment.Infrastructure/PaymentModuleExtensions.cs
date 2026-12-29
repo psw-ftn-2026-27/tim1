@@ -5,6 +5,8 @@ using Payment.Application.Checkout;
 using Payment.Application.Coupons;
 using Payment.Application.DemandAnalytics;
 using Payment.Application.GiftCards;
+using Payment.Application.PremiumSubscriptions;
+using Payment.Application.PremiumVerification;
 using Payment.Application.ProductCatalog;
 using Payment.Application.PurchaseVerification;
 using Payment.Application.Products;
@@ -29,6 +31,7 @@ using Payment.Domain.ScratchRewards;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Coupons;
 using Payment.Infrastructure.Persistence.GiftCards;
+using Payment.Infrastructure.Persistence.PremiumSubscriptions;
 using Payment.Infrastructure.Persistence.Products;
 using Payment.Infrastructure.Persistence.Promotions;
 using Payment.Infrastructure.Persistence.Purchases;
@@ -87,6 +90,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<ICouponReadRepository, CouponReadRepository>();
         services.AddScoped<IScratchRewardRepository, ScratchRewardRepository>();
         services.AddScoped<IScratchRewardReadRepository, ScratchRewardReadRepository>();
+        services.AddScoped<IPremiumSubscriptionRepository, PremiumSubscriptionRepository>();
     }
 
     private static void AddDomainServices(IServiceCollection services)
@@ -138,5 +142,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<DemandAnalyticsQueries>();
         services.AddScoped<ScratchRewardsService>();
         services.AddScoped<ScratchRewardsQueries>();
+        services.AddScoped<PremiumSubscriptionsService>();
+        services.AddScoped<PremiumSubscriptionsQueries>();
+        services.AddScoped<PremiumVerificationQueries>();
     }
 }

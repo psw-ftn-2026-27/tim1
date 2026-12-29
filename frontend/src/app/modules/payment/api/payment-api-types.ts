@@ -347,3 +347,10 @@ export interface RewardOfferDto {
   scratchDate: string;
   tours: OwnedProductDto[];
 }
+
+export interface PremiumSubscriptionDto {
+  isPremium: boolean;
+  trialEndsAt: string | null;
+  canStartTrial: boolean;
+  monthlyPrice: number;
+}
