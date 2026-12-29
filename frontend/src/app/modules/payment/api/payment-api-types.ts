@@ -5,7 +5,8 @@ export type TransactionType =
   | 'ReservationReturn'
   | 'Purchase'
   | 'Sale'
-  | 'GiftCardPurchase';
+  | 'GiftCardPurchase'
+  | 'SubscriptionPayment';
 
 export type WalletRequestType = 'TopUp' | 'Withdrawal';
 
@@ -330,4 +331,8 @@ export interface PremiumSubscriptionDto {
   trialEndsAt: string | null;
   canStartTrial: boolean;
   monthlyPrice: number;
+  expiresAt: string | null;
+  isPaid: boolean;
+  isExpiringSoon: boolean;
+  availableBalance: number;
 }

@@ -7,7 +7,7 @@ namespace Payment.Api;
 
 [ApiController]
 [Route("api/payment/wallet")]
-[Authorize(Roles = "explorer")]
+[Authorize(Roles = "explorer,venue")]
 public sealed class WalletFundingController : ControllerBase
 {
     private readonly WalletFundingService _fundingService;
