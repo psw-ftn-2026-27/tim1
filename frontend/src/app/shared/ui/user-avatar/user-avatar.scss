@@ -1,0 +1,21 @@
+// A page that needs another size sets the width of the <app-user-avatar> element.
+:host {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+  width: 2.75rem;
+}
+
+img,
+svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+// Keeps the middle of a picture that is not square
+img {
+  object-fit: cover;
+}
