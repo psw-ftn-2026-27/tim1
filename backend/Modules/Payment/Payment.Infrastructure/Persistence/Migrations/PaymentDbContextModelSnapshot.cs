@@ -596,6 +596,78 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("Payment.Domain.TopUpRequests.TopUpRequest", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Requests.RequestDecision", "Decision", b1 =>
+                        {
+                            b1.Property<Guid>("TopUpRequestId");
+
+                            b1.Property<DateTime>("DecidedAt");
+
+                            b1.Property<string>("DecidedBy")
+                                .IsRequired();
+
+                            b1.HasKey("TopUpRequestId");
+
+                            b1.ToTable("TopUpRequests", "payment");
+
+                            b1
+                                .ToJson("Decision")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TopUpRequestId");
+
+                            b1.OwnsOne("Payment.Domain.Requests.RiskAssessment", "Assessment", b2 =>
+                                {
+                                    b2.Property<Guid>("RequestDecisionTopUpRequestId");
+
+                                    b2.Property<string>("Level")
+                                        .IsRequired();
+
+                                    b2.Property<decimal>("Score");
+
+                                    b2.HasKey("RequestDecisionTopUpRequestId");
+
+                                    b2.ToTable("TopUpRequests", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("RequestDecisionTopUpRequestId");
+
+                                    b2.OwnsMany("Payment.Domain.Requests.RiskSignal", "Signals", b3 =>
+                                        {
+                                            b3.Property<Guid>("RiskAssessmentRequestDecisionTopUpRequestId");
+
+                                            b3.Property<int>("__synthesizedOrdinal")
+                                                .ValueGeneratedOnAdd();
+
+                                            b3.Property<decimal?>("Contribution");
+
+                                            b3.Property<string>("Kind")
+                                                .IsRequired();
+
+                                            b3.Property<string>("SkippedBecause");
+
+                                            b3.Property<decimal?>("Value");
+
+                                            b3.HasKey("RiskAssessmentRequestDecisionTopUpRequestId", "__synthesizedOrdinal");
+
+                                            b3.ToTable("TopUpRequests", "payment");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("RiskAssessmentRequestDecisionTopUpRequestId");
+                                        });
+
+                                    b2.Navigation("Signals");
+                                });
+
+                            b1.Navigation("Assessment")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Decision");
+                });
+
             modelBuilder.Entity("Payment.Domain.Wallets.Transaction", b =>
                 {
                     b.HasOne("Payment.Domain.Wallets.Wallet", null)
@@ -659,6 +731,78 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Reference")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Payment.Domain.WithdrawalRequests.WithdrawalRequest", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Requests.RequestDecision", "Decision", b1 =>
+                        {
+                            b1.Property<Guid>("WithdrawalRequestId");
+
+                            b1.Property<DateTime>("DecidedAt");
+
+                            b1.Property<string>("DecidedBy")
+                                .IsRequired();
+
+                            b1.HasKey("WithdrawalRequestId");
+
+                            b1.ToTable("WithdrawalRequests", "payment");
+
+                            b1
+                                .ToJson("Decision")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WithdrawalRequestId");
+
+                            b1.OwnsOne("Payment.Domain.Requests.RiskAssessment", "Assessment", b2 =>
+                                {
+                                    b2.Property<Guid>("RequestDecisionWithdrawalRequestId");
+
+                                    b2.Property<string>("Level")
+                                        .IsRequired();
+
+                                    b2.Property<decimal>("Score");
+
+                                    b2.HasKey("RequestDecisionWithdrawalRequestId");
+
+                                    b2.ToTable("WithdrawalRequests", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("RequestDecisionWithdrawalRequestId");
+
+                                    b2.OwnsMany("Payment.Domain.Requests.RiskSignal", "Signals", b3 =>
+                                        {
+                                            b3.Property<Guid>("RiskAssessmentRequestDecisionWithdrawalRequestId");
+
+                                            b3.Property<int>("__synthesizedOrdinal")
+                                                .ValueGeneratedOnAdd();
+
+                                            b3.Property<decimal?>("Contribution");
+
+                                            b3.Property<string>("Kind")
+                                                .IsRequired();
+
+                                            b3.Property<string>("SkippedBecause");
+
+                                            b3.Property<decimal?>("Value");
+
+                                            b3.HasKey("RiskAssessmentRequestDecisionWithdrawalRequestId", "__synthesizedOrdinal");
+
+                                            b3.ToTable("WithdrawalRequests", "payment");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("RiskAssessmentRequestDecisionWithdrawalRequestId");
+                                        });
+
+                                    b2.Navigation("Signals");
+                                });
+
+                            b1.Navigation("Assessment")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Decision");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>

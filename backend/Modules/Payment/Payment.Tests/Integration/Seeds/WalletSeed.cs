@@ -20,6 +20,13 @@ internal static class WalletSeed
     /// </summary>
     public static readonly Wallet BuyersWallet;
 
+    // Wallets of the review list: no history at all (two amounts, to order unknown risk), and
+    // two with an approved top-up but no transactions, one of them with a larger pending request.
+    public static readonly Wallet UnknownLargeWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000001"));
+    public static readonly Wallet UnknownSmallWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000002"));
+    public static readonly Wallet MediumRiskWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000003"));
+    public static readonly Wallet LowRiskWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000004"));
+
     static WalletSeed()
     {
         SecondExplorersWallet = new Wallet(WellKnownUsers.SecondExplorer);
@@ -30,5 +37,6 @@ internal static class WalletSeed
         BuyersWallet.Deposit(5000m);
     }
 
-    public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet];
+    public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
+        UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet];
 }

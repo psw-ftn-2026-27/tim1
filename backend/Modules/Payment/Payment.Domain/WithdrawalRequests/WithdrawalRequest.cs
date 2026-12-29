@@ -12,6 +12,9 @@ public sealed class WithdrawalRequest : AggregateRoot
     public DateTime CreatedAt { get; private set; }
     public string? RejectionReason { get; private set; }
 
+    /// <summary>The record of the decision, or <c>null</c> while the request waits and for decisions made before records existed.</summary>
+    public RequestDecision? Decision { get; private set; }
+
     private WithdrawalRequest() { }
 
     public WithdrawalRequest(Guid walletId, decimal amount) : base(Guid.NewGuid())
@@ -27,7 +30,7 @@ public sealed class WithdrawalRequest : AggregateRoot
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void Approve()
+    public void Approve(RequestDecision decision)
     {
         if (Status != WalletRequestStatus.Pending)
         {
@@ -35,9 +38,10 @@ public sealed class WithdrawalRequest : AggregateRoot
         }
 
         Status = WalletRequestStatus.Approved;
+        Decision = decision;
     }
 
-    public void Reject(string reason)
+    public void Reject(string reason, RequestDecision decision)
     {
         if (Status != WalletRequestStatus.Pending)
         {
@@ -51,5 +55,6 @@ public sealed class WithdrawalRequest : AggregateRoot
 
         Status = WalletRequestStatus.Rejected;
         RejectionReason = reason;
+        Decision = decision;
     }
 }

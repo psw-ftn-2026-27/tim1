@@ -3,6 +3,7 @@ using Payment.Application.WalletFunding;
 using Payment.Application.WalletRequestReview;
 using Payment.Application.Wallets;
 using Payment.Domain.Requests;
+using Shared.Domain;
 using Payment.Domain.TopUpRequests;
 using Payment.Domain.Wallets;
 using Payment.Domain.WithdrawalRequests;
@@ -37,16 +38,69 @@ internal sealed class WalletReadRepository : IWalletReadRepository
         };
     }
 
-    public async Task<WalletRequestsDto> GetRequestsAsync()
+    // A page across two tables: each table gives its newest decisions up to the end of the page,
+    // and the merged result is cut to the page. A decision made before records existed has no
+    // decision time, so the submission time orders it, and it has no assessment to show.
+    public async Task<PageResult<DecidedRequestDto>> GetDecidedRequestsAsync(int page, int pageSize)
     {
-        var topUps = await ProjectToReviewDtos(_dbContext.TopUpRequests).ToListAsync();
-        var withdrawals = await ProjectToReviewDtos(_dbContext.WithdrawalRequests).ToListAsync();
-        var requests = topUps.Concat(withdrawals).OrderByDescending(request => request.CreatedAt);
+        var take = page * pageSize;
+        var decidedTopUps = _dbContext.TopUpRequests.Where(request => request.Status != WalletRequestStatus.Pending);
+        var decidedWithdrawals = _dbContext.WithdrawalRequests.Where(request => request.Status != WalletRequestStatus.Pending);
+        var totalCount = await decidedTopUps.CountAsync() + await decidedWithdrawals.CountAsync();
 
-        return new WalletRequestsDto(
-            [.. requests.Where(request => request.Status == WalletRequestStatus.Pending)],
-            [.. requests.Where(request => request.Status != WalletRequestStatus.Pending)]);
+        var topUps = await decidedTopUps
+            .OrderByDescending(request => request.Decision != null ? request.Decision.DecidedAt : request.CreatedAt)
+            .Take(take)
+            .Join(
+                _dbContext.Wallets,
+                request => request.WalletId,
+                wallet => wallet.Id,
+                (request, wallet) => new StoredRequest(
+                    request.Id, WalletRequestType.TopUp, wallet.OwnerId, request.Amount, request.CreatedAt,
+                    request.Status, request.RejectionReason, request.Decision))
+            .ToListAsync();
+        var withdrawals = await decidedWithdrawals
+            .OrderByDescending(request => request.Decision != null ? request.Decision.DecidedAt : request.CreatedAt)
+            .Take(take)
+            .Join(
+                _dbContext.Wallets,
+                request => request.WalletId,
+                wallet => wallet.Id,
+                (request, wallet) => new StoredRequest(
+                    request.Id, WalletRequestType.Withdrawal, wallet.OwnerId, request.Amount, request.CreatedAt,
+                    request.Status, request.RejectionReason, request.Decision))
+            .ToListAsync();
+
+        var items = topUps.Concat(withdrawals)
+            .OrderByDescending(request => request.Decision?.DecidedAt ?? request.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(request => new DecidedRequestDto(
+                request.Id,
+                request.Type,
+                request.OwnerId,
+                string.Empty,
+                request.Amount,
+                request.CreatedAt,
+                request.Status,
+                request.RejectionReason,
+                request.Decision?.DecidedBy,
+                request.Decision?.DecidedAt,
+                request.Decision is null ? null : RiskAssessmentTexts.ToDto(request.Decision.Assessment)))
+            .ToList();
+
+        return new PageResult<DecidedRequestDto>(items, totalCount);
     }
+
+    private sealed record StoredRequest(
+        Guid Id,
+        WalletRequestType Type,
+        Guid OwnerId,
+        decimal Amount,
+        DateTime CreatedAt,
+        WalletRequestStatus Status,
+        string? RejectionReason,
+        RequestDecision? Decision);
 
     private IQueryable<TopUpRequest> TopUpsOf(Guid ownerId)
     {
@@ -99,38 +153,6 @@ internal sealed class WalletReadRepository : IWalletReadRepository
                 request.Amount,
                 request.Status,
                 request.CreatedAt,
-                request.RejectionReason));
-    }
-
-    private IQueryable<WalletRequestReviewDto> ProjectToReviewDtos(IQueryable<TopUpRequest> requests)
-    {
-        return requests.Join(
-            _dbContext.Wallets,
-            request => request.WalletId,
-            wallet => wallet.Id,
-            (request, wallet) => new WalletRequestReviewDto(
-                request.Id,
-                WalletRequestType.TopUp,
-                wallet.OwnerId,
-                request.Amount,
-                request.CreatedAt,
-                request.Status,
-                request.RejectionReason));
-    }
-
-    private IQueryable<WalletRequestReviewDto> ProjectToReviewDtos(IQueryable<WithdrawalRequest> requests)
-    {
-        return requests.Join(
-            _dbContext.Wallets,
-            request => request.WalletId,
-            wallet => wallet.Id,
-            (request, wallet) => new WalletRequestReviewDto(
-                request.Id,
-                WalletRequestType.Withdrawal,
-                wallet.OwnerId,
-                request.Amount,
-                request.CreatedAt,
-                request.Status,
                 request.RejectionReason));
     }
 }

@@ -23,6 +23,7 @@ using Payment.Domain.Coupons;
 using Payment.Domain.Promotions;
 using Payment.Domain.Products;
 using Payment.Domain.Purchases;
+using Payment.Domain.Requests;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Coupons;
 using Payment.Infrastructure.Persistence.GiftCards;
@@ -92,6 +93,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<PromotionScheduling>();
         services.AddScoped<PromotionPricing>();
         services.AddScoped<DemandAdvisor>();
+        services.AddScoped<WalletRequestRiskAssessor>();
     }
 
     private static void AddUseCases(IServiceCollection services)

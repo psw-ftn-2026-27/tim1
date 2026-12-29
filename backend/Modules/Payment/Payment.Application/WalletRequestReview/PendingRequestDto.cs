@@ -1,13 +1,13 @@
 using Payment.Application.Wallets;
-using Payment.Domain.Requests;
 
 namespace Payment.Application.WalletRequestReview;
 
-public sealed record WalletRequestReviewDto(
+public sealed record PendingRequestDto(
     Guid Id,
     WalletRequestType Type,
     Guid SubmitterId,
+    string SubmitterName,
     decimal Amount,
     DateTime CreatedAt,
-    WalletRequestStatus Status,
-    string? RejectionReason);
+    RiskAssessmentDto Risk,
+    RequestHistoryDto History);
