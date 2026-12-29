@@ -17,11 +17,14 @@
 
     <div class="page-header">
       <h1>{{ tour.name }}</h1>
-      @if (details.isAuthor) {
-        <a class="button" [routerLink]="['/exploration/tour', tour.id, 'edit']">Uredi turu</a>
-      } @else if (details.hasPurchased) {
-        <a class="button button--primary" routerLink="/exploration/purchased">Kupljene ture</a>
-      }
+      <div class="header-actions">
+        <a class="button" [routerLink]="['/exploration/tour', tour.id, 'plan']">When to go?</a>
+        @if (details.isAuthor) {
+          <a class="button" [routerLink]="['/exploration/tour', tour.id, 'edit']">Uredi turu</a>
+        } @else if (details.hasPurchased) {
+          <a class="button button--primary" routerLink="/exploration/purchased">Kupljene ture</a>
+        }
+      </div>
     </div>
 
     <div class="preview">

@@ -1,0 +1,159 @@
+<div class="exploration">
+  <a class="back" [routerLink]="['/exploration/tour', id()]">
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M19 12H5M12 19l-7-7 7-7" />
+    </svg>
+    Back to tour
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>When to go?</h1>
+      <p>
+        @if (plan.hasValue()) {
+          {{ plan.value().tourName }}:
+        }
+        pick a day and a departure time to see whether every stop is open when you get there.
+      </p>
+    </div>
+  </div>
+
+  <section class="card controls" aria-label="Departure">
+    <div class="field">
+      <label for="plan-date">Day</label>
+      <input id="plan-date" type="date" [formField]="form.date" />
+    </div>
+    <div class="field departure">
+      <label for="plan-departure">Departure at {{ formatMinute(form.departure().value()) }}</label>
+      <input id="plan-departure" type="range" step="15" [formField]="form.departure" />
+    </div>
+    @if (plan.hasValue()) {
+      <div class="transports" role="group" aria-label="Transport">
+        @for (transport of plan.value().measuredTransports; track transport) {
+          <button
+            class="button button--small"
+            type="button"
+            [class.button--primary]="transport === plan.value().transport"
+            [attr.aria-pressed]="transport === plan.value().transport"
+            (click)="pickTransport(transport)"
+          >
+            {{ transport }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  @if (plan.hasValue()) {
+    @let details = plan.value();
+    <section class="card timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Your visit</h2>
+
+      <div class="axis" aria-hidden="true">
+        @if (windowBand(); as band) {
+          <span class="axis__window" [style.left.%]="band.left" [style.width.%]="band.width"></span>
+        }
+        @for (hour of axisHours; track hour) {
+          <span class="axis__hour" [style.left.%]="axisLeft(hour)">{{ hour }}h</span>
+        }
+      </div>
+
+      <ol class="rows">
+        @for (stop of details.stops; track stop.position) {
+          <li class="row">
+            <div class="row__label">
+              <span class="row__name">{{ stop.position }}. {{ stopName(stop) }}</span>
+              <span class="meta">
+                @switch (stop.status) {
+                  @case ('Open') {
+                    Arrive {{ formatMinute(stop.arrivalMinute) }} · stay {{ stop.stayMinutes }} min
+                  }
+                  @case ('Waited') {
+                    Arrive {{ formatMinute(stop.arrivalMinute) }} · wait {{ stop.waitMinutes }} min
+                    for the opening
+                  }
+                  @case ('Skipped') {
+                    Closed at {{ formatMinute(stop.arrivalMinute) }} · skipped
+                  }
+                }
+              </span>
+            </div>
+            <div class="track">
+              @for (period of stop.openPeriods; track period.from) {
+                @let open = openBand(period.from, period.to);
+                <span
+                  class="track__open"
+                  [style.left.%]="open.left"
+                  [style.width.%]="open.width"
+                ></span>
+              }
+              @let visit = visitBand(stop);
+              <span
+                class="track__visit"
+                [class.track__visit--open]="stop.status === 'Open'"
+                [class.track__visit--waited]="stop.status === 'Waited'"
+                [class.track__visit--skipped]="stop.status === 'Skipped'"
+                [style.left.%]="visit.left"
+                [style.width.%]="visit.width"
+              ></span>
+            </div>
+          </li>
+        }
+      </ol>
+
+      <dl class="summary">
+        <div>
+          <dt>Finish</dt>
+          <dd>{{ formatMinute(details.finishMinute) }}</dd>
+        </div>
+        <div>
+          <dt>Waiting</dt>
+          <dd>{{ formatDuration(details.totalWaitMinutes) }}</dd>
+        </div>
+        <div>
+          <dt>Skipped stops</dt>
+          <dd>{{ details.skippedCount }}</dd>
+        </div>
+      </dl>
+
+      @if (details.window; as window) {
+        <p class="help">
+          Best departure this day: {{ window.from.slice(0, 5) }}–{{ window.to.slice(0, 5) }} (green
+          on the axis).
+        </p>
+      } @else {
+        <p class="help">This day the tour cannot be done in full at any departure.</p>
+      }
+      @if (details.skippedCount > 0) {
+        <div class="alert alert--warning" role="status">
+          @if (details.nextFullDay; as nextDay) {
+            <p>At this time every stop is open on {{ nextDay }}.</p>
+          } @else {
+            <p>At this time the tour cannot be done in full in the next 7 days.</p>
+          }
+        </div>
+      }
+
+      <p class="help">
+        The tour stays within about {{ areaKm(details.area.radiusMeters) }} km of its centre. Stops
+        that are not public are shown only by their number until you buy the tour.
+      </p>
+    </section>
+  } @else if (plan.isLoading()) {
+    <p class="empty empty--boxed" role="status">Planning your visit…</p>
+  } @else if (plan.error()) {
+    <div class="alert alert--danger" role="alert">
+      <p>Couldn’t plan the visit. The tour may not have its travel times measured yet.</p>
+    </div>
+  }
+</div>
