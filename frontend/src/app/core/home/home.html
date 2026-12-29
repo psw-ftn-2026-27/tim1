@@ -73,7 +73,7 @@
       <p>Pronađi inspiraciju za svoje sledeće otkriće.</p>
     </div>
     <div class="grid tiles">
-      @for (capability of capabilities; track capability.id) {
+      @for (capability of visibleCapabilities(); track capability.id) {
         @if (capability.id !== 'purchases' || paymentRoute()) {
           <a
             class="card capability linked"
