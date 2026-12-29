@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Payment.Domain.Requests;
 using Payment.Domain.TopUpRequests;
 using Shared.Domain.Exceptions;
 using Xunit;
@@ -8,6 +9,9 @@ namespace Payment.Tests.Unit.TopUpRequests;
 public class TopUpRequestTests
 {
     private static TopUpRequest CreatePendingRequest() => new(Guid.NewGuid(), 1500m);
+
+    private static RequestDecision CreateDecision() =>
+        RequestDecision.ByAdministrator(RiskLevel.Unknown, new RiskAssessment([]));
 
     [Theory]
     [InlineData(0)]
@@ -24,9 +28,9 @@ public class TopUpRequestTests
     public void Request_that_has_been_decided_cannot_be_decided_again()
     {
         var request = CreatePendingRequest();
-        request.Approve();
+        request.Approve(CreateDecision());
 
-        var decision = () => request.Approve();
+        var decision = () => request.Approve(CreateDecision());
 
         decision.Should().Throw<DomainException>();
     }
@@ -38,7 +42,7 @@ public class TopUpRequestTests
     {
         var request = CreatePendingRequest();
 
-        var rejection = () => request.Reject(reason);
+        var rejection = () => request.Reject(reason, CreateDecision());
 
         rejection.Should().Throw<DomainException>();
     }

@@ -39,27 +39,99 @@ export interface RequestTopUpDto {
   amount: number;
 }
 
+export interface TopUpOutcomeDto {
+  status: WalletRequestStatus;
+}
+
 export interface RequestWithdrawalDto {
   amount: number;
 }
 
-export interface WalletRequestReviewDto {
+export type RiskLevel = 'Low' | 'Medium' | 'High' | 'Unknown';
+
+export type RiskSignalKind =
+  | 'PendingAmount'
+  | 'TimeSinceFirstTransaction'
+  | 'WithdrawalsAgainstTopUps'
+  | 'UnspentTopUps'
+  | 'RejectedRequests';
+
+export type SkipReason =
+  | 'NoApprovedRequests'
+  | 'NoTransactions'
+  | 'NoTopUpsAndNoEarnings'
+  | 'NoTopUps'
+  | 'NoResolvedRequests'
+  | 'NotApplicable';
+
+export type DecisionMaker = 'Administrator' | 'System';
+
+export interface RiskSignalDto {
+  kind: RiskSignalKind;
+  value: number | null;
+  contribution: number | null;
+  skippedBecause: SkipReason | null;
+  text: string;
+}
+
+export interface RiskAssessmentDto {
+  level: RiskLevel;
+  score: number;
+  mainReason: string;
+  signals: RiskSignalDto[];
+}
+
+export interface RequestHistoryDto {
+  approvedCount: number;
+  rejectedCount: number;
+  pendingCount: number;
+  firstTransactionAt: string | null;
+  totalToppedUp: number;
+  totalPaidOut: number;
+  totalEarned: number;
+}
+
+export interface PendingRequestDto {
   id: string;
   type: WalletRequestType;
   submitterId: string;
+  submitterName: string;
+  amount: number;
+  createdAt: string;
+  risk: RiskAssessmentDto;
+  history: RequestHistoryDto;
+}
+
+export interface DecidedRequestDto {
+  id: string;
+  type: WalletRequestType;
+  submitterId: string;
+  submitterName: string;
   amount: number;
   createdAt: string;
   status: WalletRequestStatus;
   rejectionReason: string | null;
+  decidedBy: DecisionMaker | null;
+  decidedAt: string | null;
+  risk: RiskAssessmentDto | null;
 }
 
-export interface WalletRequestsDto {
-  pending: WalletRequestReviewDto[];
-  decided: WalletRequestReviewDto[];
+export interface SimilarRequestDto {
+  id: string;
+  similarity: number;
+  amount: number;
+  outcome: WalletRequestStatus;
+  reason: string;
+  decidedAt: string;
+}
+
+export interface DecideRequestDto {
+  seenLevel: RiskLevel;
 }
 
 export interface RejectRequestDto {
   reason: string;
+  seenLevel: RiskLevel;
 }
 
 export type ProductType = 'Tour';

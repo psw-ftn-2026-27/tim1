@@ -14,3 +14,61 @@
   display: flex;
   gap: var(--space-3);
 }
+
+// Tabela se ne sabija ispod ove širine; na telefonu se pomera vodoravno
+.table {
+  min-width: 56rem;
+}
+
+td {
+  font-size: var(--font-size-sm);
+}
+
+.number {
+  text-align: right;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.row-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.details-row:hover {
+  background: transparent;
+}
+
+.details {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.reject {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.reject .field {
+  flex: 1 1 20rem;
+}

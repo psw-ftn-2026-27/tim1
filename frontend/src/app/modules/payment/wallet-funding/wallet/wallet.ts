@@ -54,6 +54,7 @@ export class Wallet {
 
   protected readonly topUpPending = signal(false);
   protected readonly topUpError = signal<string | null>(null);
+  protected readonly topUpOutcome = signal<string | null>(null);
 
   protected readonly withdrawalPending = signal(false);
   protected readonly withdrawalError = signal<string | null>(null);
@@ -87,8 +88,15 @@ export class Wallet {
     event.preventDefault();
     this.topUpPending.set(true);
     this.topUpError.set(null);
+    this.topUpOutcome.set(null);
     try {
-      await this.walletFunding.requestTopUp({ amount: this.topUpForm.amount().value() });
+      const sentAmount = this.topUpForm.amount().value();
+      const outcome = await this.walletFunding.requestTopUp({ amount: sentAmount });
+      this.topUpOutcome.set(
+        outcome.status === 'Approved'
+          ? `Top-up approved. ${formatAmount(sentAmount)} EC has been added to your wallet.`
+          : 'Your request has been received and is waiting for an administrator.',
+      );
       this.wallet.reload();
       this.topUpForm().reset({ amount: 0 });
     } catch (failure) {

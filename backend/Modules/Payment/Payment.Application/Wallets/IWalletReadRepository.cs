@@ -1,10 +1,13 @@
 using Payment.Application.WalletFunding;
 using Payment.Application.WalletRequestReview;
+using Shared.Domain;
 
 namespace Payment.Application.Wallets;
 
 public interface IWalletReadRepository
 {
     Task<WalletOverviewDto> GetOverviewAsync(Guid ownerId);
-    Task<WalletRequestsDto> GetRequestsAsync();
+
+    /// <summary>One page of decided requests of both kinds, newest decision first. The names are left empty.</summary>
+    Task<PageResult<DecidedRequestDto>> GetDecidedRequestsAsync(int page, int pageSize);
 }
