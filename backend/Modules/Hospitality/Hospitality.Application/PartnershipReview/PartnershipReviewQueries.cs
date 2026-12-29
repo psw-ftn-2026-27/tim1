@@ -1,5 +1,4 @@
 using Hospitality.Application.PartnershipApplications;
-using Hospitality.Domain.PartnershipApplications;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -15,12 +14,12 @@ public sealed class PartnershipReviewQueries
     }
 
     public Task<PageResult<PartnershipApplicationSummaryDto>> GetApplicationsAsync(
-        ApplicationStatus? status, int page, int pageSize)
+        ApplicationFilterDto filter, int page, int pageSize)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        return _applicationReadRepository.GetPageAsync(status, page, pageSize);
+        return _applicationReadRepository.GetPageAsync(filter.Status, page, pageSize);
     }
 
     public async Task<PartnershipApplicationDto> GetApplicationAsync(Guid id)

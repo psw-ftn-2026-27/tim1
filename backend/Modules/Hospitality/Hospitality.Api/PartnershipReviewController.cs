@@ -1,6 +1,5 @@
 using Hospitality.Application.PartnershipApplications;
 using Hospitality.Application.PartnershipReview;
-using Hospitality.Domain.PartnershipApplications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
@@ -26,9 +25,9 @@ public sealed class PartnershipReviewController : ControllerBase
 
     [HttpGet]
     public async Task<ActionResult<PageResult<PartnershipApplicationSummaryDto>>> GetApplications(
-        [FromQuery] ApplicationStatus? status = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        [FromQuery] ApplicationFilterDto filter, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        return await _reviewQueries.GetApplicationsAsync(status, page, pageSize);
+        return await _reviewQueries.GetApplicationsAsync(filter, page, pageSize);
     }
 
     [HttpGet("{id:guid}")]
