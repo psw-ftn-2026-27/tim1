@@ -56,6 +56,10 @@ Modul `Identity` je izuzetak od strukture ostalih modula. To je projekat u vlasn
 
 Modul `Search` je platformski modul koji sastavlja globalnu pretragu. Nema sopstvene podatke: svaki funkcionalni modul pretražuje svoj sadržaj i nudi ga kroz interfejs `ISearchSource` iz `Search.Contracts`. Ima istih šest projekata kao funkcionalni moduli, ali su mu `Search.Domain` prazan, a `Search.Infrastructure` sadrži samo registraciju servisa. Kako modul uključuje svoj sadržaj u pretragu opisuju `Modules/Search/README.md` i protokol `docs/protocols/ukljucivanje-u-globalnu-pretragu.md`.
 
+### Hospitality
+
+Modul `Hospitality` vodi saradnju sa ugostiteljskim objektima: prijave vlasnika, odluku administratora i objekte sa kojima platforma sarađuje. Ima istu strukturu kao funkcionalni moduli, a pripada platformskom timu. Opisuje ga `Modules/Hospitality/README.md`.
+
 ### Funkcionalni moduli
 
 Funkcionalni moduli su `Exploration`, `Games`, `Social` i `Payment`. Svaki od njih ima istovetnu strukturu od šest projekata:

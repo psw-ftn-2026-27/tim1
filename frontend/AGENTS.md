@@ -30,7 +30,7 @@ frontend/src/
   app/
     core/                    auth (state, interceptor, login, register, confirm-email,
                              email-confirmation-banner, forgot-password,
-                             reset-password), consent (state, banner),
+                             reset-password, accept-invitation), consent (state, banner),
                              analytics (service, event catalog, README), search (header search,
                              types, README), notifications (hub connection, toasts, README),
                              home,
@@ -146,7 +146,9 @@ construct means adding a lesson, so treat it as a platform decision.
   with the pin input. A second effect synchronizes routing with the optional route input.
   The map may inject its adjacent routing service, which uses browser `fetch` and
   `AbortController` for direct public routing requests without application credentials.
-  Consumers use the Angular component's inputs and outputs.
+  The adjacent address lookup asks Nominatim for the address of a selected location the same
+  way; never use `HttpClient` for an outside service, because the interceptor adds the user's
+  token. Consumers use the Angular component's inputs and outputs.
 - Platform decision, only for `core/analytics/`: one `effect()` in the analytics service sends
   `page_view` when the consent choice or `Router.lastSuccessfulNavigation` (a signal) changes,
   and a second one sets the user role in GA when the signed-in user or the consent choice

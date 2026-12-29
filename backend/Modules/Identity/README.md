@@ -31,8 +31,9 @@ Sadrži klasu `IdentityController` sa sledećim krajnjim tačkama:
 - `POST /api/identity/token` izdaje prijavljenom korisniku nov token prema trenutnom stanju naloga.
 - `POST /api/identity/password/forgot` prima email adresu i, ako nalog postoji, šalje link za novu lozinku. Odgovor je uvek 204, pa se iz njega ne vidi ko je registrovan.
 - `POST /api/identity/password/reset` prima identifikator korisnika, token iz linka i novu lozinku i postavlja je.
+- `POST /api/identity/invitation/accept` prima identifikator korisnika, token iz pozivnice i prvu lozinku ugostitelja.
 
-Prve tri tačke su javne, jer im pristupaju korisnici koji nemaju token. Link iz mejla se može otvoriti i u browseru u kome niko nije prijavljen. Kontroler direktno koristi klasu `UserManager` iz biblioteke ASP.NET Core Identity, koja vrši ulogu aplikacionog servisa.
+Registracija, prijava, potvrda adrese, oporavak lozinke i prihvatanje pozivnice su javni, jer im pristupaju korisnici koji nemaju token. Link iz mejla se može otvoriti i u browseru u kome niko nije prijavljen. Kontroler direktno koristi klasu `UserManager` iz biblioteke ASP.NET Core Identity, koja vrši ulogu aplikacionog servisa.
 
 Sadrži i klasu koja definiše metodu `AddIdentityControllers` kojom `Host.Api` uključuje kontrolere ovog projekta, po istom obrascu kao kod funkcionalnih modula.
 
@@ -44,9 +45,11 @@ Klasa `EmailConfirmation` šalje link za potvrdu adrese i potvrđuje nalog kada 
 
 Klasa `PasswordReset` šalje link za novu lozinku i postavlja je kada se link vrati. Token pravi klasa `PasswordResetTokenProvider`, poseban dobavljač tokena sa rokom od 1 sata, jer podrazumevani dobavljač ima jedan rok za sve namene, a potvrda adrese traži 24 sata. Postavljanje lozinke menja `SecurityStamp`, pa iskorišćen link i svi raniji prestaju da važe. Uspešan oporavak potvrđuje i adresu, jer je link stigao na nju. Posle promene korisniku stiže mejl o promeni. Šabloni su `Emails/ResetPassword.html` i `Emails/PasswordChanged.html`.
 
+Klasa `VenueInvitation` otvara nalog ugostitelju čiju je prijavu administrator prihvatio (modul Hospitality). Nalog dobija ulogu `venue` i nema lozinku, a vlasnik je postavlja sam, linkom iz mejla. Tako lozinka nikada ne putuje mejlom. Token pravi `VenueInvitationTokenProvider` sa rokom od 7 dana. Nov link i postavljena lozinka menjaju `SecurityStamp`, pa raniji linkovi prestaju da važe. Prva lozinka ujedno potvrđuje adresu. `UnconfirmedAccountRemoval` preskače naloge bez lozinke, inače bi obrisao ugostitelja koji još nije otvorio link. Šablon je `Emails/VenueInvitation.html`.
+
 Korisnik sa nepotvrđenom adresom može da se prijavi. Krajnje tačke drugih modula koje to zahtevaju odbijaju ga pravilom `[Authorize(Policy = AuthorizationPolicies.ConfirmedEmail)]` iz `Shared.Api`, koje proverava oznaku `email_verified` u tokenu. Danas ga nose naplata korpe (Payment), nov komentar na blogu i objava bloga (Social). Odbijen zahtev dobija 403 sa naslovom „Potvrdite email adresu da biste nastavili.“ (`ConfirmedEmailResultHandler` u `Host.Api`), koji frontend prikazuje kao i svaku drugu grešku. Test odbijanja koristi `Factory.CreateClientWithUnconfirmedEmailFor(userId, role)`.
 
-Klasa `UsernameRules` opisuje kakvo može da bude novo korisničko ime: 3 do 20 slova bez dijakritika, cifara, donjih crta i tačaka. Bez znaka `@` novo ime ne može da liči na adresu, koju stariji nalozi nose kao ime. Pravilo se proverava samo pri registraciji, pa stariji nalozi rade i dalje. Jedinstvenost imena, bez obzira na velika i mala slova, proverava sama biblioteka ASP.NET Core Identity.
+Klasa `UsernameRules` opisuje kakvo može da bude novo korisničko ime: 3 do 20 slova bez dijakritika, cifara, donjih crta i tačaka. Bez znaka `@` novo ime ne može da liči na adresu, koju stariji nalozi nose kao ime. Pravilo se proverava samo pri registraciji i otvaranju naloga ugostitelju, pa stariji nalozi rade i dalje. Jedinstvenost imena, bez obzira na velika i mala slova, proverava sama biblioteka ASP.NET Core Identity.
 
 Ovde su i DTO klase koje krajnje tačke primaju i vraćaju. Klase `RegisterDto` i `LoginDto` opisuju zahteve, a klasa `AccessTokenDto` odgovor sa tokenom.
 
@@ -54,13 +57,13 @@ Ovde su i DTO klase koje krajnje tačke primaju i vraćaju. Klase `RegisterDto` 
 
 Sadrži pristup bazi i uključivanje modula u aplikaciju. Klasa `IdentityModuleDbContext` nasleđuje gotov kontekst biblioteke ASP.NET Core Identity i smešta njegove tabele u šemu `identity`, po pravilu da svaki modul ima svoju šemu. Direktorijum `Migrations` sadrži migracije te šeme.
 
-Metoda `AddIdentityModule` registruje sve delove modula i jedino je mesto koje `Host.Api` poziva pored metode `AddIdentityControllers`. Klasa `IdentityModuleInitializer` se izvršava pri pokretanju aplikacije. Ona primenjuje migracije i upisuje uloge `administrator` i `explorer` ako već ne postoje, pa aplikacija posle pokretanja uvek ima spremnu šemu i uloge. Uz to označava kao potvrđene sve naloge bez vremena registracije, jer su napravljeni pre uvođenja potvrde adrese. Demo nalozi se prave kao potvrđeni.
+Metoda `AddIdentityModule` registruje sve delove modula i jedino je mesto koje `Host.Api` poziva pored metode `AddIdentityControllers`. Klasa `IdentityModuleInitializer` se izvršava pri pokretanju aplikacije. Ona primenjuje migracije i upisuje uloge `administrator`, `explorer` i `venue` ako već ne postoje, pa aplikacija posle pokretanja uvek ima spremnu šemu i uloge. Uz to označava kao potvrđene sve naloge bez vremena registracije, jer su napravljeni pre uvođenja potvrde adrese. Demo nalozi se prave kao potvrđeni.
 
 Klasa `UnconfirmedAccountsCleanup` u direktorijumu `Cleanup` je pozadinski servis. Pri pokretanju i zatim jednom dnevno poziva `UnconfirmedAccountRemoval`, po istom obrascu kao čišćenje u modulu Notifications.
 
 ## Projekat Identity.Contracts
 
-Sadrži interfejs `IIdentityApi` kroz koji ostali moduli saznaju imena korisnika, a da ne dodiruju korisničke naloge. Metoda `SearchUsersAsync` prima tekst, broj strane i veličinu strane, pa vraća jednu stranu korisnika i ukupan broj pronađenih. Prazan tekst vraća sve korisnike, a svaki drugi tekst sužava rezultate na korisnike čije korisničko ime sadrži taj tekst, bez obzira na velika i mala slova. Metoda `GetUsersAsync` prima skup identifikatora i vraća korisnike koje nađe, a nepoznate identifikatore izostavlja bez greške. Metoda `GetEmailAsync` vraća adresu korisnika ili `null` za nepostojećeg, za module koji korisniku šalju mejl. Ime za prikaz je korisničko ime, a kod naloga napravljenih pre uvođenja korisničkih imena to je adresa.
+Sadrži interfejs `IIdentityApi` kroz koji ostali moduli saznaju imena korisnika, a da ne dodiruju korisničke naloge. Metoda `SearchUsersAsync` prima tekst, broj strane i veličinu strane, pa vraća jednu stranu korisnika i ukupan broj pronađenih. Prazan tekst vraća sve korisnike, a svaki drugi tekst sužava rezultate na korisnike čije korisničko ime sadrži taj tekst, bez obzira na velika i mala slova. Metoda `GetUsersAsync` prima skup identifikatora i vraća korisnike koje nađe, a nepoznate identifikatore izostavlja bez greške. Metoda `GetEmailAsync` vraća adresu korisnika ili `null` za nepostojećeg, za module koji korisniku šalju mejl. Metoda `GetAdministratorIdsAsync` vraća identifikatore administratora, da bi modul mogao da ih obavesti. Metode `CreateVenueAccountAsync` i `SendVenueInvitationAsync` otvaraju nalog ugostitelju i šalju mu pozivnicu. Identifikator naloga bira pozivalac, pa ponovljen poziv ne pravi drugi nalog. Ime za prikaz je korisničko ime, a kod naloga napravljenih pre uvođenja korisničkih imena to je adresa.
 
 Korisnika opisuje `IdentityUserDto` sa identifikatorom i imenom za prikaz, a stranu `IdentityUserPageDto`. Ime za prikaz je zasad adresa elektronske pošte korisnika. Kontrakt implementira klasa `IdentityApi` u projektu `Identity`, jer modul nema aplikacioni sloj. Projekat ne referencira ništa, a ostali moduli smeju da referenciraju samo njega.
 

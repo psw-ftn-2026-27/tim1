@@ -114,12 +114,13 @@ Spisak postojećih slanja. Kada tvoj modul doda novo, dopiši ga ovde, da timovi
 | Social | `BlogAuthoringService` | objavljen blog | pratioci autora | `Announcement` | jedan poziv za sve pratioce |
 | Games | `QuizPlayingService` | završen kviz | igrač | `Challenge` | |
 | Games | `LocationChallengeSolvingService` | završen lokacijski izazov | igrač | `Challenge` | |
+| Hospitality | `PartnershipApplyingService` | nova prijava za saradnju | svi administratori | `Partnership` | |
 
 Jedan tip ima najviše jedan handler akcija u celom sistemu. Social zato ima po jedan handler za `Follow` i za `Club`; ako drugi modul želi akcije na tipu koji već ima handler, to je dogovor sa platformskim timom.
 
 ## Kako zatražiti nov tip
 
-Tipovi su zatvoren skup (`NotificationType`: `Payment`, `Club`, `Announcement`, `Challenge`, `Follow`), jer podešavanja moraju da znaju sve tipove. Nov tip je izmena kontrakta i dogovara se sa platformskim timom. Uz zahtev navedite koji događaji ga koriste, da li korisnik sme da ga isključi i da li će imati akcije (i koji modul će biti vlasnik handlera).
+Tipovi su zatvoren skup (`NotificationType`: `Payment`, `Club`, `Announcement`, `Challenge`, `Follow`, `Partnership`), jer podešavanja moraju da znaju sve tipove. Nov tip je izmena kontrakta i dogovara se sa platformskim timom. Uz zahtev navedite koji događaji ga koriste, da li korisnik sme da ga isključi i da li će imati akcije (i koji modul će biti vlasnik handlera).
 
 ## Isporuka uživo
 
