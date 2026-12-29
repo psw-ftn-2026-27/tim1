@@ -9,10 +9,12 @@ internal sealed class IdentityApi : IIdentityApi
     private const int MaxPageSize = 50;
 
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly VenueInvitation _venueInvitation;
 
-    public IdentityApi(UserManager<ApplicationUser> userManager)
+    public IdentityApi(UserManager<ApplicationUser> userManager, VenueInvitation venueInvitation)
     {
         _userManager = userManager;
+        _venueInvitation = venueInvitation;
     }
 
     public async Task<IdentityUserPageDto> SearchUsersAsync(string text, int page, int pageSize)
@@ -53,5 +55,21 @@ internal sealed class IdentityApi : IIdentityApi
             .Where(user => user.Id == userId)
             .Select(user => user.Email)
             .SingleOrDefaultAsync();
+    }
+
+    public async Task<List<Guid>> GetAdministratorIdsAsync()
+    {
+        var administrators = await _userManager.GetUsersInRoleAsync("administrator");
+        return administrators.Select(user => user.Id).ToList();
+    }
+
+    public Task CreateVenueAccountAsync(Guid userId, string username, string email)
+    {
+        return _venueInvitation.CreateAccountAsync(userId, username, email);
+    }
+
+    public Task SendVenueInvitationAsync(Guid userId)
+    {
+        return _venueInvitation.SendAsync(userId);
     }
 }

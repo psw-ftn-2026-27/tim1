@@ -1,4 +1,4 @@
-export type NotificationType = 'Payment' | 'Club' | 'Announcement' | 'Challenge' | 'Follow';
+export type NotificationType = 'Payment' | 'Club' | 'Announcement' | 'Challenge' | 'Follow' | 'Partnership';
 
 export type NotificationPriority = 'Normal' | 'High';
 

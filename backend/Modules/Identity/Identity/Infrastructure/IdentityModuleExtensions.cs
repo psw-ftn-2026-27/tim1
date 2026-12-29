@@ -19,6 +19,7 @@ public static class IdentityModuleExtensions
         services.AddScoped<IIdentityApi, IdentityApi>();
         services.AddScoped<EmailConfirmation>();
         services.AddScoped<PasswordReset>();
+        services.AddScoped<VenueInvitation>();
         services.AddScoped<UnconfirmedAccountRemoval>();
         services.AddHostedService<IdentityModuleInitializer>();
         // Registered after the initializer, so the first run finds the migrated schema.
@@ -37,7 +38,8 @@ public static class IdentityModuleExtensions
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<IdentityModuleDbContext>()
             .AddDefaultTokenProviders()
-            .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.ProviderName);
+            .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.ProviderName)
+            .AddTokenProvider<VenueInvitationTokenProvider>(VenueInvitationTokenProvider.ProviderName);
 
         return services;
     }
