@@ -541,6 +541,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
 
+                            b1.PrimitiveCollection<string>("LegSeconds");
+
                             b1.Property<int>("Minutes");
 
                             b1.Property<string>("Transport")

@@ -59,6 +59,39 @@
             </div>
           </div>
           <p class="help">Length is measured on foot through the keypoints, in the order they were added.</p>
+
+          <div class="travel-times">
+            <span class="stat-label">Travel times</span>
+            @if (details.transportTimes.length > 0) {
+              <ul class="chips">
+                @for (time of details.transportTimes; track time.transport) {
+                  <li class="chip">{{ time.transport }} · {{ time.minutes }} min</li>
+                }
+              </ul>
+              <p class="help">Measured along the route for each mode, without time spent at the keypoints.</p>
+            } @else if (measuring()) {
+              <p class="help" role="status">
+                Measuring the route for each mode…
+                @for (time of measuredTimes(); track time.transport) {
+                  {{ time.transport }} ✓
+                }
+              </p>
+              @if (measuredTimes().length > 0) {
+                <button class="button button--small" type="button" [disabled]="pending()" (click)="saveTransportTimes()">
+                  Save measured times
+                </button>
+              }
+            } @else if (details.status !== 'Archived' && pins().length >= 2) {
+              <div class="alert alert--warning" role="status">
+                <p>The travel times are not measured for the current keypoints.</p>
+              </div>
+              <button class="button button--small button--primary" type="button" [disabled]="pending()" (click)="startMeasuring()">
+                Measure travel times
+              </button>
+            } @else {
+              <p class="help">Add at least two keypoints to measure the travel times.</p>
+            }
+          </div>
         </div>
 
         <div class="route">
@@ -88,6 +121,7 @@
             [pins]="pins()"
             [routeRequest]="routeRequest()"
             (routeLengthKm)="saveMeasuredLength($event)"
+            (routeLegDurationsSeconds)="saveMeasuredLegs($event)"
           />
         </div>
       </div>
