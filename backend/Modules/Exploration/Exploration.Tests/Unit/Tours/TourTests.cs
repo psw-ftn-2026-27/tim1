@@ -20,11 +20,16 @@ public class TourTests
         tour.AddKeypoint("Druga tačka", "Opis druge tačke.", Guid.NewGuid(), null, false, new Coordinate(45.1, 19.1));
     }
 
+    private static void AddTwoKeypointsWithTimes(Tour tour)
+    {
+        AddTwoKeypoints(tour);
+        tour.SetTransportTimes([new TransportTime(TransportMode.Car, [1800])]);
+    }
+
     private static Tour CreatePublishedTour()
     {
         var tour = CreateTour(LongDescription);
-        tour.AddTransportTime(TransportMode.Car, 30);
-        AddTwoKeypoints(tour);
+        AddTwoKeypointsWithTimes(tour);
         tour.Publish(0);
         return tour;
     }
@@ -93,9 +98,9 @@ public class TourTests
     {
         var tour = CreateArchivedTour();
 
-        var addition = () => tour.AddTransportTime(TransportMode.Walking, 60);
+        var measuring = () => tour.SetTransportTimes([new TransportTime(TransportMode.Walking, [600])]);
 
-        addition.Should().Throw<DomainException>();
+        measuring.Should().Throw<DomainException>();
     }
 
     [Fact]
@@ -140,23 +145,79 @@ public class TourTests
     public void Tour_has_one_time_per_transport_mode()
     {
         var tour = CreateTour(LongDescription);
-        tour.AddTransportTime(TransportMode.Walking, 120);
+        AddTwoKeypoints(tour);
 
-        var addition = () => tour.AddTransportTime(TransportMode.Walking, 90);
+        var measuring = () => tour.SetTransportTimes([
+            new TransportTime(TransportMode.Walking, [600]),
+            new TransportTime(TransportMode.Walking, [900])]);
 
-        addition.Should().Throw<DomainException>();
+        measuring.Should().Throw<DomainException>();
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(-30)]
-    public void Transport_time_must_be_positive(int minutes)
+    public void Every_leg_of_a_transport_time_must_take_a_positive_time(int seconds)
+    {
+        var creation = () => new TransportTime(TransportMode.Walking, [600, seconds]);
+
+        creation.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Transport_time_requires_at_least_one_leg()
+    {
+        var creation = () => new TransportTime(TransportMode.Walking, []);
+
+        creation.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void New_measurement_replaces_every_earlier_time_and_its_total_is_rounded_to_minutes()
     {
         var tour = CreateTour(LongDescription);
+        AddTwoKeypointsWithTimes(tour);
 
-        var addition = () => tour.AddTransportTime(TransportMode.Walking, minutes);
+        tour.SetTransportTimes([new TransportTime(TransportMode.Walking, [1530])]);
 
-        addition.Should().Throw<DomainException>();
+        tour.TransportTimes.Should().ContainSingle(time =>
+            time.Transport == TransportMode.Walking && time.Minutes == 26 && time.LegSeconds!.SequenceEqual(new[] { 1530 }));
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Transport_time_needs_exactly_one_leg_between_each_pair_of_keypoints(int legCount)
+    {
+        var tour = CreateTour(LongDescription);
+        AddTwoKeypoints(tour);
+
+        var measuring = () => tour.SetTransportTimes([
+            new TransportTime(TransportMode.Walking, Enumerable.Repeat(600, legCount).ToList())]);
+
+        measuring.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Measurement_without_any_transport_time_is_rejected()
+    {
+        var tour = CreateTour(LongDescription);
+        AddTwoKeypoints(tour);
+
+        var measuring = () => tour.SetTransportTimes([]);
+
+        measuring.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Tour_with_fewer_than_two_keypoints_cannot_get_transport_times()
+    {
+        var tour = CreateTour(LongDescription);
+        tour.AddKeypoint("Tačka", "Opis tačke.", Guid.NewGuid(), null, false, new Coordinate(45.0, 19.0));
+
+        var measuring = () => tour.SetTransportTimes([new TransportTime(TransportMode.Walking, [600])]);
+
+        measuring.Should().Throw<DomainException>();
     }
 
     [Theory]
@@ -165,8 +226,7 @@ public class TourTests
     public void Tour_is_published_when_all_rules_are_met(int price)
     {
         var tour = CreateTour(LongDescription);
-        tour.AddTransportTime(TransportMode.Bicycle, 45);
-        AddTwoKeypoints(tour);
+        AddTwoKeypointsWithTimes(tour);
 
         tour.Publish(price);
 
@@ -178,7 +238,7 @@ public class TourTests
     public void Tour_with_a_negative_price_cannot_be_published()
     {
         var tour = CreateTour(LongDescription);
-        tour.AddTransportTime(TransportMode.Walking, 120);
+        AddTwoKeypointsWithTimes(tour);
 
         var publishing = () => tour.Publish(-10);
 
@@ -189,7 +249,7 @@ public class TourTests
     public void Tour_with_a_short_description_cannot_be_published()
     {
         var tour = CreateTour("Kratak opis.");
-        tour.AddTransportTime(TransportMode.Walking, 120);
+        AddTwoKeypointsWithTimes(tour);
 
         var publishing = () => tour.Publish(0);
 
@@ -200,6 +260,7 @@ public class TourTests
     public void Tour_without_a_transport_time_cannot_be_published()
     {
         var tour = CreateTour(LongDescription);
+        AddTwoKeypoints(tour);
 
         var publishing = () => tour.Publish(0);
 
@@ -210,8 +271,7 @@ public class TourTests
     public void Published_tour_cannot_be_published_again()
     {
         var tour = CreateTour(LongDescription);
-        tour.AddTransportTime(TransportMode.Car, 30);
-        AddTwoKeypoints(tour);
+        AddTwoKeypointsWithTimes(tour);
         tour.Publish(0);
 
         var publishing = () => tour.Publish(0);
@@ -225,7 +285,6 @@ public class TourTests
     public void Tour_with_fewer_than_two_keypoints_cannot_be_published(int keypointCount)
     {
         var tour = CreateTour(LongDescription);
-        tour.AddTransportTime(TransportMode.Walking, 120);
         for (var index = 0; index < keypointCount; index++)
         {
             tour.AddKeypoint("Tačka", "Opis tačke.", Guid.NewGuid(), null, false, new Coordinate(45.0, 19.0));

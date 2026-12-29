@@ -73,9 +73,9 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         var fortress = new Tour(FirstExplorer, "Šetnja Petrovaradinskom tvrđavom",
             "Šetnja počinje na Gornjem platou Petrovaradinske tvrđave, vodi pored Sahat kule i podzemnih vojnih galerija, a završava se pogledom na Dunav i stari deo Novog Sada.",
             TourDifficulty.Easy, ["istorija", "priroda"], new GroupSize(1, 15));
-        fortress.AddTransportTime(TransportMode.Walking, 120);
         fortress.AddKeypoint("Gornji plato", "Polazna tačka na Gornjem platou tvrđave.", CreateAttachedImage(images), null, true, new Coordinate(45.2517, 19.8647));
         fortress.AddKeypoint("Vidikovac na Dunav", "Završna tačka sa pogledom na Dunav i stari deo grada.", CreateAttachedImage(images), null, false, new Coordinate(45.2530, 19.8610));
+        fortress.SetTransportTimes([new TransportTime(TransportMode.Walking, [7200])]);
         fortress.SetLength(2.7);
         fortress.Publish(0);
         offers.Add((fortress, 0));
@@ -83,9 +83,9 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         var fruskaGora = new Tour(FirstExplorer, "Biciklom preko Fruške gore",
             "Ruta vodi od Sremske Kamenice preko Popovice do Iriškog venca, pored manastira Beočin i vidikovaca sa kojih se vidi ceo Srem, uz nekoliko dužih uspona.",
             TourDifficulty.Hard, ["biciklizam", "planina"], new GroupSize(2, 8));
-        fruskaGora.AddTransportTime(TransportMode.Bicycle, 240);
         fruskaGora.AddKeypoint("Sremska Kamenica", "Polazna tačka rute u podnožju Fruške gore.", CreateAttachedImage(images), null, true, new Coordinate(45.2290, 19.8640));
         fruskaGora.AddKeypoint("Iriški venac", "Završna tačka rute na grebenu Fruške gore.", CreateAttachedImage(images), null, false, new Coordinate(45.1560, 19.7220));
+        fruskaGora.SetTransportTimes([new TransportTime(TransportMode.Bicycle, [14400])]);
         fruskaGora.SetLength(18.4);
         fruskaGora.Publish(1200);
         offers.Add((fruskaGora, 1200));
@@ -97,9 +97,9 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         var vineyards = new Tour(FirstExplorer, "Degustacija u sremskim vinogradima",
             "Tura vodi kroz vinograde Sremskih Karlovaca, uz zaustavljanje u podrumima i degustaciju lokalnih vina, a završava se na vidikovcu iznad Dunava.",
             TourDifficulty.Moderate, ["gastronomija", "priroda"], new GroupSize(2, 8));
-        vineyards.AddTransportTime(TransportMode.Car, 90);
         vineyards.AddKeypoint("Podrum u Sremskim Karlovcima", "Polazna tačka sa degustacijom prvog vina.", CreateAttachedImage(images), null, true, new Coordinate(45.2000, 20.0960));
         vineyards.AddKeypoint("Vidikovac iznad Dunava", "Završna tačka sa pogledom na reku.", CreateAttachedImage(images), null, false, new Coordinate(45.2050, 20.1000));
+        vineyards.SetTransportTimes([new TransportTime(TransportMode.Car, [5400])]);
         vineyards.SetLength(4.9);
         vineyards.Publish(0);
         vineyards.Archive();
@@ -107,10 +107,10 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         var oldTown = new Tour(SecondExplorer, "Tajne starog jezgra",
             "Šetnja kroz staro jezgro grada, od Katedrale do keja, sa pričama koje se ne nalaze u vodičima. Samo prva i poslednja tačka su otvorene za sve.",
             TourDifficulty.Easy, ["istorija", "grad"], new GroupSize(1, 12));
-        oldTown.AddTransportTime(TransportMode.Walking, 75);
         oldTown.AddKeypoint("Katedrala", "Polazna tačka ispred katedrale.", CreateAttachedImage(images), "Ispod zvonika je sakriven stari pečat grada.", true, new Coordinate(45.2552, 19.8451));
         oldTown.AddKeypoint("Skriveno dvorište", "Mirno dvorište zatvoreno od ulice.", CreateAttachedImage(images), "Treća cigla sa leve strane kapije se pomera.", false, new Coordinate(45.2559, 19.8437));
         oldTown.AddKeypoint("Kej na Dunavu", "Završna tačka na keju uz reku.", CreateAttachedImage(images), "Na klupi pod trećom lipom je urezan datum osnivanja.", true, new Coordinate(45.2571, 19.8419));
+        oldTown.SetTransportTimes([new TransportTime(TransportMode.Walking, [2250, 2250])]);
         oldTown.SetLength(1.8);
         oldTown.Publish(600);
         offers.Add((oldTown, 600));

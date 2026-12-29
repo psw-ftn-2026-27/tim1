@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.Tours;
 using Exploration.Domain.Images;
+using Exploration.Domain.Tours;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
@@ -38,6 +39,13 @@ public class KeypointAuthoringCommandTests : BaseIntegrationTest
         new("Izmenjena tačka", "Izmenjen opis.", imageId, null, new CoordinateDto(45.4, 19.95), 6.5);
 
     private static string LengthUrl(Guid tourId) => $"/api/exploration/tours/{tourId}/length";
+
+    private static string TransportTimesUrl(Guid tourId) => $"/api/exploration/tours/{tourId}/transport-times";
+
+    private static SetTransportTimesDto MeasuredTimes(List<int> walkingLegs, List<int> carLegs) =>
+        new([
+            new MeasuredTransportTimeDto(TransportMode.Walking, walkingLegs),
+            new MeasuredTransportTimeDto(TransportMode.Car, carLegs)]);
 
     private static string KeypointsUrl(Guid tourId) => $"/api/exploration/tours/{tourId}/keypoints";
 
@@ -127,6 +135,55 @@ public class KeypointAuthoringCommandTests : BaseIntegrationTest
         var response = await client.PutAsJsonAsync(LengthUrl(DraftId), new SetTourLengthDto(1.5));
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Author_stores_the_measured_transport_times_of_a_tour()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PutAsJsonAsync(TransportTimesUrl(DraftId), MeasuredTimes([1500], [420]));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.Tours.Single(tour => tour.Id == DraftId);
+        stored.TransportTimes.Should().HaveCount(2);
+        stored.TransportTimes.Should().Contain(time => time.Transport == TransportMode.Walking && time.Minutes == 25);
+        stored.TransportTimes.Should().Contain(time => time.Transport == TransportMode.Car && time.Minutes == 7);
+    }
+
+    [Fact]
+    public async Task Transport_times_with_a_wrong_number_of_legs_are_not_stored()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PutAsJsonAsync(TransportTimesUrl(DraftId), MeasuredTimes([600, 600], [300, 300]));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Single(tour => tour.Id == DraftId).TransportTimes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Explorer_cannot_set_the_transport_times_of_another_authors_tour()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.PutAsJsonAsync(TransportTimesUrl(DraftId), MeasuredTimes([1500], [420]));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Single(tour => tour.Id == DraftId).TransportTimes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_set_transport_times()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.PutAsJsonAsync(TransportTimesUrl(DraftId), MeasuredTimes([1500], [420]));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     [Fact]

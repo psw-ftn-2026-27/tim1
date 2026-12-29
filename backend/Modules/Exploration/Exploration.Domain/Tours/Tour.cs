@@ -57,18 +57,30 @@ public sealed class Tour : AggregateRoot
         Status = TourStatus.Draft;
     }
 
-    public void AddTransportTime(TransportMode transport, int minutes)
+    // The times come from measuring the route through the current keypoints, one leg per pair of
+    // consecutive keypoints. A new measurement replaces every earlier time.
+    public void SetTransportTimes(List<TransportTime> times)
     {
-        if (Status == TourStatus.Archived)
+        EnsureNotArchived();
+        if (_keypoints.Count < 2)
         {
-            throw new DomainException("An archived tour cannot get a transport time.");
+            throw new DomainException("A tour needs at least two keypoints to get transport times.");
         }
-        if (_transportTimes.Any(time => time.Transport == transport))
+        if (times is null || times.Count == 0)
         {
-            throw new DomainException($"The tour already has a time for {transport}.");
+            throw new DomainException("At least one transport time is required.");
+        }
+        if (times.DistinctBy(time => time.Transport).Count() != times.Count)
+        {
+            throw new DomainException("Each transport mode can have only one time.");
+        }
+        if (times.Any(time => time.LegSeconds?.Count != _keypoints.Count - 1))
+        {
+            throw new DomainException("A transport time needs exactly one leg between each pair of consecutive keypoints.");
         }
 
-        _transportTimes.Add(new TransportTime(transport, minutes));
+        _transportTimes.Clear();
+        _transportTimes.AddRange(times);
     }
 
     public void AddKeypoint(string name, string description, Guid imageId, string? secret, bool publiclyVisible, Coordinate location)
@@ -76,6 +88,7 @@ public sealed class Tour : AggregateRoot
         EnsureNotArchived();
 
         _keypoints.Add(new Keypoint(name, description, imageId, secret, publiclyVisible, location));
+        _transportTimes.Clear();
     }
 
     // Returns the id of the image the keypoint no longer uses, or null when it keeps its image.
@@ -91,7 +104,13 @@ public sealed class Tour : AggregateRoot
         }
 
         var previousImageId = keypoint.ImageId;
+        var moved = keypoint.Location != location;
         keypoint.Update(name, description, imageId, secret, location);
+        // Only a moved keypoint changes the route, so only then are the measured times out of date.
+        if (moved)
+        {
+            _transportTimes.Clear();
+        }
 
         return previousImageId == imageId ? null : previousImageId;
     }
@@ -112,6 +131,7 @@ public sealed class Tour : AggregateRoot
         }
 
         _keypoints.Remove(keypoint);
+        _transportTimes.Clear();
 
         return keypoint.ImageId;
     }
@@ -217,7 +237,7 @@ public sealed class Tour : AggregateRoot
     {
         if (Status == TourStatus.Archived)
         {
-            throw new DomainException("Keypoints of an archived tour cannot be changed.");
+            throw new DomainException("An archived tour cannot be changed.");
         }
     }
 
