@@ -1,3 +1,4 @@
+using Exploration.Domain.AvailabilitySchedules;
 using Exploration.Domain.Images;
 using Exploration.Domain.Tours;
 using Microsoft.EntityFrameworkCore;
@@ -34,8 +35,10 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         {
             var images = new List<Image>();
             var offers = new List<(Tour Tour, decimal Price)>();
-            dbContext.Tours.AddRange(CreateDemoTours(images, offers));
+            var tours = CreateDemoTours(images, offers);
+            dbContext.Tours.AddRange(tours);
             dbContext.Images.AddRange(images);
+            dbContext.AvailabilitySchedules.Add(CreateDemoSchedule(tours.Single(tour => tour.Name == "Tajne starog jezgra")));
             await dbContext.SaveChangesAsync();
 
             // Payment is registered after Exploration, so its schema does not exist yet while this
@@ -66,6 +69,19 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         image.Attach(FirstExplorer);
         images.Add(image);
         return image.Id;
+    }
+
+    // The cathedral has opening hours and a stay; the other keypoints of the tour are always open.
+    private static AvailabilitySchedule CreateDemoSchedule(Tour oldTown)
+    {
+        var schedule = new AvailabilitySchedule(oldTown.Id);
+        var weekdays = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday };
+        schedule.SetKeypointAvailability(oldTown, oldTown.Keypoints[0].Id, false, 20,
+            [.. weekdays.Select(day => new OpeningInterval(day, new TimeOnly(8, 0), new TimeOnly(18, 0))),
+             new OpeningInterval(DayOfWeek.Sunday, new TimeOnly(9, 0), new TimeOnly(12, 0))],
+            [new AvailabilityException(new DateOnly(2027, 1, 7), null, null)]);
+        schedule.SetKeypointAvailability(oldTown, oldTown.Keypoints[1].Id, true, 10, [], []);
+        return schedule;
     }
 
     private static List<Tour> CreateDemoTours(List<Image> images, List<(Tour Tour, decimal Price)> offers)
