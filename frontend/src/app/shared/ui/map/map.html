@@ -13,6 +13,20 @@
     <p class="error" role="status">Ruta nije mogla da se učita. Pokušajte ponovo kasnije.</p>
   }
 }
+@switch (addressStatus()) {
+  @case ('loading') {
+    <p role="status">Tražimo adresu…</p>
+  }
+  @case ('not-found') {
+    <p role="status">Adresa nije pronađena. Upišite je ručno.</p>
+  }
+}
+@if (addressLookupEnabled()) {
+  <small>
+    Adrese: <a href="https://nominatim.org">Nominatim</a>, ©
+    <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+  </small>
+}
 @if (routeRequest()) {
   <small>
     Rutiranje: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS OSRM</a>, ©

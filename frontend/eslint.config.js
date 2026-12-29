@@ -41,7 +41,7 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              regex: '^(\.\./)+(games|social|payment|notifications)/',
+              regex: '^(\.\./)+(games|social|payment|notifications|hospitality)/',
               message: 'Modules never import from each other; link to their routes instead.',
             },
           ],
@@ -57,7 +57,7 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              regex: '^(\.\./)+(exploration|social|payment|notifications)/',
+              regex: '^(\.\./)+(exploration|social|payment|notifications|hospitality)/',
               message: 'Modules never import from each other; link to their routes instead.',
             },
           ],
@@ -73,7 +73,7 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              regex: '^(\.\./)+(exploration|games|payment|notifications)/',
+              regex: '^(\.\./)+(exploration|games|payment|notifications|hospitality)/',
               message: 'Modules never import from each other; link to their routes instead.',
             },
           ],
@@ -89,7 +89,7 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              regex: '^(\.\./)+(exploration|games|social|notifications)/',
+              regex: '^(\.\./)+(exploration|games|social|notifications|hospitality)/',
               message: 'Modules never import from each other; link to their routes instead.',
             },
           ],
@@ -105,7 +105,23 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              regex: '^(\.\./)+(exploration|games|social|payment)/',
+              regex: '^(\.\./)+(exploration|games|social|payment|hospitality)/',
+              message: 'Modules never import from each other; link to their routes instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/app/modules/hospitality/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(\.\./)+(exploration|games|social|payment|notifications)/',
               message: 'Modules never import from each other; link to their routes instead.',
             },
           ],

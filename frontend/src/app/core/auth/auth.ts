@@ -84,6 +84,11 @@ export class Auth {
     await firstValueFrom(this.http.post<void>('/api/identity/password/reset', { userId, token, newPassword }));
   }
 
+  // Prva lozinka za nalog koji je administrator otvorio ugostitelju
+  async acceptInvitation(userId: string, token: string, password: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>('/api/identity/invitation/accept', { userId, token, password }));
+  }
+
   async refreshToken(): Promise<void> {
     const response = await firstValueFrom(this.http.post<TokenResponse>('/api/identity/token', null));
     this.store(response.accessToken);

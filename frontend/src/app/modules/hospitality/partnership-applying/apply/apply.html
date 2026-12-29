@@ -1,0 +1,109 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Sarađujte sa nama</h1>
+      <p>Vodite restoran, kafić ili smeštaj? Ostavite podatke, a mi ćemo vam se javiti mejlom.</p>
+    </div>
+  </div>
+
+  @if (sent()) {
+    <div class="alert alert--success" role="status">
+      <p>Primili smo vašu prijavu. Potvrda stiže na {{ form.email().value() }}, a na istu adresu poslaćemo i odgovor.</p>
+    </div>
+    <p><a routerLink="/">Nazad na početnu stranu</a></p>
+  } @else {
+    <form class="split columns" (submit)="submit($event)" novalidate>
+      <section class="card fields" aria-labelledby="venue-title">
+        <h2 id="venue-title">Objekat i kontakt</h2>
+        <div class="field" [class.field--error]="form.venueName().touched() && form.venueName().invalid()">
+          <label for="venue-name">Naziv objekta</label>
+          <input id="venue-name" type="text" [formField]="form.venueName" />
+          @if (form.venueName().touched()) {
+            @for (problem of form.venueName().errors(); track problem.kind) {
+              <p class="error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+        <div class="field">
+          <label for="venue-type">Vrsta objekta</label>
+          <select id="venue-type" [formField]="form.venueType">
+            @for (type of venueTypes; track type) {
+              <option [value]="type">{{ venueTypeLabels[type] }}</option>
+            }
+          </select>
+        </div>
+        <div class="field" [class.field--error]="form.address().touched() && form.address().invalid()">
+          <label for="address">Adresa</label>
+          <input id="address" type="text" [formField]="form.address" />
+          <p class="help">Popuniće se kada označite objekat na mapi. Možete je ispraviti.</p>
+          @if (form.address().touched()) {
+            @for (problem of form.address().errors(); track problem.kind) {
+              <p class="error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+        <div class="field" [class.field--error]="form.contactName().touched() && form.contactName().invalid()">
+          <label for="contact-name">Ime kontakt osobe</label>
+          <input id="contact-name" type="text" autocomplete="name" [formField]="form.contactName" />
+          @if (form.contactName().touched()) {
+            @for (problem of form.contactName().errors(); track problem.kind) {
+              <p class="error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+        <div class="field" [class.field--error]="form.email().touched() && form.email().invalid()">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" [formField]="form.email" />
+          @if (form.email().touched()) {
+            @for (problem of form.email().errors(); track problem.kind) {
+              <p class="error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+        <div class="field" [class.field--error]="form.phone().touched() && form.phone().invalid()">
+          <label for="phone">Telefon</label>
+          <input id="phone" type="tel" autocomplete="tel" [formField]="form.phone" />
+          @if (form.phone().touched()) {
+            @for (problem of form.phone().errors(); track problem.kind) {
+              <p class="error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+        <div class="field" [class.field--error]="form.message().touched() && form.message().invalid()">
+          <label for="message">Poruka (nije obavezno)</label>
+          <textarea id="message" rows="4" [formField]="form.message"></textarea>
+          @if (form.message().touched()) {
+            @for (problem of form.message().errors(); track problem.kind) {
+              <p class="error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+      </section>
+
+      <section class="card fields" aria-labelledby="location-title">
+        <h2 id="location-title">Lokacija</h2>
+        <p class="help">Kliknite na mapu da označite objekat. Nov klik pomera oznaku.</p>
+        <app-map
+          [pins]="noPins"
+          [selectionEnabled]="!pending()"
+          [addressLookupEnabled]="true"
+          (locationSelected)="pickLocation($event)"
+          (addressFound)="suggestAddress($event)"
+        />
+        @if (form.location().touched()) {
+          @for (problem of form.location().errors(); track problem.kind) {
+            <p class="error">{{ problem.message }}</p>
+          }
+        }
+
+        @if (error()) {
+          <p class="alert alert--danger" role="alert">{{ error() }}</p>
+        }
+        <div class="form-actions">
+          <button class="button button--primary" type="submit" [disabled]="pending()">Pošalji prijavu</button>
+          <a class="button" routerLink="/">Odustani</a>
+        </div>
+      </section>
+    </form>
+  }
+</div>
