@@ -38,19 +38,50 @@ internal sealed class WalletReadRepository : IWalletReadRepository
         };
     }
 
-    // A page across two tables: each table gives its newest decisions up to the end of the page,
-    // and the merged result is cut to the page. A decision made before records existed has no
-    // decision time, so the submission time orders it, and it has no assessment to show.
+    // A page across two tables, in two steps. First only the id and the sort time of each decided
+    // request are read, the newest ones from each table up to the end of the page; they are merged,
+    // ordered and cut to the page. Then the records of that page alone are loaded. A decision made
+    // before records existed has no decision time, so the submission time orders it, and it has no
+    // assessment to show.
     public async Task<PageResult<DecidedRequestDto>> GetDecidedRequestsAsync(int page, int pageSize)
     {
         var take = page * pageSize;
-        var decidedTopUps = _dbContext.TopUpRequests.Where(request => request.Status != WalletRequestStatus.Pending);
-        var decidedWithdrawals = _dbContext.WithdrawalRequests.Where(request => request.Status != WalletRequestStatus.Pending);
+        var decidedTopUps = _dbContext.TopUpRequests.AsNoTracking()
+            .Where(request => request.Status != WalletRequestStatus.Pending);
+        var decidedWithdrawals = _dbContext.WithdrawalRequests.AsNoTracking()
+            .Where(request => request.Status != WalletRequestStatus.Pending);
         var totalCount = await decidedTopUps.CountAsync() + await decidedWithdrawals.CountAsync();
 
-        var topUps = await decidedTopUps
+        var topUpKeys = await decidedTopUps
             .OrderByDescending(request => request.Decision != null ? request.Decision.DecidedAt : request.CreatedAt)
+            .ThenBy(request => request.Id)
             .Take(take)
+            .Select(request => new RequestKey(
+                request.Id,
+                WalletRequestType.TopUp,
+                request.Decision != null ? request.Decision.DecidedAt : request.CreatedAt))
+            .ToListAsync();
+        var withdrawalKeys = await decidedWithdrawals
+            .OrderByDescending(request => request.Decision != null ? request.Decision.DecidedAt : request.CreatedAt)
+            .ThenBy(request => request.Id)
+            .Take(take)
+            .Select(request => new RequestKey(
+                request.Id,
+                WalletRequestType.Withdrawal,
+                request.Decision != null ? request.Decision.DecidedAt : request.CreatedAt))
+            .ToListAsync();
+
+        var pageKeys = topUpKeys.Concat(withdrawalKeys)
+            .OrderByDescending(key => key.SortTime)
+            .ThenBy(key => key.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+        var topUpIds = pageKeys.Where(key => key.Type == WalletRequestType.TopUp).Select(key => key.Id).ToList();
+        var withdrawalIds = pageKeys.Where(key => key.Type == WalletRequestType.Withdrawal).Select(key => key.Id).ToList();
+
+        var topUps = await decidedTopUps
+            .Where(request => topUpIds.Contains(request.Id))
             .Join(
                 _dbContext.Wallets,
                 request => request.WalletId,
@@ -60,8 +91,7 @@ internal sealed class WalletReadRepository : IWalletReadRepository
                     request.Status, request.RejectionReason, request.Decision))
             .ToListAsync();
         var withdrawals = await decidedWithdrawals
-            .OrderByDescending(request => request.Decision != null ? request.Decision.DecidedAt : request.CreatedAt)
-            .Take(take)
+            .Where(request => withdrawalIds.Contains(request.Id))
             .Join(
                 _dbContext.Wallets,
                 request => request.WalletId,
@@ -71,10 +101,9 @@ internal sealed class WalletReadRepository : IWalletReadRepository
                     request.Status, request.RejectionReason, request.Decision))
             .ToListAsync();
 
-        var items = topUps.Concat(withdrawals)
-            .OrderByDescending(request => request.Decision?.DecidedAt ?? request.CreatedAt)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+        var stored = topUps.Concat(withdrawals).ToDictionary(request => request.Id);
+        var items = pageKeys
+            .Select(key => stored[key.Id])
             .Select(request => new DecidedRequestDto(
                 request.Id,
                 request.Type,
@@ -91,6 +120,8 @@ internal sealed class WalletReadRepository : IWalletReadRepository
 
         return new PageResult<DecidedRequestDto>(items, totalCount);
     }
+
+    private sealed record RequestKey(Guid Id, WalletRequestType Type, DateTime SortTime);
 
     private sealed record StoredRequest(
         Guid Id,

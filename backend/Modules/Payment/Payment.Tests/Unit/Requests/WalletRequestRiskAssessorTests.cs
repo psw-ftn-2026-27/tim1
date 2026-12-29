@@ -51,6 +51,31 @@ public class WalletRequestRiskAssessorTests
     }
 
     [Fact]
+    public void Request_counts_once_in_the_amount_signal_whether_or_not_the_list_holds_it()
+    {
+        var wallet = new Wallet(Guid.NewGuid());
+        var approved = ApprovedTopUp(wallet, 100m);
+        var request = new TopUpRequest(wallet.Id, 300m);
+
+        var saved = _assessor.Assess(request, wallet, [approved, request], []);
+        var notSaved = _assessor.Assess(request, wallet, [approved], []);
+
+        SignalOf(notSaved, RiskSignalKind.PendingAmount).Value.Should().Be(3m);
+        SignalOf(saved, RiskSignalKind.PendingAmount).Value.Should().Be(3m);
+    }
+
+    [Fact]
+    public void Request_being_assessed_is_not_counted_as_a_resolved_request()
+    {
+        var wallet = new Wallet(Guid.NewGuid());
+        var request = new WithdrawalRequest(wallet.Id, 300m);
+
+        var assessment = _assessor.Assess(request, wallet, [], []);
+
+        SignalOf(assessment, RiskSignalKind.RejectedRequests).SkippedBecause.Should().Be(SkipReason.NoResolvedRequests);
+    }
+
+    [Fact]
     public void More_pending_requests_of_the_same_kind_raise_the_amount_signal()
     {
         var wallet = new Wallet(Guid.NewGuid());

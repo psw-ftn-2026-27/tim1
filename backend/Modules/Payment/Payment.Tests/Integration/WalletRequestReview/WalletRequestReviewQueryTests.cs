@@ -34,7 +34,10 @@ public class WalletRequestReviewQueryTests : BaseIntegrationTest
             [TopUpRequestSeed.ExplorersPendingTopUp.Id, WithdrawalRequestSeed.SecondExplorersPendingWithdrawal.Id]);
         IdsOf(requests, RiskLevel.Unknown).Should().Equal(
             TopUpRequestSeed.UnknownLargePendingTopUp.Id, TopUpRequestSeed.UnknownSmallPendingTopUp.Id);
-        IdsOf(requests, RiskLevel.Medium).Should().Equal(TopUpRequestSeed.MediumRiskPendingTopUp.Id);
+        // The second explorer's wallet was topped up just now, so the time signal is almost 1 and
+        // the score of its pending top-up falls just under the high boundary.
+        IdsOf(requests, RiskLevel.Medium).Should().BeEquivalentTo(
+            [TopUpRequestSeed.MediumRiskPendingTopUp.Id, TopUpRequestSeed.SecondExplorersPendingTopUp.Id]);
         IdsOf(requests, RiskLevel.Low).Should().Equal(TopUpRequestSeed.LowRiskPendingTopUp.Id);
         requests.Single(request => request.Id == TopUpRequestSeed.ExplorersPendingTopUp.Id).Should().Match<PendingRequestDto>(
             request => request.Type == WalletRequestType.TopUp

@@ -18,17 +18,20 @@ internal static class TopUpRequestSeed
 
     static TopUpRequestSeed()
     {
-        var storedAssessment = new RiskAssessment([new RiskSignal(RiskSignalKind.RejectedRequests, 0m, 0m, null)]);
-        var storedDecision = RequestDecision.ByAdministrator(RiskLevel.Low, storedAssessment);
+        // Each request gets its own record: EF gives an owned instance to one owner only, so a record
+        // shared by three requests would be stored for the last of them and lost for the others.
+        static RequestDecision StoredDecision() => RequestDecision.ByAdministrator(
+            RiskLevel.Low,
+            new RiskAssessment([new RiskSignal(RiskSignalKind.RejectedRequests, 0m, 0m, null)]));
 
         ExplorersRejectedTopUp = new TopUpRequest(WalletSeed.ExplorersWallet.Id, 300m);
-        ExplorersRejectedTopUp.Reject("The payment proof does not match the amount.", storedDecision);
+        ExplorersRejectedTopUp.Reject("The payment proof does not match the amount.", StoredDecision());
 
         MediumRiskApprovedTopUp = new TopUpRequest(WalletSeed.MediumRiskWallet.Id, 100m);
-        MediumRiskApprovedTopUp.Approve(storedDecision);
+        MediumRiskApprovedTopUp.Approve(StoredDecision());
 
         LowRiskApprovedTopUp = new TopUpRequest(WalletSeed.LowRiskWallet.Id, 1000m);
-        LowRiskApprovedTopUp.Approve(storedDecision);
+        LowRiskApprovedTopUp.Approve(StoredDecision());
     }
 
     public static TopUpRequest[] All =>

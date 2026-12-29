@@ -22,7 +22,11 @@ public sealed class WalletRequestRiskAssessor
         IReadOnlyCollection<TopUpRequest> walletTopUps,
         IReadOnlyCollection<WithdrawalRequest> walletWithdrawals)
     {
-        return Assess(false, wallet, walletTopUps, walletWithdrawals);
+        // The request may not be saved yet, so it is added when the list lacks it: it must enter
+        // the amount signal once, and as a pending request it never counts as resolved.
+        var topUps = walletTopUps.Any(other => other.Id == request.Id) ? walletTopUps : [.. walletTopUps, request];
+
+        return Assess(false, wallet, topUps, walletWithdrawals);
     }
 
     public RiskAssessment Assess(
@@ -31,7 +35,9 @@ public sealed class WalletRequestRiskAssessor
         IReadOnlyCollection<TopUpRequest> walletTopUps,
         IReadOnlyCollection<WithdrawalRequest> walletWithdrawals)
     {
-        return Assess(true, wallet, walletTopUps, walletWithdrawals);
+        var withdrawals = walletWithdrawals.Any(other => other.Id == request.Id) ? walletWithdrawals : [.. walletWithdrawals, request];
+
+        return Assess(true, wallet, walletTopUps, withdrawals);
     }
 
     public RequestHistory SummarizeHistory(
