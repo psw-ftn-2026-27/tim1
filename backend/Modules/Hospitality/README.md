@@ -28,6 +28,12 @@ Prijavu može da pošalje svako, a ona šalje mejl na adresu koju niko nije prov
 - mejl potvrde ne ponavlja ništa što je podnosilac uneo, da forma ne bi prenosila tuđ tekst;
 - jedna adresa ima najviše jednu prijavu na čekanju, što čuva i filtrirani jedinstveni indeks u bazi.
 
+## Demo podaci
+
+U razvojnom okruženju `HospitalityModuleInitializer` pri pokretanju upisuje tri izmišljena objekta sa kojima platforma već sarađuje: restoran u Beogradu, smeštaj u Sremskoj Mitrovici i kafić u Rumi. Upisuju se jednom, i u bazu u kojoj već ima prijava.
+
+Nalozi demo ugostitelja nemaju lozinku. Da biste se prijavili kao neki od njih, kao administrator otvorite njegovu prijavu, kliknite „Pošalji nov link“ i u Mailpitu postavite lozinku.
+
 ## Ograničenja
 
 - Ako dva administratora istovremeno odluče o istoj prijavi, važi poslednja sačuvana odluka.
