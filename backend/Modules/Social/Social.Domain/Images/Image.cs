@@ -46,21 +46,32 @@ public sealed class Image : AggregateRoot
 
     public void AttachToBlog(Guid userId)
     {
+        Attach(userId);
+    }
+
+    public void AttachToProfile(Guid userId)
+    {
+        Attach(userId);
+    }
+
+    public bool IsExpired(DateTime now)
+    {
+        return Status == ImageStatus.Unattached && now - CreatedAt > UnattachedLifetime;
+    }
+
+    // An image belongs to its uploader and serves one purpose only.
+    private void Attach(Guid userId)
+    {
         if (userId != UploaderId)
         {
             throw new DomainException("An image can be attached only by the user who uploaded it.");
         }
         if (Status != ImageStatus.Unattached)
         {
-            throw new DomainException("The image is already attached to a blog.");
+            throw new DomainException("The image is already attached.");
         }
 
         Status = ImageStatus.Attached;
         AttachedAt = DateTime.UtcNow;
-    }
-
-    public bool IsExpired(DateTime now)
-    {
-        return Status == ImageStatus.Unattached && now - CreatedAt > UnattachedLifetime;
     }
 }

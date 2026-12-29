@@ -42,6 +42,27 @@ public class ImageTests
         attaching.Should().Throw<DomainException>();
     }
 
+    [Fact]
+    public void User_cannot_use_an_image_uploaded_by_someone_else_as_a_profile_picture()
+    {
+        var image = CreateImage();
+
+        var attaching = () => image.AttachToProfile(WellKnownUsers.SecondExplorer);
+
+        attaching.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Image_of_a_blog_cannot_become_a_profile_picture()
+    {
+        var image = CreateImage();
+        image.AttachToBlog(WellKnownUsers.Explorer);
+
+        var attaching = () => image.AttachToProfile(WellKnownUsers.Explorer);
+
+        attaching.Should().Throw<DomainException>();
+    }
+
     [Theory]
     [InlineData(23, false)]
     [InlineData(25, true)]

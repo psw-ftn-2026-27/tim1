@@ -34,4 +34,13 @@ internal sealed class ImageReadRepository : IImageReadRepository
             .Select(image => new ImageFileDto(image.StoredFileName))
             .FirstOrDefaultAsync();
     }
+
+    public Task<ImageFileDto?> GetOfProfileAsync(Guid userId)
+    {
+        return _dbContext.Images
+            .Where(image => _dbContext.UserProfiles.Any(profile =>
+                profile.UserId == userId && profile.PictureId == image.Id))
+            .Select(image => new ImageFileDto(image.StoredFileName))
+            .FirstOrDefaultAsync();
+    }
 }

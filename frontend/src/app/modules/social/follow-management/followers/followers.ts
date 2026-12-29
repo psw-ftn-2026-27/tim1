@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { FollowCountsDto, FollowerDto } from '../../api/social-api-types';
@@ -16,6 +17,7 @@ const PAGE_SIZE = 20;
   templateUrl: './followers.html',
 })
 export class Followers {
+  protected readonly auth = inject(Auth);
   private readonly followManagement = inject(FollowManagement);
 
   // Changing the page changes the address, so the resource loads that page.

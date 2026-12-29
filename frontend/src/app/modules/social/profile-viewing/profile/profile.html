@@ -1,0 +1,137 @@
+<div class="page-narrow">
+  <a class="back" routerLink="/social">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+    <span>Blogs</span>
+  </a>
+
+  <!-- The value is checked first, so the profile stays on the screen while it is read again. -->
+  @if (profile.hasValue()) {
+    <section class="card profile">
+      <app-user-avatar class="picture" [userId]="profile.value().userId" />
+
+      <div class="details">
+        <h1>{{ profile.value().displayName }}</h1>
+
+        <div class="counts">
+          @if (isOwn()) {
+            <a class="count" routerLink="/social/followers">
+              <strong>{{ profile.value().followerCount }}</strong>
+              <span>Followers</span>
+            </a>
+            <a class="count" routerLink="/social/following">
+              <strong>{{ profile.value().followingCount }}</strong>
+              <span>Following</span>
+            </a>
+          } @else {
+            <div class="count">
+              <strong>{{ profile.value().followerCount }}</strong>
+              <span>Followers</span>
+            </div>
+            <div class="count">
+              <strong>{{ profile.value().followingCount }}</strong>
+              <span>Following</span>
+            </div>
+          }
+          <div class="count">
+            <strong>{{ profile.value().experiencePoints }}</strong>
+            <span>XP</span>
+          </div>
+        </div>
+
+        @if (profile.value().firstName) {
+          <p class="name">{{ profile.value().firstName }} {{ profile.value().lastName }}</p>
+        }
+        @if (profile.value().biography) {
+          <p class="biography">{{ profile.value().biography }}</p>
+        }
+
+        @if (isOwn()) {
+          <a class="button" routerLink="/social/profiles/edit">Edit profile</a>
+        } @else if (canFollow()) {
+          @switch (profile.value().relation) {
+            @case ('None') {
+              <button
+                class="button button--primary"
+                type="button"
+                [disabled]="pending()"
+                (click)="follow(profile.value().userId)"
+              >
+                Follow
+              </button>
+            }
+            @case ('FollowsVisitor') {
+              <button
+                class="button button--primary"
+                type="button"
+                [disabled]="pending()"
+                (click)="follow(profile.value().userId)"
+              >
+                Follow back
+              </button>
+            }
+            @case ('Requested') {
+              <button
+                class="button"
+                type="button"
+                title="Withdraw the request"
+                [disabled]="pending()"
+                (click)="withdraw(profile.value().followRequestId!)"
+              >
+                Requested
+              </button>
+            }
+            @case ('Following') {
+              @if (confirmingStop()) {
+                <div class="confirm">
+                  <span class="confirm__text">Stop following {{ profile.value().displayName }}?</span>
+                  <button
+                    class="button button--small button--primary"
+                    type="button"
+                    [disabled]="pending()"
+                    (click)="stopFollowing(profile.value().followRequestId!)"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    class="button button--small"
+                    type="button"
+                    [disabled]="pending()"
+                    (click)="confirmingStop.set(false)"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              } @else {
+                <button
+                  class="button"
+                  type="button"
+                  title="Stop following"
+                  [disabled]="pending()"
+                  (click)="confirmingStop.set(true)"
+                >
+                  Following
+                </button>
+              }
+            }
+          }
+          @if (error()) {
+            <p class="alert alert--danger" role="alert">{{ error() }}</p>
+          }
+        }
+      </div>
+    </section>
+
+    @if (isOwn()) {
+      <div class="links">
+        <a class="button" routerLink="/social/follow-requests">Sent requests</a>
+        <a class="button" routerLink="/social/people">Find people</a>
+      </div>
+    }
+  } @else if (missing()) {
+    <p class="empty empty--boxed">This user has no profile.</p>
+  } @else if (profile.error()) {
+    <p class="alert alert--danger">The profile could not be loaded. Log in and try again.</p>
+  } @else {
+    <p class="empty empty--boxed">Loading profile…</p>
+  }
+</div>
