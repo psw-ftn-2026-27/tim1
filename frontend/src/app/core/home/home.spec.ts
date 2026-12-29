@@ -90,7 +90,7 @@ describe('Explorer Home', () => {
     render();
 
     expect(links('.hero a')).toEqual(['/login', '/register', '/login']);
-    expect(links('.join a')).toEqual(['/register', '/login']);
+    expect(links('.join a')).toEqual(['/register', '/login', '/hospitality/apply']);
     expect(links('.capability.linked')).toEqual(['/login', '/login', '/login', '/login']);
     expect(element.querySelector('#payment-status')?.textContent).toBe('');
     expect(links('a')).not.toContain('/exploration');
@@ -98,7 +98,7 @@ describe('Explorer Home', () => {
   });
 
   it('offers tours and blogs to members without login or registration', () => {
-    user.set({ id: 'member', email: 'member@example.test', roles: ['explorer'] });
+    user.set({ id: 'member', username: 'member', emailVerified: true, email: 'member@example.test', roles: ['explorer'] });
     render();
 
     expect(links('.hero a')).toEqual(['/exploration', '/social']);
@@ -145,7 +145,7 @@ describe('Explorer Home', () => {
     [2, '/social'],
     [3, '/payment'],
   ])('navigates explorers from card %i to the existing %s route', async (index, destination) => {
-    user.set({ id: 'member', email: 'member@example.test', roles: ['explorer'] });
+    user.set({ id: 'member', username: 'member', emailVerified: true, email: 'member@example.test', roles: ['explorer'] });
     render();
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigateByUrl');
@@ -160,7 +160,7 @@ describe('Explorer Home', () => {
   it.each([['administrator'], ['explorer', 'administrator']])(
     'opens wallet administration for roles %j',
     async (...roles) => {
-      user.set({ id: 'admin', email: 'admin@example.test', roles });
+      user.set({ id: 'admin', username: 'admin', emailVerified: true, email: 'admin@example.test', roles });
       render();
       const router = TestBed.inject(Router);
       const navigate = vi.spyOn(router, 'navigateByUrl');
@@ -175,7 +175,7 @@ describe('Explorer Home', () => {
   it.each([[], ['other']])(
     'explains unavailable payment without navigating for roles %j',
     (...roles) => {
-      user.set({ id: 'member', email: 'member@example.test', roles });
+      user.set({ id: 'member', username: 'member', emailVerified: true, email: 'member@example.test', roles });
       render();
       const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
       const payment = element.querySelector<HTMLButtonElement>('button.capability')!;
@@ -197,7 +197,7 @@ describe('Explorer Home', () => {
   );
 
   it('clears the payment notice when Home is destroyed and opened again', () => {
-    user.set({ id: 'member', email: 'member@example.test', roles: [] });
+    user.set({ id: 'member', username: 'member', emailVerified: true, email: 'member@example.test', roles: [] });
     render();
     element.querySelector<HTMLButtonElement>('button.capability')!.click();
     TestBed.tick();
