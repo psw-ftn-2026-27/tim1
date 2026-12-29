@@ -17,4 +17,5 @@ public sealed record PricedTourDto(
     double Length,
     decimal Price,
     CoordinateDto FirstKeypointLocation,
-    TourSummaryDto? Summary);
+    TourSummaryDto? Summary,
+    int? VisitWaitMinutes);

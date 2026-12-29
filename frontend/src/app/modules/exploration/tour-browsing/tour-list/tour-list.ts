@@ -23,6 +23,9 @@ const EMPTY_CRITERIA: TourCriteria = {
   maxPrice: null,
   minLength: null,
   maxLength: null,
+  visitDate: '',
+  visitDeparture: '',
+  visitTransport: null,
   sort: 'Newest',
 };
 
@@ -61,6 +64,9 @@ export class TourList {
       maxPrice: null,
       minLength: null,
       maxLength: null,
+      visitDate: '',
+      visitDeparture: '',
+      visitTransport: null,
       sort: 'Newest',
     };
   });
@@ -119,6 +125,14 @@ export class TourList {
     }
     if (c.maxLength !== null) {
       params.append('maxLength', String(c.maxLength));
+    }
+    // The visit time is sent only complete; the transport alone means nothing.
+    if (c.visitDate !== '' && c.visitDeparture !== '') {
+      params.append('visitDate', c.visitDate);
+      params.append('visitDeparture', c.visitDeparture);
+      if (c.visitTransport !== null) {
+        params.append('visitTransport', c.visitTransport);
+      }
     }
     params.append('sort', c.sort);
     params.append('page', String(this.page()));
