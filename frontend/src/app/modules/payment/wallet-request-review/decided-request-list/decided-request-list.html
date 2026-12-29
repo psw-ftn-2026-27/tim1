@@ -1,0 +1,59 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">Vrsta</th>
+      <th scope="col">Korisnik</th>
+      <th scope="col" class="number">Iznos</th>
+      <th scope="col">Podneto</th>
+      <th scope="col">Ishod</th>
+      <th scope="col">Razlog</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (request of requests(); track request.id) {
+      <tr>
+        <td>
+          <span class="badge" [class.badge--accent]="request.type === 'Withdrawal'">
+            {{ request.type }}
+          </span>
+        </td>
+        <td>
+          <button class="link-button" type="button" [attr.aria-expanded]="openId() === request.id" (click)="toggle(request.id)">
+            {{ request.submitterName }}
+          </button>
+        </td>
+        <td class="number amount">{{ formatAmount(request.amount) }} EC</td>
+        <td class="muted">{{ formatDate(request.createdAt) }}</td>
+        <td>
+          <span class="badge" [class]="statusBadge(request.status)">
+            {{ statusLabel(request.status) }}
+          </span>
+        </td>
+        <td [class.muted]="!request.rejectionReason">{{ request.rejectionReason ?? '—' }}</td>
+      </tr>
+
+      @if (openId() === request.id) {
+        <tr class="details-row">
+          <td colspan="6">
+            <div class="details">
+              @if (request.risk) {
+                <p>
+                  <app-risk-badge [level]="request.risk.level" />
+                  Odlučio: {{ request.decidedBy === 'System' ? 'sistem' : 'administrator' }},
+                  {{ request.decidedAt ? formatDate(request.decidedAt) : '' }}
+                </p>
+                <app-risk-details [risk]="request.risk" />
+              } @else {
+                <p>Za ovu odluku nema ocene rizika.</p>
+              }
+            </div>
+          </td>
+        </tr>
+      }
+    } @empty {
+      <tr>
+        <td colspan="6"><p class="empty">Nijedan zahtev još nije odlučen.</p></td>
+      </tr>
+    }
+  </tbody>
+</table>

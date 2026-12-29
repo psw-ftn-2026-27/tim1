@@ -8,23 +8,21 @@
   <div class="page-header">
     <div>
       <h1>Wallet requests</h1>
-      <p>Approve or reject top-ups and withdrawals. Each request can be decided only once.</p>
+      <p>Zahtevi su poređani od najrizičnijeg. Svaki zahtev može da se odluči samo jednom.</p>
     </div>
   </div>
 
-  @if (error()) {
-    <p class="alert alert--danger" role="alert">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v6M12 16.5v.5" />
-      </svg>
-      {{ error() }}
-    </p>
+  @if (saved()) {
+    <p class="alert alert--success" role="status">Odluka je sačuvana.</p>
   }
 
-  @if (requests.isLoading()) {
+  @if (error() && !riskChange() && !pendingRequests.isLoading()) {
+    <p class="alert alert--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (pendingRequests.isLoading() || decidedRequests.isLoading()) {
     <p class="empty empty--boxed" role="status">Loading wallet requests...</p>
-  } @else if (requests.error()) {
+  } @else if (pendingRequests.error() || decidedRequests.error()) {
     <p class="alert alert--danger" role="alert">
       Could not load the wallet requests. Log in as an administrator and try again.
     </p>
@@ -32,29 +30,185 @@
     <section class="table-card" aria-labelledby="pending-title">
       <div class="table-card-header">
         <div class="title">
-          <h2 id="pending-title">Pending</h2>
-          <span class="badge badge--warning">{{ requests.value()?.pending?.length ?? 0 }}</span>
+          <h2 id="pending-title">Na čekanju</h2>
+          <span class="badge badge--warning">{{ pendingRequests.value()?.length ?? 0 }}</span>
         </div>
       </div>
       <div class="table-scroll">
-        <app-request-list
-          [requests]="requests.value()?.pending ?? []"
-          [decidable]="true"
-          [pending]="pending()"
-          (approveRequest)="approve($event)"
-          (rejectRequest)="reject($event)"
-        />
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Rizik</th>
+              <th scope="col">Vrsta</th>
+              <th scope="col">Korisnik</th>
+              <th scope="col" class="number">Iznos</th>
+              <th scope="col">Podneto</th>
+              <th scope="col">Glavni razlog</th>
+              <th scope="col" class="number">Akcije</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (request of pendingRequests.value() ?? []; track request.id) {
+              <tr>
+                <td><app-risk-badge [level]="request.risk.level" /></td>
+                <td>
+                  <span class="badge" [class.badge--accent]="request.type === 'Withdrawal'">
+                    {{ request.type }}
+                  </span>
+                </td>
+                <td>
+                  <button class="link-button" type="button" [attr.aria-expanded]="openId() === request.id" (click)="toggle(request.id)">
+                    {{ request.submitterName }}
+                  </button>
+                </td>
+                <td class="number amount">{{ formatAmount(request.amount) }} EC</td>
+                <td class="muted">{{ formatDate(request.createdAt) }}</td>
+                <td>{{ request.risk.mainReason }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="button button--primary button--small"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="approve(request)"
+                    >
+                      Odobri
+                    </button>
+                    <button
+                      class="button button--danger button--small"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="startReject(request.id)"
+                    >
+                      Odbij
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              @if (openId() === request.id) {
+                <tr class="details-row">
+                  <td colspan="7">
+                    <div class="details">
+                      @if (riskChange(); as change) {
+                        @if (change.id === request.id) {
+                          <p class="alert alert--warning" role="alert">
+                            Rizik se promenio: bio je {{ change.was }}, sada je {{ change.now }}
+                          </p>
+                        }
+                      }
+
+                      <app-risk-details [risk]="request.risk" />
+
+                      <h4>Istorija korisnika</h4>
+                      <ul>
+                        <li>
+                          Zahtevi: {{ request.history.approvedCount }} odobreno,
+                          {{ request.history.rejectedCount }} odbijeno,
+                          {{ request.history.pendingCount }} na čekanju
+                        </li>
+                        <li>Prva transakcija: {{ request.history.firstTransactionAt ? formatDate(request.history.firstTransactionAt) : 'nema' }}</li>
+                        <li>Ukupno dopunjeno: {{ formatAmount(request.history.totalToppedUp) }} EC</li>
+                        <li>Ukupno isplaćeno: {{ formatAmount(request.history.totalPaidOut) }} EC</li>
+                        <li>Ukupno zarađeno: {{ formatAmount(request.history.totalEarned) }} EC</li>
+                      </ul>
+
+                      @if (rejectingId() === request.id) {
+                        <form class="reject" (submit)="submitReject($event, request)">
+                          <div class="field">
+                            <label [for]="'reason-' + request.id">Razlog odbijanja</label>
+                            <input
+                              type="text"
+                              [id]="'reason-' + request.id"
+                              placeholder="Korisnik će ga videti u svom novčaniku"
+                              [formField]="rejectForm.reason"
+                            />
+                          </div>
+                          @if (riskChange()?.id !== request.id) {
+                            <div class="form-actions">
+                              <button
+                                class="button button--danger button--small"
+                                type="submit"
+                                [disabled]="!rejectForm().valid() || pending()"
+                              >
+                                Pošalji odbijanje
+                              </button>
+                            </div>
+                          }
+                        </form>
+                      }
+
+                      @if (riskChange()?.id === request.id) {
+                        <div class="form-actions">
+                          @if (riskChange()?.action === 'approve') {
+                            <button
+                              class="button button--primary button--small"
+                              type="button"
+                              [disabled]="pending()"
+                              (click)="confirmChange(request, 'approve')"
+                            >
+                              Ipak odobri
+                            </button>
+                          } @else {
+                            <button
+                              class="button button--danger button--small"
+                              type="button"
+                              [disabled]="!rejectForm().valid() || pending()"
+                              (click)="confirmChange(request, 'reject')"
+                            >
+                              Ipak odbij
+                            </button>
+                          }
+                          <button class="button button--small" type="button" (click)="cancel()">
+                            Odustani
+                          </button>
+                        </div>
+                      } @else if (rejectingId() === request.id) {
+                        <div class="form-actions">
+                          <button class="button button--small" type="button" (click)="cancel()">
+                            Odustani
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr>
+                <td colspan="7"><p class="empty">Nema zahteva na čekanju.</p></td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
     </section>
 
     <section class="table-card" aria-labelledby="decided-title">
       <div class="table-card-header">
-        <h2 id="decided-title">Decided</h2>
-        <span class="meta">{{ requests.value()?.decided?.length ?? 0 }} requests</span>
+        <h2 id="decided-title">Odlučeni</h2>
+        <span class="meta">{{ decidedRequests.value()?.totalCount ?? 0 }} zahteva</span>
       </div>
       <div class="table-scroll">
-        <app-request-list [requests]="requests.value()?.decided ?? []" />
+        <app-decided-request-list [requests]="decidedRequests.value()?.items ?? []" />
       </div>
+      @if ((decidedRequests.value()?.totalCount ?? 0) > pageSize || page() > 1) {
+        <div class="table-card-footer">
+          <nav class="pagination" aria-label="Pages">
+            <button type="button" class="button button--small" [disabled]="pending() || page() === 1" (click)="goToPage(page() - 1)">
+              Previous
+            </button>
+            <button
+              type="button"
+              class="button button--small"
+              [disabled]="pending() || page() * pageSize >= (decidedRequests.value()?.totalCount ?? 0)"
+              (click)="goToPage(page() + 1)"
+            >
+              Next
+            </button>
+          </nav>
+        </div>
+      }
     </section>
   }
 </div>
