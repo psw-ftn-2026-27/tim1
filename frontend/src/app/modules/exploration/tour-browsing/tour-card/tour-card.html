@@ -24,6 +24,23 @@
     </ul>
   }
 
+  @if (estimate(); as estimateText) {
+    <p class="summary">
+      <span class="summary__estimate">{{ estimateText }}</span>
+      @if (tour().summary!.bestDepartures.length > 0) {
+        <span class="summary__best">
+          Best:
+          @for (run of tour().summary!.bestDepartures; track run.firstDay; let last = $last) {
+            <span [class.summary__closed]="run.from === null">{{ runLabel(run) }}</span>
+            @if (!last) {
+              ·
+            }
+          }
+        </span>
+      }
+    </p>
+  }
+
   @if (tour().tags.length > 0) {
     <ul class="chips" aria-label="Tags">
       @for (tag of shownTags(); track tag) {

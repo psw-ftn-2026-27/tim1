@@ -17,28 +17,81 @@ public sealed class DeparturePlanner
     public static readonly TimeOnly FirstDeparture = new(6, 0);
     public static readonly TimeOnly LastDeparture = new(22, 0);
 
-    // Walking when the tour has it measured, otherwise the first measured transport.
+    private static readonly DayOfWeek[] MondayFirstWeek =
+    [
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+    ];
+
     public TransportMode ChooseTransport(Tour tour, TransportMode? requested)
     {
-        if (requested is not null)
+        var transport = requested ?? DefaultTransport(tour);
+        if (transport is null)
         {
-            return requested.Value;
+            throw new DomainException("The travel times of the tour are not measured yet.");
         }
+        return transport.Value;
+    }
+
+    // Walking when the tour has it measured, otherwise the first measured transport; null when none is.
+    public TransportMode? DefaultTransport(Tour tour)
+    {
         var measured = tour.TransportTimes.Where(time => time.LegSeconds is not null).Select(time => time.Transport).ToList();
         if (measured.Count == 0)
         {
-            throw new DomainException("The travel times of the tour are not measured yet.");
+            return null;
         }
         return measured.Contains(TransportMode.Walking) ? TransportMode.Walking : measured[0];
     }
 
-    public DeparturePlan Plan(Tour tour, AvailabilitySchedule? schedule, TransportMode transport, DateOnly date, TimeOnly departure)
+    // Moving between the keypoints plus the stays, without waiting for openings.
+    public int EstimateMinutes(Tour tour, AvailabilitySchedule? schedule, TransportMode transport)
+    {
+        var legSeconds = MeasuredLegs(tour, transport);
+        var staySeconds = tour.Keypoints.Sum(keypoint => (schedule?.StayMinutesAt(keypoint.Id) ?? 0) * 60);
+        return ToMinutes(legSeconds.Sum() + staySeconds);
+    }
+
+    // True when at least one current keypoint is not always open, so the departure time matters.
+    public bool HasOpeningHours(Tour tour, AvailabilitySchedule? schedule)
+    {
+        return schedule is not null && tour.Keypoints.Any(keypoint => !schedule.IsAlwaysOpen(keypoint.Id));
+    }
+
+    // The best window of each of the seven days from the first one, listed from Monday to Sunday,
+    // with neighbouring days that share a window joined into one run.
+    public List<WeekdayRun> FindBestDepartures(Tour tour, AvailabilitySchedule? schedule, TransportMode transport, DateOnly firstDay)
+    {
+        var runs = new List<WeekdayRun>();
+        foreach (var day in MondayFirstWeek)
+        {
+            var date = firstDay.AddDays(((int)day - (int)firstDay.DayOfWeek + 7) % 7);
+            var window = FindWindow(tour, schedule, transport, date);
+            if (runs.Count > 0 && runs[^1].Window == window)
+            {
+                runs[^1] = runs[^1] with { LastDay = day };
+            }
+            else
+            {
+                runs.Add(new WeekdayRun(day, day, window));
+            }
+        }
+        return runs;
+    }
+
+    private static List<int> MeasuredLegs(Tour tour, TransportMode transport)
     {
         var legSeconds = tour.TransportTimes.FirstOrDefault(time => time.Transport == transport)?.LegSeconds;
         if (legSeconds is null)
         {
             throw new DomainException($"The tour has no measured travel times for {transport}.");
         }
+        return legSeconds;
+    }
+
+    public DeparturePlan Plan(Tour tour, AvailabilitySchedule? schedule, TransportMode transport, DateOnly date, TimeOnly departure)
+    {
+        var legSeconds = MeasuredLegs(tour, transport);
 
         var stops = new List<PlannedStop>();
         var clock = ToSeconds(departure);

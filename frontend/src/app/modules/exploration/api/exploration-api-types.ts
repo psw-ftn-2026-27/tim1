@@ -53,6 +53,20 @@ export interface PricedTourDto {
   length: number;
   price: number;
   firstKeypointLocation: CoordinateDto;
+  summary: TourSummaryDto | null;
+}
+
+export interface WeekdayRunDto {
+  firstDay: DayOfWeek;
+  lastDay: DayOfWeek;
+  from: string | null;
+  to: string | null;
+}
+
+export interface TourSummaryDto {
+  transport: TransportMode;
+  estimatedMinutes: number;
+  bestDepartures: WeekdayRunDto[];
 }
 
 export type TourSortOrder =

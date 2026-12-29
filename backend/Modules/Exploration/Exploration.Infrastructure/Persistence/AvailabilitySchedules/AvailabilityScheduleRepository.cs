@@ -18,6 +18,11 @@ internal sealed class AvailabilityScheduleRepository : IAvailabilityScheduleRepo
         return _dbContext.AvailabilitySchedules.FirstOrDefaultAsync(schedule => schedule.TourId == tourId);
     }
 
+    public Task<List<AvailabilitySchedule>> GetByTourIdsAsync(List<Guid> tourIds)
+    {
+        return _dbContext.AvailabilitySchedules.Where(schedule => tourIds.Contains(schedule.TourId)).ToListAsync();
+    }
+
     public void Add(AvailabilitySchedule schedule)
     {
         _dbContext.AvailabilitySchedules.Add(schedule);
