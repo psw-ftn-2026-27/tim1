@@ -3,6 +3,8 @@
 
   @if (error()) {
     <p class="alert alert--danger" role="alert">{{ error() }}</p>
+  } @else if (monthPaid()) {
+    <p class="alert alert--success" role="status">Uplata je uspela.</p>
   }
 
   @if (subscription.error()) {
@@ -16,13 +18,21 @@
         <p>Status vašeg naloga na platformi.</p>
       </div>
       <div role="status">
-        @if (details.isPremium && details.trialEndsAt; as trialEndsAt) {
-          <span class="badge badge--success">Probni period do {{ formatDate(trialEndsAt) }}</span>
+        @if (details.isPremium && details.expiresAt; as expiresAt) {
+          <span class="badge badge--success">
+            {{ details.isPaid ? 'Premium' : 'Probni period' }} do {{ formatDate(expiresAt) }}
+          </span>
         } @else {
           <span class="badge">Besplatan nalog</span>
         }
       </div>
     </div>
+
+    @if (details.isExpiringSoon && details.expiresAt; as expiresAt) {
+      <p class="alert alert--warning" role="status">
+        Premium nalog ističe {{ formatDate(expiresAt) }} i posle toga ćete imati besplatan nalog.
+      </p>
+    }
 
     @if (!details.isPremium) {
       <section class="card stack" aria-labelledby="offer-title">
@@ -42,11 +52,10 @@
 
         @if (details.canStartTrial) {
           <p>Premium nalog možete besplatno da isprobate mesec dana.</p>
-          <!-- Neaktivno i dok se status ponovo učitava, da drugi klik ne pošalje istu komandu -->
           <button
             class="button button--primary"
             type="button"
-            [disabled]="pending() || subscription.isLoading()"
+            [disabled]="commandsDisabled()"
             (click)="startTrial()"
           >
             Započni probni period
@@ -54,6 +63,46 @@
         }
       </section>
     }
+
+    <section class="card stack" aria-labelledby="pay-title">
+      <h2 id="pay-title">Plati mesec</h2>
+
+      <p>
+        Cena: <span class="amount">{{ formatAmount(details.monthlyPrice) }} EC</span>
+      </p>
+      <p>
+        Dostupno stanje u novčaniku:
+        <span class="amount">{{ formatAmount(details.availableBalance) }} EC</span>
+      </p>
+
+      @if (details.isPremium) {
+        <p>Mesec se dodaje na postojeći datum isteka.</p>
+      }
+      @if (details.canStartTrial) {
+        <p>Ako sada platite, više nećete moći da iskoristite besplatan probni period.</p>
+      }
+
+      @if (notEnoughMoney()) {
+        <div class="alert alert--danger" role="alert">
+          <p>
+            Nemate dovoljno novca u novčaniku.
+            <a routerLink="/payment">Dopunite novčanik</a>
+          </p>
+        </div>
+      }
+
+      <div class="form-actions">
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="commandsDisabled()"
+          (click)="payMonth()"
+        >
+          Plati
+        </button>
+        <a class="button" routerLink="/payment">Otvori novčanik</a>
+      </div>
+    </section>
   } @else {
     <p class="empty empty--boxed" role="status">Učitavamo pretplatu…</p>
   }

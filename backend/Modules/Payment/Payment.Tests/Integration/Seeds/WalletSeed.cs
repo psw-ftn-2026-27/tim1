@@ -33,6 +33,13 @@ internal static class WalletSeed
     // Holds only resolved requests that serve as examples, so no pending request is assessed on them.
     public static readonly Wallet ResolvedExamplesWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000005"));
 
+    // Wallets of venue owners: the owners of the active trial and of the paid month, and two owners
+    // without a subscription, of whom only one can afford a month of premium.
+    public static readonly Wallet TrialOwnersWallet;
+    public static readonly Wallet PaidMonthOwnersWallet;
+    public static readonly Wallet NewSubscribersWallet;
+    public static readonly Wallet WalletBelowMonthlyPrice;
+
     static WalletSeed()
     {
         SimilarityWallet = new Wallet(Guid.Parse("30000000-0000-0000-0000-000000000006"));
@@ -44,8 +51,22 @@ internal static class WalletSeed
 
         BuyersWallet = new Wallet(DemoUsers.SecondExplorer);
         BuyersWallet.Deposit(5000m);
+
+        TrialOwnersWallet = new Wallet(PremiumSubscriptionSeed.ActiveTrial.OwnerId);
+        TrialOwnersWallet.Deposit(100m);
+
+        PaidMonthOwnersWallet = new Wallet(PremiumSubscriptionSeed.PaidMonth.OwnerId);
+        PaidMonthOwnersWallet.Deposit(100m);
+        PaidMonthOwnersWallet.PayForSubscription(30m);
+
+        NewSubscribersWallet = new Wallet(Guid.Parse("80000000-0000-0000-0000-000000000005"));
+        NewSubscribersWallet.Deposit(100m);
+
+        WalletBelowMonthlyPrice = new Wallet(Guid.Parse("80000000-0000-0000-0000-000000000006"));
+        WalletBelowMonthlyPrice.Deposit(20m);
     }
 
     public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
-        UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet];
+        UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet,
+        TrialOwnersWallet, PaidMonthOwnersWallet, NewSubscribersWallet, WalletBelowMonthlyPrice];
 }

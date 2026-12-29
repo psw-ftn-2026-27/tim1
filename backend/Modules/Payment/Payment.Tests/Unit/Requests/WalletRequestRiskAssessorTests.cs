@@ -117,6 +117,19 @@ public class WalletRequestRiskAssessorTests
     }
 
     [Fact]
+    public void Subscription_payment_counts_as_spent_money()
+    {
+        var wallet = new Wallet(Guid.NewGuid());
+        wallet.Deposit(1000m);
+        wallet.PayForSubscription(400m);
+        var withdrawal = new WithdrawalRequest(wallet.Id, 600m);
+
+        var assessment = _assessor.Assess(withdrawal, wallet, [], [withdrawal]);
+
+        SignalOf(assessment, RiskSignalKind.UnspentTopUps).Contribution.Should().Be(0.6m);
+    }
+
+    [Fact]
     public void Spending_signal_is_skipped_for_a_top_up()
     {
         var wallet = new Wallet(Guid.NewGuid());

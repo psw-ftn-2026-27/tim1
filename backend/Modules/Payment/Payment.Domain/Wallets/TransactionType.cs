@@ -8,5 +8,6 @@ public enum TransactionType
     ReservationReturn,
     Purchase,
     Sale,
-    GiftCardPurchase
+    GiftCardPurchase,
+    SubscriptionPayment
 }
