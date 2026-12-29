@@ -14,10 +14,10 @@ public sealed record RequestDecision
 
     private RequestDecision() { }
 
-    private RequestDecision(DecisionMaker decidedBy, RiskAssessment assessment)
+    private RequestDecision(DecisionMaker decidedBy, RiskAssessment assessment, DateTime decidedAt)
     {
         DecidedBy = decidedBy;
-        DecidedAt = DateTime.UtcNow;
+        DecidedAt = decidedAt;
         Assessment = assessment;
     }
 
@@ -32,6 +32,20 @@ public sealed record RequestDecision
             throw new DomainException("The risk level has changed since it was shown.");
         }
 
-        return new RequestDecision(DecisionMaker.Administrator, assessment);
+        return new RequestDecision(DecisionMaker.Administrator, assessment, DateTime.UtcNow);
+    }
+
+    /// <summary>
+    /// A decision of the system, which may decide only on a low risk. The time comes from the
+    /// caller, so the check that allowed the decision and the record use the same time.
+    /// </summary>
+    public static RequestDecision BySystem(RiskAssessment assessment, DateTime decidedAt)
+    {
+        if (assessment.Level != RiskLevel.Low)
+        {
+            throw new DomainException("The system can decide only on a low risk.");
+        }
+
+        return new RequestDecision(DecisionMaker.System, assessment, decidedAt);
     }
 }

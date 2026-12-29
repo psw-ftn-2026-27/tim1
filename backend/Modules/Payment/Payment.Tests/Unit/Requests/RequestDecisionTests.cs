@@ -16,4 +16,20 @@ public class RequestDecisionTests
 
         decision.Should().Throw<DomainException>();
     }
+
+    [Theory]
+    [InlineData(RiskLevel.Medium)]
+    [InlineData(RiskLevel.High)]
+    [InlineData(RiskLevel.Unknown)]
+    public void System_cannot_decide_when_the_risk_is_not_low(RiskLevel level)
+    {
+        var contribution = level == RiskLevel.Medium ? 0.4m : 0.8m;
+        var assessment = level == RiskLevel.Unknown
+            ? new RiskAssessment([])
+            : new RiskAssessment([new RiskSignal(RiskSignalKind.RejectedRequests, contribution, contribution, null)]);
+
+        var decision = () => RequestDecision.BySystem(assessment, DateTime.UtcNow);
+
+        decision.Should().Throw<DomainException>();
+    }
 }

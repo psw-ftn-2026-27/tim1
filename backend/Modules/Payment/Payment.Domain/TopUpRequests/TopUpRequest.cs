@@ -15,6 +15,15 @@ public sealed class TopUpRequest : AggregateRoot
     /// <summary>The record of the decision, or <c>null</c> while the request waits and for decisions made before records existed.</summary>
     public RequestDecision? Decision { get; private set; }
 
+    /// <summary>True when the request is approved and its record says the system decided.</summary>
+    public bool IsApprovedBySystem => Status == WalletRequestStatus.Approved && Decision?.DecidedBy == DecisionMaker.System;
+
+    /// <summary>
+    /// True when the request is approved and the system did not decide it. An approval without a
+    /// record, made before risk was assessed, counts as an administrator's.
+    /// </summary>
+    public bool IsApprovedByAdministrator => Status == WalletRequestStatus.Approved && !IsApprovedBySystem;
+
     private TopUpRequest() { }
 
     public TopUpRequest(Guid walletId, decimal amount) : base(Guid.NewGuid())

@@ -39,6 +39,10 @@ export interface RequestTopUpDto {
   amount: number;
 }
 
+export interface TopUpOutcomeDto {
+  status: WalletRequestStatus;
+}
+
 export interface RequestWithdrawalDto {
   amount: number;
 }

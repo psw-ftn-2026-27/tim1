@@ -93,12 +93,14 @@
           </span>
           <div>
             <h2 id="top-up-title">Top up</h2>
-            <p class="meta">Your balance changes once an administrator approves it.</p>
+            <p class="meta">Some top-ups are approved right away, others are reviewed by an administrator.</p>
           </div>
         </div>
 
         @if (topUpError()) {
           <p class="alert alert--danger" role="alert">{{ topUpError() }}</p>
+        } @else if (topUpOutcome()) {
+          <p class="alert alert--info" role="status">{{ topUpOutcome() }}</p>
         }
 
         <div class="field" [class.field--error]="topUpForm.amount().touched() && topUpForm.amount().invalid()">
