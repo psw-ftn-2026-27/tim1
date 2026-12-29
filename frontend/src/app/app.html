@@ -15,6 +15,12 @@
       <a routerLink="/games" routerLinkActive="active" ariaCurrentWhenActive="page">Games</a>
       <a routerLink="/social" routerLinkActive="active" ariaCurrentWhenActive="page">Social</a>
       <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page">Payment</a>
+      @if (auth.user()?.roles?.includes('administrator')) {
+        <a routerLink="/hospitality/admin/applications" routerLinkActive="active" ariaCurrentWhenActive="page">Saradnja</a>
+      }
+      @if (auth.user()?.roles?.includes('venue')) {
+        <a routerLink="/hospitality" routerLinkActive="active" ariaCurrentWhenActive="page">Moj objekat</a>
+      }
     </nav>
 
     <div class="nav-user">

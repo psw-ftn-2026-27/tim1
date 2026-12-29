@@ -1,0 +1,40 @@
+<div class="card stack">
+  <h1>Dobrodošli u saradnju</h1>
+
+  @if (accepted()) {
+    <p class="alert alert--success" role="status">Lozinka je postavljena i nalog je spreman.</p>
+    <p><a routerLink="/login">Prijavite se</a></p>
+  } @else {
+    <p>Postavite lozinku za nalog vašeg objekta. Korisničko ime je u mejlu koji ste dobili.</p>
+    <form class="stack" (submit)="submit($event)">
+      <div class="field">
+        <label for="password">Lozinka</label>
+        <input id="password" type="password" autocomplete="new-password" [formField]="form.password" />
+        @if (form.password().touched()) {
+          @for (problem of form.password().errors(); track problem.kind) {
+            <p class="error">{{ problem.message }}</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="repeated">Ponovite lozinku</label>
+        <input id="repeated" type="password" autocomplete="new-password" [formField]="form.repeated" />
+        @if (form.repeated().touched()) {
+          @for (problem of form.repeated().errors(); track problem.kind) {
+            <p class="error">{{ problem.message }}</p>
+          }
+        }
+      </div>
+
+      @if (error()) {
+        <p class="alert alert--danger" role="alert">{{ error() }}</p>
+        <p>Ako je link istekao, javite nam se da vam pošaljemo nov.</p>
+      }
+
+      <button class="button button--primary" type="submit" [disabled]="!form().valid() || pending()">
+        Postavi lozinku
+      </button>
+    </form>
+  }
+</div>

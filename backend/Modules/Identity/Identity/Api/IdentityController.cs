@@ -16,17 +16,20 @@ public sealed class IdentityController : ControllerBase
     private readonly JwtTokenFactory _tokenFactory;
     private readonly EmailConfirmation _emailConfirmation;
     private readonly PasswordReset _passwordReset;
+    private readonly VenueInvitation _venueInvitation;
 
     public IdentityController(
         UserManager<ApplicationUser> userManager,
         JwtTokenFactory tokenFactory,
         EmailConfirmation emailConfirmation,
-        PasswordReset passwordReset)
+        PasswordReset passwordReset,
+        VenueInvitation venueInvitation)
     {
         _userManager = userManager;
         _tokenFactory = tokenFactory;
         _emailConfirmation = emailConfirmation;
         _passwordReset = passwordReset;
+        _venueInvitation = venueInvitation;
     }
 
     [HttpPost("register")]
@@ -108,6 +111,14 @@ public sealed class IdentityController : ControllerBase
     public async Task<ActionResult> ResetPassword(ResetPasswordDto dto)
     {
         await _passwordReset.ResetAsync(dto);
+        return NoContent();
+    }
+
+    // Anonymous on purpose: the owner of an invited account cannot sign in before setting a password.
+    [HttpPost("invitation/accept")]
+    public async Task<ActionResult> AcceptInvitation(AcceptInvitationDto dto)
+    {
+        await _venueInvitation.AcceptAsync(dto);
         return NoContent();
     }
 }

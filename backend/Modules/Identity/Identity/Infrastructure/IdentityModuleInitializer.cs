@@ -8,7 +8,7 @@ namespace Identity.Infrastructure;
 
 internal sealed class IdentityModuleInitializer : IHostedService
 {
-    internal static readonly string[] Roles = ["administrator", "explorer"];
+    internal static readonly string[] Roles = ["administrator", "explorer", VenueInvitation.Role];
 
     private const string DemoPassword = "Password1!";
 

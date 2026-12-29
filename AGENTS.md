@@ -23,7 +23,8 @@ not an oversight. Do not "improve" the frontend by adding architectural layers.
 authors as sequences of key points, each carrying a segment of a narrative. Games holds
 map-based challenges (a quiz, find-the-hidden-location). Social holds the community:
 clubs, blogs, leaderboards. Payment monetizes the platform through a product abstraction
-that can sell tours, games, bundles, or subscriptions. Cross-module synergies (a key
+that can sell tours, games, bundles, or subscriptions. Hospitality holds the venues
+(restaurants, cafes, accommodation) the platform cooperates with. Cross-module synergies (a key
 point that requires completing a game, a purchase that unlocks a tour) are a deliberate
 learning outcome; the module that owns the consequence asks through the other module's
 contract — the module that owns the cause never pushes. Notifications are the one
@@ -49,7 +50,7 @@ docs/             knowledge base (course material, in Serbian), see below
                   gitignored, never committed
 ```
 
-Feature modules are Exploration, Games, Social, and Payment. Module paths are strictly
+Feature modules are Exploration, Games, Social, Payment, and the platform-owned Hospitality. Module paths are strictly
 parallel across the two tiers, so a team's ownership is two globs:
 
 ```

@@ -21,6 +21,7 @@ public static class ContractTypes
             ContractNotificationType.Announcement => DomainNotificationType.Announcement,
             ContractNotificationType.Challenge => DomainNotificationType.Challenge,
             ContractNotificationType.Follow => DomainNotificationType.Follow,
+            ContractNotificationType.Partnership => DomainNotificationType.Partnership,
             _ => throw new DomainException($"Notification type {type} does not exist.")
         };
     }
@@ -34,6 +35,7 @@ public static class ContractTypes
             DomainNotificationType.Announcement => ContractNotificationType.Announcement,
             DomainNotificationType.Challenge => ContractNotificationType.Challenge,
             DomainNotificationType.Follow => ContractNotificationType.Follow,
+            DomainNotificationType.Partnership => ContractNotificationType.Partnership,
             _ => throw new DomainException($"Notification type {type} does not exist.")
         };
     }

@@ -12,6 +12,7 @@
     <InternalsVisibleTo Include="Social.Tests" />
     <InternalsVisibleTo Include="Payment.Tests" />
     <InternalsVisibleTo Include="Games.Tests" />
+    <InternalsVisibleTo Include="Hospitality.Tests" />
   </ItemGroup>
 
 </Project>

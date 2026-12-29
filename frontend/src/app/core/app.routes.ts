@@ -5,6 +5,7 @@ import { Register } from './auth/register/register';
 import { ConfirmEmail } from './auth/confirm-email/confirm-email';
 import { ForgotPassword } from './auth/forgot-password/forgot-password';
 import { ResetPassword } from './auth/reset-password/reset-password';
+import { AcceptInvitation } from './auth/accept-invitation/accept-invitation';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -13,6 +14,7 @@ export const routes: Routes = [
   { path: 'confirm-email', component: ConfirmEmail },
   { path: 'forgot-password', component: ForgotPassword },
   { path: 'reset-password', component: ResetPassword },
+  { path: 'accept-invitation', component: AcceptInvitation },
   {
     path: 'examples',
     loadChildren: () => import('./examples/examples.routes').then((m) => m.exampleRoutes),
@@ -38,5 +40,10 @@ export const routes: Routes = [
     path: 'notifications',
     loadChildren: () =>
       import('../modules/notifications/notifications.routes').then((m) => m.notificationsRoutes),
+  },
+  {
+    path: 'hospitality',
+    loadChildren: () =>
+      import('../modules/hospitality/hospitality.routes').then((m) => m.hospitalityRoutes),
   },
 ];

@@ -1,0 +1,76 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Prijave za saradnju</h1>
+      <p>Ugostitelji koji žele da sarađuju sa nama, najnoviji prvi.</p>
+    </div>
+    <div class="form-actions" role="group" aria-label="Status prijava">
+      @for (filter of filters; track filter.label) {
+        <button
+          class="button button--small"
+          type="button"
+          [class.button--secondary]="status() === filter.status"
+          [attr.aria-pressed]="status() === filter.status"
+          (click)="show(filter.status)"
+        >
+          {{ filter.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (applications.isLoading()) {
+    <p class="empty empty--boxed" role="status">Učitavamo prijave…</p>
+  } @else if (applications.error()) {
+    <p class="alert alert--danger" role="alert">
+      Prijave nisu učitane. Prijavite se kao administrator i pokušajte ponovo.
+    </p>
+  } @else if (applications.value(); as result) {
+    @if (result.totalCount === 0) {
+      <p class="empty empty--boxed">Nema prijava sa ovim statusom.</p>
+    } @else {
+      <section class="table-card" aria-label="Prijave">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Objekat</th>
+                <th scope="col">Vrsta</th>
+                <th scope="col">Adresa</th>
+                <th scope="col">Kontakt</th>
+                <th scope="col">Poslato</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (application of result.items; track application.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/hospitality/admin/applications', application.id]">{{ application.venueName }}</a>
+                  </td>
+                  <td>{{ venueTypeLabels[application.venueType] }}</td>
+                  <td>{{ application.address }}</td>
+                  <td>{{ application.contactName }}</td>
+                  <td>{{ formatDate(application.submittedAt) }}</td>
+                  <td>
+                    <span [class]="statusBadges[application.status]">{{ statusLabels[application.status] }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <nav class="form-actions" aria-label="Strane prijava">
+        <button class="button button--small" type="button" aria-label="Prethodna strana" [disabled]="page() === 1" (click)="page.set(page() - 1)">
+          ←
+        </button>
+        <span class="meta">Strana {{ page() }} od {{ pageCount(result.totalCount) }}</span>
+        <button class="button button--small" type="button" aria-label="Sledeća strana" [disabled]="page() >= pageCount(result.totalCount)" (click)="page.set(page() + 1)">
+          →
+        </button>
+      </nav>
+    }
+  }
+</div>
