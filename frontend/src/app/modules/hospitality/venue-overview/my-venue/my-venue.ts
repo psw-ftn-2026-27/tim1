@@ -1,11 +1,12 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Map } from '../../../../shared/ui/map/map';
 import { VenueDto } from '../../api/hospitality-api-types';
 import { VENUE_TYPE_LABELS } from '../../hospitality-labels';
 
 @Component({
-  imports: [Map],
+  imports: [Map, RouterLink],
   selector: 'app-my-venue',
   styleUrl: './my-venue.scss',
   templateUrl: './my-venue.html',

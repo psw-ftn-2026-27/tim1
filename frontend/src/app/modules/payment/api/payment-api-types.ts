@@ -324,3 +324,10 @@ export interface TourDemandDetailsDto {
   assessment: DemandAssessmentDto;
   dailyPurchases: DailyPurchasesDto[];
 }
+
+export interface PremiumSubscriptionDto {
+  isPremium: boolean;
+  trialEndsAt: string | null;
+  canStartTrial: boolean;
+  monthlyPrice: number;
+}
