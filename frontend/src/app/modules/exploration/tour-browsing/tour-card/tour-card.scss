@@ -94,3 +94,23 @@
   color: var(--color-text-muted);
   font-weight: var(--font-weight-normal);
 }
+
+// The estimated duration, and the best departures of the coming week under it
+.summary {
+  display: grid;
+  font-size: var(--font-size-caption);
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.summary__estimate {
+  font-weight: var(--font-weight-bold);
+}
+
+.summary__best {
+  color: var(--color-text-muted);
+}
+
+.summary__closed {
+  color: var(--color-warning);
+}

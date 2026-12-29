@@ -158,4 +158,54 @@ public class DeparturePlannerTests
 
         nextFullDay.Should().BeNull();
     }
+
+    [Fact]
+    public void Estimate_adds_the_legs_and_the_stays_without_waiting()
+    {
+        var tour = CreateTour();
+
+        _planner.EstimateMinutes(tour, CreateSchedule(tour), TransportMode.Walking).Should().Be(20 + 20);
+    }
+
+    [Fact]
+    public void Tour_without_measured_legs_has_no_default_transport()
+    {
+        var tour = new Tour(WellKnownUsers.Explorer, "Gastro šetnja", new string('o', 100), TourDifficulty.Easy, ["gastronomija"], new GroupSize(1, 10));
+
+        _planner.DefaultTransport(tour).Should().BeNull();
+    }
+
+    [Fact]
+    public void Best_departures_join_neighbouring_days_with_the_same_window_from_monday_to_sunday()
+    {
+        var tour = CreateTour();
+
+        var runs = _planner.FindBestDepartures(tour, CreateSchedule(tour), TransportMode.Walking, Sunday);
+
+        runs.Should().Equal(
+            new WeekdayRun(DayOfWeek.Monday, DayOfWeek.Monday, new DepartureWindow(new TimeOnly(7, 30), new TimeOnly(11, 30))),
+            new WeekdayRun(DayOfWeek.Tuesday, DayOfWeek.Sunday, null));
+    }
+
+    [Fact]
+    public void Best_departures_count_the_exceptions_of_the_coming_days()
+    {
+        var tour = CreateTour();
+        var schedule = CreateSchedule(tour, [new AvailabilityException(Monday, null, null)]);
+
+        var runs = _planner.FindBestDepartures(tour, schedule, TransportMode.Walking, Sunday);
+
+        runs.Should().Equal(new WeekdayRun(DayOfWeek.Monday, DayOfWeek.Sunday, null));
+    }
+
+    [Fact]
+    public void Tour_whose_keypoints_are_always_open_has_no_opening_hours()
+    {
+        var tour = CreateTour();
+        var schedule = new AvailabilitySchedule(tour.Id);
+        schedule.SetKeypointAvailability(tour, tour.Keypoints[0].Id, true, 10, [], []);
+
+        _planner.HasOpeningHours(tour, schedule).Should().BeFalse();
+        _planner.HasOpeningHours(tour, CreateSchedule(tour)).Should().BeTrue();
+    }
 }

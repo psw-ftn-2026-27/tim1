@@ -16,4 +16,5 @@ public sealed record PricedTourDto(
     GroupSizeDto GroupSize,
     double Length,
     decimal Price,
-    CoordinateDto FirstKeypointLocation);
+    CoordinateDto FirstKeypointLocation,
+    TourSummaryDto? Summary);

@@ -373,4 +373,26 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
         if (tour.Id == TourSeed.PublishedBelgradeFortress.Id) return TourPriceSeed.BelgradeFortress;
         return TourPriceSeed.Lakeside;
     }
+
+    [Fact]
+    public async Task Published_tours_carry_an_estimate_and_the_best_departures_when_they_have_opening_hours()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published?pageSize=100", JsonOptions);
+
+        var seededFortress = TourSeed.PublishedBelgradeFortress;
+        var fortress = tours!.Items.Single(tour => tour.Id == seededFortress.Id).Summary!;
+        fortress.Transport.Should().Be(TransportMode.Walking);
+        fortress.EstimatedMinutes.Should().Be(seededFortress.TransportTimes[0].Minutes
+            + AvailabilityScheduleSeed.BelgradeFortressWithWeekdayHours.StayMinutesAt(seededFortress.Keypoints[0].Id));
+        fortress.BestDepartures.Sum(run => ((int)run.LastDay - (int)run.FirstDay + 7) % 7 + 1).Should().Be(7);
+        fortress.BestDepartures[0].FirstDay.Should().Be(DayOfWeek.Monday);
+        fortress.BestDepartures.Should().Contain(run => run.From == null);
+
+        var vineyards = tours.Items.Single(tour => tour.Id == TourSeed.PublishedVineyards.Id).Summary!;
+        vineyards.Transport.Should().Be(TransportMode.Bicycle);
+        vineyards.EstimatedMinutes.Should().Be(60);
+        vineyards.BestDepartures.Should().BeEmpty();
+    }
 }
