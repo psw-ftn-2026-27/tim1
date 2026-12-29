@@ -324,3 +324,26 @@ export interface TourDemandDetailsDto {
   assessment: DemandAssessmentDto;
   dailyPurchases: DailyPurchasesDto[];
 }
+
+export type ScratchRewardStatus = 'Scheduled' | 'Running' | 'Finished' | 'Withdrawn';
+
+export interface ScratchRewardDto {
+  id: string;
+  productName: string;
+  percent: number;
+  scratchDate: string;
+  givenCount: number;
+  quantity: number;
+  status: ScratchRewardStatus;
+}
+
+export interface OfferRewardDto {
+  productId: string;
+  percent: number;
+  quantity: number;
+}
+
+export interface RewardOfferDto {
+  scratchDate: string;
+  tours: OwnedProductDto[];
+}

@@ -132,6 +132,18 @@ internal sealed class ProductReadRepository : IProductReadRepository
             .ToListAsync();
     }
 
+    public Task<List<OwnedProductDto>> GetOwnedPricedToursAsync(Guid ownerId)
+    {
+        return _dbContext.Products
+            .Where(product =>
+                product.OwnerId == ownerId
+                && product.Reference.EntityType == ProductType.Tour
+                && product.Price > 0)
+            .OrderBy(product => product.Name)
+            .Select(product => new OwnedProductDto(product.Id, product.Name))
+            .ToListAsync();
+    }
+
     public Task<List<TourDemandCountsDto>> GetTourDemandsOfOwnerAsync(Guid ownerId, DateTime now)
     {
         var tours = _dbContext.Products

@@ -1,0 +1,89 @@
+<div class="page">
+  <a class="back" routerLink="/payment/scratch-rewards">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+    My rewards
+  </a>
+
+  <div class="intro">
+    <h1>Create reward</h1>
+    <p class="meta">A buyer who gets a piece of the reward buys your tour at the discount, and you receive the lower price.</p>
+  </div>
+
+  @if (offer.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading your tours...</p>
+  } @else if (offer.error()) {
+    <p class="alert alert--danger" role="alert">Could not load your tours. Try again later.</p>
+  } @else if (offer.value(); as result) {
+    @if (result.tours.length === 0) {
+      <div class="empty empty--boxed">
+        <h2>No tour to offer</h2>
+        <p>A reward can be offered only on your own tour that is for sale and is not free.</p>
+      </div>
+    } @else {
+      <form class="card reward-form" (submit)="submit($event)">
+        <p class="date">Valid for <strong>{{ formatDate(result.scratchDate) }}</strong></p>
+
+        <div class="field" [class.field--error]="form.productId().touched() && form.productId().invalid()">
+          <label for="tour">Tour</label>
+          <select id="tour" [formField]="form.productId">
+            <option value="">Choose a tour…</option>
+            @for (tour of result.tours; track tour.id) {
+              <option [value]="tour.id">{{ tour.name }}</option>
+            }
+          </select>
+          @if (form.productId().touched()) {
+            @for (message of form.productId().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="row">
+          <div class="field" [class.field--error]="form.percent().touched() && form.percent().invalid()">
+            <label for="percent">Discount</label>
+            <div class="suffix-input">
+              <input id="percent" type="number" aria-describedby="percent-hint" [formField]="form.percent" />
+              <span class="suffix" aria-hidden="true">%</span>
+            </div>
+            <span id="percent-hint" class="hint">A whole number from 1 to 100.</span>
+            @if (form.percent().touched()) {
+              @for (message of form.percent().errors(); track $index) {
+                <p class="error">{{ message.message }}</p>
+              }
+            }
+          </div>
+
+          <div class="field" [class.field--error]="form.quantity().touched() && form.quantity().invalid()">
+            <label for="quantity">Number of pieces</label>
+            <input id="quantity" type="number" aria-describedby="quantity-hint" [formField]="form.quantity" />
+            <span id="quantity-hint" class="hint">A whole number from 1 to 100.</span>
+            @if (form.quantity().touched()) {
+              @for (message of form.quantity().errors(); track $index) {
+                <p class="error">{{ message.message }}</p>
+              }
+            }
+          </div>
+        </div>
+
+        @if (error()) {
+          <p class="alert alert--danger" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v6M12 16.5v.5" />
+            </svg>
+            <span>{{ error() }}</span>
+          </p>
+        }
+
+        <div class="form-actions actions">
+          <a class="button" routerLink="/payment/scratch-rewards">Cancel</a>
+          <button class="button button--primary" type="submit" [disabled]="!form().valid() || pending()">
+            Create
+          </button>
+        </div>
+      </form>
+    }
+  }
+</div>
