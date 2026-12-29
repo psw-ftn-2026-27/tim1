@@ -1,0 +1,60 @@
+<div class="page-narrow">
+  <a routerLink="/hospitality">← Moj objekat</a>
+
+  @if (error()) {
+    <p class="alert alert--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (subscription.error()) {
+    <p class="alert alert--danger" role="alert">
+      Pretplata nije učitana. Prijavite se nalogom ugostitelja i pokušajte ponovo.
+    </p>
+  } @else if (subscription.value(); as details) {
+    <div class="page-header">
+      <div>
+        <h1>Pretplata</h1>
+        <p>Status vašeg naloga na platformi.</p>
+      </div>
+      <div role="status">
+        @if (details.isPremium && details.trialEndsAt; as trialEndsAt) {
+          <span class="badge badge--success">Probni period do {{ formatDate(trialEndsAt) }}</span>
+        } @else {
+          <span class="badge">Besplatan nalog</span>
+        }
+      </div>
+    </div>
+
+    @if (!details.isPremium) {
+      <section class="card stack" aria-labelledby="offer-title">
+        <h2 id="offer-title">Ponuda</h2>
+
+        <h3>Besplatan nalog</h3>
+        <p>Sarađujete sa platformom i imate stranicu sa podacima o svom objektu.</p>
+
+        <h3>Premium nalog</h3>
+        <p>
+          Sve iz besplatnog naloga i dodatne mogućnosti koje treba da vam dovedu više gostiju.
+          Tačan spisak mogućnosti objavićemo naknadno.
+        </p>
+        <p>
+          Cena: <span class="amount">{{ formatAmount(details.monthlyPrice) }} EC</span> mesečno
+        </p>
+
+        @if (details.canStartTrial) {
+          <p>Premium nalog možete besplatno da isprobate mesec dana.</p>
+          <!-- Neaktivno i dok se status ponovo učitava, da drugi klik ne pošalje istu komandu -->
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="pending() || subscription.isLoading()"
+            (click)="startTrial()"
+          >
+            Započni probni period
+          </button>
+        }
+      </section>
+    }
+  } @else {
+    <p class="empty empty--boxed" role="status">Učitavamo pretplatu…</p>
+  }
+</div>

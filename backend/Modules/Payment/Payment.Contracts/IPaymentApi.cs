@@ -45,4 +45,12 @@ public interface IPaymentApi
     /// nothing gets an empty list. Asking about an unknown kind reports an error to the caller.
     /// </summary>
     Task<List<Guid>> GetPurchasedEntityIdsAsync(Guid userId, ProductType type);
+
+    /// <summary>
+    /// Whether the venue owner has a premium account at this moment, so the module that gives
+    /// premium accounts something extra may do so. The answer is true until the end of the
+    /// free trial has passed. An owner whose trial has expired, an owner who never started one,
+    /// and a user who is not a venue owner all answer false.
+    /// </summary>
+    Task<bool> IsPremiumAsync(Guid ownerId);
 }
