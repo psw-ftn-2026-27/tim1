@@ -91,6 +91,13 @@ export class Home {
     },
   ];
 
+  // Server ugostitelju odbija igre i plaćanja, pa mu se te kartice ne nude
+  protected readonly visibleCapabilities = computed(() =>
+    this.auth.user()?.roles.includes('venue')
+      ? this.capabilities.filter(({ id }) => id !== 'games' && id !== 'purchases')
+      : this.capabilities,
+  );
+
   protected readonly tours = this.capabilities[0];
   protected readonly heroMessage = signal('');
   protected readonly paymentMessage = signal('');
