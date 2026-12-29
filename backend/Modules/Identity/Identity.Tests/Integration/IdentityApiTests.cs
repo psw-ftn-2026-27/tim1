@@ -95,4 +95,37 @@ public sealed class IdentityApiTests : BaseIntegrationTest
 
         email.Should().BeNull();
     }
+
+    [Fact]
+    public async Task Account_with_the_explorer_role_is_an_explorer()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var api = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var isExplorer = await api.IsExplorerAsync(UserSeed.Explorer.Id);
+
+        isExplorer.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Administrator_is_not_an_explorer()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var api = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var isExplorer = await api.IsExplorerAsync(UserSeed.Administrator.Id);
+
+        isExplorer.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Unknown_user_is_not_an_explorer()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var api = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var isExplorer = await api.IsExplorerAsync(Guid.NewGuid());
+
+        isExplorer.Should().BeFalse();
+    }
 }
