@@ -363,3 +363,37 @@ export interface TourSurveyAnswerDto {
   location: CoordinateDto;
   transport: TransportMode | null;
 }
+
+export type DayOfWeek =
+  | 'Sunday'
+  | 'Monday'
+  | 'Tuesday'
+  | 'Wednesday'
+  | 'Thursday'
+  | 'Friday'
+  | 'Saturday';
+
+export interface OpeningIntervalDto {
+  day: DayOfWeek;
+  from: string;
+  to: string;
+}
+
+export interface AvailabilityExceptionDto {
+  date: string;
+  from: string | null;
+  to: string | null;
+}
+
+export interface AvailabilityDto {
+  alwaysOpen: boolean;
+  stayMinutes: number;
+  weeklyHours: OpeningIntervalDto[];
+  exceptions: AvailabilityExceptionDto[];
+}
+
+export interface KeypointAvailabilityDto {
+  keypointId: string;
+  keypointName: string;
+  availability: AvailabilityDto;
+}
