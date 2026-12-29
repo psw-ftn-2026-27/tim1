@@ -40,7 +40,7 @@ public sealed class AvailabilitySchedule : AggregateRoot
             throw new NotFoundException($"Keypoint {keypointId} does not exist.");
         }
 
-        var existing = _keypoints.FirstOrDefault(availability => availability.KeypointId == keypointId);
+        var existing = Find(keypointId);
         if (existing is null)
         {
             _keypoints.Add(new KeypointAvailability(keypointId, alwaysOpen, stayMinutes, weeklyHours, exceptions));
@@ -49,5 +49,39 @@ public sealed class AvailabilitySchedule : AggregateRoot
         {
             existing.Change(alwaysOpen, stayMinutes, weeklyHours, exceptions);
         }
+    }
+
+    // A keypoint without an entry is always open, with no stay.
+    public bool IsAlwaysOpen(Guid keypointId)
+    {
+        return Find(keypointId)?.AlwaysOpen ?? true;
+    }
+
+    public int StayMinutesAt(Guid keypointId)
+    {
+        return Find(keypointId)?.StayMinutes ?? 0;
+    }
+
+    // When the keypoint is open on the date: the exception for the date if there is one,
+    // otherwise the weekly hours of its weekday. Empty when it is closed all day.
+    public List<OpeningInterval> OpeningOn(Guid keypointId, DateOnly date)
+    {
+        var availability = Find(keypointId);
+        if (availability is null || availability.AlwaysOpen)
+        {
+            return [new OpeningInterval(date.DayOfWeek, TimeOnly.MinValue, TimeOnly.MaxValue)];
+        }
+
+        var exception = availability.Exceptions.FirstOrDefault(candidate => candidate.Date == date);
+        if (exception is not null)
+        {
+            return exception.Closed ? [] : [new OpeningInterval(date.DayOfWeek, exception.From!.Value, exception.To!.Value)];
+        }
+        return availability.WeeklyHours.Where(interval => interval.Day == date.DayOfWeek).ToList();
+    }
+
+    private KeypointAvailability? Find(Guid keypointId)
+    {
+        return _keypoints.FirstOrDefault(availability => availability.KeypointId == keypointId);
     }
 }

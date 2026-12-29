@@ -1,5 +1,6 @@
 using Exploration.Application;
 using Exploration.Application.AvailabilitySchedules;
+using Exploration.Application.DeparturePlanning;
 using Exploration.Application.Images;
 using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.KeypointAvailabilityEditing;
@@ -28,6 +29,7 @@ using Exploration.Infrastructure.Persistence;
 using Exploration.Infrastructure.Persistence.AvailabilitySchedules;
 using Exploration.Infrastructure.Persistence.Images;
 using Exploration.Infrastructure.Persistence.LocationSearches;
+using Exploration.Domain.AvailabilitySchedules;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourReviews;
 using Exploration.Infrastructure.Persistence.TourExecutions;
@@ -67,6 +69,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ITourExecutionRepository, TourExecutionRepository>();
         services.AddScoped<ITourExecutionReadRepository, TourExecutionReadRepository>();
         services.AddScoped<TourExecutionStarter>();
+        services.AddScoped<DeparturePlanner>();
         services.AddScoped<ILocationSearchRepository, LocationSearchRepository>();
         services.AddScoped<ITourReviewRepository, TourReviewRepository>();
         services.AddScoped<ITourReviewReadRepository, TourReviewReadRepository>();
@@ -100,6 +103,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourSurveyResultsQueries>();
         services.AddScoped<KeypointAvailabilityEditingService>();
         services.AddScoped<KeypointAvailabilityEditingQueries>();
+        services.AddScoped<DeparturePlanningQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
         services.AddScoped<ISearchSource, TourSearchSource>();
 

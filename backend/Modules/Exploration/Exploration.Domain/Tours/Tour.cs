@@ -228,6 +228,22 @@ public sealed class Tour : AggregateRoot
             .ToList();
     }
 
+    public const int AreaMarginMeters = 300;
+
+    // The center is the average of the keypoints, and the circle reaches the farthest one with a margin.
+    public TourArea? GetArea()
+    {
+        if (_keypoints.Count == 0)
+        {
+            return null;
+        }
+        var center = new Coordinate(
+            _keypoints.Average(keypoint => keypoint.Location.Latitude),
+            _keypoints.Average(keypoint => keypoint.Location.Longitude));
+        var farthest = _keypoints.Max(keypoint => center.DistanceTo(keypoint.Location));
+        return new TourArea(center, (int)Math.Ceiling(farthest) + AreaMarginMeters);
+    }
+
     public bool CanSeeSecrets(Guid userId)
     {
         return userId == AuthorId;

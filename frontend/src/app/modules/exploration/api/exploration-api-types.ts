@@ -397,3 +397,46 @@ export interface KeypointAvailabilityDto {
   keypointName: string;
   availability: AvailabilityDto;
 }
+
+export type StopStatus = 'Open' | 'Waited' | 'Skipped';
+
+export interface OpenPeriodDto {
+  from: string;
+  to: string;
+}
+
+export interface PlannedStopDto {
+  position: number;
+  name: string | null;
+  arrivalMinute: number;
+  waitMinutes: number;
+  stayMinutes: number;
+  status: StopStatus;
+  openPeriods: OpenPeriodDto[];
+}
+
+export interface DepartureWindowDto {
+  from: string;
+  to: string;
+}
+
+export interface TourAreaDto {
+  center: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface DeparturePlanDto {
+  tourId: string;
+  tourName: string;
+  date: string;
+  departure: string;
+  transport: TransportMode;
+  measuredTransports: TransportMode[];
+  stops: PlannedStopDto[];
+  finishMinute: number;
+  totalWaitMinutes: number;
+  skippedCount: number;
+  window: DepartureWindowDto | null;
+  nextFullDay: string | null;
+  area: TourAreaDto;
+}
