@@ -500,6 +500,29 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
+                    b.OwnsMany("Exploration.Domain.TourExecutions.DiscoveredStorypoint", "DiscoveredStorypoints", b1 =>
+                        {
+                            b1.Property<Guid>("TourExecutionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("DiscoveredAt");
+
+                            b1.Property<Guid>("StorypointId");
+
+                            b1.HasKey("TourExecutionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourExecutions", "exploration");
+
+                            b1
+                                .ToJson("DiscoveredStorypoints")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourExecutionId");
+                        });
+
                     b.OwnsMany("Exploration.Domain.TourExecutions.ReachedKeypoint", "ReachedKeypoints", b1 =>
                         {
                             b1.Property<Guid>("TourExecutionId");
@@ -523,7 +546,34 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("TourExecutionId");
                         });
 
+                    b.OwnsMany("Exploration.Domain.TourExecutions.RecordedLegStory", "RecordedLegStories", b1 =>
+                        {
+                            b1.Property<Guid>("TourExecutionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<Guid>("KeypointId");
+
+                            b1.Property<DateTime>("RecordedAt");
+
+                            b1.HasKey("TourExecutionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourExecutions", "exploration");
+
+                            b1
+                                .ToJson("RecordedLegStories")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourExecutionId");
+                        });
+
+                    b.Navigation("DiscoveredStorypoints");
+
                     b.Navigation("ReachedKeypoints");
+
+                    b.Navigation("RecordedLegStories");
                 });
 
             modelBuilder.Entity("Exploration.Domain.TourSurveys.TourSurvey", b =>

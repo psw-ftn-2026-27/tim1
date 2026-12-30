@@ -4,8 +4,9 @@
   padding-bottom: var(--space-7);
 }
 
-// The keypoints in the author's order, one card under another
-.keypoints {
+// The keypoints in the author's order and the discovered storypoints, one card under another
+.keypoints,
+.discovered {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -27,6 +28,12 @@
 
 .secret {
   margin: 0;
+}
+
+// Keeps the paragraphs the author wrote
+.story-text {
+  margin: 0;
+  white-space: pre-line;
 }
 
 .session-outcome {

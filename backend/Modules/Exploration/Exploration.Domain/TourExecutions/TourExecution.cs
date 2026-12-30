@@ -6,7 +6,9 @@ namespace Exploration.Domain.TourExecutions;
 
 /// <summary>
 /// One tourist's walk through one tour. The tour and the tourist are known by ID only; the
-/// methods that need the tour's keypoints receive them, in the order the author set.
+/// methods that need the tour's keypoints receive them, in the order the author set, and those
+/// that need its storypoints receive them too. Stories are remembered by ID, never by text, so
+/// the tourist always reads the current one.
 /// A session is started only through <see cref="TourExecutionStarter"/>.
 /// </summary>
 public sealed class TourExecution : AggregateRoot
@@ -14,6 +16,8 @@ public sealed class TourExecution : AggregateRoot
     public const double ReachDistanceMeters = 50;
 
     private readonly List<ReachedKeypoint> _reachedKeypoints = [];
+    private readonly List<RecordedLegStory> _recordedLegStories = [];
+    private readonly List<DiscoveredStorypoint> _discoveredStorypoints = [];
 
     public Guid TouristId { get; private set; }
     public Guid TourId { get; private set; }
@@ -26,13 +30,17 @@ public sealed class TourExecution : AggregateRoot
     // The share of the tour's keypoints reached, from 0 to 100, as of the last position check.
     public double CompletionPercentage { get; private set; }
     public IReadOnlyList<ReachedKeypoint> ReachedKeypoints => _reachedKeypoints;
+    public IReadOnlyList<RecordedLegStory> RecordedLegStories => _recordedLegStories;
+    // In the order of discovery. All discoveries of one position check have the same time, so the
+    // order comes from the list, not from the time.
+    public IReadOnlyList<DiscoveredStorypoint> DiscoveredStorypoints => _discoveredStorypoints;
 
     private TourExecution()
     {
         StartPosition = null!;
     }
 
-    internal TourExecution(Guid touristId, Guid tourId, Coordinate startPosition) : base(Guid.NewGuid())
+    internal TourExecution(Guid touristId, Guid tourId, Coordinate startPosition, IReadOnlyList<Keypoint> keypoints) : base(Guid.NewGuid())
     {
         if (startPosition is null)
         {
@@ -45,9 +53,12 @@ public sealed class TourExecution : AggregateRoot
         Status = TourExecutionStatus.Active;
         StartedAt = DateTime.UtcNow;
         LastActivityAt = StartedAt;
+        RecordOpenLegStories(keypoints, StartedAt);
     }
 
-    public void CheckPosition(Coordinate position, IReadOnlyList<Keypoint> keypoints)
+    // The order matters: a keypoint reached in this check opens the next leg and its storypoints,
+    // so their stories can be recorded and discovered in the same check.
+    public void CheckPosition(Coordinate position, IReadOnlyList<Keypoint> keypoints, IReadOnlyList<Storypoint> storypoints)
     {
         EnsureActive();
 
@@ -62,6 +73,8 @@ public sealed class TourExecution : AggregateRoot
             }
         }
 
+        RecordOpenLegStories(keypoints, now);
+        DiscoverStorypoints(position, keypoints, storypoints, now);
         UpdateCompletionPercentage(keypoints);
     }
 
@@ -73,6 +86,34 @@ public sealed class TourExecution : AggregateRoot
     public bool CanSeeSecret(Guid keypointId)
     {
         return IsReached(keypointId);
+    }
+
+    // A discovered storypoint stays visible for good, even after the author moves it to another keypoint.
+    public bool CanSeeStorypoint(Storypoint storypoint, IReadOnlyList<Keypoint> keypoints)
+    {
+        if (HasDiscovered(storypoint.Id))
+        {
+            return true;
+        }
+        if (Status != TourExecutionStatus.Active)
+        {
+            return false;
+        }
+
+        return storypoint.Kind == StorypointKind.AtKeypoint
+            ? IsReached(storypoint.KeypointId)
+            : IsLegOpen(storypoint.KeypointId, keypoints);
+    }
+
+    public bool HasDiscovered(Guid storypointId)
+    {
+        return _discoveredStorypoints.Any(discovered => discovered.StorypointId == storypointId);
+    }
+
+    // The keypoint is the one the leg leads to.
+    public bool CanReadLegStory(Guid keypointId)
+    {
+        return _recordedLegStories.Any(recorded => recorded.KeypointId == keypointId);
     }
 
     public void Complete(IReadOnlyList<Keypoint> keypoints, DateTime? completedAt = null)
@@ -94,6 +135,47 @@ public sealed class TourExecution : AggregateRoot
 
         Status = TourExecutionStatus.Abandoned;
         EndedAt = DateTime.UtcNow;
+    }
+
+    private void RecordOpenLegStories(IReadOnlyList<Keypoint> keypoints, DateTime now)
+    {
+        foreach (var keypoint in keypoints)
+        {
+            if (keypoint.LegStory is not null && !CanReadLegStory(keypoint.Id) && IsLegOpen(keypoint.Id, keypoints))
+            {
+                _recordedLegStories.Add(new RecordedLegStory(keypoint.Id, now));
+            }
+        }
+    }
+
+    // The nearest one first, because the tourist reads them in the order of the list.
+    private void DiscoverStorypoints(Coordinate position, IReadOnlyList<Keypoint> keypoints, IReadOnlyList<Storypoint> storypoints, DateTime now)
+    {
+        var inRange = storypoints
+            .Where(storypoint => !HasDiscovered(storypoint.Id)
+                && CanSeeStorypoint(storypoint, keypoints)
+                && position.DistanceTo(storypoint.Location) <= storypoint.RadiusMeters)
+            .OrderBy(storypoint => position.DistanceTo(storypoint.Location))
+            .ToList();
+
+        foreach (var storypoint in inRange)
+        {
+            _discoveredStorypoints.Add(new DiscoveredStorypoint(storypoint.Id, now));
+        }
+    }
+
+    // The leg to the first keypoint is open from the start, every other one once the keypoint
+    // before it is reached, even when the keypoints are reached out of order.
+    private bool IsLegOpen(Guid keypointId, IReadOnlyList<Keypoint> keypoints)
+    {
+        for (var index = 0; index < keypoints.Count; index++)
+        {
+            if (keypoints[index].Id == keypointId)
+            {
+                return index == 0 || IsReached(keypoints[index - 1].Id);
+            }
+        }
+        return false;
     }
 
     // Counted against the tour's current keypoints, so a keypoint the author removed no longer counts.

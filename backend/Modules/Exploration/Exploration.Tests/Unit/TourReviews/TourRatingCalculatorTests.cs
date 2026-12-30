@@ -19,8 +19,8 @@ public class TourRatingCalculatorTests
         var location = new Coordinate(45.0, 19.0);
         var tour = new Tour(WellKnownUsers.Explorer, "Šetnja", "Opis ture.", TourDifficulty.Easy, ["istorija"], new GroupSize(1, 10));
         tour.AddKeypoint("Tačka", "Opis tačke.", Guid.NewGuid(), null, true, location);
-        var execution = new TourExecutionStarter().Start(WellKnownUsers.Explorer, tourId, location, true, []);
-        execution.CheckPosition(location, tour.Keypoints);
+        var execution = new TourExecutionStarter().Start(WellKnownUsers.Explorer, tourId, location, true, [], tour.Keypoints);
+        execution.CheckPosition(location, tour.Keypoints, tour.Storypoints);
         return new TourReviewWriter().Write(new TourReviewContent(rating, "Komentar.", []), true, [execution], null, DateTime.UtcNow);
     }
 

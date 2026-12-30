@@ -39,7 +39,9 @@ export class EditKeypoint {
   );
 
   protected readonly pins = computed<MapPin[]>(() =>
-    this.keypoints.hasValue() ? this.keypoints.value().map((k) => k.location) : [],
+    this.keypoints.hasValue()
+      ? this.keypoints.value().map((k, index) => ({ ...k.location, kind: 'keypoint' as const, number: index + 1 }))
+      : [],
   );
 
   protected readonly editedPinIndex = computed(() =>
