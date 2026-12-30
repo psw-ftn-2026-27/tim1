@@ -1,0 +1,30 @@
+// The avatar is inside the link but stands in the space kept free on the left, so the line
+// under the name lines up with the name without being part of the link.
+:host {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  justify-content: center;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  padding-left: calc(2.75rem + var(--space-3));
+  position: relative;
+}
+
+app-user-avatar {
+  left: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+:host(.user-link--small) {
+  font-size: var(--font-size-sm);
+  min-height: 2rem;
+  padding-left: calc(2rem + var(--space-3));
+}
+
+:host(.user-link--small) app-user-avatar {
+  width: 2rem;
+}

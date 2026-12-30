@@ -5,6 +5,7 @@ namespace Social.Application.BlogReading;
 public sealed record BlogDetailDto(
     Guid Id,
     Guid AuthorId,
+    string? AuthorName,
     string Title,
     string Description,
     DateTime CreatedAt,
