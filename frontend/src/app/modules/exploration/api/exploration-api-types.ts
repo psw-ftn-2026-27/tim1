@@ -54,6 +54,7 @@ export interface PricedTourDto {
   price: number;
   firstKeypointLocation: CoordinateDto;
   summary: TourSummaryDto | null;
+  visitWaitMinutes: number | null;
 }
 
 export interface WeekdayRunDto {
@@ -88,6 +89,9 @@ export interface TourSearchDto {
   centerLatitude: number | null;
   centerLongitude: number | null;
   radiusKm: number | null;
+  visitDate: string | null;
+  visitDeparture: string | null;
+  visitTransport: TransportMode | null;
   sort: TourSortOrder;
 }
 

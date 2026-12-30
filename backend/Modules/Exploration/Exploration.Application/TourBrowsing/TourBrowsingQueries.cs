@@ -128,12 +128,52 @@ public sealed class TourBrowsingQueries
         var offers = await _paymentApi.SearchProductsAsync(search.MinPrice, search.MaxPrice, ProductType.Tour);
         var prices = offers.ToDictionary(offer => offer.EntityId, offer => offer.Price);
 
-        var tours = await _tourReadRepository.GetPublishedAsync(search, ToArea(search), [.. prices.Keys]);
+        var located = await _tourReadRepository.GetPublishedAsync(search, ToArea(search), [.. prices.Keys]);
+        var tours = located.Select(tour => ToPricedDto(tour, prices[tour.Tour.Id])).ToList();
 
-        var sorted = Sort(tours.Select(tour => ToPricedDto(tour, prices[tour.Tour.Id])), search.Sort);
+        // The visit time filters after the other filters and before paging, so the total matches the list.
+        var slot = ToSlot(search);
+        if (slot is not null)
+        {
+            var waits = await FindWaitsAsync([.. tours.Select(tour => tour.Id)], slot);
+            tours = tours
+                .Where(tour => waits.ContainsKey(tour.Id))
+                .Select(tour => tour with { VisitWaitMinutes = waits[tour.Id] })
+                .ToList();
+        }
+
+        var sorted = Sort(tours, search.Sort);
         var items = sorted.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
         return new PageResult<PricedTourDto>(await AddSummariesAsync(items), tours.Count);
+    }
+
+    // The total wait of every tour that fits the slot; a tour that does not fit is left out.
+    private async Task<Dictionary<Guid, int>> FindWaitsAsync(List<Guid> ids, VisitSlot slot)
+    {
+        var tours = await _tourRepository.GetByIdsAsync(ids);
+        var schedules = (await _scheduleRepository.GetByTourIdsAsync(ids)).ToDictionary(schedule => schedule.TourId);
+
+        var waits = new Dictionary<Guid, int>();
+        foreach (var tour in tours)
+        {
+            var wait = _planner.WaitInSlot(tour, schedules.GetValueOrDefault(tour.Id), slot);
+            if (wait is not null)
+            {
+                waits[tour.Id] = wait.Value;
+            }
+        }
+        return waits;
+    }
+
+    // Like the area: no part of the visit time means no filter, and VisitSlot rejects an incomplete one.
+    private static VisitSlot? ToSlot(TourSearchDto search)
+    {
+        if (search.VisitDate is null && search.VisitDeparture is null && search.VisitTransport is null)
+        {
+            return null;
+        }
+        return new VisitSlot(search.VisitDate, search.VisitDeparture, search.VisitTransport);
     }
 
     // The summary needs the simulation, so only the tours of the returned page load their aggregates.
@@ -193,6 +233,6 @@ public sealed class TourBrowsingQueries
         var tour = located.Tour;
         return new PricedTourDto(
             tour.Id, tour.AuthorId, tour.Name, tour.Description, tour.Difficulty, tour.Tags, tour.Status,
-            tour.PublishedAt, tour.TransportTimes, tour.GroupSize, tour.Length, price, located.FirstKeypointLocation, null);
+            tour.PublishedAt, tour.TransportTimes, tour.GroupSize, tour.Length, price, located.FirstKeypointLocation, null, null);
     }
 }

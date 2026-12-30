@@ -11,6 +11,10 @@ export interface TourCriteria {
   maxPrice: number | null;
   minLength: number | null;
   maxLength: number | null;
+  // The visit time: a "yyyy-MM-dd" day and an "HH:mm" departure, both empty for no filter.
+  visitDate: string;
+  visitDeparture: string;
+  visitTransport: TransportMode | null;
   sort: TourSortOrder;
 }
 
@@ -40,6 +44,8 @@ export class TourSearch {
     maxPriceInput: this.criteria().maxPrice === null ? '' : String(this.criteria().maxPrice),
     minLengthInput: this.criteria().minLength === null ? '' : String(this.criteria().minLength),
     maxLengthInput: this.criteria().maxLength === null ? '' : String(this.criteria().maxLength),
+    visitDateInput: this.criteria().visitDate,
+    visitDepartureInput: this.criteria().visitDeparture,
   }));
 
   // The message under the price fields. It disappears when the applied criteria change.
@@ -50,6 +56,12 @@ export class TourSearch {
 
   // The message under the length fields, like the one under the price fields.
   protected readonly lengthError = linkedSignal<string | null>(() => {
+    this.criteria();
+    return null;
+  });
+
+  // The message under the visit time fields, like the one under the price fields.
+  protected readonly visitError = linkedSignal<string | null>(() => {
     this.criteria();
     return null;
   });
@@ -86,15 +98,34 @@ export class TourSearch {
     }
   }
 
-  // The "Search" button: reports the name, the price range and the length range together, in both modes.
+  // Both fields or neither; the list then keeps only the tours that can be done in full at that time.
+  protected applyVisit(): void {
+    const { visitDateInput, visitDepartureInput } = this.model();
+    if (this.isVisitValid(visitDateInput, visitDepartureInput)) {
+      this.change({
+        ...this.current(),
+        visitDate: visitDateInput,
+        visitDeparture: visitDepartureInput,
+      });
+    }
+  }
+
+  // Null is "Any": each tour is planned for walking, or for the first transport it has measured.
+  protected setVisitTransport(transport: TransportMode | null): void {
+    this.change({ ...this.current(), visitTransport: transport });
+  }
+
+  // The "Search" button: reports the name, the ranges and the visit time together, in both modes.
   protected applySearch(): void {
     const minPrice = this.parseNumber(this.model().minPriceInput);
     const maxPrice = this.parseNumber(this.model().maxPriceInput);
     const minLength = this.parseNumber(this.model().minLengthInput);
     const maxLength = this.parseNumber(this.model().maxLengthInput);
+    const { visitDateInput, visitDepartureInput } = this.model();
     const priceValid = this.isPriceRangeValid(minPrice, maxPrice);
     const lengthValid = this.isLengthRangeValid(minLength, maxLength);
-    if (priceValid && lengthValid) {
+    const visitValid = this.isVisitValid(visitDateInput, visitDepartureInput);
+    if (priceValid && lengthValid && visitValid) {
       this.criteriaChange.emit({
         ...this.current(),
         title: this.model().title.trim(),
@@ -102,6 +133,8 @@ export class TourSearch {
         maxPrice,
         minLength,
         maxLength,
+        visitDate: visitDateInput,
+        visitDeparture: visitDepartureInput,
       });
     }
   }
@@ -145,9 +178,12 @@ export class TourSearch {
         maxPriceInput: '',
         minLengthInput: '',
         maxLengthInput: '',
+        visitDateInput: '',
+        visitDepartureInput: '',
       });
       this.priceError.set(null);
       this.lengthError.set(null);
+      this.visitError.set(null);
     }
     this.change({
       title: '',
@@ -158,6 +194,9 @@ export class TourSearch {
       maxPrice: null,
       minLength: null,
       maxLength: null,
+      visitDate: '',
+      visitDeparture: '',
+      visitTransport: null,
       sort: 'Newest',
     });
   }
@@ -187,6 +226,14 @@ export class TourSearch {
       message = 'The shortest length cannot be longer than the longest length.';
     }
     this.lengthError.set(message);
+    return message === null;
+  }
+
+  // Shows the message under the visit time fields when only one of them is filled.
+  private isVisitValid(date: string, departure: string): boolean {
+    const message =
+      (date === '') !== (departure === '') ? 'Enter both the day and the departure time.' : null;
+    this.visitError.set(message);
     return message === null;
   }
 
