@@ -57,8 +57,9 @@
                   </span>
                 </td>
                 <td>
+                  <app-user-link [userId]="request.submitterId" [username]="request.submitterName" />
                   <button class="link-button" type="button" [attr.aria-expanded]="openId() === request.id" (click)="toggle(request.id)">
-                    {{ request.submitterName }}
+                    Detalji
                   </button>
                 </td>
                 <td class="number amount">{{ formatAmount(request.amount) }} EC</td>

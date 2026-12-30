@@ -17,6 +17,15 @@ internal sealed class PostcardReadRepository : IPostcardReadRepository
     public Task<PostcardDto?> GetOwnedAsync(Guid ownerId, Guid sessionId)
         => Project(OwnedPostcards(ownerId).Where(postcard => postcard.SessionId == sessionId)).SingleOrDefaultAsync();
 
+    public Task<List<PostcardDto>> GetAllOwnedAsync(Guid ownerId)
+        => Project(LatestFirst(OwnedPostcards(ownerId))).ToListAsync();
+
+    public Task<Guid?> GetPhotoIdAsync(Guid ownerId, Guid postcardId)
+        => OwnedPostcards(ownerId)
+            .Where(postcard => postcard.Id == postcardId)
+            .Select(postcard => postcard.PhotoId)
+            .SingleOrDefaultAsync();
+
     public async Task<PageResult<PostcardDto>> GetAlbumAsync(Guid ownerId, int page, int pageSize)
     {
         var postcards = OwnedPostcards(ownerId);
@@ -27,14 +36,16 @@ internal sealed class PostcardReadRepository : IPostcardReadRepository
             return new PageResult<PostcardDto>([], totalCount);
         }
 
-        var pageQuery = postcards.OrderByDescending(postcard => postcard.CompletedAt)
-            .ThenByDescending(postcard => postcard.Id).Skip((int)skip).Take(pageSize);
+        var pageQuery = LatestFirst(postcards).Skip((int)skip).Take(pageSize);
         var items = await Project(pageQuery).ToListAsync();
         return new PageResult<PostcardDto>(items, totalCount);
     }
 
     private IQueryable<Postcard> OwnedPostcards(Guid ownerId)
         => _dbContext.Postcards.Where(postcard => postcard.OwnerId == ownerId);
+
+    private static IQueryable<Postcard> LatestFirst(IQueryable<Postcard> postcards)
+        => postcards.OrderByDescending(postcard => postcard.CompletedAt).ThenByDescending(postcard => postcard.Id);
 
     private static IQueryable<PostcardDto> Project(IQueryable<Postcard> postcards)
         => postcards.Select(postcard => new PostcardDto(

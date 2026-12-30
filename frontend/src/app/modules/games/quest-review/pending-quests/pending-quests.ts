@@ -2,11 +2,12 @@ import { httpResource } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { QuestReviewSummaryDto } from '../../api/games-api-types';
 
 @Component({
   selector: 'app-pending-quests',
-  imports: [RouterLink],
+  imports: [RouterLink, UserLink],
   templateUrl: './pending-quests.html',
   styleUrl: './pending-quests.scss',
 })

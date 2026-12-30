@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ClubDto, MembershipRequestDto } from '../../api/social-api-types';
 import { ClubMembership } from '../club-membership';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, UserLink],
   selector: 'app-membership-requests',
   styleUrl: './membership-requests.scss',
   templateUrl: './membership-requests.html',

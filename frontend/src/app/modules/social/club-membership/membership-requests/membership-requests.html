@@ -23,14 +23,14 @@
     </p>
   } @else {
     <div class="stack">
-      @for (request of requests.value() ?? []; track request.userId; let index = $index) {
+      @for (request of requests.value() ?? []; track request.userId) {
         <div class="list-card">
-          <span class="list-card__avatar" aria-hidden="true">?</span>
-          <!-- Čeka backend: MembershipRequestDto ima samo userId, pa ime podnosioca za sada ne može da se prikaže. -->
-          <div class="list-card__main">
-            <strong>Request {{ index + 1 }}</strong>
-            <span class="meta">Requested {{ formatDate(request.createdAt) }}</span>
-          </div>
+          <app-user-link
+            class="list-card__main"
+            [userId]="request.userId"
+            [username]="request.displayName"
+            [meta]="'Requested ' + formatDate(request.createdAt)"
+          />
           <div class="list-card__end">
             <button
               class="button button--primary button--small"

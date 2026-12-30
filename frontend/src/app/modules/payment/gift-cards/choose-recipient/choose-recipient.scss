@@ -82,20 +82,6 @@
   background: var(--color-surface-hover);
 }
 
-.avatar {
-  align-items: center;
-  background: var(--color-border);
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  flex: 0 0 auto;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  height: 2.25rem;
-  justify-content: center;
-  text-transform: uppercase;
-  width: 2.25rem;
-}
-
 .person-name {
   flex: 1 1 auto;
   font-weight: var(--font-weight-bold);

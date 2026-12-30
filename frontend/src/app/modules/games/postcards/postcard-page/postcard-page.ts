@@ -3,10 +3,14 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { form, FormField, max, maxLength, min } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
+import {
+  defaultPostcardFrame,
+  postcardFrames,
+  PostcardPreview,
+} from '../../../../shared/ui/postcard-preview/postcard-preview';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { PostcardDto, PostcardFrame, TourRewardStatusDto } from '../../api/games-api-types';
-import { defaultPostcardFrame, postcardFrames, PostcardPreview } from '../postcard-preview/postcard-preview';
-import { Postcards } from '../postcards';
+import { postcardPhotoUrl, Postcards } from '../postcards';
 
 @Component({
   selector: 'app-postcard-page',
@@ -19,6 +23,7 @@ export class PostcardPage {
   private readonly postcards = inject(Postcards);
   readonly sessionId = input.required<string>();
   protected readonly signedIn = this.auth.isLoggedIn;
+  protected readonly photoUrl = postcardPhotoUrl;
   protected readonly frameOptions = postcardFrames;
 
   private readonly ownerId = computed(() => this.auth.user()?.id ?? null);

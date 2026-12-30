@@ -8,9 +8,10 @@ import { Consent } from './core/consent/consent';
 import { ConsentBanner } from './core/consent/consent-banner/consent-banner';
 import { NotificationToasts } from './core/notifications/notification-toasts/notification-toasts';
 import { Notifications } from './core/notifications/notifications';
+import { UserLink } from './shared/ui/user-link/user-link';
 
 @Component({
-  imports: [ConsentBanner, EmailConfirmationBanner, GlobalSearch, NotificationToasts, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ConsentBanner, EmailConfirmationBanner, GlobalSearch, NotificationToasts, RouterLink, RouterLinkActive, RouterOutlet, UserLink],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

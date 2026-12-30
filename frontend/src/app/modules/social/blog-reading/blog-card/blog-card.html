@@ -16,8 +16,11 @@
       <span><span class="badge">Archived</span></span>
     }
     <h2>{{ blog().title }}</h2>
-    <!-- Čeka backend: BlogDto ima samo authorId, pa ime autora za sada ne može da se prikaže. -->
-    <p class="meta">{{ formatDate(blog().createdAt) }}</p>
+    <app-user-link
+      [userId]="blog().authorId"
+      [username]="blog().authorName"
+      [meta]="formatDate(blog().createdAt)"
+    />
     <div class="clamp">
       <app-blog-description [markdown]="blog().description" />
     </div>

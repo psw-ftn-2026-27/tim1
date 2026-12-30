@@ -1,5 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { BlogCommentDetailDto } from '../../api/social-api-types';
 
 export interface CommentEdit {
@@ -8,7 +9,7 @@ export interface CommentEdit {
 }
 
 @Component({
-  imports: [FormField],
+  imports: [FormField, UserLink],
   selector: 'app-blog-comments',
   styleUrl: './blog-comments.scss',
   templateUrl: './blog-comments.html',
@@ -55,10 +56,5 @@ export class BlogComments {
   // The server sends dates as ISO text; this shows them in the reader's local time.
   protected formatDate(value: string): string {
     return new Date(value).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-  }
-
-  // First letter of the author's name for the avatar; "?" when the server has no name.
-  protected initial(name: string | null): string {
-    return name ? name.charAt(0) : '?';
   }
 }

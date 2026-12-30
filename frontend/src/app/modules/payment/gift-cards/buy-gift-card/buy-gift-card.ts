@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, inject, input, signal } from '@angular/core';
 import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { formatAmount } from '../../../../shared/util/format-amount';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { RecipientDto } from '../../api/payment-api-types';
@@ -9,7 +10,7 @@ import { GiftCardArt } from '../gift-card-art/gift-card-art';
 import { GiftCards } from '../gift-cards';
 
 @Component({
-  imports: [FormField, GiftCardArt, RouterLink],
+  imports: [FormField, GiftCardArt, RouterLink, UserLink],
   selector: 'app-buy-gift-card',
   styleUrl: './buy-gift-card.scss',
   templateUrl: './buy-gift-card.html',

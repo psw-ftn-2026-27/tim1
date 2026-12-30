@@ -49,6 +49,11 @@
   justify-content: space-between;
 }
 
+// Tekst i forma počinju ispod imena, a ne ispod slike autora
+.comment-body {
+  padding-left: calc(2.75rem + var(--space-3));
+}
+
 .comment-text {
   margin: 0;
   overflow-wrap: anywhere;

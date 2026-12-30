@@ -3,9 +3,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
+import { PostcardPreview } from '../../../../shared/ui/postcard-preview/postcard-preview';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { PostcardDto } from '../../api/games-api-types';
-import { PostcardPreview } from '../postcard-preview/postcard-preview';
+import { postcardPhotoUrl } from '../postcards';
 
 @Component({
   selector: 'app-postcard-album',
@@ -15,6 +16,7 @@ import { PostcardPreview } from '../postcard-preview/postcard-preview';
 })
 export class PostcardAlbum {
   protected readonly signedIn = inject(Auth).isLoggedIn;
+  protected readonly photoUrl = postcardPhotoUrl;
   private readonly pageSize = 12;
   protected readonly page = signal(1);
   protected readonly album = httpResource<PageResult<PostcardDto>>(() =>

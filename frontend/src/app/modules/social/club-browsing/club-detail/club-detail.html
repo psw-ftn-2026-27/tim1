@@ -113,14 +113,11 @@
           <div class="stack">
             @for (member of members.value() ?? []; track member.userId) {
               <div class="list-card">
-                <span class="list-card__avatar" aria-hidden="true">{{ member.displayName.charAt(0) }}</span>
-                <div class="list-card__main">
-                  <strong>
-                    {{ member.displayName }}
-                    @if (member.userId === auth.user()?.id) {
-                      <span class="meta">(you)</span>
-                    }
-                  </strong>
+                <div class="list-card__main member">
+                  <app-user-link [userId]="member.userId" [username]="member.displayName" />
+                  @if (member.userId === auth.user()?.id) {
+                    <span class="meta">(you)</span>
+                  }
                 </div>
                 <div class="list-card__end">
                   @switch (member.role) {

@@ -3,12 +3,13 @@ import { Component, inject, input, signal } from '@angular/core';
 import { FormField, debounce, form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ClubDto, SentInvitationDto, UserToInviteDto } from '../../api/social-api-types';
 import { ClubInviting } from '../club-inviting';
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, UserLink],
   selector: 'app-club-invitations',
   styleUrl: './club-invitations.scss',
   templateUrl: './club-invitations.html',
