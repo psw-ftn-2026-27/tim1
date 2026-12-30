@@ -454,3 +454,14 @@ export interface DeparturePlanDto {
   nextFullDay: string | null;
   area: TourAreaDto;
 }
+
+export interface TourSuggestionDto {
+  difficulty: TourDifficulty;
+  tags: string[];
+  location: CoordinateDto;
+}
+
+export interface CreateTourFromSurveyDto {
+  tour: CreateTourDto;
+  keypoint: AddKeypointDto;
+}
