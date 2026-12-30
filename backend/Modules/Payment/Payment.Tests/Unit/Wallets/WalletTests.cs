@@ -145,6 +145,34 @@ public class WalletTests
     }
 
     [Fact]
+    public void Subscription_can_be_paid_with_the_whole_available_balance()
+    {
+        var wallet = CreateWallet();
+        wallet.Deposit(30m);
+
+        wallet.PayForSubscription(30m);
+
+        wallet.AvailableBalance.Should().Be(0);
+        wallet.Transactions.Should().ContainSingle(transaction =>
+            transaction.Type == TransactionType.SubscriptionPayment
+            && transaction.Amount == 30m
+            && transaction.BalanceAfter == 0);
+    }
+
+    [Fact]
+    public void Subscription_payment_above_the_available_balance_is_refused_and_changes_nothing()
+    {
+        var wallet = CreateWallet();
+        wallet.Deposit(29m);
+
+        var payment = () => wallet.PayForSubscription(30m);
+
+        payment.Should().Throw<DomainException>();
+        wallet.AvailableBalance.Should().Be(29m);
+        wallet.Transactions.Should().NotContain(transaction => transaction.Type == TransactionType.SubscriptionPayment);
+    }
+
+    [Fact]
     public void Payment_lowers_the_available_balance_and_records_the_product_it_paid_for()
     {
         var wallet = CreateWalletWithReservedFunds();

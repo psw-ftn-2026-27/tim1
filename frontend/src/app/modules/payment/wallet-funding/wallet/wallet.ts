@@ -29,6 +29,7 @@ const TRANSACTION_DIRECTIONS: Record<TransactionType, 'in' | 'out' | 'reserved'>
   Reservation: 'out',
   Purchase: 'out',
   GiftCardPurchase: 'out',
+  SubscriptionPayment: 'out',
   Payout: 'reserved',
 };
 
@@ -46,10 +47,16 @@ export class Wallet {
     () => this.auth.user()?.roles.includes('administrator') ?? false,
   );
 
+  protected readonly isVenueOwner = computed(
+    () => this.auth.user()?.roles.includes('venue') ?? false,
+  );
+
   protected readonly wallet = httpResource<WalletOverviewDto>(() => '/api/payment/wallet');
 
   protected readonly validReceivedCount = httpResource<number>(() =>
-    this.isAdministrator() ? undefined : '/api/payment/gift-cards/received/valid-count',
+    this.isAdministrator() || this.isVenueOwner()
+      ? undefined
+      : '/api/payment/gift-cards/received/valid-count',
   );
 
   protected readonly topUpPending = signal(false);

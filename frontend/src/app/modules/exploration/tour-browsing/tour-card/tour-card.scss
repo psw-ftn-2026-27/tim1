@@ -36,10 +36,15 @@
   align-items: center;
   border-top: 1px solid var(--color-border);
   display: flex;
-  // The price on the left, the link to the reviews on the right
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin-top: auto;
   padding-top: var(--space-4);
+}
+
+// The price on the left, the links on the right
+.footer > :first-child {
+  margin-right: auto;
 }
 
 .price {
@@ -88,4 +93,24 @@
 .more {
   color: var(--color-text-muted);
   font-weight: var(--font-weight-normal);
+}
+
+// The estimated duration, and the best departures of the coming week under it
+.summary {
+  display: grid;
+  font-size: var(--font-size-caption);
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.summary__estimate {
+  font-weight: var(--font-weight-bold);
+}
+
+.summary__best {
+  color: var(--color-text-muted);
+}
+
+.summary__closed {
+  color: var(--color-warning);
 }

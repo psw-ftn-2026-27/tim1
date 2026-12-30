@@ -1,5 +1,5 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { formatAmount } from '../../../../shared/util/format-amount';
 import { PremiumSubscriptionDto } from '../../api/payment-api-types';
@@ -22,6 +22,13 @@ export class Subscription {
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly notEnoughMoney = signal(false);
+  protected readonly monthPaid = signal(false);
+
+  // Neaktivno i dok se status ponovo učitava, da drugi klik ne pošalje istu komandu
+  protected readonly commandsDisabled = computed(
+    () => this.pending() || this.subscription.isLoading(),
+  );
 
   protected formatDate(iso: string): string {
     return new Date(iso).toLocaleDateString('sr-Latn-RS', { dateStyle: 'medium' });
@@ -29,15 +36,15 @@ export class Subscription {
 
   protected async startTrial(): Promise<void> {
     this.pending.set(true);
-    this.error.set(null);
+    this.clearMessages();
     try {
       await this.premiumSubscriptions.startTrial();
     } catch (failure) {
-      // Server vraća 400 samo kada je probni period već iskorišćen
-      const alreadyUsed = failure instanceof HttpErrorResponse && failure.status === 400;
+      // Server vraća 400 samo kada je probni period već iskorišćen ili je mesec već plaćen
+      const notAllowed = failure instanceof HttpErrorResponse && failure.status === 400;
       this.error.set(
-        alreadyUsed
-          ? 'Probni period je već iskorišćen.'
+        notAllowed
+          ? 'Više nemate pravo na probni period.'
           : 'Probni period nije započet. Pokušajte ponovo.',
       );
     } finally {
@@ -45,5 +52,33 @@ export class Subscription {
       this.subscription.reload();
       this.pending.set(false);
     }
+  }
+
+  protected async payMonth(): Promise<void> {
+    this.pending.set(true);
+    this.clearMessages();
+    try {
+      await this.premiumSubscriptions.payMonth();
+      this.monthPaid.set(true);
+    } catch (failure) {
+      // Server vraća 400 samo kada u novčaniku nema dovoljno novca
+      if (failure instanceof HttpErrorResponse && failure.status === 400) {
+        this.notEnoughMoney.set(true);
+      } else {
+        // Odgovor može da se izgubi i posle uspele uplate, pa se pre novog pokušaja proverava datum
+        this.error.set(
+          'Uplata nije potvrđena. Proverite datum isteka i stanje pre nego što pokušate ponovo.',
+        );
+      }
+    } finally {
+      this.subscription.reload();
+      this.pending.set(false);
+    }
+  }
+
+  private clearMessages(): void {
+    this.error.set(null);
+    this.notEnoughMoney.set(false);
+    this.monthPaid.set(false);
   }
 }

@@ -1,9 +1,13 @@
 <div class="stack">
+  @if (isVenueOwner()) {
+    <p><a class="back" routerLink="/payment/subscription">← Pretplata</a></p>
+  }
+
   <div class="page-header">
     <div>
       <div class="title">
         <h1>Wallet</h1>
-        @if (!isAdministrator()) {
+        @if (!isAdministrator() && !isVenueOwner()) {
           <a
             class="gift"
             routerLink="/payment/gift-cards"
@@ -23,7 +27,7 @@
       <p>Your balance, requests and transaction history. All amounts are in EC.</p>
     </div>
 
-    @if (!isAdministrator()) {
+    @if (!isAdministrator() && !isVenueOwner()) {
       <nav class="tabs" aria-label="Payment">
         <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Wallet</a>
         <a routerLink="/payment/products" routerLinkActive="active" ariaCurrentWhenActive="page">Products</a>

@@ -9,4 +9,10 @@ export class PremiumSubscriptions {
   async startTrial(): Promise<void> {
     await firstValueFrom(this.http.post<void>('/api/payment/premium-subscription/trial', null));
   }
+
+  async payMonth(): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>('/api/payment/premium-subscription/paid-months', null),
+    );
+  }
 }

@@ -79,3 +79,10 @@
 .secret {
   margin: 0;
 }
+
+// When to go? and the author's or buyer's button, side by side
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

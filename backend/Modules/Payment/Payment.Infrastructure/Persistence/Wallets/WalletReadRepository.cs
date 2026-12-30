@@ -38,6 +38,14 @@ internal sealed class WalletReadRepository : IWalletReadRepository
         };
     }
 
+    public Task<decimal> GetAvailableBalanceAsync(Guid ownerId)
+    {
+        return _dbContext.Wallets
+            .Where(wallet => wallet.OwnerId == ownerId)
+            .Select(wallet => wallet.AvailableBalance)
+            .FirstOrDefaultAsync();
+    }
+
     // A page across two tables, in two steps. First only the id and the sort time of each decided
     // request are read, the newest ones from each table up to the end of the page; they are merged,
     // ordered and cut to the page. Then the records of that page alone are loaded. A decision made

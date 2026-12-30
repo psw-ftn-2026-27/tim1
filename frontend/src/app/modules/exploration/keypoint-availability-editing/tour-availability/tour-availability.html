@@ -1,0 +1,209 @@
+<div class="exploration">
+  <a class="back" [routerLink]="['/exploration/tour', id(), 'edit']">
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M19 12H5M12 19l-7-7 7-7" />
+    </svg>
+    Back to tour
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Opening hours</h1>
+      <p>
+        @if (tour.hasValue()) {
+          {{ tour.value().name }}:
+        }
+        when each keypoint is open and how long tourists usually stay there.
+      </p>
+    </div>
+  </div>
+
+  @if (keypoints.hasValue()) {
+    @let list = keypoints.value();
+    @if (list.length === 0) {
+      <p class="empty empty--boxed">The tour has no keypoints yet.</p>
+    } @else {
+      <div class="layout">
+        <section class="card card--flush" aria-labelledby="keypoints-title">
+          <div class="card-head">
+            <h2 id="keypoints-title" class="card-title">Keypoints</h2>
+          </div>
+          <ol class="keypoint-list">
+            @for (keypoint of list; track keypoint.keypointId; let position = $index) {
+              <li>
+                <button
+                  type="button"
+                  class="keypoint"
+                  [class.keypoint--selected]="keypoint.keypointId === selected()?.keypointId"
+                  [attr.aria-pressed]="keypoint.keypointId === selected()?.keypointId"
+                  (click)="select(keypoint.keypointId)"
+                >
+                  <span class="keypoint__name"
+                    >{{ position + 1 }}. {{ keypoint.keypointName }}</span
+                  >
+                  <span class="meta"
+                    >{{ summary(keypoint) }} · stay
+                    {{ keypoint.availability.stayMinutes }} min</span
+                  >
+                </button>
+              </li>
+            }
+          </ol>
+        </section>
+
+        @if (selected(); as keypoint) {
+          <form class="card hours" (submit)="save($event)" novalidate>
+            <h2>{{ keypoint.keypointName }}</h2>
+
+            @if (error(); as message) {
+              <div class="alert alert--danger" role="alert">
+                <p>{{ message }}</p>
+              </div>
+            }
+            @if (saved()) {
+              <div class="alert alert--success" role="status">
+                <p>The opening hours are saved.</p>
+              </div>
+            }
+
+            <div class="field">
+              <label class="checkbox" for="always-open">
+                <input id="always-open" type="checkbox" [formField]="form.alwaysOpen" />
+                <span>Always open (a square, a viewpoint, a monument)</span>
+              </label>
+            </div>
+
+            <div class="field stay">
+              <label for="stay-minutes">Usual stay (minutes)</label>
+              <input id="stay-minutes" type="number" [formField]="form.stayMinutes" />
+            </div>
+
+            @if (!form.alwaysOpen().value()) {
+              <fieldset class="week">
+                <legend>Weekly hours</legend>
+                @for (day of week; track day) {
+                  @let row = form.days[day];
+                  <div class="day">
+                    <label class="checkbox day__name" [for]="'open-' + day">
+                      <input [id]="'open-' + day" type="checkbox" [formField]="row.open" />
+                      <span>{{ day }}</span>
+                    </label>
+                    @if (row.open().value()) {
+                      <div class="day__times">
+                        <input
+                          type="time"
+                          [attr.aria-label]="day + ' opens'"
+                          [formField]="row.from"
+                        />
+                        <span aria-hidden="true">–</span>
+                        <input
+                          type="time"
+                          [attr.aria-label]="day + ' closes'"
+                          [formField]="row.to"
+                        />
+                        @if (row.split().value()) {
+                          <span aria-hidden="true">and</span>
+                          <input
+                            type="time"
+                            [attr.aria-label]="day + ' opens again'"
+                            [formField]="row.from2"
+                          />
+                          <span aria-hidden="true">–</span>
+                          <input
+                            type="time"
+                            [attr.aria-label]="day + ' closes again'"
+                            [formField]="row.to2"
+                          />
+                        }
+                        <label class="checkbox">
+                          <input type="checkbox" [formField]="row.split" />
+                          <span>Break</span>
+                        </label>
+                      </div>
+                    } @else {
+                      <span class="meta">Closed</span>
+                    }
+                  </div>
+                }
+                <button class="button button--small" type="button" (click)="copyMondayToWeekdays()">
+                  Copy Monday to weekdays
+                </button>
+              </fieldset>
+
+              <fieldset class="exceptions">
+                <legend>Exceptions</legend>
+                @if (form.exceptions().value().length > 0) {
+                  <ul class="chips">
+                    @for (exception of form.exceptions().value(); track exception.date) {
+                      <li class="chip">
+                        {{ exceptionLabel(exception) }}
+                        <button
+                          type="button"
+                          [attr.aria-label]="'Remove the exception on ' + exception.date"
+                          (click)="removeException(exception.date)"
+                        >
+                          ×
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="help">No exceptions. Add a holiday or a day with shorter hours.</p>
+                }
+                <div class="exception-row">
+                  <input
+                    type="date"
+                    aria-label="Date of the exception"
+                    [formField]="exceptionForm.date"
+                  />
+                  <label class="checkbox">
+                    <input type="checkbox" [formField]="exceptionForm.closed" />
+                    <span>Closed</span>
+                  </label>
+                  @if (!exceptionForm.closed().value()) {
+                    <input
+                      type="time"
+                      aria-label="Opens on that date"
+                      [formField]="exceptionForm.from"
+                    />
+                    <span aria-hidden="true">–</span>
+                    <input
+                      type="time"
+                      aria-label="Closes on that date"
+                      [formField]="exceptionForm.to"
+                    />
+                  }
+                  <button class="button button--small" type="button" (click)="addException()">
+                    Add exception
+                  </button>
+                </div>
+              </fieldset>
+            }
+
+            <div class="form-actions">
+              <button class="button button--primary" type="submit" [disabled]="pending()">
+                Save
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    }
+  } @else if (keypoints.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading the keypoints…</p>
+  } @else {
+    <div class="alert alert--danger" role="alert">
+      <p>Couldn’t load the opening hours.</p>
+    </div>
+  }
+</div>

@@ -33,4 +33,11 @@ public sealed class PremiumSubscriptionsController : ControllerBase
         await _premiumSubscriptionsService.StartTrialAsync(User.GetUserId());
         return NoContent();
     }
+
+    [HttpPost("paid-months")]
+    public async Task<ActionResult> PayMonth()
+    {
+        await _premiumSubscriptionsService.PayMonthAsync(User.GetUserId());
+        return NoContent();
+    }
 }

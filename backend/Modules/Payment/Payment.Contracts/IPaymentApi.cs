@@ -48,9 +48,9 @@ public interface IPaymentApi
 
     /// <summary>
     /// Whether the venue owner has a premium account at this moment, so the module that gives
-    /// premium accounts something extra may do so. The answer is true until the end of the
-    /// free trial has passed. An owner whose trial has expired, an owner who never started one,
-    /// and a user who is not a venue owner all answer false.
+    /// premium accounts something extra may do so. The answer is true while the free trial or a
+    /// paid period lasts. An owner whose premium has expired, an owner who never started a trial
+    /// or paid for a month, and a user who is not a venue owner all answer false.
     /// </summary>
     Task<bool> IsPremiumAsync(Guid ownerId);
 }

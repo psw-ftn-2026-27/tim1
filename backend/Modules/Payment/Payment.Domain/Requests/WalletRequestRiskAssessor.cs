@@ -71,7 +71,9 @@ public sealed class WalletRequestRiskAssessor
 
         var toppedUp = SumOf(wallet, TransactionType.TopUp);
         var earned = SumOf(wallet, TransactionType.Sale);
-        var spent = SumOf(wallet, TransactionType.Purchase) + SumOf(wallet, TransactionType.GiftCardPurchase);
+        var spent = SumOf(wallet, TransactionType.Purchase)
+            + SumOf(wallet, TransactionType.GiftCardPurchase)
+            + SumOf(wallet, TransactionType.SubscriptionPayment);
         var requestedPayouts = withdrawals
             .Where(request => request.Status != WalletRequestStatus.Rejected)
             .Sum(request => request.Amount);
@@ -140,8 +142,9 @@ public sealed class WalletRequestRiskAssessor
         return Calculated(RiskSignalKind.WithdrawalsAgainstTopUps, ratio, ratio);
     }
 
-    // The part of the topped-up money not spent on purchases; only a payout not covered by sales
-    // makes it matter, since a top-up is not suspicious just because the money is still there.
+    // The part of the topped-up money not spent on purchases or subscriptions; only a payout not
+    // covered by sales makes it matter, since a top-up is not suspicious just because the money is
+    // still there.
     private static RiskSignal UnspentSignal(bool forWithdrawal, decimal toppedUp, decimal spent, decimal uncoveredPayouts)
     {
         if (!forWithdrawal || uncoveredPayouts == 0)
