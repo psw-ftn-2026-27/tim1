@@ -26,4 +26,19 @@ internal sealed class VenueReadRepository : IVenueReadRepository
                 venue.Phone))
             .FirstOrDefaultAsync();
     }
+
+    public Task<List<VenueDto>> GetByIdsAsync(IReadOnlyCollection<Guid> venueIds)
+    {
+        return _dbContext.Venues
+            .Where(venue => venueIds.Contains(venue.Id))
+            .Select(venue => new VenueDto(
+                venue.Id,
+                venue.Name,
+                venue.Type,
+                venue.Address,
+                venue.Location.Latitude,
+                venue.Location.Longitude,
+                venue.Phone))
+            .ToListAsync();
+    }
 }

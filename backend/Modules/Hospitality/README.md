@@ -40,4 +40,6 @@ Nalozi demo ugostitelja nemaju lozinku. Da biste se prijavili kao neki od njih, 
 - Ugostitelji se pojavljuju u pretrazi korisnika (`SearchUsersAsync`) i mogu da pozovu akcije koje traže samo prijavu, bez određene uloge.
 - Kada aplikacija bude iza proxy servera, treba podesiti prosleđivanje adresa. Bez toga svi posetioci dele jedno ograničenje.
 
-`Hospitality.Contracts` je prazan. Popunjava se kada neki modul zatraži podatke o objektima.
+## Kontrakt
+
+`IHospitalityApi` daje drugim modulima podatke o objektima: `GetVenueByOwnerAsync` vraća objekat jednog vlasnika, a `GetVenuesAsync` više objekata po njihovim ID-jevima. Ne sadrži telefon ni vlasnika, jer ih nijedan modul nije tražio.

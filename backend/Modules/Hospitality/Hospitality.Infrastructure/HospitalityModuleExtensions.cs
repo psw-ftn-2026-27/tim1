@@ -4,6 +4,7 @@ using Hospitality.Application.PartnershipApplying;
 using Hospitality.Application.PartnershipReview;
 using Hospitality.Application.VenueOverview;
 using Hospitality.Application.Venues;
+using Hospitality.Contracts;
 using Hospitality.Infrastructure.Emails;
 using Hospitality.Infrastructure.Persistence;
 using Hospitality.Infrastructure.Persistence.PartnershipApplications;
@@ -25,6 +26,7 @@ public static class HospitalityModuleExtensions
         AddUseCases(services);
 
         services.AddScoped<IApplicationMailer, ApplicationMailer>();
+        services.AddScoped<IHospitalityApi, HospitalityApi>();
 
         return services;
     }
