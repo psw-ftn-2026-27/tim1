@@ -10,6 +10,9 @@
 
   @if (saved()) {
     <p class="alert alert--success" role="status">Tvoj izbor je sačuvan</p>
+    <div>
+      <a class="button" [routerLink]="['/games/gastro-challenges', id(), 'ranking']">Pogledaj rang-listu</a>
+    </div>
   } @else if (comparison.isLoading()) {
     <p class="empty empty--boxed" role="status">Učitavanje poređenja…</p>
   } @else if (comparison.error()) {

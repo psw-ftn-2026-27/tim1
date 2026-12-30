@@ -19,6 +19,13 @@ internal sealed class TastingLogRepository : ITastingLogRepository
             .SingleOrDefaultAsync(log => log.ChallengeId == challengeId && log.ExplorerId == explorerId);
     }
 
+    public async Task<IReadOnlyList<TastingLog>> GetByChallengeAsync(Guid challengeId)
+    {
+        return await _dbContext.TastingLogs
+            .Where(log => log.ChallengeId == challengeId)
+            .ToListAsync();
+    }
+
     // The condition must agree with Comparison.IsFinished. A comparison counts for both of its entries.
     public async Task<IReadOnlyDictionary<Guid, int>> CountFinishedComparisonsAsync(Guid challengeId)
     {

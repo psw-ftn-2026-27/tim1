@@ -1,0 +1,20 @@
+@if (entry().place; as place) {
+  <strong class="place">{{ place }}.</strong>
+}
+<app-protected-image
+  class="thumb"
+  [src]="'/api/games/gastro-challenges/' + challengeId() + '/entries/images/' + entry().imageId"
+/>
+<span class="names">
+  <strong>{{ entry().dishName }}</strong>
+  <span class="meta">{{ entry().venueName }}</span>
+</span>
+@if (winPercentage(); as percentage) {
+  <span class="numbers">
+    <strong>{{ percentage }}% pobeda</strong>
+    <span class="meta">{{ result() }}</span>
+    <span class="meta">{{ explorers() }}</span>
+  </span>
+} @else {
+  <span class="meta">Još nema poređenja</span>
+}

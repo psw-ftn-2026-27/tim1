@@ -79,6 +79,12 @@ export class GastroChallengeDetails {
     this.myTastings.hasValue() ? this.myTastings.value() : null,
   );
 
+  // While a comparison waits, the ranking is not offered, so that it does not influence the choice.
+  // An explorer who can still taste sees the link only once it is known that no comparison waits.
+  protected readonly canSeeRanking = computed(
+    () => !this.canTaste() || this.tastings()?.hasPendingComparison === false,
+  );
+
   // The entry whose tasting is being recorded. Meanwhile no other tasting can be recorded.
   protected readonly recordingEntryId = signal<string | null>(null);
   protected readonly tastingError = signal<{ entryId: string; message: string } | null>(null);

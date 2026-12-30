@@ -1,8 +1,9 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
-import { OngoingGastroChallengeDto } from '../../api/games-api-types';
+import { PageResult } from '../../../../shared/api/page-result';
+import { FinishedGastroChallengeDto, OngoingGastroChallengeDto } from '../../api/games-api-types';
 
 @Component({
   imports: [RouterLink],
@@ -20,6 +21,20 @@ export class GastroChallenges {
   // The server returns only ongoing challenges, the one that ends first at the top.
   protected readonly challenges = httpResource<OngoingGastroChallengeDto[]>(
     () => '/api/games/gastro-challenges',
+  );
+
+  private readonly pageSize = 20;
+  protected readonly page = signal(1);
+
+  // The most recently finished challenge is at the top.
+  protected readonly finishedChallenges = httpResource<PageResult<FinishedGastroChallengeDto>>(
+    () => `/api/games/gastro-challenges/finished?page=${this.page()}&pageSize=${this.pageSize}`,
+  );
+
+  protected readonly totalPages = computed(() =>
+    this.finishedChallenges.hasValue()
+      ? Math.ceil(this.finishedChallenges.value().totalCount / this.pageSize)
+      : 0,
   );
 
   protected formatDateTime(iso: string): string {

@@ -1,0 +1,31 @@
+// On a narrow screen the numbers move below the names.
+:host {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+}
+
+.place {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-title-sm);
+  min-width: 2rem;
+}
+
+.names,
+.numbers {
+  display: flex;
+  flex-direction: column;
+}
+
+.names {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.numbers {
+  font-variant-numeric: tabular-nums;
+}

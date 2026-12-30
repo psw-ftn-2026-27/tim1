@@ -16,6 +16,7 @@ using Games.Application.FrameCollections;
 using Games.Application.GastroChallengeBrowsing;
 using Games.Application.GastroChallengeEntries;
 using Games.Application.GastroChallengeManagement;
+using Games.Application.GastroChallengeRanking;
 using Games.Application.GastroChallenges;
 using Games.Application.GastroChallengeTasting;
 using Games.Application.PlayerExplorations;
@@ -173,6 +174,8 @@ public static class GamesModuleExtensions
         services.AddScoped<ITastingLogReadRepository, TastingLogReadRepository>();
         services.AddScoped<GastroChallengeTastingService>();
         services.AddScoped<GastroChallengeTastingQueries>();
+        services.AddScoped<GastroRankingCalculator>();
+        services.AddScoped<GastroChallengeRankingQueries>();
 
         services.AddScoped<IGamesApi, GamesApi>();
 
