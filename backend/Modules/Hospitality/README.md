@@ -7,7 +7,7 @@ Platformski modul za saradnju sa ugostiteljskim objektima. Vlasnik objekta šalj
 1. Posetilac popunjava formu na `/hospitality/apply`. `PartnershipApplyingService` čuva prijavu, šalje mejl potvrde i obaveštava administratore.
 2. Administrator otvara prijavu na `/hospitality/admin/applications` i odlučuje. Odluka je konačna.
 3. Odbijanje šalje obrazloženje mejlom. Prihvatanje otvara nalog i objekat i šalje pozivnicu.
-4. Ugostitelj linkom iz pozivnice postavlja lozinku i na `/hospitality` vidi svoj objekat.
+4. Ugostitelj linkom iz pozivnice postavlja lozinku i na `/hospitality` vidi svoj objekat i oznake gastro izazova u kojima je pobedio, a pobednike određuje modul Games.
 
 ## Prihvatanje i dva modula
 

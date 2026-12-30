@@ -58,3 +58,10 @@ export interface VenueDto {
   longitude: number;
   phone: string;
 }
+
+export interface VenueAwardDto {
+  challengeId: string;
+  dish: string;
+  city: string;
+  endedAt: string;
+}

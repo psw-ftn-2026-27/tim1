@@ -14,6 +14,29 @@
         <a class="button" routerLink="/payment/subscription">Pretplata</a>
       </div>
     </div>
+    @if (awards.error()) {
+      <section class="stack" aria-labelledby="awards-title">
+        <h2 id="awards-title">Osvojene oznake</h2>
+        <p class="alert alert--danger" role="alert">Oznake nisu učitane.</p>
+        <button class="button" type="button" (click)="awards.reload()">Pokušajte ponovo</button>
+      </section>
+    } @else if (awards.hasValue() && awards.value().length > 0) {
+      <section aria-labelledby="awards-title">
+        <h2 id="awards-title">Osvojene oznake</h2>
+        <div class="grid">
+          @for (award of awards.value(); track award.challengeId) {
+            <a class="card card--interactive award" [routerLink]="['/games/gastro-challenges', award.challengeId, 'ranking']">
+              <span class="tile-icon">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></svg>
+              </span>
+              <strong>Pobednik gastro izazova</strong>
+              <span>{{ award.dish }} · {{ award.city }}</span>
+              <time class="meta" [attr.datetime]="award.endedAt">{{ formatDate(award.endedAt) }}</time>
+            </a>
+          }
+        </div>
+      </section>
+    }
     <section class="card stack" aria-label="Podaci o objektu">
       <p><strong>Adresa:</strong> {{ details.address }}</p>
       <p><strong>Telefon:</strong> {{ details.phone }}</p>
