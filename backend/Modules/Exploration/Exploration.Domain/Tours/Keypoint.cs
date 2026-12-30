@@ -12,6 +12,8 @@ public sealed class Keypoint : Entity
     public Coordinate Location { get; private set; }
     public bool PubliclyVisible { get; private set; }
     public Guid? VenueId { get; private set; }
+    // The story of the leg that leads to this keypoint. For the first keypoint that is the way to it.
+    public string? LegStory { get; private set; }
 
     private Keypoint()
     {
@@ -57,6 +59,21 @@ public sealed class Keypoint : Entity
     internal void UnlinkVenue()
     {
         VenueId = null;
+    }
+
+    internal void SetLegStory(string story)
+    {
+        if (string.IsNullOrWhiteSpace(story))
+        {
+            throw new DomainException("A leg story cannot be empty.");
+        }
+
+        LegStory = story;
+    }
+
+    internal void RemoveLegStory()
+    {
+        LegStory = null;
     }
 
     private static void Validate(string name, string description, Guid imageId, Coordinate location)

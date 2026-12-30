@@ -24,6 +24,17 @@ public class KeypointAuthoringQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Author_gets_each_leg_story_with_the_keypoint_the_leg_leads_to()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var seeded = TourSeed.PublishedThreePointTrail;
+
+        var keypoints = await client.GetFromJsonAsync<List<KeypointDto>>($"/api/exploration/tours/{seeded.Id}/keypoints", JsonOptions);
+
+        keypoints!.Select(keypoint => keypoint.LegStory).Should().Equal(seeded.Keypoints.Select(keypoint => keypoint.LegStory));
+    }
+
+    [Fact]
     public async Task Explorer_cannot_get_the_keypoints_of_another_authors_tour()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");

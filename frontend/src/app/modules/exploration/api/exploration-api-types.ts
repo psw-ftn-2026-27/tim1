@@ -127,6 +127,7 @@ export interface KeypointDto {
   secret: string | null;
   location: CoordinateDto;
   publiclyVisible: boolean;
+  legStory: string | null;
 }
 
 export interface KeypointPreviewDto {
@@ -165,6 +166,40 @@ export interface UpdateKeypointDto {
   secret: string | null;
   location: CoordinateDto;
   lengthKm: number;
+}
+
+export interface SetLegStoryDto {
+  story: string;
+}
+
+export type StorypointKind = 'AtKeypoint' | 'OnTheWay';
+
+export interface StorypointDto {
+  id: string;
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface AddStorypointDto {
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface UpdateStorypointDto {
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
 }
 
 export interface SetTourLengthDto {

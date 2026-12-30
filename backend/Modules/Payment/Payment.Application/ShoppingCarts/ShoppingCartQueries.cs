@@ -38,7 +38,7 @@ public sealed class ShoppingCartQueries
         var cart = await _cartRepository.GetByOwnerAsync(ownerId);
         if (cart is null)
         {
-            return new CartDto([], 0);
+            return new CartDto([], 0, null);
         }
 
         var now = DateTime.UtcNow;
@@ -51,7 +51,7 @@ public sealed class ShoppingCartQueries
             .Select(item => ToDto(item, offers))
             .ToList();
 
-        return new CartDto(items, _cartPricing.Total(cart, products, promotions, now));
+        return new CartDto(items, _cartPricing.Total(cart, products, promotions, now), cart.CouponCode);
     }
 
     private CartItemDto ToDto(OrderItem item, IReadOnlyList<OfferedProduct> offers)

@@ -1,5 +1,6 @@
 using Games.Application.GastroChallenges;
 using Games.Application.Images;
+using Games.Application.TastingLogs;
 using Games.Domain.GastroChallenges;
 using Games.Domain.LocationChallenges;
 using Hospitality.Contracts;
@@ -12,6 +13,7 @@ public sealed class GastroChallengeEntriesService
 {
     private readonly IGastroChallengeRepository _challengeRepository;
     private readonly IImageRepository _imageRepository;
+    private readonly ITastingLogRepository _tastingLogRepository;
     private readonly ChallengeEntryPolicy _entryPolicy;
     private readonly IHospitalityApi _hospitalityApi;
     private readonly IPaymentApi _paymentApi;
@@ -20,6 +22,7 @@ public sealed class GastroChallengeEntriesService
     public GastroChallengeEntriesService(
         IGastroChallengeRepository challengeRepository,
         IImageRepository imageRepository,
+        ITastingLogRepository tastingLogRepository,
         ChallengeEntryPolicy entryPolicy,
         IHospitalityApi hospitalityApi,
         IPaymentApi paymentApi,
@@ -27,6 +30,7 @@ public sealed class GastroChallengeEntriesService
     {
         _challengeRepository = challengeRepository;
         _imageRepository = imageRepository;
+        _tastingLogRepository = tastingLogRepository;
         _entryPolicy = entryPolicy;
         _hospitalityApi = hospitalityApi;
         _paymentApi = paymentApi;
@@ -58,8 +62,9 @@ public sealed class GastroChallengeEntriesService
     {
         var challenge = await GetChallengeAsync(challengeId);
         await EnsureOwnImageAsync(userId, dto.ImageId);
+        var hasTasting = await HasTastingAsync(challenge, userId);
 
-        challenge.ChangeEntry(userId, ToDish(dto), dto.ImageId, DateTime.UtcNow);
+        challenge.ChangeEntry(userId, ToDish(dto), dto.ImageId, hasTasting, DateTime.UtcNow);
 
         await _unitOfWork.SaveChangesAsync();
     }
@@ -67,8 +72,9 @@ public sealed class GastroChallengeEntriesService
     public async Task WithdrawEntryAsync(Guid userId, Guid challengeId)
     {
         var challenge = await GetChallengeAsync(challengeId);
+        var hasTasting = await HasTastingAsync(challenge, userId);
 
-        challenge.WithdrawEntry(userId, DateTime.UtcNow);
+        challenge.WithdrawEntry(userId, hasTasting, DateTime.UtcNow);
 
         await _unitOfWork.SaveChangesAsync();
     }
@@ -82,6 +88,13 @@ public sealed class GastroChallengeEntriesService
         }
 
         return challenge;
+    }
+
+    // An owner without an entry has no tasting; the challenge itself refuses to change a missing entry.
+    private async Task<bool> HasTastingAsync(GastroChallenge challenge, Guid ownerId)
+    {
+        var entry = challenge.Entries.SingleOrDefault(entry => entry.OwnerId == ownerId);
+        return entry is not null && await _tastingLogRepository.HasTastingAsync(entry.Id);
     }
 
     private async Task EnsureOwnImageAsync(Guid userId, Guid imageId)

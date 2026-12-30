@@ -1,5 +1,6 @@
 using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.KeypointVenueLinking;
+using Exploration.Application.StorypointAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourSearching;
 using Exploration.Application.Tours;
@@ -141,7 +142,8 @@ internal sealed class TourReadRepository : ITourReadRepository
                     keypoint.ImageId,
                     keypoint.Secret,
                     new CoordinateDto(keypoint.Location.Latitude, keypoint.Location.Longitude),
-                    keypoint.PubliclyVisible))
+                    keypoint.PubliclyVisible,
+                    keypoint.LegStory))
                 .ToList())
             .FirstOrDefaultAsync();
     }
@@ -164,6 +166,24 @@ internal sealed class TourReadRepository : ITourReadRepository
             .Where(keypoint => keypoint.Id == keypointId)
             .Select(keypoint => new KeypointVenueDto(keypoint.VenueId))
             .FirstOrDefault();
+    }
+
+    // Null when the tour does not exist or belongs to another author, as for the keypoints.
+    public Task<List<StorypointDto>?> GetStorypointsAsync(Guid tourId, Guid authorId)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.Id == tourId && tour.AuthorId == authorId)
+            .Select(tour => (List<StorypointDto>?)tour.Storypoints
+                .Select(storypoint => new StorypointDto(
+                    storypoint.Id,
+                    storypoint.KeypointId,
+                    storypoint.Kind,
+                    storypoint.Name,
+                    storypoint.Story,
+                    new CoordinateDto(storypoint.Location.Latitude, storypoint.Location.Longitude),
+                    storypoint.RadiusMeters))
+                .ToList())
+            .FirstOrDefaultAsync();
     }
 
     // The same fields as the global search (name, description, tags, public keypoint names),

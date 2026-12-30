@@ -1,0 +1,63 @@
+<div class="games games--narrow">
+  <a class="back" [routerLink]="['/games/gastro-challenges', id()]">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Nazad na izazov
+  </a>
+
+  <div class="page-header">
+    <h1>Koje jelo je bolje?</h1>
+  </div>
+
+  @if (saved()) {
+    <p class="alert alert--success" role="status">Tvoj izbor je sačuvan</p>
+    <div>
+      <a class="button" [routerLink]="['/games/gastro-challenges', id(), 'ranking']">Pogledaj rang-listu</a>
+    </div>
+  } @else if (comparison.isLoading()) {
+    <p class="empty empty--boxed" role="status">Učitavanje poređenja…</p>
+  } @else if (comparison.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Poređenje nije moguće učitati.</p>
+    </div>
+    <div>
+      <button class="button" type="button" (click)="comparison.reload()">Pokušaj ponovo</button>
+    </div>
+  } @else if (obstacleMessage(); as message) {
+    <p class="notice">{{ message }}</p>
+  } @else if (comparison.hasValue()) {
+    <div class="quiz-grid" role="group" aria-label="Ponuđena jela">
+      @for (dish of comparison.value().dishes; track dish.entryId) {
+        <button
+          class="card card--interactive dish"
+          type="button"
+          [class.is-selected]="selectedEntryId() === dish.entryId"
+          [attr.aria-pressed]="selectedEntryId() === dish.entryId"
+          [disabled]="pending()"
+          (click)="selectedEntryId.set(dish.entryId)"
+        >
+          <app-protected-image
+            class="thumb thumb--wide"
+            [src]="'/api/games/gastro-challenges/' + id() + '/entries/images/' + dish.imageId"
+          />
+          <strong>{{ dish.dishName }}</strong>
+          <span class="meta">{{ dish.venueName }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="stack">
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="selectedEntryId() === null || pending()"
+        (click)="confirm()"
+      >
+        {{ pending() ? 'Čuvanje…' : 'Potvrdi izbor' }}
+      </button>
+    </div>
+  }
+</div>

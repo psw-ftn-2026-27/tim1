@@ -5,6 +5,7 @@ import {
   CreateTourDto,
   CreateTourFromSurveyDto,
   PublishTourDto,
+  SetLegStoryDto,
   SetTourLengthDto,
   SetTransportTimesDto,
 } from '../api/exploration-api-types';
@@ -37,6 +38,24 @@ export class TourAuthoring {
 
   async removeKeypoint(tourId: string, keypointId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${BASE_URL}/${tourId}/keypoints/${keypointId}`));
+  }
+
+  async setLegStory(tourId: string, keypointId: string, dto: SetLegStoryDto): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(`${BASE_URL}/${tourId}/keypoints/${keypointId}/leg-story`, dto),
+    );
+  }
+
+  async removeLegStory(tourId: string, keypointId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.delete<void>(`${BASE_URL}/${tourId}/keypoints/${keypointId}/leg-story`),
+    );
+  }
+
+  async removeStorypoint(tourId: string, storypointId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.delete<void>(`${BASE_URL}/${tourId}/storypoints/${storypointId}`),
+    );
   }
 
   async setLength(tourId: string, dto: SetTourLengthDto): Promise<void> {

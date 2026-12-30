@@ -6,14 +6,29 @@ import { Map, type MapPin, type MapRouteMode } from '../../../../shared/ui/map/m
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { formatLength } from '../../../../shared/util/format-length';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { KeypointDto, MeasuredTransportTimeDto, TourDto } from '../../api/exploration-api-types';
+import {
+  KeypointDto,
+  MeasuredTransportTimeDto,
+  StorypointDto,
+  TourDto,
+} from '../../api/exploration-api-types';
+import { LegStory, type LegStorySection } from '../leg-story/leg-story';
+import { StorypointList } from '../storypoint-list/storypoint-list';
 import { TourAuthoring } from '../tour-authoring';
 
 // A tour needs at least this many keypoints to be published (the server checks it on Publish).
 const KEYPOINTS_TO_PUBLISH = 2;
 
+// A section open in the list of keypoints: one of a leg's, or the confirmation of removing a
+// keypoint or a storypoint.
+interface OpenSection {
+  kind: LegStorySection | 'keypoint-removal' | 'storypoint-removal';
+  // The storypoint for its removal, the keypoint for every other section.
+  itemId: string;
+}
+
 @Component({
-  imports: [FormField, Map, ProtectedImage, RouterLink],
+  imports: [FormField, LegStory, Map, ProtectedImage, RouterLink, StorypointList],
   selector: 'app-edit-tour',
   styleUrl: './edit-tour.scss',
   templateUrl: './edit-tour.html',
@@ -33,12 +48,17 @@ export class EditTour {
     () => `/api/exploration/tours/${this.id()}/keypoints`,
   );
 
+  protected readonly storypoints = httpResource<StorypointDto[]>(
+    () => `/api/exploration/tours/${this.id()}/storypoints`,
+  );
+
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
   // The route mode only changes the line on the map; the saved length is always the walking one.
   protected readonly routeForm = form(signal({ mode: 'Walking' as MapRouteMode }));
 
+  // Only the keypoints: the route, the number of keypoints and the measuring depend on these pins.
   protected readonly pins = computed<MapPin[]>(() =>
     this.keypoints.hasValue() ? this.keypoints.value().map((k) => k.location) : [],
   );
@@ -48,8 +68,139 @@ export class EditTour {
     mode: this.routeForm.mode().value(),
   }));
 
+  // What the map shows: the keypoints and the storypoints with their circles. The map fits its view
+  // to the first pins it gets, so it gets none until both lists have loaded for the first time.
+  // A later reload keeps the old values, and so the old pins, until the new ones arrive.
+  protected readonly mapPins = computed<MapPin[]>(() => {
+    if (this.storypoints.status() === 'loading') {
+      return [];
+    }
+    const storypoints = this.storypoints.hasValue() ? this.storypoints.value() : [];
+    return this.keypoints.hasValue()
+      ? [
+          ...this.pins(),
+          ...storypoints.map((storypoint) => ({
+            ...storypoint.location,
+            kind: 'storypoint' as const,
+            radiusMeters: storypoint.radiusMeters,
+          })),
+        ]
+      : [];
+  });
+
+  // The storypoints of the keypoint, of both kinds. They disappear together with it.
+  protected storypointsOf(keypoint: KeypointDto): StorypointDto[] {
+    return this.storypoints.hasValue()
+      ? this.storypoints.value().filter((storypoint) => storypoint.keypointId === keypoint.id)
+      : [];
+  }
+
   protected imageUrl(keypoint: KeypointDto): string {
     return `/api/exploration/tours/${this.id()}/keypoints/${keypoint.id}/image`;
+  }
+
+  // One signal for all the sections in the list, so at most one is open.
+  protected readonly openSection = signal<OpenSection | null>(null);
+
+  // Why the server refused to save the story in the open form. While it is set the page loads
+  // nothing again, because a fresh list could take away the form with the author's text.
+  protected readonly storyError = signal<string | null>(null);
+
+  protected legName(list: KeypointDto[], keypoint: KeypointDto): string {
+    const position = list.indexOf(keypoint);
+    return position === 0
+      ? `Way to ${keypoint.name}`
+      : `${list[position - 1]!.name} → ${keypoint.name}`;
+  }
+
+  // Removing a keypoint deletes the story of the leg to it and of the leg from it to the next
+  // one. Returns the keypoints those legs lead to, without the legs that have no story.
+  protected legsLosingStory(list: KeypointDto[], keypoint: KeypointDto): KeypointDto[] {
+    const position = list.indexOf(keypoint);
+    return list.slice(position, position + 2).filter((k) => k.legStory !== null);
+  }
+
+  protected isOpen(kind: OpenSection['kind'], item: KeypointDto | StorypointDto): boolean {
+    const open = this.openSection();
+    return open !== null && open.kind === kind && open.itemId === item.id;
+  }
+
+  protected legSection(keypoint: KeypointDto): LegStorySection | null {
+    if (this.isOpen('form', keypoint)) {
+      return 'form';
+    }
+    return this.isOpen('removal', keypoint) ? 'removal' : null;
+  }
+
+  // The storypoint whose removal waits for a confirmation, among those of the keypoint.
+  protected storypointInRemoval(keypoint: KeypointDto): string | null {
+    const waiting = this.storypointsOf(keypoint).find((storypoint) =>
+      this.isOpen('storypoint-removal', storypoint),
+    );
+    return waiting?.id ?? null;
+  }
+
+  protected open(kind: OpenSection['kind'], item: KeypointDto | StorypointDto): void {
+    this.closeSection();
+    this.openSection.set({ kind, itemId: item.id });
+  }
+
+  // After a refused save the page has not loaded anything yet, so it catches up here.
+  protected closeSection(): void {
+    const saveRefused = this.storyError() !== null;
+    this.clearSection();
+    if (saveRefused) {
+      this.reload();
+    }
+  }
+
+  private clearSection(): void {
+    this.openSection.set(null);
+    this.storyError.set(null);
+  }
+
+  // Not through run(): a refused save keeps the form open and loads nothing again.
+  protected async saveStory(keypoint: KeypointDto, story: string): Promise<void> {
+    this.pending.set(true);
+    this.error.set(null);
+    try {
+      await this.tourAuthoring.setLegStory(this.id(), keypoint.id, { story });
+      this.clearSection();
+      this.reload();
+    } catch (failure) {
+      this.storyError.set(serverMessage(failure, 'Could not save the story.'));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
+  protected async removeStory(keypoint: KeypointDto): Promise<void> {
+    this.clearSection();
+    await this.run(
+      () => this.tourAuthoring.removeLegStory(this.id(), keypoint.id),
+      'Could not remove the story.',
+    );
+  }
+
+  // The storypoints are not on the route, so nothing is measured again.
+  protected async removeStorypoint(storypoint: StorypointDto): Promise<void> {
+    this.clearSection();
+    await this.run(
+      () => this.tourAuthoring.removeStorypoint(this.id(), storypoint.id),
+      'Could not remove the storypoint.',
+    );
+  }
+
+  // The author confirms the removal only when a leg story or a storypoint disappears with the keypoint.
+  protected async requestRemoval(list: KeypointDto[], keypoint: KeypointDto): Promise<void> {
+    if (
+      this.legsLosingStory(list, keypoint).length > 0 ||
+      this.storypointsOf(keypoint).length > 0
+    ) {
+      this.open('keypoint-removal', keypoint);
+      return;
+    }
+    await this.remove(keypoint);
   }
 
   // After a removal the page waits for the map to measure the remaining walking route; this is
@@ -57,6 +208,7 @@ export class EditTour {
   private readonly pinCountAwaitingLength = signal<number | null>(null);
 
   protected async remove(keypoint: KeypointDto): Promise<void> {
+    this.clearSection();
     const remaining = this.pins().length - 1;
     await this.run(async () => {
       await this.tourAuthoring.removeKeypoint(this.id(), keypoint.id);
@@ -109,7 +261,12 @@ export class EditTour {
     ) {
       return;
     }
-    this.measuredTimes.update((times) => [...times, { transport: mode, legSeconds }]);
+    // The map reports fractions of a second; the server takes whole seconds, at least one per leg.
+    const wholeSeconds = legSeconds.map((seconds) => Math.max(1, Math.round(seconds)));
+    this.measuredTimes.update((times) => [
+      ...times,
+      { transport: mode, legSeconds: wholeSeconds },
+    ]);
 
     const remaining = waiting.remaining.slice(1);
     if (remaining.length > 0) {
@@ -167,9 +324,17 @@ export class EditTour {
     } catch (failure) {
       this.error.set(serverMessage(failure, fallback));
     } finally {
-      this.tour.reload();
-      this.keypoints.reload();
+      this.reload();
       this.pending.set(false);
     }
+  }
+
+  private reload(): void {
+    if (this.storyError() !== null) {
+      return;
+    }
+    this.tour.reload();
+    this.keypoints.reload();
+    this.storypoints.reload();
   }
 }

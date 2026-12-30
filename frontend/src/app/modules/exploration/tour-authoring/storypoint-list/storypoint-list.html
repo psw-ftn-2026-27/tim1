@@ -1,0 +1,49 @@
+<ul [attr.aria-label]="'Storypoints of ' + keypointName()">
+  @for (storypoint of storypoints(); track storypoint.id) {
+    <li>
+      <div class="storypoint">
+        <div class="storypoint__main">
+          <h4>{{ storypoint.name }}</h4>
+          <p class="help">
+            {{ storypoint.kind === 'AtKeypoint' ? 'At the keypoint' : 'On the way to the keypoint' }} ·
+            {{ storypoint.radiusMeters }} m radius
+          </p>
+          <p class="story">{{ storypoint.story }}</p>
+        </div>
+        @if (editable()) {
+          <div class="row-actions">
+            <a
+              class="button button--small"
+              [routerLink]="['/exploration/tour', tourId(), 'storypoint', storypoint.id, 'edit']"
+              [attr.aria-label]="'Edit storypoint: ' + storypoint.name"
+            >
+              Edit
+            </a>
+            <button
+              class="button button--small button--danger"
+              type="button"
+              [disabled]="pending()"
+              [attr.aria-label]="'Remove storypoint: ' + storypoint.name"
+              (click)="removalRequested.emit(storypoint)"
+            >
+              Remove
+            </button>
+          </div>
+        }
+      </div>
+      @if (editable() && inRemoval() === storypoint.id) {
+        <div class="section">
+          <p>Remove this storypoint?</p>
+          <div class="form-actions">
+            <button class="button button--small button--danger" type="button" [disabled]="pending()" (click)="remove.emit(storypoint)">
+              Remove storypoint
+            </button>
+            <button class="button button--small" type="button" [disabled]="pending()" (click)="cancelled.emit()">
+              Cancel
+            </button>
+          </div>
+        </div>
+      }
+    </li>
+  }
+</ul>

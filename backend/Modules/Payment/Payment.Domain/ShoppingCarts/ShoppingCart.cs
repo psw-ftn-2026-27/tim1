@@ -1,3 +1,4 @@
+using Payment.Domain.Coupons;
 using Payment.Domain.Products;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
@@ -5,8 +6,8 @@ using Shared.Domain.Exceptions;
 namespace Payment.Domain.ShoppingCarts;
 
 /// <summary>
-/// What one customer has chosen to buy. The cart holds only which products it carries and
-/// never touches a wallet, so choosing costs nothing until the customer pays. What it comes
+/// What one customer has chosen to buy. The cart holds only which products it carries and the
+/// code of the coupon the customer applied, and it never touches a wallet, so choosing costs nothing until the customer pays. What it comes
 /// to is worked out by <see cref="Purchases.CartPricing"/> at the moment it is read.
 /// </summary>
 public sealed class ShoppingCart : AggregateRoot
@@ -15,6 +16,9 @@ public sealed class ShoppingCart : AggregateRoot
 
     public Guid OwnerId { get; private set; }
     public IReadOnlyList<OrderItem> Items => _items;
+
+    /// <summary>The applied coupon, remembered until it is removed or the cart is paid for.</summary>
+    public string? CouponCode { get; private set; }
 
     private ShoppingCart() { }
 
@@ -44,9 +48,24 @@ public sealed class ShoppingCart : AggregateRoot
         _items.Remove(item);
     }
 
-    /// <summary>Drops every item, which is what a paid cart is left as.</summary>
+    /// <summary>
+    /// Remembers the coupon, replacing an earlier one. Whether it lowers anything in this cart is
+    /// for <see cref="Purchases.CartPricing"/> to say, which sees the products.
+    /// </summary>
+    public void ApplyCoupon(Coupon coupon)
+    {
+        CouponCode = coupon.Code;
+    }
+
+    public void RemoveCoupon()
+    {
+        CouponCode = null;
+    }
+
+    /// <summary>Drops every item and the coupon, which is what a paid cart is left as.</summary>
     public void Clear()
     {
         _items.Clear();
+        CouponCode = null;
     }
 }

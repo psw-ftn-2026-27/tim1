@@ -14,6 +14,8 @@ import { GastroChallengeDetails } from './gastro-challenge-browsing/gastro-chall
 import { GastroChallenges } from './gastro-challenge-browsing/gastro-challenges/gastro-challenges';
 import { EditChallengeEntry } from './gastro-challenge-entries/edit-challenge-entry/edit-challenge-entry';
 import { EnterGastroChallenge } from './gastro-challenge-entries/enter-gastro-challenge/enter-gastro-challenge';
+import { GastroChallengeRanking } from './gastro-challenge-ranking/gastro-challenge-ranking/gastro-challenge-ranking';
+import { CompareDishes } from './gastro-challenge-tasting/compare-dishes/compare-dishes';
 import { CreateGastroChallenge } from './gastro-challenge-management/create-gastro-challenge/create-gastro-challenge';
 import { PostcardAlbum } from './postcards/postcard-album/postcard-album';
 import { PostcardPage } from './postcards/postcard-page/postcard-page';
@@ -153,6 +155,11 @@ export const gamesRoutes: Routes = [
     canActivate: [requireGastroChallengeViewer],
   },
   {
+    path: 'gastro-challenges/:id/ranking',
+    component: GastroChallengeRanking,
+    canActivate: [requireGastroChallengeViewer],
+  },
+  {
     path: 'gastro-challenges/:id/entry/new',
     component: EnterGastroChallenge,
     canActivate: [requireVenue],
@@ -161,6 +168,11 @@ export const gamesRoutes: Routes = [
     path: 'gastro-challenges/:id/entry/edit',
     component: EditChallengeEntry,
     canActivate: [requireVenue],
+  },
+  {
+    path: 'gastro-challenges/:id/comparison',
+    component: CompareDishes,
+    canActivate: [requireExplorer],
   },
   { path: 'explore', component: Explore, canActivate: [requireExplorer] },
   { path: 'explore/areas', component: AreaProgress, canActivate: [requireExplorer] },

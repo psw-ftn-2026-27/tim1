@@ -1,0 +1,90 @@
+<div class="games games--narrow">
+  <a class="back" [routerLink]="['/games/gastro-challenges', id()]">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Nazad na izazov
+  </a>
+
+  @if (ranking.isLoading()) {
+    <p class="empty empty--boxed" role="status">Učitavanje rang-liste…</p>
+  } @else if (notFound()) {
+    <div class="empty empty--boxed">
+      <h2>Ovaj izazov ne postoji</h2>
+      <a class="button" routerLink="/games/gastro-challenges">Pogledaj sve gastro izazove</a>
+    </div>
+  } @else if (ranking.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Rang-listu nije moguće učitati</p>
+    </div>
+    <div>
+      <button class="button" type="button" (click)="ranking.reload()">Pokušaj ponovo</button>
+    </div>
+  } @else if (ranking.hasValue()) {
+    @let details = ranking.value();
+    <div class="page-header">
+      <div>
+        <h1>{{ details.isOngoing ? 'Trenutni poredak' : 'Konačan poredak' }}</h1>
+        <p>{{ details.name }} · {{ details.dish }} · {{ details.city }}</p>
+        <p>{{ details.isOngoing ? 'Traje do' : 'Završen' }} {{ formatDateTime(details.endsAt) }}</p>
+      </div>
+    </div>
+
+    @if (details.entries.length === 0) {
+      <p class="empty empty--boxed">Još nema prijavljenih objekata</p>
+    } @else {
+      @if (winners().length > 0) {
+        <section class="card winners" aria-labelledby="winners-title">
+          <h2 id="winners-title">{{ winners().length === 1 ? 'Pobednik' : 'Pobednici' }}</h2>
+          @for (winner of winners(); track winner.entryId) {
+            <p>
+              <strong>{{ winner.venueName }}</strong>
+              <span class="meta">{{ winner.dishName }}</span>
+            </p>
+          }
+        </section>
+      } @else if (details.noWinnerReason === 'NotEnoughExplorers') {
+        <p class="notice">Nije bilo dovoljno poređenja za pobednika</p>
+      }
+
+      <ul class="entries">
+        @for (entry of details.entries; track entry.entryId) {
+          @let open = openEntryId() === entry.entryId;
+          <li class="card card--flush">
+            @if (entry.place === null) {
+              <div class="row">
+                <app-ranked-entry [challengeId]="id()" [entry]="entry" [minExplorers]="details.minExplorers" />
+              </div>
+            } @else {
+              <button
+                class="row row--button"
+                type="button"
+                [attr.aria-expanded]="open"
+                (click)="toggleDuels(entry.entryId)"
+              >
+                <app-ranked-entry [challengeId]="id()" [entry]="entry" [minExplorers]="details.minExplorers" />
+                <svg class="arrow" [class.arrow--open]="open" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+              </button>
+            }
+
+            @if (open) {
+              <div class="duels">
+                @if (duels.isLoading()) {
+                  <p class="meta" role="status">Učitavanje duela…</p>
+                } @else if (duels.error()) {
+                  <p class="error" role="alert">Duele nije moguće učitati.</p>
+                  <button class="button button--small" type="button" (click)="duels.reload()">Pokušaj ponovo</button>
+                } @else if (duels.hasValue()) {
+                  <ul>
+                    @for (duel of duels.value(); track duel.opponentEntryId) {
+                      <li>protiv {{ duel.opponentVenueName }}: {{ formatResult(duel.wins, duel.losses) }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

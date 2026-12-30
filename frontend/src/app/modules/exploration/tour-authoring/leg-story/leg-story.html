@@ -1,0 +1,85 @@
+<div class="leg">
+  <div class="leg__main">
+    <h3>{{ legName() }}</h3>
+    @if (story()) {
+      <p class="story">{{ story() }}</p>
+    } @else {
+      <p class="help">This leg has no story.</p>
+    }
+  </div>
+  @if (editable()) {
+    <div class="row-actions">
+      <button
+        class="button button--small"
+        type="button"
+        [disabled]="pending() || section() === 'form'"
+        [attr.aria-label]="(story() ? 'Edit story: ' : 'Add story: ') + legName()"
+        (click)="openForm()"
+      >
+        {{ story() ? 'Edit story' : 'Add story' }}
+      </button>
+      @if (story()) {
+        <button
+          class="button button--small button--danger"
+          type="button"
+          [disabled]="pending()"
+          [attr.aria-label]="'Remove story: ' + legName()"
+          (click)="sectionRequested.emit('removal')"
+        >
+          Remove story
+        </button>
+      }
+    </div>
+  }
+</div>
+
+@if (editable()) {
+  @switch (section()) {
+    @case ('form') {
+      <form class="section" (submit)="submit($event)" novalidate>
+        @let storyError = form.story().touched() && form.story().invalid();
+        <div class="field" [class.field--error]="storyError">
+          <label [attr.for]="'leg-story-' + keypointId()">Story</label>
+          <textarea
+            rows="4"
+            placeholder="What should people hear on the way?"
+            [id]="'leg-story-' + keypointId()"
+            [attr.aria-describedby]="storyError ? 'leg-story-error-' + keypointId() : null"
+            [formField]="form.story"
+          ></textarea>
+          @if (storyError) {
+            @for (problem of form.story().errors(); track problem.kind) {
+              <p class="error" [id]="'leg-story-error-' + keypointId()">{{ problem.message }}</p>
+            }
+          }
+        </div>
+        @if (error(); as message) {
+          <div class="alert alert--danger" role="alert">
+            <p>{{ message }}</p>
+          </div>
+        }
+        <div class="form-actions">
+          <button class="button button--small button--primary" type="submit" [disabled]="pending()">
+            Save story
+          </button>
+          <button class="button button--small" type="button" [disabled]="pending()" (click)="cancelled.emit()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+    @case ('removal') {
+      <div class="section">
+        <p>Remove the story of this leg?</p>
+        <div class="form-actions">
+          <button class="button button--small button--danger" type="button" [disabled]="pending()" (click)="remove.emit()">
+            Remove story
+          </button>
+          <button class="button button--small" type="button" [disabled]="pending()" (click)="cancelled.emit()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    }
+  }
+}

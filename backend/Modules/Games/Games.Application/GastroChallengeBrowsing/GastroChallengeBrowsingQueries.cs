@@ -2,6 +2,7 @@ using Games.Application.GastroChallenges;
 using Games.Application.Images;
 using Games.Application.LocationChallenges;
 using Hospitality.Contracts;
+using Shared.Domain;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.GastroChallengeBrowsing;
@@ -32,6 +33,13 @@ public sealed class GastroChallengeBrowsingQueries
     public Task<IReadOnlyList<OngoingGastroChallengeDto>> GetOngoingAsync()
     {
         return _challengeReadRepository.GetOngoingAsync(DateTime.UtcNow);
+    }
+
+    // The number of finished challenges keeps growing, so they are paged.
+    public Task<PageResult<FinishedGastroChallengeDto>> GetFinishedAsync(int page, int pageSize)
+    {
+        return _challengeReadRepository.GetFinishedAsync(
+            DateTime.UtcNow, Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
     }
 
     // Loads the aggregate, because it decides whether the challenge is ongoing.
@@ -67,6 +75,7 @@ public sealed class GastroChallengeBrowsingQueries
 
         return entries
             .Join(venues, entry => entry.VenueId, venue => venue.Id, (entry, venue) => new GastroChallengeEntryDto(
+                entry.Id,
                 entry.DishName,
                 entry.Description,
                 entry.Price,

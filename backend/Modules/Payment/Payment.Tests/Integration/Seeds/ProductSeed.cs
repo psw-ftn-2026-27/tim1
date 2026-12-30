@@ -23,5 +23,13 @@ internal static class ProductSeed
         2000m,
         DemoUsers.Explorer);
 
-    public static Product[] All => [DemoExplorersTour, TourOfAForgottenOwner, TourOnADeeperPromotion];
+    /// <summary>A free tour, on which no reward can be offered.</summary>
+    public static readonly Product FreeTour = new(
+        new ProductReference(ProductType.Tour, Guid.Parse("30000000-0000-0000-0000-000000000004")),
+        "Evening stroll along the quay",
+        0m,
+        DemoUsers.ThirdExplorer);
+
+    public static Product[] All =>
+        [DemoExplorersTour, TourOfAForgottenOwner, TourOnADeeperPromotion, FreeTour];
 }

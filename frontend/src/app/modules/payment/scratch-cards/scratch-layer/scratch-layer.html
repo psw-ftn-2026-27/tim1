@@ -1,0 +1,31 @@
+<svg
+  [attr.viewBox]="'0 0 ' + width + ' ' + height"
+  role="img"
+  aria-label="Silver layer over your reward"
+  (pointerdown)="startStroke($event)"
+  (pointermove)="moveStroke($event)"
+>
+  <!-- U maski belo ostavlja sloj, a crno ga uklanja -->
+  <mask id="scratch-mask">
+    <rect [attr.width]="width" [attr.height]="height" fill="white" />
+    @if (open()) {
+      <path
+        [attr.d]="path()"
+        [attr.stroke-width]="brushWidth"
+        fill="none"
+        stroke="black"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    }
+  </mask>
+
+  <g mask="url(#scratch-mask)">
+    <rect class="silver" [attr.width]="width" [attr.height]="height" />
+    <text class="hint" x="50%" y="50%">Scratch here</text>
+  </g>
+
+  @for (flake of flakes(); track flake.id) {
+    <circle class="flake" [attr.cx]="flake.x" [attr.cy]="flake.y" r="3" />
+  }
+</svg>
