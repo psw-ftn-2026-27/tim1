@@ -21,5 +21,10 @@ internal static class PurchaseSeed
         new ProductReference(ProductType.Tour, TourSeed.PublishedIronGate.Id),
         1200m);
 
+    public static readonly Purchase MonasteriesBoughtWithoutSession = new(
+        WellKnownUsers.Explorer,
+        new ProductReference(ProductType.Tour, TourSeed.PublishedMonasteries.Id),
+        0m);
+
     public static Purchase[] All => [SoldTrailBought, IronGateBoughtByExplorer];
 }

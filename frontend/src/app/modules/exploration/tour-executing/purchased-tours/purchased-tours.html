@@ -11,6 +11,15 @@
         <a routerLink="/exploration/surveys/published">Surveys</a>
       </nav>
     </div>
+    @if (isExplorer()) {
+      <div class="history-actions">
+        <button class="button" type="button" aria-controls="completed-tours" [attr.aria-expanded]="historyOpen()"
+          (click)="historyOpen.set(!historyOpen())">
+          Istorija obilazaka
+        </button>
+        <a class="button button--secondary" routerLink="/games/postcards">Moj album</a>
+      </div>
+    }
   </div>
 
   @if (error(); as message) {
@@ -22,6 +31,56 @@
       </button>
     </div>
   }
+
+  <section id="completed-tours" class="history stack" [hidden]="!isExplorer() || !historyOpen()" aria-labelledby="completed-tours-title">
+    <h2 id="completed-tours-title">Završeni obilasci</h2>
+    @if (history.isLoading() && !history.hasValue()) {
+      <p class="empty empty--boxed" role="status">Učitavanje istorije obilazaka…</p>
+    } @else if (history.error()) {
+      <div class="alert alert--danger">
+        <p role="alert">Istoriju obilazaka nije moguće učitati.</p>
+        <button class="button button--small" type="button" (click)="history.reload()">Pokušaj ponovo</button>
+      </div>
+    } @else if (history.hasValue()) {
+      @if (history.value().totalCount === 0) {
+        <p class="empty empty--boxed">Još nemaš završenih obilazaka.</p>
+      } @else {
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="table" aria-labelledby="completed-tours-title">
+              <thead>
+                <tr>
+                  <th scope="col">Tura</th>
+                  <th scope="col">Završena</th>
+                  <th scope="col" class="end">Radnja</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (execution of history.value().items; track execution.id) {
+                  <tr>
+                    <td class="name"><strong>{{ execution.tourName }}</strong></td>
+                    <td><time [attr.datetime]="execution.completedAt">{{ execution.completedAt | date: 'dd.MM.yyyy. HH:mm:ss' }}</time></td>
+                    <td class="end">
+                      <a class="button button--small" [routerLink]="['/exploration/execution', execution.id]">Otvori sesiju</a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        @if (historyPageCount() > 1) {
+          <nav class="history-actions" aria-label="Stranice istorije obilazaka">
+            <button class="button button--small" type="button" [disabled]="historyPage() <= 1 || history.isLoading()"
+              (click)="historyPage.set(historyPage() - 1)">Prethodna</button>
+            <span class="meta">Stranica {{ historyPage() }} od {{ historyPageCount() }}</span>
+            <button class="button button--small" type="button" [disabled]="historyPage() >= historyPageCount() || history.isLoading()"
+              (click)="historyPage.set(historyPage() + 1)">Sledeća</button>
+          </nav>
+        }
+      }
+    }
+  </section>
 
   @if (tours.isLoading() && !tours.hasValue()) {
     <p class="empty empty--boxed" role="status">Učitavanje kupljenih tura…</p>

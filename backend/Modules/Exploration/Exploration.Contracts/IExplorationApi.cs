@@ -16,4 +16,11 @@ public interface IExplorationApi
     /// The caller supplies the authenticated explorer's ID.
     /// </summary>
     Task SaveCurrentPositionAsync(Guid userId, double? latitude, double? longitude);
+
+    /// <summary>
+    /// Returns null unless the session belongs to the user and is completed.
+    /// The first completion of the same tour is ordered by completion time, then session ID.
+    /// Its required keypoint count is null when it was not recorded.
+    /// </summary>
+    Task<CompletedTourSessionDto?> GetCompletedTourSessionAsync(Guid userId, Guid sessionId);
 }

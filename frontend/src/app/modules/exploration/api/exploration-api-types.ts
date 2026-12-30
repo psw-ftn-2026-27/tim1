@@ -205,6 +205,8 @@ export interface TourExecutionDto {
   tourId: string;
   tourName: string;
   status: TourExecutionStatus;
+  endedAt: string | null;
+  requiredKeypointCountAtCompletion: number | null;
   startPosition: CoordinateDto;
   nextKeypointId: string | null;
   keypoints: ExecutionKeypointDto[];
@@ -274,6 +276,12 @@ export interface PurchasedTourDto {
   description: string;
   difficulty: TourDifficulty;
   activeExecutionId: string | null;
+}
+
+export interface CompletedTourExecutionDto {
+  id: string;
+  tourName: string;
+  completedAt: string;
 }
 
 export interface StatisticsTourDto {
