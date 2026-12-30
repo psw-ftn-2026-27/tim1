@@ -49,6 +49,12 @@ export class Cart {
     return `/api/payment/cart/price?${params.toString()}`;
   });
 
+  // The price, or nothing while there is none. Reading value() of a failed request throws, so
+  // everything outside the summary, which checks hasValue() itself, reads the price from here.
+  protected readonly shownPrice = computed(() =>
+    this.price.hasValue() ? this.price.value() : undefined,
+  );
+
   protected readonly priceError = computed(() =>
     serverMessage(this.price.error(), 'Could not calculate the price. Try again later.'),
   );
@@ -70,7 +76,7 @@ export class Cart {
   // korpa računa. Server vraća naziv proizvoda i iznos popusta, pa se stavka prepoznaje
   // po nazivu; za ostale stavke null.
   protected couponPercent(item: CartItemDto): number | null {
-    const price = this.price.value();
+    const price = this.shownPrice();
     const itemPrice = this.cartPrice(item);
     if (!price?.couponProductName || price.couponProductName !== item.name || itemPrice === 0) {
       return null;
@@ -118,7 +124,7 @@ export class Cart {
     this.clearMessages();
     // The cart is emptied by the purchase, so what the event needs is remembered first.
     const items = this.cart.value()?.items ?? [];
-    const paid = this.price.value()?.finalPrice ?? this.cart.value()?.total ?? 0;
+    const paid = this.shownPrice()?.finalPrice ?? this.cart.value()?.total ?? 0;
     try {
       await this.shoppingCart.checkout(
         this.appliedCode() || undefined,

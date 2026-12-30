@@ -234,4 +234,39 @@ public class ShoppingCartCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    [Theory]
+    [InlineData("expired")]
+    [InlineData("used")]
+    [InlineData("tour removed")]
+    public async Task Coupon_that_no_longer_applies_can_be_removed(string reason)
+    {
+        var cart = reason switch
+        {
+            "expired" => ShoppingCartSeed.CartWithAnExpiredCoupon,
+            "used" => ShoppingCartSeed.CartWithAUsedCoupon,
+            _ => ShoppingCartSeed.CartWithoutTheTourOfItsCoupon
+        };
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+
+        var response = await client.DeleteAsync("/api/payment/cart/coupon");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.ShoppingCarts.Single(stored => stored.Id == cart.Id).CouponCode.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Removing_the_tour_of_the_coupon_keeps_the_coupon_on_the_cart()
+    {
+        var cart = ShoppingCartSeed.CartWithACoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+        var tour = ProductSeed.DemoExplorersTour.Reference;
+
+        var response = await client.DeleteAsync($"/api/payment/cart/items/{tour.EntityType}/{tour.EntityId}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.ShoppingCarts.Single(stored => stored.Id == cart.Id).CouponCode.Should().Be(cart.CouponCode);
+    }
 }

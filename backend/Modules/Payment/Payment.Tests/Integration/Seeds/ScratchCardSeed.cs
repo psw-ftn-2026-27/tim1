@@ -40,6 +40,16 @@ internal static class ScratchCardSeed
         ScratchRewardSeed.TodaysReward.Quantity,
         DateTime.UtcNow);
 
+    /// <summary>
+    /// An expired coupon of the forgotten owner's tour. A coupon cannot be made already expired,
+    /// so it expires a millisecond after it is made, which is over before any request is sent.
+    /// </summary>
+    public static readonly Coupon ExpiredCoupon = new(
+        ProductSeed.TourOfAForgottenOwner.OwnerId,
+        ProductSeed.TourOfAForgottenOwner.Id,
+        25,
+        DateTime.UtcNow.AddMilliseconds(1));
+
     static ScratchCardSeed()
     {
         SecondExplorersUsedCoupon = new Coupon(
@@ -62,6 +72,6 @@ internal static class ScratchCardSeed
     public static object[] All =>
     [
         SecondExplorersUsedCoupon, SecondExplorersCard, AnotherUsersCoupon,
-        OwnedTourCoupon, OwnedTourCard
+        OwnedTourCoupon, OwnedTourCard, ExpiredCoupon
     ];
 }

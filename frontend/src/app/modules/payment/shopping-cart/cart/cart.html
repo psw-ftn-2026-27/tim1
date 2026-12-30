@@ -82,7 +82,7 @@
                   }
                   @if (couponPercent(item)) {
                     <span class="old-price">{{ formatAmount(cartPrice(item)) }} EC</span>
-                    <span class="amount">{{ formatAmount(cartPrice(item) - (price.value()?.couponDiscount ?? 0)) }} EC</span>
+                    <span class="amount">{{ formatAmount(cartPrice(item) - (shownPrice()?.couponDiscount ?? 0)) }} EC</span>
                   } @else if (cartPrice(item) === 0) {
                     <span class="amount amount--positive">Free</span>
                   } @else {
@@ -132,12 +132,17 @@
               }
 
               @if (price.error()) {
-                <p class="alert alert--danger" role="alert">{{ priceError() }}</p>
-              } @else if (appliedCode() && price.value()?.couponProductName) {
+                <p class="alert alert--danger" role="alert">
+                  {{ priceError() }}
+                  @if (appliedCode()) {
+                    Remove the coupon to buy your products.
+                  }
+                </p>
+              } @else if (appliedCode() && shownPrice()?.couponProductName) {
                 <p class="alert alert--success" role="status">
                   <span>
                     <strong class="code">{{ appliedCode() }}</strong> ·
-                    −{{ formatAmount(price.value()?.couponDiscount ?? 0) }} EC on {{ price.value()?.couponProductName }}
+                    −{{ formatAmount(shownPrice()?.couponDiscount ?? 0) }} EC on {{ shownPrice()?.couponProductName }}
                   </span>
                 </p>
               }
@@ -237,7 +242,7 @@
           <button
             class="button button--primary buy"
             type="button"
-            [disabled]="pending() || price.error()"
+            [disabled]="pending() || price.isLoading() || price.error()"
             (click)="buyProducts()"
           >
             Buy products
