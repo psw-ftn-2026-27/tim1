@@ -593,6 +593,45 @@ export interface GastroChallengeDto {
   isOngoing: boolean;
 }
 
+export interface GastroChallengeEntryDto {
+  dishName: string;
+  description: string;
+  price: number;
+  imageId: string;
+  venueName: string;
+  venueAddress: string;
+  venueLocation: LocationDto;
+}
+
+export type MyEntryObstacle =
+  | 'NoVenue'
+  | 'AlreadyEntered'
+  | 'Ended'
+  | 'OutsideArea'
+  | 'FreeAccountLimit';
+
+export interface EnteredDishDto {
+  dishName: string;
+  description: string;
+  price: number;
+  imageId: string;
+  canBeChanged: boolean;
+}
+
+export interface MyEntryDto {
+  venueName: string | null;
+  venueAddress: string | null;
+  entry: EnteredDishDto | null;
+  obstacle: MyEntryObstacle | null;
+}
+
+export interface SaveEntryDto {
+  dishName: string;
+  description: string;
+  price: number;
+  imageId: string;
+}
+
 export interface TourRewardDto {
   tourId: string;
   firstCompletedSessionId: string;

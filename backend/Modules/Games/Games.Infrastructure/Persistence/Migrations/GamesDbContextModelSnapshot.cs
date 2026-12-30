@@ -127,6 +127,47 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("FrameCollections", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.GastroChallenges.ChallengeEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GastroChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ImageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("VenueId")
+                        .HasColumnType("uuid");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Dish", "Games.Domain.GastroChallenges.ChallengeEntry.Dish#DishOffer", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<decimal>("Price")
+                                .HasColumnType("numeric");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GastroChallengeId", "VenueId")
+                        .IsUnique();
+
+                    b.ToTable("GastroChallengeEntries", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.GastroChallenges.GastroChallenge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -201,6 +242,9 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("UploadedBy")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Width")
                         .HasColumnType("integer");
@@ -753,6 +797,15 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.Navigation("TourFrames");
                 });
 
+            modelBuilder.Entity("Games.Domain.GastroChallenges.ChallengeEntry", b =>
+                {
+                    b.HasOne("Games.Domain.GastroChallenges.GastroChallenge", null)
+                        .WithMany("Entries")
+                        .HasForeignKey("GastroChallengeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallenges.HiddenPoint", b =>
                 {
                     b.HasOne("Games.Domain.LocationChallenges.LocationChallenge", null)
@@ -1035,6 +1088,11 @@ namespace Games.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Participants");
+                });
+
+            modelBuilder.Entity("Games.Domain.GastroChallenges.GastroChallenge", b =>
+                {
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("Games.Domain.LocationChallenges.LocationChallenge", b =>
