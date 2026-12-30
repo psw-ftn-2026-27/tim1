@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { CheckoutDto, ProductReferenceDto } from '../api/payment-api-types';
+import { ApplyCouponDto, CheckoutDto, ProductReferenceDto } from '../api/payment-api-types';
 
 @Injectable({ providedIn: 'root' })
 export class ShoppingCart {
@@ -11,6 +11,14 @@ export class ShoppingCart {
     await firstValueFrom(
       this.http.delete<void>(`/api/payment/cart/items/${dto.type}/${dto.entityId}`),
     );
+  }
+
+  async applyCoupon(dto: ApplyCouponDto): Promise<void> {
+    await firstValueFrom(this.http.put<void>('/api/payment/cart/coupon', dto));
+  }
+
+  async removeCoupon(): Promise<void> {
+    await firstValueFrom(this.http.delete<void>('/api/payment/cart/coupon'));
   }
 
   async checkout(couponCode?: string, giftCardId?: string): Promise<void> {

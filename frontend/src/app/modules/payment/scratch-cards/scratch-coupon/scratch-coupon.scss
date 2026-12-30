@@ -1,0 +1,50 @@
+.coupon {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  text-align: center;
+}
+
+p {
+  margin: 0;
+}
+
+.tour {
+  font-weight: var(--font-weight-bold);
+}
+
+.percent {
+  color: var(--color-link);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-display);
+}
+
+// Kod kupona u isprekidanom okviru, kao na stranici „My coupons"
+.code {
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--space-2);
+  color: var(--color-link);
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.12em;
+  padding: var(--space-1) var(--space-3);
+}
+
+.time-left {
+  font-weight: var(--font-weight-bold);
+}
+
+.expiry {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  gap: var(--space-4);
+  justify-content: center;
+}

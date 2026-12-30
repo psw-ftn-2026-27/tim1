@@ -37,6 +37,27 @@ public class CouponTests
     }
 
     [Fact]
+    public void Coupon_made_for_one_user_refuses_another()
+    {
+        var coupon = new Coupon(
+            WellKnownUsers.Explorer, null, 20, DateTime.UtcNow.AddDays(7), WellKnownUsers.SecondExplorer);
+
+        var usage = () => coupon.EnsureUsableBy(WellKnownUsers.Administrator, DateTime.UtcNow);
+
+        usage.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Coupon_made_for_no_one_in_particular_accepts_any_user()
+    {
+        var coupon = new Coupon(WellKnownUsers.Explorer, null, 20, DateTime.UtcNow.AddDays(7));
+
+        var usage = () => coupon.EnsureUsableBy(WellKnownUsers.SecondExplorer, DateTime.UtcNow);
+
+        usage.Should().NotThrow();
+    }
+
+    [Fact]
     public void Used_coupon_cannot_be_used_again()
     {
         var coupon = new Coupon(WellKnownUsers.Explorer, null, 20, DateTime.UtcNow.AddDays(7));

@@ -18,7 +18,8 @@ internal sealed class CouponReadRepository : ICouponReadRepository
     public async Task<PageResult<CouponDto>> GetCouponsOfOwnerAsync(Guid ownerId, int page, int pageSize)
     {
         var now = DateTime.UtcNow;
-        var coupons = _dbContext.Coupons.Where(coupon => coupon.OwnerId == ownerId);
+        // A coupon made for one recipient comes from a scratch card, so the owner did not make it here.
+        var coupons = _dbContext.Coupons.Where(coupon => coupon.OwnerId == ownerId && coupon.RecipientId == null);
         var totalCount = await coupons.CountAsync();
 
         var items = await coupons

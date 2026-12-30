@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Payment.Domain.Coupons;
 using Payment.Domain.ShoppingCarts;
 
 namespace Payment.Infrastructure.Persistence.ShoppingCarts;
@@ -14,6 +15,7 @@ internal static class ShoppingCartConfiguration
     private static void ConfigureShoppingCart(EntityTypeBuilder<ShoppingCart> builder)
     {
         builder.HasIndex(cart => cart.OwnerId).IsUnique();
+        builder.Property(cart => cart.CouponCode).HasMaxLength(Coupon.CodeLength);
 
         builder.OwnsMany(cart => cart.Items, items =>
         {
