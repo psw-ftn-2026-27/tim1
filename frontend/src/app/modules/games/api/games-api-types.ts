@@ -567,3 +567,43 @@ export interface QuestStepAverageDto {
   stepLabel: string;
   averageDurationSeconds: number | null;
 }
+
+export interface TourRewardDto {
+  tourId: string;
+  firstCompletedSessionId: string;
+  experiencePointsAwarded: number;
+}
+
+export interface TourRewardStatusDto {
+  sessionId: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  claimableExperiencePoints: number | null;
+  reward: TourRewardDto | null;
+}
+
+export type PostcardFrame = 'Gilded' | 'Botanical' | 'Copper' | 'Walnut' | 'Porcelain' | 'Airmail';
+
+export interface SavePostcardDto {
+  photoId: string | null;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string | null;
+  frameDesign: PostcardFrame | null;
+}
+
+export interface PostcardDto {
+  id: string;
+  sessionId: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  photoId: string | null;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string;
+  frameDesign: PostcardFrame | null;
+}

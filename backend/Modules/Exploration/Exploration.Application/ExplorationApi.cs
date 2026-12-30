@@ -8,16 +8,16 @@ public sealed class ExplorationApi : IExplorationApi
 {
     private readonly UserPositioningQueries _positioningQueries;
     private readonly UserPositioningService _positioningService;
-    private readonly ITourExecutionReadRepository _executionReadRepository;
+    private readonly ITourExecutionReadRepository _tourExecutions;
 
     public ExplorationApi(
         UserPositioningQueries positioningQueries,
         UserPositioningService positioningService,
-        ITourExecutionReadRepository executionReadRepository)
+        ITourExecutionReadRepository tourExecutions)
     {
         _positioningQueries = positioningQueries;
         _positioningService = positioningService;
-        _executionReadRepository = executionReadRepository;
+        _tourExecutions = tourExecutions;
     }
 
     public Task SaveCurrentPositionAsync(Guid userId, double? latitude, double? longitude)
@@ -31,7 +31,7 @@ public sealed class ExplorationApi : IExplorationApi
 
     public async Task<List<TourVisitDto>> GetTravelHistoryAsync(Guid userId)
     {
-        var executions = await _executionReadRepository.GetByTouristAsync(userId);
+        var executions = await _tourExecutions.GetByTouristAsync(userId);
 
         return executions
             .Select(execution => new TourVisitDto(
@@ -42,4 +42,7 @@ public sealed class ExplorationApi : IExplorationApi
                     .ToList()))
             .ToList();
     }
+
+    public Task<CompletedTourSessionDto?> GetCompletedTourSessionAsync(Guid userId, Guid sessionId)
+        => _tourExecutions.GetCompletedTourSessionAsync(userId, sessionId);
 }

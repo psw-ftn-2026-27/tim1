@@ -12,7 +12,11 @@ using Games.Application.ChallengeExploration;
 using Games.Application.ExplorableChallenges;
 using Games.Application.ExplorationAreaManagement;
 using Games.Application.ExplorationAreas;
+using Games.Application.FrameCollections;
 using Games.Application.PlayerExplorations;
+using Games.Application.PlayerProgresses;
+using Games.Application.PostcardPhotos;
+using Games.Application.Postcards;
 using Games.Application.QuizAttempts;
 using Games.Application.QuestImages;
 using Games.Application.QuestLocationChallenges;
@@ -33,6 +37,7 @@ using Games.Application.SocialChallengeExecutions;
 using Games.Application.SocialChallengeManagement;
 using Games.Application.SocialChallengeParticipation;
 using Games.Application.SocialChallenges;
+using Games.Application.TourRewards;
 using Games.Contracts;
 using Games.Domain.Compasses;
 using Games.Domain.ExplorationAreas;
@@ -46,7 +51,10 @@ using Games.Infrastructure.Persistence.ChallengeOverview;
 using Games.Infrastructure.Persistence.ChallengeSearching;
 using Games.Infrastructure.Persistence.ExplorableChallenges;
 using Games.Infrastructure.Persistence.ExplorationAreas;
+using Games.Infrastructure.Persistence.FrameCollections;
 using Games.Infrastructure.Persistence.PlayerExplorations;
+using Games.Infrastructure.Persistence.PlayerProgresses;
+using Games.Infrastructure.Persistence.Postcards;
 using Games.Infrastructure.Persistence.Images;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
@@ -146,6 +154,19 @@ public static class GamesModuleExtensions
         services.AddScoped<ChallengeExplorationQueries>();
 
         services.AddScoped<IGamesApi, GamesApi>();
+
+        services.AddScoped<IPlayerProgressRepository, PlayerProgressRepository>();
+        services.AddScoped<IPlayerProgressReadRepository, PlayerProgressReadRepository>();
+        services.AddScoped<IFrameCollectionRepository, FrameCollectionRepository>();
+        services.AddScoped<TourRewardsService>();
+        services.AddScoped<TourRewardsQueries>();
+
+        services.AddScoped<IPostcardRepository, PostcardRepository>();
+        services.AddScoped<IPostcardReadRepository, PostcardReadRepository>();
+        services.AddScoped<PostcardsService>();
+        services.AddScoped<PostcardsQueries>();
+        services.AddScoped<PostcardPhotosService>();
+        services.AddScoped<PostcardPhotosQueries>();
 
         return services;
     }

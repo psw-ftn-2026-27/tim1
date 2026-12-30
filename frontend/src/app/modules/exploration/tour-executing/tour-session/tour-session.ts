@@ -1,6 +1,8 @@
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { Map, type MapPin, type MapRouteRequest } from '../../../../shared/ui/map/map';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { CurrentPositionDto, TourExecutionDto } from '../../api/exploration-api-types';
@@ -8,7 +10,7 @@ import { currentPositionUrl } from '../../user-positioning/user-positioning';
 import { TourExecuting } from '../tour-executing';
 
 @Component({
-  imports: [Map, RouterLink],
+  imports: [DatePipe, Map, RouterLink],
   selector: 'app-tour-session',
   styleUrl: './tour-session.scss',
   templateUrl: './tour-session.html',
@@ -16,15 +18,18 @@ import { TourExecuting } from '../tour-executing';
 export class TourSession {
   private readonly tourExecuting = inject(TourExecuting);
   private readonly router = inject(Router);
+  protected readonly signedIn = inject(Auth).isLoggedIn;
 
   readonly id = input.required<string>();
 
   protected readonly session = httpResource<TourExecutionDto>(
-    () => `/api/exploration/tour-executions/${this.id()}`,
+    () => this.signedIn() ? `/api/exploration/tour-executions/${this.id()}` : undefined,
   );
 
   // The tourist's saved position, only to show it on the map; the server reads it on its own.
-  protected readonly position = httpResource<CurrentPositionDto | null>(() => currentPositionUrl);
+  protected readonly position = httpResource<CurrentPositionDto | null>(
+    () => this.signedIn() ? currentPositionUrl : undefined,
+  );
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -84,20 +89,23 @@ export class TourSession {
   }
 
   protected async complete(): Promise<void> {
-    await this.end(() => this.tourExecuting.complete(this.id()), 'Turu nije moguće završiti.');
+    await this.end(() => this.tourExecuting.complete(this.id()), 'Turu nije moguće završiti.', false);
   }
 
   protected async abandon(): Promise<void> {
-    await this.end(() => this.tourExecuting.abandon(this.id()), 'Turu nije moguće napustiti.');
+    await this.end(() => this.tourExecuting.abandon(this.id()), 'Turu nije moguće napustiti.', true);
   }
 
-  // Completing or abandoning returns the tourist to the purchased tours.
-  private async end(command: () => Promise<void>, fallback: string): Promise<void> {
+  private async end(command: () => Promise<void>, fallback: string, returnToPurchasedTours: boolean): Promise<void> {
     this.pending.set(true);
     this.error.set(null);
     try {
       await command();
-      await this.router.navigate(['/exploration/purchased']);
+      if (returnToPurchasedTours) {
+        await this.router.navigate(['/exploration/purchased']);
+      } else {
+        this.session.reload();
+      }
     } catch (failure) {
       this.error.set(serverMessage(failure, fallback));
       this.session.reload();

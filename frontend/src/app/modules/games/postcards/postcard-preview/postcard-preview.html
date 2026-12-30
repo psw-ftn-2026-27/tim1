@@ -1,0 +1,32 @@
+@let layout = design();
+<figure class="framed-postcard" [class]="frame()" [class.frame-sample]="sampleFrame() !== null">
+  <span class="corner corner--top-left" aria-hidden="true"></span>
+  <span class="corner corner--top-right" aria-hidden="true"></span>
+  <span class="corner corner--bottom-left" aria-hidden="true"></span>
+  <span class="corner corner--bottom-right" aria-hidden="true"></span>
+  <div class="viewfinder">
+    <div
+      class="artwork"
+      [style.--pan-x]="layout.horizontalOffset"
+      [style.--pan-y]="layout.verticalOffset"
+      [style.--zoom]="layout.zoom"
+    >
+      @if (layout.photoId; as photoId) {
+        <app-protected-image [src]="'/api/games/postcards/photos/' + photoId" />
+      } @else {
+        <div class="landscape" aria-hidden="true"></div>
+      }
+    </div>
+  </div>
+  @if (sampleFrame() === null) {
+    <figcaption class="frame-rail">
+      <div class="engraving">
+        <strong>{{ tourName() }}</strong>
+        <time [attr.datetime]="completedAt()">{{ completedAt() | date: 'dd.MM.yyyy.' }}</time>
+        @if (layout.message?.trim(); as message) {
+          <p>{{ message }}</p>
+        }
+      </div>
+    </figcaption>
+  }
+</figure>

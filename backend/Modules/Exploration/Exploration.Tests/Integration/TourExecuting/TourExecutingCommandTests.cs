@@ -6,6 +6,7 @@ using Exploration.Domain.TourExecutions;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
+using Payment.Infrastructure.Persistence;
 using Shared.Tests;
 using Xunit;
 
@@ -46,6 +47,48 @@ public class TourExecutingCommandTests : BaseIntegrationTest
         var stored = context.TourExecutions.Single(candidate => candidate.Id == execution.Id);
         stored.Status.Should().Be(TourExecutionStatus.Completed);
         stored.EndedAt.Should().NotBeNull();
+        stored.RequiredKeypointCountAtCompletion.Should().Be(TourSeed.PublishedLakeside.Keypoints.Count);
+    }
+
+    [Fact]
+    public async Task Concurrent_starts_cannot_create_two_active_sessions_of_the_same_tour()
+    {
+        Factory.Reseed<PaymentDbContext>([.. PurchaseSeed.All, PurchaseSeed.MonasteriesBoughtWithoutSession]);
+        var touristId = WellKnownUsers.Explorer;
+        var tourId = TourSeed.PublishedMonasteries.Id;
+        using var client = Factory.CreateClientFor(touristId, "explorer");
+        using var otherTab = Factory.CreateClientFor(touristId, "explorer");
+        var request = new StartTourExecutionDto(tourId);
+
+        var responses = await Task.WhenAll(
+            client.PostAsJsonAsync(ExecutionsUrl, request), otherTab.PostAsJsonAsync(ExecutionsUrl, request));
+
+        responses.Select(response => response.StatusCode)
+            .Should().BeEquivalentTo([HttpStatusCode.OK, HttpStatusCode.BadRequest]);
+        using var context = Factory.CreateContext<ExplorationDbContext>();
+        context.TourExecutions.Where(execution => execution.TourId == tourId && execution.TouristId == touristId)
+            .Should().ContainSingle(execution => execution.Status == TourExecutionStatus.Active);
+    }
+
+    [Fact]
+    public async Task Concurrent_completion_and_abandonment_leave_only_one_final_outcome()
+    {
+        var execution = TourExecutionSeed.ExplorersAllReachedLakeside;
+        using var client = Factory.CreateClientFor(execution.TouristId, "explorer");
+        using var otherTab = Factory.CreateClientFor(execution.TouristId, "explorer");
+
+        var responses = await Task.WhenAll(
+            client.PostAsync($"{ExecutionsUrl}/{execution.Id}/complete", null),
+            otherTab.PostAsync($"{ExecutionsUrl}/{execution.Id}/abandon", null));
+
+        responses.Select(response => response.StatusCode)
+            .Should().BeEquivalentTo([HttpStatusCode.NoContent, HttpStatusCode.BadRequest]);
+        using var context = Factory.CreateContext<ExplorationDbContext>();
+        var stored = context.TourExecutions.Single(candidate => candidate.Id == execution.Id);
+        var completed = responses[0].StatusCode == HttpStatusCode.NoContent;
+        stored.Status.Should().Be(completed ? TourExecutionStatus.Completed : TourExecutionStatus.Abandoned);
+        stored.EndedAt.Should().NotBeNull();
+        stored.RequiredKeypointCountAtCompletion.Should().Be(completed ? TourSeed.PublishedLakeside.Keypoints.Count : null);
     }
 
     [Fact]
