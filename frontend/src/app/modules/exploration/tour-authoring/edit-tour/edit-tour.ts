@@ -201,7 +201,12 @@ export class EditTour {
     ) {
       return;
     }
-    this.measuredTimes.update((times) => [...times, { transport: mode, legSeconds }]);
+    // The map reports fractions of a second; the server takes whole seconds, at least one per leg.
+    const wholeSeconds = legSeconds.map((seconds) => Math.max(1, Math.round(seconds)));
+    this.measuredTimes.update((times) => [
+      ...times,
+      { transport: mode, legSeconds: wholeSeconds },
+    ]);
 
     const remaining = waiting.remaining.slice(1);
     if (remaining.length > 0) {
