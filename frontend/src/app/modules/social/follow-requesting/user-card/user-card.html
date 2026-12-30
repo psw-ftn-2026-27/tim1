@@ -1,7 +1,9 @@
 <div class="list-card">
   <span class="list-card__avatar" aria-hidden="true">{{ user().displayName.charAt(0) }}</span>
   <div class="list-card__main">
-    <strong>{{ user().displayName }}</strong>
+    <strong>
+      <a [routerLink]="['/social/profiles', user().id]">{{ user().displayName }}</a>
+    </strong>
   </div>
   <div class="list-card__end">
     <button

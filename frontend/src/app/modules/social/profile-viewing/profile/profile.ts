@@ -43,16 +43,18 @@ export class Profile {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  // Every command reloads the profile, also after a failure: the server may have refused because
+  // the relation changed in the meantime, and the button should show the new one.
   protected async follow(recipientId: string): Promise<void> {
     this.pending.set(true);
     this.error.set(null);
     try {
       await this.profileViewing.sendFollowRequest(recipientId);
-      this.profile.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Request was not sent.'));
     } finally {
       this.pending.set(false);
+      this.profile.reload();
     }
   }
 
@@ -61,11 +63,11 @@ export class Profile {
     this.error.set(null);
     try {
       await this.profileViewing.withdrawFollowRequest(requestId);
-      this.profile.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'Request was not withdrawn.'));
     } finally {
       this.pending.set(false);
+      this.profile.reload();
     }
   }
 
@@ -74,12 +76,12 @@ export class Profile {
     this.error.set(null);
     try {
       await this.profileViewing.stopFollowing(requestId);
-      this.profile.reload();
     } catch (failure) {
       this.error.set(serverMessage(failure, 'You are still following this user.'));
     } finally {
       this.confirmingStop.set(false);
       this.pending.set(false);
+      this.profile.reload();
     }
   }
 }
