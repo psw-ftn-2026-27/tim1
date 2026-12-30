@@ -34,4 +34,15 @@ public sealed class GastroChallengeEntriesQueryTests : BaseIntegrationTest
         myEntry!.VenueName.Should().BeNull();
         myEntry.Obstacle.Should().Be(MyEntryObstacle.NoVenue);
     }
+
+    [Fact]
+    public async Task Owner_sees_that_an_entry_with_a_tasted_dish_can_no_longer_be_changed()
+    {
+        var client = Factory.CreateClientFor(DemoVenueOwners.KafeterijaGradskiTrg, "venue");
+        var url = $"/api/games/gastro-challenges/{GastroChallengeSeed.OngoingWithTastings.Id}/entries/mine";
+
+        var myEntry = await client.GetFromJsonAsync<MyEntryDto>(url, JsonOptions);
+
+        myEntry!.Entry!.CanBeChanged.Should().BeFalse();
+    }
 }

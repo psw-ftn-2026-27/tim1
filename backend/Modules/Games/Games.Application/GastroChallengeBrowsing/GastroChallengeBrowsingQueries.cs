@@ -67,6 +67,7 @@ public sealed class GastroChallengeBrowsingQueries
 
         return entries
             .Join(venues, entry => entry.VenueId, venue => venue.Id, (entry, venue) => new GastroChallengeEntryDto(
+                entry.Id,
                 entry.DishName,
                 entry.Description,
                 entry.Price,

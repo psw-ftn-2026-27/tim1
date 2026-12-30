@@ -38,6 +38,7 @@ internal sealed class GastroChallengeReadRepository : IGastroChallengeReadReposi
             .Where(challenge => challenge.Id == challengeId)
             .Select(challenge => challenge.Entries
                 .Select(entry => new GastroChallengeEntryData(
+                    entry.Id,
                     entry.VenueId,
                     entry.Dish.Name,
                     entry.Dish.Description,

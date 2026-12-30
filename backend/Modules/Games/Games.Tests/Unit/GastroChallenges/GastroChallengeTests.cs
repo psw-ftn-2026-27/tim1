@@ -86,7 +86,7 @@ public sealed class GastroChallengeTests
         var challenge = ChallengeWithEntry();
         var newDish = new DishOffer("Burek sa mesom", "Od domaćih kora", 280);
 
-        var change = () => challenge.ChangeEntry(Owner, newDish, Photo, End);
+        var change = () => challenge.ChangeEntry(Owner, newDish, Photo, hasTasting: false, End);
 
         change.Should().Throw<DomainException>();
         challenge.Entries.Single().Dish.Should().Be(Burek);
@@ -97,7 +97,7 @@ public sealed class GastroChallengeTests
     {
         var challenge = ChallengeWithEntry();
 
-        var withdrawal = () => challenge.WithdrawEntry(Owner, End);
+        var withdrawal = () => challenge.WithdrawEntry(Owner, hasTasting: false, End);
 
         withdrawal.Should().Throw<DomainException>();
         challenge.Entries.Should().ContainSingle();
@@ -137,6 +137,76 @@ public sealed class GastroChallengeTests
 
         entry.Should().Throw<DomainException>();
         challenge.Entries.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Entry_cannot_be_changed_after_its_dish_has_been_tasted()
+    {
+        var challenge = ChallengeWithEntry();
+        var newDish = new DishOffer("Burek sa mesom", "Od domaćih kora", 280);
+
+        var change = () => challenge.ChangeEntry(Owner, newDish, Photo, hasTasting: true, Publication);
+
+        change.Should().Throw<DomainException>();
+        challenge.Entries.Single().Dish.Should().Be(Burek);
+    }
+
+    [Fact]
+    public void Entry_cannot_be_withdrawn_after_its_dish_has_been_tasted()
+    {
+        var challenge = ChallengeWithEntry();
+
+        var withdrawal = () => challenge.WithdrawEntry(Owner, hasTasting: true, Publication);
+
+        withdrawal.Should().Throw<DomainException>();
+        challenge.Entries.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Dish_cannot_be_tasted_after_the_challenge_has_ended()
+    {
+        var challenge = ChallengeWithEntry();
+        var entryId = challenge.Entries.Single().Id;
+
+        var tasting = () => challenge.EnsureCanTaste(entryId, Area.Center, Area.Center, End);
+
+        tasting.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Dish_of_a_venue_that_has_not_entered_cannot_be_tasted()
+    {
+        var challenge = ChallengeWithEntry();
+
+        var tasting = () => challenge.EnsureCanTaste(Guid.NewGuid(), Area.Center, Area.Center, Publication);
+
+        tasting.Should().Throw<NotFoundException>();
+    }
+
+    // This far north of the venue is about 49.9 m.
+    [Fact]
+    public void Dish_can_be_tasted_just_under_50_meters_from_the_venue()
+    {
+        var challenge = ChallengeWithEntry();
+        var entryId = challenge.Entries.Single().Id;
+        var position = new Location(Area.Center.Latitude + 0.000449, Area.Center.Longitude);
+
+        var tasting = () => challenge.EnsureCanTaste(entryId, position, Area.Center, Publication);
+
+        tasting.Should().NotThrow();
+    }
+
+    // This far north of the venue is about 50.1 m.
+    [Fact]
+    public void Dish_cannot_be_tasted_just_over_50_meters_from_the_venue()
+    {
+        var challenge = ChallengeWithEntry();
+        var entryId = challenge.Entries.Single().Id;
+        var position = new Location(Area.Center.Latitude + 0.000451, Area.Center.Longitude);
+
+        var tasting = () => challenge.EnsureCanTaste(entryId, position, Area.Center, Publication);
+
+        tasting.Should().Throw<DomainException>();
     }
 
     private static GastroChallenge ChallengeWithEntry()
