@@ -564,3 +564,31 @@ export interface QuestStepAverageDto {
   stepLabel: string;
   averageDurationSeconds: number | null;
 }
+
+export interface PublishGastroChallengeDto {
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+  center: LocationDto;
+  radiusMeters: number;
+}
+
+export interface OngoingGastroChallengeDto {
+  id: string;
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+}
+
+export interface GastroChallengeDto {
+  name: string;
+  dish: string;
+  city: string;
+  startsAt: string;
+  endsAt: string;
+  center: LocationDto;
+  radiusMeters: number;
+  isOngoing: boolean;
+}

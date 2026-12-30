@@ -12,6 +12,9 @@ using Games.Application.ChallengeExploration;
 using Games.Application.ExplorableChallenges;
 using Games.Application.ExplorationAreaManagement;
 using Games.Application.ExplorationAreas;
+using Games.Application.GastroChallengeBrowsing;
+using Games.Application.GastroChallengeManagement;
+using Games.Application.GastroChallenges;
 using Games.Application.PlayerExplorations;
 using Games.Application.QuizAttempts;
 using Games.Application.QuestImages;
@@ -45,6 +48,7 @@ using Games.Infrastructure.Persistence.ChallengeOverview;
 using Games.Infrastructure.Persistence.ChallengeSearching;
 using Games.Infrastructure.Persistence.ExplorableChallenges;
 using Games.Infrastructure.Persistence.ExplorationAreas;
+using Games.Infrastructure.Persistence.GastroChallenges;
 using Games.Infrastructure.Persistence.PlayerExplorations;
 using Games.Infrastructure.Persistence.Images;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
@@ -142,6 +146,11 @@ public static class GamesModuleExtensions
         services.AddScoped<ExplorationAreaManagementQueries>();
         services.AddScoped<ChallengeExplorationService>();
         services.AddScoped<ChallengeExplorationQueries>();
+
+        services.AddScoped<IGastroChallengeRepository, GastroChallengeRepository>();
+        services.AddScoped<IGastroChallengeReadRepository, GastroChallengeReadRepository>();
+        services.AddScoped<GastroChallengeManagementService>();
+        services.AddScoped<GastroChallengeBrowsingQueries>();
 
         return services;
     }
