@@ -599,6 +599,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
                             b1.Property<Guid>("ImageId");
 
+                            b1.Property<string>("LegStory");
+
                             b1.Property<string>("Name")
                                 .IsRequired()
                                 .HasMaxLength(200);

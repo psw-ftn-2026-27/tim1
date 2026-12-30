@@ -9,4 +9,5 @@ public sealed record KeypointDto(
     Guid ImageId,
     string? Secret,
     CoordinateDto Location,
-    bool PubliclyVisible);
+    bool PubliclyVisible,
+    string? LegStory);

@@ -7,13 +7,20 @@ import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-
 import { formatLength } from '../../../../shared/util/format-length';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { KeypointDto, MeasuredTransportTimeDto, TourDto } from '../../api/exploration-api-types';
+import { LegStory, type LegStorySection } from '../leg-story/leg-story';
 import { TourAuthoring } from '../tour-authoring';
 
 // A tour needs at least this many keypoints to be published (the server checks it on Publish).
 const KEYPOINTS_TO_PUBLISH = 2;
 
+// A section open in the list of keypoints: one of a leg's, or the confirmation of removing a keypoint.
+interface OpenSection {
+  kind: LegStorySection | 'keypoint-removal';
+  keypointId: string;
+}
+
 @Component({
-  imports: [FormField, Map, ProtectedImage, RouterLink],
+  imports: [FormField, LegStory, Map, ProtectedImage, RouterLink],
   selector: 'app-edit-tour',
   styleUrl: './edit-tour.scss',
   templateUrl: './edit-tour.html',
@@ -52,11 +59,96 @@ export class EditTour {
     return `/api/exploration/tours/${this.id()}/keypoints/${keypoint.id}/image`;
   }
 
+  // One signal for all the sections in the list, so at most one is open.
+  protected readonly openSection = signal<OpenSection | null>(null);
+
+  // Why the server refused to save the story in the open form. While it is set the page loads
+  // nothing again, because a fresh list could take away the form with the author's text.
+  protected readonly storyError = signal<string | null>(null);
+
+  protected legName(list: KeypointDto[], keypoint: KeypointDto): string {
+    const position = list.indexOf(keypoint);
+    return position === 0
+      ? `Way to ${keypoint.name}`
+      : `${list[position - 1]!.name} → ${keypoint.name}`;
+  }
+
+  // Removing a keypoint deletes the story of the leg to it and of the leg from it to the next
+  // one. Returns the keypoints those legs lead to, without the legs that have no story.
+  protected legsLosingStory(list: KeypointDto[], keypoint: KeypointDto): KeypointDto[] {
+    const position = list.indexOf(keypoint);
+    return list.slice(position, position + 2).filter((k) => k.legStory !== null);
+  }
+
+  protected isOpen(kind: OpenSection['kind'], keypoint: KeypointDto): boolean {
+    const open = this.openSection();
+    return open !== null && open.kind === kind && open.keypointId === keypoint.id;
+  }
+
+  protected legSection(keypoint: KeypointDto): LegStorySection | null {
+    if (this.isOpen('form', keypoint)) {
+      return 'form';
+    }
+    return this.isOpen('removal', keypoint) ? 'removal' : null;
+  }
+
+  protected open(kind: OpenSection['kind'], keypoint: KeypointDto): void {
+    this.closeSection();
+    this.openSection.set({ kind, keypointId: keypoint.id });
+  }
+
+  // After a refused save the page has not loaded anything yet, so it catches up here.
+  protected closeSection(): void {
+    const saveRefused = this.storyError() !== null;
+    this.clearSection();
+    if (saveRefused) {
+      this.reload();
+    }
+  }
+
+  private clearSection(): void {
+    this.openSection.set(null);
+    this.storyError.set(null);
+  }
+
+  // Not through run(): a refused save keeps the form open and loads nothing again.
+  protected async saveStory(keypoint: KeypointDto, story: string): Promise<void> {
+    this.pending.set(true);
+    this.error.set(null);
+    try {
+      await this.tourAuthoring.setLegStory(this.id(), keypoint.id, { story });
+      this.clearSection();
+      this.reload();
+    } catch (failure) {
+      this.storyError.set(serverMessage(failure, 'Could not save the story.'));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
+  protected async removeStory(keypoint: KeypointDto): Promise<void> {
+    this.clearSection();
+    await this.run(
+      () => this.tourAuthoring.removeLegStory(this.id(), keypoint.id),
+      'Could not remove the story.',
+    );
+  }
+
+  // The author confirms the removal only when a story disappears with the keypoint.
+  protected async requestRemoval(list: KeypointDto[], keypoint: KeypointDto): Promise<void> {
+    if (this.legsLosingStory(list, keypoint).length > 0) {
+      this.open('keypoint-removal', keypoint);
+      return;
+    }
+    await this.remove(keypoint);
+  }
+
   // After a removal the page waits for the map to measure the remaining walking route; this is
   // the number of keypoints that route has. Null means nothing is waiting.
   private readonly pinCountAwaitingLength = signal<number | null>(null);
 
   protected async remove(keypoint: KeypointDto): Promise<void> {
+    this.clearSection();
     const remaining = this.pins().length - 1;
     await this.run(async () => {
       await this.tourAuthoring.removeKeypoint(this.id(), keypoint.id);
@@ -167,9 +259,16 @@ export class EditTour {
     } catch (failure) {
       this.error.set(serverMessage(failure, fallback));
     } finally {
-      this.tour.reload();
-      this.keypoints.reload();
+      this.reload();
       this.pending.set(false);
     }
+  }
+
+  private reload(): void {
+    if (this.storyError() !== null) {
+      return;
+    }
+    this.tour.reload();
+    this.keypoints.reload();
   }
 }

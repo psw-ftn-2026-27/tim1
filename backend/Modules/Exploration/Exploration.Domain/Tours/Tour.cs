@@ -117,7 +117,8 @@ public sealed class Tour : AggregateRoot
         return previousImageId == imageId ? null : previousImageId;
     }
 
-    // Returns the id of the image the removed keypoint used.
+    // Returns the id of the image the removed keypoint used. The story of the leg to the removed
+    // keypoint goes with it; the next keypoint gets a new, merged leg, which has no story yet.
     public Guid RemoveKeypoint(Guid keypointId, bool hasBuyers)
     {
         EnsureNotArchived();
@@ -132,6 +133,11 @@ public sealed class Tour : AggregateRoot
             throw new DomainException($"A published tour must keep at least {MinimumKeypointsForPublishing} keypoints.");
         }
 
+        var position = _keypoints.IndexOf(keypoint);
+        if (position < _keypoints.Count - 1)
+        {
+            _keypoints[position + 1].RemoveLegStory();
+        }
         _keypoints.Remove(keypoint);
         _transportTimes.Clear();
 
@@ -155,6 +161,27 @@ public sealed class Tour : AggregateRoot
         EnsureNotArchived();
 
         FindKeypoint(keypointId).SetPubliclyVisible(publiclyVisible);
+    }
+
+    // Adds or replaces the story of the leg that leads to the keypoint. Buyers do not prevent it.
+    public void SetLegStory(Guid keypointId, string story)
+    {
+        EnsureNotArchived();
+
+        FindKeypoint(keypointId).SetLegStory(story);
+    }
+
+    public void RemoveLegStory(Guid keypointId, bool hasBuyers)
+    {
+        EnsureNotArchived();
+
+        var keypoint = FindKeypoint(keypointId);
+        if (Status == TourStatus.Published && hasBuyers)
+        {
+            throw new DomainException("A leg story of a tour that has buyers cannot be removed.");
+        }
+
+        keypoint.RemoveLegStory();
     }
 
     public void Publish(decimal price)

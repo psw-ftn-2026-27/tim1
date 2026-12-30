@@ -67,6 +67,35 @@
   margin-top: var(--space-4);
 }
 
+// The leg that leads to the keypoint under it
+.leg-row {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-3-5) var(--space-5);
+}
+
+.leg-row:first-child {
+  border-top: 0;
+}
+
+// The confirmation takes the whole width under the keypoint
+.removal {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--space-3);
+}
+
+.removal p,
+.removal ul {
+  margin: 0;
+}
+
+.removal__story {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 // Opening hours and Add keypoint, side by side
 .header-actions {
   display: flex;
