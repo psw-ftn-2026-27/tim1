@@ -5,11 +5,13 @@ using Social.Domain.Blogs;
 using Social.Domain.Clubs;
 using Social.Domain.FollowRequests;
 using Social.Domain.Images;
+using Social.Domain.Scrapbooks;
 using Social.Domain.UserProfiles;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.FollowRequests;
 using Social.Infrastructure.Persistence.Images;
+using Social.Infrastructure.Persistence.Scrapbooks;
 using Social.Infrastructure.Persistence.UserProfiles;
 
 namespace Social.Infrastructure.Persistence;
@@ -23,6 +25,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
     public DbSet<Image> Images => Set<Image>();
     public DbSet<FollowRequest> FollowRequests => Set<FollowRequest>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+    public DbSet<Scrapbook> Scrapbooks => Set<Scrapbook>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -33,5 +36,6 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.ConfigureImages();
         builder.ConfigureFollowRequests();
         builder.ConfigureUserProfiles();
+        builder.ConfigureScrapbooks();
     }
 }

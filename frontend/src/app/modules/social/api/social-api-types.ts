@@ -234,3 +234,50 @@ export interface MyPostcardDto {
   message: string;
   frameDesign: PostcardFrame | null;
 }
+
+export interface VisiblePostcardDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  hasPhoto: boolean;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string;
+  frameDesign: PostcardFrame | null;
+}
+
+export type NoteColor = 'Yellow' | 'Pink' | 'Blue' | 'White';
+
+export type StickerKind = 'Compass' | 'Mountain' | 'Tent' | 'Plane';
+
+export interface PlacementDto {
+  page: number;
+  x: number;
+  y: number;
+  tilt: number;
+  layer: number;
+}
+
+export interface ScrapbookPostcardDto {
+  postcardId: string;
+  placement: PlacementDto;
+}
+
+export interface ScrapbookNoteDto {
+  text: string;
+  color: NoteColor;
+  placement: PlacementDto;
+}
+
+export interface ScrapbookStickerDto {
+  kind: StickerKind;
+  placement: PlacementDto;
+}
+
+export interface ScrapbookDto {
+  postcards: ScrapbookPostcardDto[];
+  notes: ScrapbookNoteDto[];
+  stickers: ScrapbookStickerDto[];
+}

@@ -24,6 +24,9 @@ using Social.Application.Images;
 using Social.Application.PostcardViewing;
 using Social.Application.ProfileEditing;
 using Social.Application.ProfileViewing;
+using Social.Application.ScrapbookArranging;
+using Social.Application.Scrapbooks;
+using Social.Application.ScrapbookViewing;
 using Social.Application.TravelViewing;
 using Social.Application.UserProfiles;
 using Social.Infrastructure.Images;
@@ -32,6 +35,7 @@ using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.FollowRequests;
 using Social.Infrastructure.Persistence.Images;
+using Social.Infrastructure.Persistence.Scrapbooks;
 using Social.Infrastructure.Persistence.UserProfiles;
 
 namespace Social.Infrastructure;
@@ -60,6 +64,8 @@ public static class SocialModuleExtensions
         services.AddScoped<IFollowRequestReadRepository, FollowRequestReadRepository>();
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<IUserProfileReadRepository, UserProfileReadRepository>();
+        services.AddScoped<IScrapbookRepository, ScrapbookRepository>();
+        services.AddScoped<IScrapbookReadRepository, ScrapbookReadRepository>();
 
         services.AddScoped<BlogAuthoringService>();
         services.AddScoped<BlogAuthoringQueries>();
@@ -84,6 +90,8 @@ public static class SocialModuleExtensions
         services.AddScoped<ProfileViewingQueries>();
         services.AddScoped<TravelViewingQueries>();
         services.AddScoped<PostcardViewingQueries>();
+        services.AddScoped<ScrapbookArrangingService>();
+        services.AddScoped<ScrapbookViewingQueries>();
 
         return services;
     }

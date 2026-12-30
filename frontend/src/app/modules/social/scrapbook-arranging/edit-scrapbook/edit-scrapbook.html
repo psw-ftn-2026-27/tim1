@@ -1,0 +1,66 @@
+@if (auth.user(); as user) {
+  <div class="page">
+    <a class="back" [routerLink]="['/social/profiles', user.id]">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+      <span>My profile</span>
+    </a>
+
+    <div class="page-header">
+      <h1>Edit scrapbook</h1>
+      @if (scrapbook.hasValue()) {
+        <div class="actions">
+          <span class="meta" role="status">{{ changed() ? 'Unsaved changes' : '' }}</span>
+          <a class="button" [routerLink]="['/social/profiles', user.id]">Cancel</a>
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="pending() || confirming()"
+            (click)="save(user.id)"
+          >
+            {{ pending() ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="alert alert--danger" role="alert">{{ error() }}</p>
+    }
+
+    @if (confirming()) {
+      <div class="alert alert--warning warning" role="alert">
+        <p>
+          You are adding postcards to your scrapbook. All signed-in users will see their message,
+          date and photo. They can also get to the part of the photo outside the frame. Later
+          changes to these postcards will be visible right away.
+        </p>
+        <div class="form-actions">
+          <button class="button button--small button--primary" type="button" [disabled]="pending()" (click)="publish(user.id)">
+            {{ pending() ? 'Saving…' : 'Publish' }}
+          </button>
+          <button class="button button--small" type="button" [disabled]="pending()" (click)="confirming.set(false)">Back</button>
+        </div>
+      </div>
+    }
+
+    @if (scrapbook.hasValue()) {
+      @if (postcards.error()) {
+        <p class="alert alert--danger">Your postcards could not be loaded. You can still arrange everything else.</p>
+      }
+      <app-scrapbook-book
+        [scrapbook]="scrapbook.value()"
+        [ownerName]="user.username"
+        [postcards]="loadedPostcards()"
+        photoBaseUrl="/api/social/postcards"
+        [editing]="true"
+        (arranged)="arrange($event)"
+      />
+    } @else if (scrapbook.error()) {
+      <p class="alert alert--danger">The scrapbook could not be loaded. Log in and try again.</p>
+    } @else {
+      <p class="empty empty--boxed">Loading scrapbook…</p>
+    }
+  </div>
+} @else {
+  <p class="alert alert--danger">Log in to edit your scrapbook.</p>
+}

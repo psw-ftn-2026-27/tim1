@@ -144,6 +144,35 @@
         }
       </div>
     </section>
+
+    <section class="scrapbook" aria-labelledby="scrapbook-title">
+      <div class="scrapbook__header">
+        <h2 id="scrapbook-title">Scrapbook</h2>
+        @if (isOwn()) {
+          <a class="button button--small" routerLink="/social/profiles/scrapbook">Edit scrapbook</a>
+        }
+      </div>
+
+      @if (scrapbook.hasValue()) {
+        @if (scrapbookIsEmpty() && !isOwn()) {
+          <p class="empty empty--boxed">No scrapbook yet.</p>
+        } @else {
+          @if (scrapbookIsEmpty()) {
+            <p class="notice">Your scrapbook is empty. Add postcards, notes and stickers to show others where you have been.</p>
+          }
+          <app-scrapbook-book
+            [scrapbook]="scrapbook.value()"
+            [ownerName]="profile.value().displayName"
+            [postcards]="loadedPostcards()"
+            [photoBaseUrl]="postcardsUrl()"
+          />
+        }
+      } @else if (scrapbook.error()) {
+        <p class="alert alert--danger">The scrapbook could not be loaded. Try again later.</p>
+      } @else {
+        <p class="empty empty--boxed">Loading scrapbook…</p>
+      }
+    </section>
   } @else if (missing()) {
     <p class="empty empty--boxed">This user has no profile.</p>
   } @else if (profile.error()) {

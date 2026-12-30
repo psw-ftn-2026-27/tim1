@@ -4,6 +4,7 @@ using FluentAssertions;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
+using Social.Application.Postcards;
 using Social.Application.PostcardViewing;
 using Xunit;
 

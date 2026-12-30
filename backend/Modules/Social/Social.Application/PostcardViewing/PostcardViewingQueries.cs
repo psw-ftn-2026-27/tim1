@@ -1,7 +1,7 @@
 using Games.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Images;
-using ContractPostcardFrame = Games.Contracts.PostcardFrame;
+using Social.Application.Postcards;
 
 namespace Social.Application.PostcardViewing;
 
@@ -43,21 +43,6 @@ public sealed class PostcardViewingQueries
             postcard.VerticalOffset,
             postcard.Zoom,
             postcard.Message,
-            ToOwnFrame(postcard.FrameDesign));
-    }
-
-    private static PostcardFrame? ToOwnFrame(ContractPostcardFrame? frame)
-    {
-        return frame switch
-        {
-            null => null,
-            ContractPostcardFrame.Gilded => PostcardFrame.Gilded,
-            ContractPostcardFrame.Botanical => PostcardFrame.Botanical,
-            ContractPostcardFrame.Copper => PostcardFrame.Copper,
-            ContractPostcardFrame.Walnut => PostcardFrame.Walnut,
-            ContractPostcardFrame.Porcelain => PostcardFrame.Porcelain,
-            ContractPostcardFrame.Airmail => PostcardFrame.Airmail,
-            _ => throw new DomainException($"Postcard frame {frame} is not known to Social.")
-        };
+            PostcardFrameMapping.ToOwnFrame(postcard.FrameDesign));
     }
 }

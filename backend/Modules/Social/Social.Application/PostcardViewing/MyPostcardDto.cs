@@ -1,3 +1,5 @@
+using Social.Application.Postcards;
+
 namespace Social.Application.PostcardViewing;
 
 /// <summary>
