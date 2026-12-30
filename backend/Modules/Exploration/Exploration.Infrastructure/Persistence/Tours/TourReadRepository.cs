@@ -140,7 +140,8 @@ internal sealed class TourReadRepository : ITourReadRepository
                     keypoint.ImageId,
                     keypoint.Secret,
                     new CoordinateDto(keypoint.Location.Latitude, keypoint.Location.Longitude),
-                    keypoint.PubliclyVisible))
+                    keypoint.PubliclyVisible,
+                    keypoint.LegStory))
                 .ToList())
             .FirstOrDefaultAsync();
     }

@@ -1,0 +1,43 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.leg {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.leg__main {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.leg__main h3 {
+  color: var(--color-text-muted);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.leg__main p {
+  margin: var(--space-1) 0 0;
+}
+
+// The author's own line breaks stay visible
+.story {
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.section p {
+  margin: 0;
+}
