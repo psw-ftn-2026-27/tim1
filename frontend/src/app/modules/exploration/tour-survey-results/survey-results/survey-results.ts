@@ -4,7 +4,11 @@ import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
 import { Map, type MapPin } from '../../../../shared/ui/map/map';
 import { TourPagination } from '../../tour-browsing/tour-pagination/tour-pagination';
-import { TourSurveyAnswerDto, TourSurveyResultsDto } from '../../api/exploration-api-types';
+import {
+  TourSuggestionDto,
+  TourSurveyAnswerDto,
+  TourSurveyResultsDto,
+} from '../../api/exploration-api-types';
 
 const PAGE_SIZE = 10;
 
@@ -23,6 +27,14 @@ export class SurveyResults {
   protected readonly results = httpResource<TourSurveyResultsDto>(
     () => `/api/exploration/tour-surveys/${this.id()}/results`,
   );
+
+  // The server answers 204 with no body when the survey has fewer than 5 answers; the value is then null.
+  protected readonly suggestion = httpResource<TourSuggestionDto | null>(
+    () => `/api/exploration/tour-surveys/${this.id()}/tour-suggestion`,
+  );
+
+  // Declining only hides the section until the next visit.
+  protected readonly declined = signal(false);
 
   protected readonly page = signal(1);
 
@@ -51,6 +63,10 @@ export class SurveyResults {
     }
     return locations;
   });
+
+  protected decline(): void {
+    this.declined.set(true);
+  }
 
   protected goToPage(page: number): void {
     this.page.set(page);

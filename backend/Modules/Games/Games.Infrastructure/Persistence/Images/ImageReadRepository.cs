@@ -64,8 +64,16 @@ internal sealed class ImageReadRepository : IImageReadRepository
     public Task<ImageFileDto?> GetByIdAsync(Guid id)
     {
         return _dbContext.Images
-            .Where(image => image.Id == id && image.QuestId == null)
+            .Where(image => image.Id == id && image.QuestId == null && image.PostcardOwnerId == null)
             .Select(image => new ImageFileDto(image.StoredFileName))
             .FirstOrDefaultAsync();
+    }
+
+    public Task<ImageFileDto?> GetPostcardPhotoAsync(Guid id, Guid ownerId)
+    {
+        return _dbContext.Images
+            .Where(image => image.Id == id && image.PostcardOwnerId == ownerId)
+            .Select(image => new ImageFileDto(image.StoredFileName))
+            .SingleOrDefaultAsync();
     }
 }

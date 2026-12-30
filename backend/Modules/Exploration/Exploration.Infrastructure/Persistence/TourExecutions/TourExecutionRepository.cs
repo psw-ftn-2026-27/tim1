@@ -25,6 +25,28 @@ internal sealed class TourExecutionRepository : ITourExecutionRepository
             .ToListAsync();
     }
 
+    public Task<Guid?> GetOwnedTourIdAsync(Guid touristId, Guid executionId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.Id == executionId && execution.TouristId == touristId)
+            .Select(execution => (Guid?)execution.TourId)
+            .SingleOrDefaultAsync();
+    }
+
+    public async Task<TResult> WithTourExecutionLockAsync<TResult>(Guid touristId, Guid tourId, Func<Task<TResult>> operation)
+    {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+        // The first start has no session row to lock. Later changes use the same per-tourist lock.
+        var key = $"exploration:tour-executions:{touristId}:{tourId}";
+        await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))");
+
+        var result = await operation();
+        await transaction.CommitAsync();
+        return result;
+    }
+
     public void Add(TourExecution execution)
     {
         _dbContext.TourExecutions.Add(execution);

@@ -114,3 +114,11 @@
 .summary__closed {
   color: var(--color-warning);
 }
+
+// Shown only when the search has a visit time
+.visit-wait {
+  color: var(--color-success);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}

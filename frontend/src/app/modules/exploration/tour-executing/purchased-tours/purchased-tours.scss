@@ -24,3 +24,14 @@
 .name .meta {
   margin: 0;
 }
+
+.history {
+  margin-bottom: var(--space-5);
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

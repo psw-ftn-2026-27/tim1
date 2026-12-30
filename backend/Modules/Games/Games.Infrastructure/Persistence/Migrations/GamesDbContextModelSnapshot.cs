@@ -110,6 +110,76 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ExplorationAreas", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.FrameCollections.FrameCollection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .IsUnique();
+
+                    b.ToTable("FrameCollections", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.GastroChallenges.GastroChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Dish")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Area", "Games.Domain.GastroChallenges.GastroChallenge.Area#ChallengeArea", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<int>("RadiusMeters")
+                                .HasColumnType("integer");
+
+                            b1.ComplexProperty(typeof(Dictionary<string, object>), "Center", "Games.Domain.GastroChallenges.GastroChallenge.Area#ChallengeArea.Center#Location", b2 =>
+                                {
+                                    b2.IsRequired();
+
+                                    b2.Property<double>("Latitude")
+                                        .HasColumnType("double precision");
+
+                                    b2.Property<double>("Longitude")
+                                        .HasColumnType("double precision");
+                                });
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Period", "Games.Domain.GastroChallenges.GastroChallenge.Period#ChallengePeriod", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<DateTime>("EndsAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<DateTime>("StartsAt")
+                                .HasColumnType("timestamp with time zone");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GastroChallenges", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.Images.Image", b =>
                 {
                     b.Property<Guid>("Id")
@@ -117,6 +187,9 @@ namespace Games.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Height")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("PostcardOwnerId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("QuestId")
                         .HasColumnType("uuid");
@@ -267,6 +340,86 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("PlayerExplorations", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.PlayerProgresses.PlayerProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId")
+                        .IsUnique();
+
+                    b.ToTable("PlayerProgresses", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.Postcards.Postcard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FrameDesign")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PhotoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TourName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Crop", "Games.Domain.Postcards.Postcard.Crop#PhotoCrop", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("HorizontalOffset")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("VerticalOffset")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Zoom")
+                                .HasColumnType("double precision");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Message", "Games.Domain.Postcards.Postcard.Message#PostcardMessage", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasMaxLength(160)
+                                .HasColumnType("character varying(160)");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerId", "CompletedAt", "Id");
+
+                    b.ToTable("Postcards", "games");
                 });
 
             modelBuilder.Entity("Games.Domain.QuestAttempts.QuestAttempt", b =>
@@ -578,6 +731,28 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("SocialChallenges", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.FrameCollections.FrameCollection", b =>
+                {
+                    b.OwnsMany("Games.Domain.FrameCollections.TourFrame", "TourFrames", b1 =>
+                        {
+                            b1.Property<Guid>("FrameCollectionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("TourId")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("FrameCollectionId", "TourId");
+
+                            b1.ToTable("TourFrames", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("FrameCollectionId");
+                        });
+
+                    b.Navigation("TourFrames");
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallenges.HiddenPoint", b =>
                 {
                     b.HasOne("Games.Domain.LocationChallenges.LocationChallenge", null)
@@ -620,6 +795,34 @@ namespace Games.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Discoveries");
+                });
+
+            modelBuilder.Entity("Games.Domain.PlayerProgresses.PlayerProgress", b =>
+                {
+                    b.OwnsMany("Games.Domain.PlayerProgresses.TourReward", "TourRewards", b1 =>
+                        {
+                            b1.Property<Guid>("PlayerProgressId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("TourId")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("ExperiencePointsAwarded")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid>("FirstCompletedSessionId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("PlayerProgressId", "TourId");
+
+                            b1.ToTable("TourRewards", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PlayerProgressId");
+                        });
+
+                    b.Navigation("TourRewards");
                 });
 
             modelBuilder.Entity("Games.Domain.QuestAttempts.QuestAttempt", b =>

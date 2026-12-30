@@ -1,0 +1,68 @@
+<section class="games reward-page">
+  <header class="page-header">
+    <div>
+      <h1>Nagrada za turu</h1>
+    </div>
+    <a class="button button--secondary" routerLink="/games/postcards">Moj album</a>
+  </header>
+
+  @if (!signedIn()) {
+    <a class="button" routerLink="/login">Prijavi se da vidiš nagradu</a>
+  } @else if (status.isLoading() && !status.hasValue()) {
+    <p role="status">Učitavanje nagrade…</p>
+  } @else if (status.error()) {
+    <div class="card stack">
+      <p class="error" role="alert">{{ loadError() }}</p>
+      <button class="button" type="button" (click)="status.reload()">Pokušaj ponovo</button>
+    </div>
+  } @else if (status.hasValue()) {
+    @let result = status.value();
+    @let xp = result.reward?.experiencePointsAwarded ?? result.claimableExperiencePoints;
+    <div class="reward-panel card">
+      <div class="reward-copy">
+        <h2>{{ result.tourName }}</h2>
+        <div class="reward-details">
+          <div>
+            <span>Iskustveni poeni</span>
+            @if (xp !== null) {
+              <strong class="xp">+{{ xp }} XP</strong>
+            } @else {
+              <strong>Nedostupni</strong>
+            }
+          </div>
+          <div>
+            <span>Ram za razglednicu</span>
+            <strong [class.unlocked]="result.reward">{{ result.reward ? 'Otključan' : 'Zaključan' }}</strong>
+          </div>
+        </div>
+
+        @if (result.reward) {
+          <p class="meta">Nagrada za ovu turu je preuzeta. Možeš da sačuvaš razglednicu za ovaj obilazak.</p>
+          @if (postcard.hasValue() || noPostcard()) {
+            <a class="button button--primary" [routerLink]="['/games/postcards', sessionId()]">
+              {{ postcard.hasValue() ? 'Otvori razglednicu' : 'Napravi razglednicu' }}
+            </a>
+          } @else if (postcard.error()) {
+            <p class="error" role="alert">Nismo uspeli da proverimo da li je razglednica sačuvana.</p>
+            <button class="button" type="button" (click)="postcard.reload()">Pokušaj ponovo</button>
+          } @else {
+            <p role="status">Provera razglednice…</p>
+          }
+        } @else if (result.claimableExperiencePoints !== null) {
+          <p class="meta">Preuzmi poene za prvi završetak ture i otključaj ram za razglednicu.</p>
+          <button class="button button--primary" type="button"
+            [disabled]="claiming() || status.isLoading()" (click)="claim()">
+            {{ claiming() ? 'Preuzimanje…' : 'Preuzmi nagradu' }}
+          </button>
+        } @else {
+          <p class="meta">Nagrada nije dostupna jer broj obaveznih tačaka iz prve završene sesije nije poznat.</p>
+        }
+
+        @if (claimError(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+      </div>
+      <app-postcard-preview [tourId]="result.tourId" [tourName]="result.tourName" [completedAt]="result.completedAt" />
+    </div>
+  }
+</section>

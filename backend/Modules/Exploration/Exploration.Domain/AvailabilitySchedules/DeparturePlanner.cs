@@ -52,6 +52,24 @@ public sealed class DeparturePlanner
         return ToMinutes(legSeconds.Sum() + staySeconds);
     }
 
+    // The total wait when the tour can be done in the slot without a skipped keypoint, otherwise null.
+    // A tour without opening hours always fits; a tour with them needs measured legs for the transport.
+    public int? WaitInSlot(Tour tour, AvailabilitySchedule? schedule, VisitSlot slot)
+    {
+        if (!HasOpeningHours(tour, schedule))
+        {
+            return 0;
+        }
+        var transport = slot.Transport ?? DefaultTransport(tour);
+        if (transport is null || tour.TransportTimes.All(time => time.Transport != transport || time.LegSeconds is null))
+        {
+            return null;
+        }
+
+        var plan = Plan(tour, schedule, transport.Value, slot.Date, slot.Departure);
+        return plan.SkippedCount == 0 ? plan.TotalWaitMinutes : null;
+    }
+
     // True when at least one current keypoint is not always open, so the departure time matters.
     public bool HasOpeningHours(Tour tour, AvailabilitySchedule? schedule)
     {
