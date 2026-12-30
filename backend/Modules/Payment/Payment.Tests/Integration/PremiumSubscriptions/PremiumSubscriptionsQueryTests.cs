@@ -50,4 +50,30 @@ public class PremiumSubscriptionsQueryTests : BaseIntegrationTest
         subscription!.IsPremium.Should().BeFalse();
         subscription.CanStartTrial.Should().BeFalse();
     }
+
+    [Fact]
+    public async Task Venue_owner_with_a_paid_month_sees_when_it_expires_and_their_available_balance()
+    {
+        var client = Factory.CreateClientFor(PremiumSubscriptionSeed.PaidMonth.OwnerId, "venue");
+
+        var subscription = await client.GetFromJsonAsync<PremiumSubscriptionDto>(
+            "/api/payment/premium-subscription", JsonOptions);
+
+        subscription!.IsPremium.Should().BeTrue();
+        subscription.IsPaid.Should().BeTrue();
+        subscription.ExpiresAt.Should().BeCloseTo(
+            PremiumSubscriptionSeed.PaidMonth.PaidUntil!.Value, TimeSpan.FromMilliseconds(1));
+        subscription.AvailableBalance.Should().Be(WalletSeed.PaidMonthOwnersWallet.AvailableBalance);
+    }
+
+    [Fact]
+    public async Task Venue_owner_without_a_wallet_sees_a_balance_of_zero()
+    {
+        var client = Factory.CreateClientFor(PremiumSubscriptionSeed.OwnerWithoutSubscription, "venue");
+
+        var subscription = await client.GetFromJsonAsync<PremiumSubscriptionDto>(
+            "/api/payment/premium-subscription", JsonOptions);
+
+        subscription!.AvailableBalance.Should().Be(0);
+    }
 }

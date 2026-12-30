@@ -1,5 +1,7 @@
+using Exploration.Application.AvailabilitySchedules;
 using Exploration.Application.Images;
 using Exploration.Application.Tours;
+using Exploration.Domain.AvailabilitySchedules;
 using Exploration.Domain.LocationSearches;
 using Exploration.Domain.Tours;
 using Payment.Contracts;
@@ -15,14 +17,20 @@ public sealed class TourBrowsingQueries
     private readonly IImageReadRepository _imageReadRepository;
     private readonly IImageStorage _imageStorage;
     private readonly IPaymentApi _paymentApi;
+    private readonly IAvailabilityScheduleRepository _scheduleRepository;
+    private readonly DeparturePlanner _planner;
 
     public TourBrowsingQueries(
         ITourReadRepository tourReadRepository,
         ITourRepository tourRepository,
         IImageReadRepository imageReadRepository,
         IImageStorage imageStorage,
-        IPaymentApi paymentApi)
+        IPaymentApi paymentApi,
+        IAvailabilityScheduleRepository scheduleRepository,
+        DeparturePlanner planner)
     {
+        _scheduleRepository = scheduleRepository;
+        _planner = planner;
         _tourReadRepository = tourReadRepository;
         _tourRepository = tourRepository;
         _imageReadRepository = imageReadRepository;
@@ -125,7 +133,36 @@ public sealed class TourBrowsingQueries
         var sorted = Sort(tours.Select(tour => ToPricedDto(tour, prices[tour.Tour.Id])), search.Sort);
         var items = sorted.Skip((page - 1) * pageSize).Take(pageSize).ToList();
 
-        return new PageResult<PricedTourDto>(items, tours.Count);
+        return new PageResult<PricedTourDto>(await AddSummariesAsync(items), tours.Count);
+    }
+
+    // The summary needs the simulation, so only the tours of the returned page load their aggregates.
+    private async Task<List<PricedTourDto>> AddSummariesAsync(List<PricedTourDto> items)
+    {
+        var ids = items.Select(item => item.Id).ToList();
+        var tours = (await _tourRepository.GetByIdsAsync(ids)).ToDictionary(tour => tour.Id);
+        var schedules = (await _scheduleRepository.GetByTourIdsAsync(ids)).ToDictionary(schedule => schedule.TourId);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+
+        return items
+            .Select(item => item with { Summary = Summarize(tours[item.Id], schedules.GetValueOrDefault(item.Id), today) })
+            .ToList();
+    }
+
+    private TourSummaryDto? Summarize(Tour tour, AvailabilitySchedule? schedule, DateOnly today)
+    {
+        var transport = _planner.DefaultTransport(tour);
+        if (transport is null)
+        {
+            return null;
+        }
+
+        var bestDepartures = _planner.HasOpeningHours(tour, schedule)
+            ? _planner.FindBestDepartures(tour, schedule, transport.Value, today)
+                .Select(run => new WeekdayRunDto(run.FirstDay, run.LastDay, run.Window?.From, run.Window?.To))
+                .ToList()
+            : [];
+        return new TourSummaryDto(transport.Value, _planner.EstimateMinutes(tour, schedule, transport.Value), bestDepartures);
     }
 
     private static IEnumerable<PricedTourDto> Sort(IEnumerable<PricedTourDto> tours, TourSortOrder sort)
@@ -156,6 +193,6 @@ public sealed class TourBrowsingQueries
         var tour = located.Tour;
         return new PricedTourDto(
             tour.Id, tour.AuthorId, tour.Name, tour.Description, tour.Difficulty, tour.Tags, tour.Status,
-            tour.PublishedAt, tour.TransportTimes, tour.GroupSize, tour.Length, price, located.FirstKeypointLocation);
+            tour.PublishedAt, tour.TransportTimes, tour.GroupSize, tour.Length, price, located.FirstKeypointLocation, null);
     }
 }

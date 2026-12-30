@@ -60,6 +60,23 @@ public class WalletFundingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Venue_owner_requests_a_top_up()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.TrialOwnersWallet.OwnerId, "venue");
+        var request = new RequestTopUpDto(50m);
+        using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
+        var requestCountBefore = arrangeContext.TopUpRequests.Count();
+
+        var response = await client.PostAsJsonAsync("/api/payment/wallet/top-up-requests", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.TopUpRequests.Count().Should().Be(requestCountBefore + 1);
+        assertContext.TopUpRequests.Should().ContainSingle(topUpRequest =>
+            topUpRequest.WalletId == WalletSeed.TrialOwnersWallet.Id && topUpRequest.Amount == 50m);
+    }
+
+    [Fact]
     public async Task Top_up_request_with_an_amount_of_zero_is_not_recorded()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

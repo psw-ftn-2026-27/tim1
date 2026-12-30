@@ -130,4 +130,21 @@ public sealed class Wallet : AggregateRoot
         AvailableBalance -= amount;
         _transactions.Add(new Transaction(TransactionType.GiftCardPurchase, amount, AvailableBalance));
     }
+
+    /// <summary>Pays the platform for a subscription, so no other wallet receives the money.</summary>
+    public void PayForSubscription(decimal amount)
+    {
+        if (amount <= 0)
+        {
+            throw new DomainException("The subscription payment must be greater than zero.");
+        }
+
+        if (amount > AvailableBalance)
+        {
+            throw new DomainException("You do not have enough EC in your wallet.");
+        }
+
+        AvailableBalance -= amount;
+        _transactions.Add(new Transaction(TransactionType.SubscriptionPayment, amount, AvailableBalance));
+    }
 }
