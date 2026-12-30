@@ -18,6 +18,7 @@ internal sealed class VenueReadRepository : IVenueReadRepository
             .Where(venue => venue.OwnerId == ownerId)
             .Select(venue => new VenueDto(
                 venue.Id,
+                venue.OwnerId,
                 venue.Name,
                 venue.Type,
                 venue.Address,
@@ -33,6 +34,23 @@ internal sealed class VenueReadRepository : IVenueReadRepository
             .Where(venue => venueIds.Contains(venue.Id))
             .Select(venue => new VenueDto(
                 venue.Id,
+                venue.OwnerId,
+                venue.Name,
+                venue.Type,
+                venue.Address,
+                venue.Location.Latitude,
+                venue.Location.Longitude,
+                venue.Phone))
+            .ToListAsync();
+    }
+
+    public Task<List<VenueDto>> GetAllAsync()
+    {
+        return _dbContext.Venues
+            .OrderBy(venue => venue.Name)
+            .Select(venue => new VenueDto(
+                venue.Id,
+                venue.OwnerId,
                 venue.Name,
                 venue.Type,
                 venue.Address,
