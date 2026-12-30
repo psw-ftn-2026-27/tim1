@@ -18,6 +18,7 @@ const TYPE_NAMES: Record<ChallengeType, string> = {
   Social: 'Social challenge',
   Location: 'Location challenge',
   Quest: 'Quest',
+  SecretRestaurant: 'Secret restaurant',
 };
 
 @Component({
@@ -88,7 +89,8 @@ export class Explore {
       case 'Location':
         return ['/games/location-challenges/nearby'];
       case 'Quest':
-        // Quests never stand on the exploration map; the case only completes the switch.
+      case 'SecretRestaurant':
+        // These never stand on the exploration map; the cases only complete the switch.
         return ['/games'];
     }
   }

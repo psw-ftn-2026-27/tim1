@@ -1,0 +1,79 @@
+<div class="games">
+  <a class="back" routerLink="/games">← Games</a>
+
+  <div class="page-header">
+    <div>
+      <h1>Gastro mesta</h1>
+      <p>Koliko je igra Tajni restoran zainteresovala igrače za svako mesto.</p>
+    </div>
+    <a class="button button--primary" routerLink="/games/food-places/new">+ Novo mesto</a>
+  </div>
+
+  <div class="month">
+    <button class="button button--small" type="button" (click)="monthOffset.set(monthOffset() - 1)">
+      ← Prethodni
+    </button>
+    <strong>{{ monthName() }}</strong>
+    <button
+      class="button button--small"
+      type="button"
+      [disabled]="monthOffset() === 0"
+      (click)="monthOffset.set(monthOffset() + 1)"
+    >
+      Sledeći →
+    </button>
+  </div>
+
+  @if (interest.hasValue()) {
+    <section class="table-card">
+      <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Mesto</th>
+              <th scope="col" class="number">Videlo</th>
+              <th scope="col" class="number">Otkrilo</th>
+              <th scope="col" class="number">Prosek pokušaja</th>
+              <th scope="col" class="number">„Vodi me“</th>
+              <th scope="col" class="number">Prijavljeni dolasci</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of interest.value(); track row.foodPlaceId) {
+              <tr>
+                <td>
+                  <strong>{{ row.name }}</strong>
+                  <p class="meta">{{ kindNames[row.kind] }} · {{ row.dishName }}</p>
+                </td>
+                <td class="number">{{ row.seenCount }}</td>
+                <td class="number">{{ row.discoveredCount }}</td>
+                <td class="number">
+                  {{ row.averageGuesses === null ? '–' : decimal(row.averageGuesses) }}
+                </td>
+                <td class="number">{{ row.directionsCount }}</td>
+                <td class="number">
+                  {{ row.arrivalCount }}
+                  @if (row.arrivalRatePercent !== null) {
+                    <span class="meta">({{ row.arrivalRatePercent.toFixed(0) }}%)</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty">Još nema gastro mesta.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="help">
+      Procenat je udeo igrača koji su otkrili mesto i zatim prijavili dolazak. Poziciju prijavljuje
+      igrač, pa dolazak nije potvrđen.
+    </p>
+  } @else if (interest.error()) {
+    <p class="alert alert--danger" role="alert">Pregled nije moguće učitati.</p>
+  } @else {
+    <p class="empty empty--boxed" role="status">Učitavanje…</p>
+  }
+</div>

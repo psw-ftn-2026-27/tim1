@@ -1,0 +1,63 @@
+.ring {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+svg {
+  flex: 0 1 16rem;
+  min-width: 12rem;
+}
+
+.ground {
+  fill: var(--color-bg);
+  stroke: var(--color-border-field);
+}
+
+.band {
+  animation: band-appears 600ms ease-out;
+  fill: none;
+  stroke: var(--color-accent-bg);
+}
+
+.spot {
+  fill: var(--color-border-field);
+}
+
+.spot--possible {
+  fill: var(--color-accent);
+}
+
+.center {
+  fill: var(--color-text-strong);
+}
+
+.legend {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.legend p {
+  margin: 0;
+}
+
+.possible {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@keyframes band-appears {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band {
+    animation: none;
+  }
+}

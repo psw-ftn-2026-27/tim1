@@ -1,0 +1,29 @@
+<ol class="guesses">
+  @for (row of rows(); track row.guess.number) {
+    <li class="guess" [class.guess--correct]="row.guess.isCorrect">
+      <div>
+        <p class="dish">{{ row.place.dishName }}</p>
+        <p class="meta">{{ row.place.name }}</p>
+      </div>
+      @if (row.guess.isCorrect) {
+        <span class="badge badge--success">Tačno!</span>
+      } @else {
+        <div class="hints">
+          <!-- One mark per label of the guessed dish; a full one is a label the secret dish has too. -->
+          <span class="marks" aria-hidden="true">
+            @for (label of row.place.labels; track label; let index = $index) {
+              <span class="mark" [class.mark--shared]="index < row.guess.sharedLabelCount"></span>
+            }
+          </span>
+          <span
+            >Zajedničkih oznaka: {{ row.guess.sharedLabelCount }} od
+            {{ row.place.labels.length }}</span
+          >
+          @if (row.guess.ring; as ring) {
+            <span class="badge badge--info">{{ ringNames[ring] }}</span>
+          }
+        </div>
+      }
+    </li>
+  }
+</ol>

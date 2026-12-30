@@ -9,6 +9,8 @@ import { CreateExplorationArea } from './exploration-area-management/create-expl
 import { EditExplorationArea } from './exploration-area-management/edit-exploration-area/edit-exploration-area';
 import { ExplorationAreaStatistics } from './exploration-area-management/exploration-area-statistics/exploration-area-statistics';
 import { ExplorationAreas } from './exploration-area-management/exploration-areas/exploration-areas';
+import { CreateFoodPlace } from './food-place-management/create-food-place/create-food-place';
+import { FoodPlaces } from './food-place-management/food-places/food-places';
 import { GamesHome } from './games-home/games-home';
 import { QuestAnalytics } from './quest-analytics/quest-analytics/quest-analytics';
 import { EditQuest } from './quest-management/edit-quest/edit-quest';
@@ -29,6 +31,8 @@ import { CreateSocialChallenge } from './social-challenge-management/create-soci
 import { EditSocialChallenge } from './social-challenge-management/edit-social-challenge/edit-social-challenge';
 import { AvailableQuizzes } from './quiz-playing/available-quizzes/available-quizzes';
 import { PlayQuiz } from './quiz-playing/play-quiz/play-quiz';
+import { DiscoveredPlaces } from './secret-restaurant/discovered-places/discovered-places';
+import { PlaySecretRestaurant } from './secret-restaurant/play-secret-restaurant/play-secret-restaurant';
 import { SocialChallenges } from './social-challenge-management/social-challenges/social-challenges';
 import { AvailableSocialChallenges } from './social-challenge-participation/available-social-challenges/available-social-challenges';
 import { PlaySocialChallenge } from './social-challenge-participation/play-social-challenge/play-social-challenge';
@@ -111,6 +115,14 @@ export const gamesRoutes: Routes = [
     path: 'exploration-areas/:id/statistics',
     component: ExplorationAreaStatistics,
     canActivate: [requireAdministrator],
+  },
+  { path: 'food-places', component: FoodPlaces, canActivate: [requireAdministrator] },
+  { path: 'food-places/new', component: CreateFoodPlace, canActivate: [requireAdministrator] },
+  { path: 'secret-restaurant', component: PlaySecretRestaurant, canActivate: [requireExplorer] },
+  {
+    path: 'secret-restaurant/discovered',
+    component: DiscoveredPlaces,
+    canActivate: [requireExplorer],
   },
   { path: 'explore', component: Explore, canActivate: [requireExplorer] },
   { path: 'explore/areas', component: AreaProgress, canActivate: [requireExplorer] },

@@ -1,6 +1,8 @@
+import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../core/auth/auth';
+import { SecretRestaurantDto } from '../api/games-api-types';
 
 @Component({
   imports: [RouterLink],
@@ -16,5 +18,13 @@ export class GamesHome {
   );
   protected readonly isExplorer = computed(
     () => this.auth.user()?.roles.includes('explorer') ?? false,
+  );
+
+  // Without enough places the game cannot be played, so its tile does not appear.
+  private readonly secretRestaurant = httpResource<SecretRestaurantDto>(() =>
+    this.isExplorer() ? '/api/games/secret-restaurant/today' : undefined,
+  );
+  protected readonly showSecretRestaurant = computed(
+    () => this.secretRestaurant.hasValue() && this.secretRestaurant.value().isAvailable,
   );
 }

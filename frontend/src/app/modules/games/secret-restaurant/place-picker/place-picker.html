@@ -1,0 +1,22 @@
+<ul class="places">
+  @for (place of places(); track place.id) {
+    <li>
+      <button
+        class="place"
+        type="button"
+        [class.place--selected]="place.id === selectedId()"
+        [attr.aria-pressed]="place.id === selectedId()"
+        [disabled]="disabled() || triedIds().includes(place.id)"
+        (click)="picked.emit(place.id)"
+      >
+        <span class="dish">{{ place.dishName }}</span>
+        <span class="meta">{{ place.name }} · {{ kindNames[place.kind] }}</span>
+        <span class="labels">
+          @for (label of place.labels; track label) {
+            <span class="badge">{{ labelNames[label] }}</span>
+          }
+        </span>
+      </button>
+    </li>
+  }
+</ul>
