@@ -197,3 +197,24 @@ export interface EditProfileDto {
   biography: string | null;
   pictureId: string | null;
 }
+
+export type ChallengeType = 'Quiz' | 'Social' | 'Location' | 'Quest';
+
+export interface ChallengeCountDto {
+  type: ChallengeType;
+  count: number;
+}
+
+export interface MonthlyExperienceDto {
+  month: string;
+  experiencePoints: number;
+}
+
+export interface TravelStatisticsDto {
+  currentStreak: number;
+  longestStreak: number;
+  completedTourCount: number;
+  reachedKeypointCount: number;
+  solvedChallenges: ChallengeCountDto[];
+  experienceByMonth: MonthlyExperienceDto[];
+}
