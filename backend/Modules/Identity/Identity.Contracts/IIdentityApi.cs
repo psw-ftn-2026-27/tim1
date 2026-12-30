@@ -29,6 +29,11 @@ public interface IIdentityApi
     Task<List<Guid>> GetAdministratorIdsAsync();
 
     /// <summary>
+    /// Returns true when the account exists and has the role "explorer".
+    /// </summary>
+    Task<bool> IsExplorerAsync(Guid userId);
+
+    /// <summary>
     /// Creates an account with the role "venue" and no password, under the ID the caller chose.
     /// Repeating the call with the same ID creates nothing new and keeps the first username. A
     /// username or address that is taken, or a username that breaks the rules, is refused with a

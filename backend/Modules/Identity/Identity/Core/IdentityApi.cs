@@ -63,6 +63,12 @@ internal sealed class IdentityApi : IIdentityApi
         return administrators.Select(user => user.Id).ToList();
     }
 
+    public async Task<bool> IsExplorerAsync(Guid userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        return user is not null && await _userManager.IsInRoleAsync(user, "explorer");
+    }
+
     public Task CreateVenueAccountAsync(Guid userId, string username, string email)
     {
         return _venueInvitation.CreateAccountAsync(userId, username, email);
