@@ -1,0 +1,16 @@
+PostgreSQL 18.3
+
+== Test N1 (konacna verzija)
+Simultaneous_purchases_of_a_tour_and_a_gift_card_cannot_spend_the_same_money [FAIL]
+Expected responses.Count(response => response.IsSuccessStatusCode) to be 1 because the wallet covers one purchase, but found 2.
+Expected (boughtTours + boughtGiftCards) to be 1 because 1 tour(s) and 1 gift card(s) were granted, but found 2.
+Expected balanceAfter to be -800M because everything granted must be paid for, but found 100M (difference of 900).
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 6 s - Payment.Tests.dll (net10.0)
+
+== Kontrolni eksperiment (TempN1Control)
+RESULT sequential: status=204,400 read= balance=100 tours=1 cards=0 ms=714
+RESULT simultaneous+xmin: status=500,204 read=1000,1000 balance=100 tours=0 cards=1 ms=395
+RESULT simultaneous: status=204,204 read=1000,1000 balance=100 tours=1 cards=1 ms=66
+
+== Ostali Payment testovi
+Passed!  - Failed:     0, Passed:   498, Skipped:     0, Total:   498, Duration: 1 m 1 s - Payment.Tests.dll (net10.0)

@@ -1,0 +1,17 @@
+Proba na kopiji projekta. Jedina izmena, u WalletConfiguration.cs:
+    builder.Property<uint>("xmin").IsRowVersion();
+
+== dotnet ef migrations has-pending-model-changes
+Changes have been made to the model since the last migration. Add a new migration.
+
+== dotnet ef migrations add WalletVersion (metoda Up)
+migrationBuilder.AddColumn<uint>(
+    name: "xmin", schema: "payment", table: "Wallets",
+    type: "xid", rowVersion: true, nullable: false, defaultValue: 0u);
+
+== dotnet ef migrations script
+START TRANSACTION;
+INSERT INTO payment."__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261230211605_WalletVersion', '10.0.16');
+
+COMMIT;

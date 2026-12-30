@@ -1,0 +1,172 @@
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs b/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs
+index c469111..660f838 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs
+@@ -1,7 +1,13 @@
+ using System.Net;
++using System.Net.Http.Headers;
+ using System.Net.Http.Json;
+ using FluentAssertions;
++using FluentAssertions.Execution;
++using Microsoft.AspNetCore.TestHost;
++using Microsoft.EntityFrameworkCore;
++using Microsoft.Extensions.DependencyInjection;
+ using Payment.Application.Checkout;
++using Payment.Application.GiftCards;
+ using Payment.Domain.Wallets;
+ using Payment.Domain.Wishlists;
+ using Payment.Infrastructure.Persistence;
+@@ -47,6 +53,35 @@ public class CheckoutCommandTests : BaseIntegrationTest
+             .Items.Should().BeEmpty();
+     }
+ 
++    [Fact]
++    public async Task Simultaneous_purchases_of_a_tour_and_a_gift_card_cannot_spend_the_same_money()
++    {
++        var buyerId = WalletSeed.SinglePurchaseWallet.OwnerId;
++        var balanceBefore = WalletSeed.SinglePurchaseWallet.AvailableBalance;
++        var price = ProductSeed.TourOfAForgottenOwner.Price;
++        var barrier = new WalletSaveBarrier(buyerId);
++        using var host = Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
++            services.ConfigureDbContext<PaymentDbContext>(options => options.AddInterceptors(barrier))));
++        var client = host.CreateClient();
++        client.DefaultRequestHeaders.Authorization =
++            new AuthenticationHeaderValue("Bearer", Factory.CreateAccessToken(buyerId, "explorer"));
++
++        var responses = await Task.WhenAll(
++            client.PostAsync("/api/payment/cart/checkout", null),
++            client.PostAsJsonAsync("/api/payment/gift-cards", new PurchaseGiftCardDto(DemoUsers.ThirdExplorer, price, "")));
++
++        barrier.BalancesRead.Values.Should().Equal([balanceBefore, balanceBefore],
++            "two DbContexts must read the full balance before either saves, or the test proves nothing");
++        using var assertContext = Factory.CreateContext<PaymentDbContext>();
++        var balanceAfter = assertContext.Wallets.Single(wallet => wallet.OwnerId == buyerId).AvailableBalance;
++        var boughtTours = assertContext.Purchases.Count(purchase => purchase.BuyerId == buyerId);
++        var boughtGiftCards = assertContext.GiftCards.Count(giftCard => giftCard.CreatorId == buyerId);
++        using var scope = new AssertionScope();
++        responses.Count(response => response.IsSuccessStatusCode).Should().Be(1, "the wallet covers one purchase");
++        (boughtTours + boughtGiftCards).Should().Be(1, "{0} tour(s) and {1} gift card(s) were granted", boughtTours, boughtGiftCards);
++        balanceAfter.Should().Be(balanceBefore - (boughtTours + boughtGiftCards) * price, "everything granted must be paid for");
++    }
++
+     [Fact]
+     public async Task Buyer_gets_one_payment_transaction_for_each_bought_item_naming_the_product()
+     {
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs
+index ff9fad9..f0e7ca6 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs
+@@ -38,6 +38,9 @@ internal static class ShoppingCartSeed
+     /// <summary>Remembers a coupon of the demo tour, which is no longer in the cart.</summary>
+     public static readonly ShoppingCart CartWithoutTheTourOfItsCoupon;
+ 
++    /// <summary>Holds one tour, for a customer whose wallet covers it but not a second purchase like it.</summary>
++    public static readonly ShoppingCart CartOfASinglePurchase;
++
+     static ShoppingCartSeed()
+     {
+         ExplorersCart = new ShoppingCart(WellKnownUsers.Explorer);
+@@ -79,11 +82,16 @@ internal static class ShoppingCartSeed
+         CartWithoutTheTourOfItsCoupon.AddItem(
+             new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
+         CartWithoutTheTourOfItsCoupon.ApplyCoupon(CouponSeed.DemoExplorersTourCoupon);
++
++        CartOfASinglePurchase = new ShoppingCart(Guid.Parse("a0000000-0000-0000-0000-000000000005"));
++        CartOfASinglePurchase.AddItem(
++            new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
+     }
+ 
+     public static ShoppingCart[] All =>
+         [
+             ExplorersCart, SecondExplorersCart, BuyersCart, CartWithAnUnregisteredProduct,
+-            CartWithACoupon, CartWithAnExpiredCoupon, CartWithAUsedCoupon, CartWithoutTheTourOfItsCoupon
++            CartWithACoupon, CartWithAnExpiredCoupon, CartWithAUsedCoupon, CartWithoutTheTourOfItsCoupon,
++            CartOfASinglePurchase
+         ];
+ }
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
+index 8273028..19f9712 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
+@@ -46,6 +46,9 @@ internal static class WalletSeed
+     public static readonly Wallet UsedCouponCartWallet;
+     public static readonly Wallet RemovedTourCartWallet;
+ 
++    /// <summary>The wallet of the owner of <see cref="ShoppingCartSeed.CartOfASinglePurchase"/>: 1000 EC for a tour of 900 EC.</summary>
++    public static readonly Wallet SinglePurchaseWallet;
++
+     static WalletSeed()
+     {
+         SimilarityWallet = new Wallet(Guid.Parse("30000000-0000-0000-0000-000000000006"));
+@@ -82,10 +85,14 @@ internal static class WalletSeed
+ 
+         RemovedTourCartWallet = new Wallet(ShoppingCartSeed.CartWithoutTheTourOfItsCoupon.OwnerId);
+         RemovedTourCartWallet.Deposit(5000m);
++
++        SinglePurchaseWallet = new Wallet(ShoppingCartSeed.CartOfASinglePurchase.OwnerId);
++        SinglePurchaseWallet.Deposit(1000m);
+     }
+ 
+     public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
+         UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet,
+         TrialOwnersWallet, PaidMonthOwnersWallet, NewSubscribersWallet, WalletBelowMonthlyPrice,
+-        CouponCartWallet, ExpiredCouponCartWallet, UsedCouponCartWallet, RemovedTourCartWallet];
++        CouponCartWallet, ExpiredCouponCartWallet, UsedCouponCartWallet, RemovedTourCartWallet,
++        SinglePurchaseWallet];
+ }
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/WalletSaveBarrier.cs b/backend/Modules/Payment/Payment.Tests/Integration/WalletSaveBarrier.cs
+new file mode 100644
+index 0000000..467f2b5
+--- /dev/null
++++ b/backend/Modules/Payment/Payment.Tests/Integration/WalletSaveBarrier.cs
+@@ -0,0 +1,50 @@
++using System.Collections.Concurrent;
++using Microsoft.EntityFrameworkCore;
++using Microsoft.EntityFrameworkCore.Diagnostics;
++using Payment.Domain.Wallets;
++
++namespace Payment.Tests.Integration;
++
++/// <summary>
++/// Holds every save that changes one owner's wallet until two of them are waiting. Each has read
++/// the wallet by then and neither has written it, so two requests overlap on every run.
++/// A request left waiting alone fails after the timeout instead of blocking the test run.
++/// </summary>
++internal sealed class WalletSaveBarrier : SaveChangesInterceptor
++{
++    private const int ExpectedSaves = 2;
++    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
++
++    private readonly Guid _ownerId;
++    private readonly TaskCompletionSource _everyoneArrived = new(TaskCreationOptions.RunContinuationsAsynchronously);
++    private int _arrived;
++
++    public WalletSaveBarrier(Guid ownerId)
++    {
++        _ownerId = ownerId;
++    }
++
++    /// <summary>The balance each waiting DbContext read from the database, by the ID of the context.</summary>
++    public ConcurrentDictionary<Guid, decimal> BalancesRead { get; } = new();
++
++    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
++        DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
++    {
++        var context = eventData.Context!;
++        var wallet = context.ChangeTracker.Entries<Wallet>().SingleOrDefault(entry =>
++            entry.Entity.OwnerId == _ownerId && entry.State == EntityState.Modified);
++        if (wallet is null)
++        {
++            return result;
++        }
++
++        BalancesRead[context.ContextId.InstanceId] = wallet.OriginalValues.GetValue<decimal>(nameof(Wallet.AvailableBalance));
++        if (Interlocked.Increment(ref _arrived) == ExpectedSaves)
++        {
++            _everyoneArrived.SetResult();
++        }
++
++        await _everyoneArrived.Task.WaitAsync(Timeout, cancellationToken);
++        return result;
++    }
++}
