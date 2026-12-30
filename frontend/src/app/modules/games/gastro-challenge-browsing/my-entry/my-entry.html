@@ -1,0 +1,59 @@
+@if (myEntry().entry; as entry) {
+  <div class="stack">
+    <div class="split">
+      <app-protected-image
+        class="thumb thumb--wide"
+        [src]="'/api/games/gastro-challenges/' + challengeId() + '/entries/images/' + entry.imageId"
+      />
+      <dl class="data-list">
+        <div><dt>Jelo</dt><dd>{{ entry.dishName }}</dd></div>
+        <div><dt>Cena</dt><dd>{{ formatAmount(entry.price) }} RSD</dd></div>
+        <div class="data-list__wide"><dt>Opis</dt><dd class="data-list__text">{{ entry.description }}</dd></div>
+        @if (myEntry().venueName; as venueName) {
+          <div><dt>Objekat</dt><dd>{{ venueName }}</dd></div>
+          <div><dt>Adresa</dt><dd>{{ myEntry().venueAddress }}</dd></div>
+        }
+      </dl>
+    </div>
+
+    @if (!entry.canBeChanged) {
+      <p class="notice">Prijava više ne može da se menja.</p>
+    } @else if (confirming()) {
+      <div class="confirm">
+        <span class="confirm__text">Odjavi svoj objekat iz ovog izazova?</span>
+        <button class="button" type="button" [disabled]="pending()" (click)="confirmingChange.emit(false)">
+          Otkaži
+        </button>
+        <button class="button button--danger-solid" type="button" [disabled]="pending()" (click)="withdraw.emit()">
+          {{ pending() ? 'Odjavljivanje…' : 'Potvrdi odjavu' }}
+        </button>
+      </div>
+    } @else {
+      <div class="row-actions">
+        <a class="button" [routerLink]="['/games/gastro-challenges', challengeId(), 'entry', 'edit']">Izmeni</a>
+        <button class="button button--danger" type="button" (click)="confirmingChange.emit(true)">Odjavi se</button>
+      </div>
+    }
+  </div>
+} @else if (obstacleMessage(); as message) {
+  <p class="notice">
+    <span>
+      {{ message }}
+      @if (myEntry().obstacle === 'FreeAccountLimit') {
+        <a routerLink="/payment/subscription">Pogledaj pretplatu</a>
+      }
+    </span>
+  </p>
+} @else {
+  <div class="stack">
+    <p class="alert alert--warning">
+      Izazov traje do {{ endsAt() }}. Za pobedu je potrebno 5 različitih turista, pa ti kasnija prijava
+      ostavlja manje vremena da ih skupiš.
+    </p>
+    <div>
+      <a class="button button--primary" [routerLink]="['/games/gastro-challenges', challengeId(), 'entry', 'new']">
+        Prijavi svoj objekat
+      </a>
+    </div>
+  </div>
+}

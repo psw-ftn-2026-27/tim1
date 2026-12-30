@@ -568,6 +568,73 @@ export interface QuestStepAverageDto {
   averageDurationSeconds: number | null;
 }
 
+export interface PublishGastroChallengeDto {
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+  center: LocationDto;
+  radiusMeters: number;
+}
+
+export interface OngoingGastroChallengeDto {
+  id: string;
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+}
+
+export interface GastroChallengeDto {
+  name: string;
+  dish: string;
+  city: string;
+  startsAt: string;
+  endsAt: string;
+  center: LocationDto;
+  radiusMeters: number;
+  isOngoing: boolean;
+}
+
+export interface GastroChallengeEntryDto {
+  dishName: string;
+  description: string;
+  price: number;
+  imageId: string;
+  venueName: string;
+  venueAddress: string;
+  venueLocation: LocationDto;
+}
+
+export type MyEntryObstacle =
+  | 'NoVenue'
+  | 'AlreadyEntered'
+  | 'Ended'
+  | 'OutsideArea'
+  | 'FreeAccountLimit';
+
+export interface EnteredDishDto {
+  dishName: string;
+  description: string;
+  price: number;
+  imageId: string;
+  canBeChanged: boolean;
+}
+
+export interface MyEntryDto {
+  venueName: string | null;
+  venueAddress: string | null;
+  entry: EnteredDishDto | null;
+  obstacle: MyEntryObstacle | null;
+}
+
+export interface SaveEntryDto {
+  dishName: string;
+  description: string;
+  price: number;
+  imageId: string;
+}
+
 export interface TourRewardDto {
   tourId: string;
   firstCompletedSessionId: string;

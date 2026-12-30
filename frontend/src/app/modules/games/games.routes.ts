@@ -10,6 +10,11 @@ import { EditExplorationArea } from './exploration-area-management/edit-explorat
 import { ExplorationAreaStatistics } from './exploration-area-management/exploration-area-statistics/exploration-area-statistics';
 import { ExplorationAreas } from './exploration-area-management/exploration-areas/exploration-areas';
 import { GamesHome } from './games-home/games-home';
+import { GastroChallengeDetails } from './gastro-challenge-browsing/gastro-challenge-details/gastro-challenge-details';
+import { GastroChallenges } from './gastro-challenge-browsing/gastro-challenges/gastro-challenges';
+import { EditChallengeEntry } from './gastro-challenge-entries/edit-challenge-entry/edit-challenge-entry';
+import { EnterGastroChallenge } from './gastro-challenge-entries/enter-gastro-challenge/enter-gastro-challenge';
+import { CreateGastroChallenge } from './gastro-challenge-management/create-gastro-challenge/create-gastro-challenge';
 import { PostcardAlbum } from './postcards/postcard-album/postcard-album';
 import { PostcardPage } from './postcards/postcard-page/postcard-page';
 import { TourReward } from './tour-rewards/tour-reward/tour-reward';
@@ -46,6 +51,20 @@ const requireAdministrator: CanActivateFn = () => {
 const requireExplorer: CanActivateFn = () => {
   const auth = inject(Auth);
   return auth.user()?.roles.includes('explorer') === true
+    ? true
+    : inject(Router).createUrlTree(['/games']);
+};
+
+const requireVenue: CanActivateFn = () => {
+  const auth = inject(Auth);
+  return auth.user()?.roles.includes('venue') === true
+    ? true
+    : inject(Router).createUrlTree(['/games']);
+};
+
+const requireGastroChallengeViewer: CanActivateFn = () => {
+  const roles = inject(Auth).user()?.roles ?? [];
+  return roles.includes('administrator') || roles.includes('explorer') || roles.includes('venue')
     ? true
     : inject(Router).createUrlTree(['/games']);
 };
@@ -117,6 +136,31 @@ export const gamesRoutes: Routes = [
     path: 'exploration-areas/:id/statistics',
     component: ExplorationAreaStatistics,
     canActivate: [requireAdministrator],
+  },
+  {
+    path: 'gastro-challenges',
+    component: GastroChallenges,
+    canActivate: [requireGastroChallengeViewer],
+  },
+  {
+    path: 'gastro-challenges/new',
+    component: CreateGastroChallenge,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'gastro-challenges/:id',
+    component: GastroChallengeDetails,
+    canActivate: [requireGastroChallengeViewer],
+  },
+  {
+    path: 'gastro-challenges/:id/entry/new',
+    component: EnterGastroChallenge,
+    canActivate: [requireVenue],
+  },
+  {
+    path: 'gastro-challenges/:id/entry/edit',
+    component: EditChallengeEntry,
+    canActivate: [requireVenue],
   },
   { path: 'explore', component: Explore, canActivate: [requireExplorer] },
   { path: 'explore/areas', component: AreaProgress, canActivate: [requireExplorer] },

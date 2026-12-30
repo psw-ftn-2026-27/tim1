@@ -13,6 +13,10 @@ using Games.Application.ExplorableChallenges;
 using Games.Application.ExplorationAreaManagement;
 using Games.Application.ExplorationAreas;
 using Games.Application.FrameCollections;
+using Games.Application.GastroChallengeBrowsing;
+using Games.Application.GastroChallengeEntries;
+using Games.Application.GastroChallengeManagement;
+using Games.Application.GastroChallenges;
 using Games.Application.PlayerExplorations;
 using Games.Application.PlayerProgresses;
 using Games.Application.PostcardPhotos;
@@ -41,6 +45,7 @@ using Games.Application.TourRewards;
 using Games.Contracts;
 using Games.Domain.Compasses;
 using Games.Domain.ExplorationAreas;
+using Games.Domain.GastroChallenges;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.QuizAttempts;
 using Games.Domain.SocialChallengeExecutions;
@@ -52,6 +57,7 @@ using Games.Infrastructure.Persistence.ChallengeSearching;
 using Games.Infrastructure.Persistence.ExplorableChallenges;
 using Games.Infrastructure.Persistence.ExplorationAreas;
 using Games.Infrastructure.Persistence.FrameCollections;
+using Games.Infrastructure.Persistence.GastroChallenges;
 using Games.Infrastructure.Persistence.PlayerExplorations;
 using Games.Infrastructure.Persistence.PlayerProgresses;
 using Games.Infrastructure.Persistence.Postcards;
@@ -152,6 +158,14 @@ public static class GamesModuleExtensions
         services.AddScoped<ExplorationAreaManagementQueries>();
         services.AddScoped<ChallengeExplorationService>();
         services.AddScoped<ChallengeExplorationQueries>();
+
+        services.AddScoped<IGastroChallengeRepository, GastroChallengeRepository>();
+        services.AddScoped<IGastroChallengeReadRepository, GastroChallengeReadRepository>();
+        services.AddScoped<GastroChallengeManagementService>();
+        services.AddScoped<GastroChallengeBrowsingQueries>();
+        services.AddScoped<ChallengeEntryPolicy>();
+        services.AddScoped<GastroChallengeEntriesService>();
+        services.AddScoped<GastroChallengeEntriesQueries>();
 
         services.AddScoped<IGamesApi, GamesApi>();
 
