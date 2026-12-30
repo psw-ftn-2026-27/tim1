@@ -11,8 +11,8 @@
       [style.--pan-y]="layout.verticalOffset"
       [style.--zoom]="layout.zoom"
     >
-      @if (layout.photoId; as photoId) {
-        <app-protected-image [src]="'/api/games/postcards/photos/' + photoId" />
+      @if (photoUrl(); as url) {
+        <app-protected-image [src]="url" />
       } @else {
         <div class="landscape" aria-hidden="true"></div>
       }

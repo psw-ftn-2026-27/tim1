@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { SavePostcardDto } from '../api/games-api-types';
 
+export function postcardPhotoUrl(photoId: string | null): string | null {
+  return photoId === null ? null : `/api/games/postcards/photos/${photoId}`;
+}
+
 @Injectable({ providedIn: 'root' })
 export class Postcards {
   private readonly http = inject(HttpClient);

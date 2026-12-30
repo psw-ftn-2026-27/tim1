@@ -41,7 +41,7 @@ frontend/src/
                              mirror the server, no client-only fields          [platform]
       ui/                    shared components any module may use: image-upload,
                              avatar-upload, protected-image, map, user-avatar,
-                             user-link, notification-type-icon
+                             user-link, postcard-preview, notification-type-icon
                              (also used by the core/notifications toasts); additions
                              need a decision                                    [platform]
     modules/
@@ -150,6 +150,11 @@ construct means adding a lesson, so treat it as a platform decision.
   The adjacent address lookup asks Nominatim for the address of a selected location the same
   way; never use `HttpClient` for an outside service, because the interceptor adds the user's
   token. Consumers use the Angular component's inputs and outputs.
+- Platform decision, only for the `scrapbook-book` component of the Social module: pointer events
+  with `setPointerCapture`, `getBoundingClientRect` of the element an event happened on,
+  `requestAnimationFrame` / `cancelAnimationFrame` for the swaying of a carried item, `matchMedia`
+  to respect switched-off animations, and `ngOnDestroy` to stop the animation. Everything else in
+  it is a CSS transition or animation; no animation or drag library.
 - Platform decision, only for `core/analytics/`: one `effect()` in the analytics service sends
   `page_view` when the consent choice or `Router.lastSuccessfulNavigation` (a signal) changes,
   and a second one sets the user role in GA when the signed-in user or the consent choice
@@ -226,6 +231,9 @@ assigned to the platform team, and misalignment is an accepted learning experien
 - `user-link` shows a user as `user-avatar` and the username, together one link to the profile. Use it
   wherever a user's name is shown; where a click on the row picks the person, use only
   `user-avatar`. An empty name means the account no longer exists: "Unknown user", no link.
+- `postcard-preview` draws a postcard from its design. The page passes the address of the photo on
+  its own module's endpoint (or null, for the neutral picture), because the owner and a visitor
+  read it from different addresses. Its sizes follow its own width, so it can also be shown small.
 - `avatar-upload` lets a user choose or remove their own picture and shows it at once. It takes
   the page's upload command as a function input, like `image-upload`, and reports the picture ID
   (null after removal); the page sends that ID when it saves.
