@@ -45,4 +45,18 @@ public sealed class ShoppingCartController : ControllerBase
         await _cartService.RemoveItemAsync(User.GetUserId(), dto);
         return NoContent();
     }
+
+    [HttpPut("coupon")]
+    public async Task<ActionResult> ApplyCoupon(ApplyCouponDto dto)
+    {
+        await _cartService.ApplyCouponAsync(User.GetUserId(), dto);
+        return NoContent();
+    }
+
+    [HttpDelete("coupon")]
+    public async Task<ActionResult> RemoveCoupon()
+    {
+        await _cartService.RemoveCouponAsync(User.GetUserId());
+        return NoContent();
+    }
 }

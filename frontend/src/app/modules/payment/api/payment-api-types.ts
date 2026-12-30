@@ -166,6 +166,11 @@ export interface CartItemDto {
 export interface CartDto {
   items: CartItemDto[];
   total: number;
+  couponCode: string | null;
+}
+
+export interface ApplyCouponDto {
+  code: string;
 }
 
 export interface ProductReferenceDto {
@@ -353,4 +358,23 @@ export interface PremiumSubscriptionDto {
   trialEndsAt: string | null;
   canStartTrial: boolean;
   monthlyPrice: number;
+}
+
+export interface ScratchCouponDto {
+  tourId: string;
+  tourName: string;
+  percent: number;
+  code: string;
+  expiresAt: string;
+  status: CouponStatus;
+  tourOwned: boolean;
+}
+
+export interface ScratchCardDto {
+  isScratchDay: boolean;
+  nextScratchDate: string;
+  maxPercent: number | null;
+  samePercent: boolean;
+  couponExpiresAt: string | null;
+  coupon: ScratchCouponDto | null;
 }

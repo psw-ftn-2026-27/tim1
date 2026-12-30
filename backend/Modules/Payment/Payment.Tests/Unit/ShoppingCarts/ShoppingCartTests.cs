@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Payment.Domain.Coupons;
 using Payment.Domain.Products;
 using Payment.Domain.ShoppingCarts;
 using Shared.Domain.Exceptions;
@@ -69,5 +70,16 @@ public class ShoppingCartTests
 
         removing.Should().Throw<DomainException>();
         cart.Items.Should().ContainSingle(item => item.Reference == FortressTour);
+    }
+
+    [Fact]
+    public void Paid_cart_forgets_its_coupon()
+    {
+        var cart = CreateCartWithTheFortressTour();
+        cart.ApplyCoupon(new Coupon(WellKnownUsers.SecondExplorer, null, 10, DateTime.UtcNow.AddDays(1)));
+
+        cart.Clear();
+
+        cart.CouponCode.Should().BeNull();
     }
 }

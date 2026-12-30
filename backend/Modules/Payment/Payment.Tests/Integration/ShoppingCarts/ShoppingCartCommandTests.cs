@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Payment.Application.Products;
+using Payment.Application.ShoppingCarts;
 using Payment.Domain.Products;
 using Payment.Infrastructure.Persistence;
 using Payment.Tests.Integration.Seeds;
@@ -191,6 +192,45 @@ public class ShoppingCartCommandTests : BaseIntegrationTest
 
         var response = await client.DeleteAsync(
             $"/api/payment/cart/items/{removedItem.EntityType}/{removedItem.EntityId}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Applied_coupon_is_remembered_on_the_cart()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var dto = new ApplyCouponDto(CouponSeed.DemoExplorersTourCoupon.Code);
+
+        var response = await client.PutAsJsonAsync("/api/payment/cart/coupon", dto);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.ShoppingCarts.Single(cart => cart.OwnerId == WellKnownUsers.Explorer)
+            .CouponCode.Should().Be(dto.Code);
+    }
+
+    [Fact]
+    public async Task Coupon_made_for_another_user_is_not_remembered_on_the_cart()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var dto = new ApplyCouponDto(ScratchCardSeed.AnotherUsersCoupon.Code);
+
+        var response = await client.PutAsJsonAsync("/api/payment/cart/coupon", dto);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.ShoppingCarts.Single(cart => cart.OwnerId == WellKnownUsers.SecondExplorer)
+            .CouponCode.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Venue_owner_cannot_apply_a_coupon()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "venue");
+        var dto = new ApplyCouponDto(CouponSeed.DemoExplorersTourCoupon.Code);
+
+        var response = await client.PutAsJsonAsync("/api/payment/cart/coupon", dto);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }

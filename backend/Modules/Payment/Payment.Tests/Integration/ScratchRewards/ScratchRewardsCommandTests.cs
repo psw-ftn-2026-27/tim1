@@ -35,7 +35,8 @@ public class ScratchRewardsCommandTests : BaseIntegrationTest
         stored.OwnerId.Should().Be(DemoUsers.Explorer);
         stored.ProductId.Should().Be(ProductSeed.DemoExplorersTour.Id);
         stored.Quantity.Should().Be(7);
-        stored.ScratchDate.DayOfWeek.Should().Be(DayOfWeek.Monday);
+        // The scratch day of the tests is today, so the coming one is a week ahead.
+        stored.ScratchDate.DayOfWeek.Should().Be(ScratchRewardSeed.TodaysReward.ScratchDate.DayOfWeek);
         stored.ScratchDate.Should().BeAfter(today).And.BeOnOrBefore(today.AddDays(8));
         stored.GivenCount.Should().Be(0);
         stored.WithdrawnOn.Should().BeNull();

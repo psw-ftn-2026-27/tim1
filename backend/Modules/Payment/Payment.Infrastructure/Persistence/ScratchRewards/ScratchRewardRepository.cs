@@ -25,6 +25,13 @@ internal sealed class ScratchRewardRepository : IScratchRewardRepository
             .ToListAsync();
     }
 
+    public Task<List<ScratchReward>> GetNotWithdrawnOfDateAsync(DateOnly scratchDate)
+    {
+        return _dbContext.ScratchRewards
+            .Where(reward => reward.ScratchDate == scratchDate && reward.WithdrawnOn == null)
+            .ToListAsync();
+    }
+
     public void Add(ScratchReward reward)
     {
         _dbContext.ScratchRewards.Add(reward);

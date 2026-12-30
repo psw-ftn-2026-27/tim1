@@ -47,4 +47,23 @@ internal sealed class ScratchRewardReadRepository : IScratchRewardReadRepository
 
         return new PageResult<ScratchRewardDto>(items, totalCount);
     }
+
+    // Who may get what mirrors ScratchCardDraw, which decides when the card is scratched.
+    public Task<List<int>> GetAvailablePercentsAsync(Guid userId, DateOnly scratchDate)
+    {
+        var query =
+            from reward in _dbContext.ScratchRewards
+            join product in _dbContext.Products on reward.ProductId equals product.Id
+            where reward.ScratchDate == scratchDate
+                && reward.WithdrawnOn == null
+                && reward.GivenCount < reward.Quantity
+                && product.OwnerId != userId
+                && !_dbContext.Purchases.Any(purchase =>
+                    purchase.BuyerId == userId
+                    && purchase.Reference.EntityType == product.Reference.EntityType
+                    && purchase.Reference.EntityId == product.Reference.EntityId)
+            select reward.Percent;
+
+        return query.ToListAsync();
+    }
 }

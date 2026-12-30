@@ -16,6 +16,7 @@
       </a>
       <a routerLink="/payment/gift-cards" routerLinkActive="active" ariaCurrentWhenActive="page">Gift cards</a>
       <a routerLink="/payment/coupons" routerLinkActive="active" ariaCurrentWhenActive="page">My coupons</a>
+      <a routerLink="/payment/scratch-card" routerLinkActive="active" ariaCurrentWhenActive="page">Scratch card</a>
       <a routerLink="/payment/promotions" routerLinkActive="active" ariaCurrentWhenActive="page">My promotions</a>
       <a routerLink="/payment/scratch-rewards" routerLinkActive="active" ariaCurrentWhenActive="page">My rewards</a>
       <a routerLink="/payment/analytics" routerLinkActive="active" ariaCurrentWhenActive="page">Analytics</a>
@@ -126,6 +127,10 @@
                 </button>
               </div>
 
+              @if (couponError()) {
+                <p class="alert alert--danger" role="alert">{{ couponError() }}</p>
+              }
+
               @if (price.error()) {
                 <p class="alert alert--danger" role="alert">{{ priceError() }}</p>
               } @else if (appliedCode() && price.value()?.couponProductName) {
@@ -135,6 +140,16 @@
                     −{{ formatAmount(price.value()?.couponDiscount ?? 0) }} EC on {{ price.value()?.couponProductName }}
                   </span>
                 </p>
+              }
+              @if (appliedCode()) {
+                <button
+                  class="button button--ghost button--small"
+                  type="button"
+                  [disabled]="pending()"
+                  (click)="removeCoupon()"
+                >
+                  Remove coupon {{ appliedCode() }}
+                </button>
               }
             </div>
 

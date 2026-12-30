@@ -17,6 +17,9 @@ internal static class ScratchRewardSeed
     /// <summary>An upcoming reward the demo explorer does not own.</summary>
     public static readonly ScratchReward AnotherOwnersReward;
 
+    /// <summary>A reward of the forgotten owner's tour for today, with the first of its ten pieces given.</summary>
+    public static readonly ScratchReward TodaysReward;
+
     static ScratchRewardSeed()
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -29,7 +32,12 @@ internal static class ScratchRewardSeed
 
         AnotherOwnersReward = new ScratchReward(
             ProductSeed.TourOfAForgottenOwner.OwnerId, ProductSeed.TourOfAForgottenOwner.Id, 50, 3, today.AddDays(14));
+
+        var serbianToday = new ScratchCalendar(DayOfWeek.Monday).DateOf(DateTime.UtcNow);
+        TodaysReward = new ScratchReward(
+            ProductSeed.TourOfAForgottenOwner.OwnerId, ProductSeed.TourOfAForgottenOwner.Id, 25, 10, serbianToday);
+        TodaysReward.Give(serbianToday);
     }
 
-    public static ScratchReward[] All => [UpcomingReward, StartedReward, AnotherOwnersReward];
+    public static ScratchReward[] All => [UpcomingReward, StartedReward, AnotherOwnersReward, TodaysReward];
 }

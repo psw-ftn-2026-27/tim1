@@ -12,6 +12,7 @@ import { CreatePromotion } from './promotions/create-promotion/create-promotion'
 import { EditPromotion } from './promotions/edit-promotion/edit-promotion';
 import { PromotionList } from './promotions/promotion-list/promotion-list';
 import { CreateReward } from './scratch-rewards/create-reward/create-reward';
+import { ScratchCard } from './scratch-cards/scratch-card/scratch-card';
 import { RewardList } from './scratch-rewards/reward-list/reward-list';
 import { Cart } from './shopping-cart/cart/cart';
 import { Wallet } from './wallet-funding/wallet/wallet';
@@ -29,6 +30,7 @@ export const paymentRoutes: Routes = [
   { path: 'promotions', component: PromotionList },
   { path: 'promotions/create', component: CreatePromotion },
   { path: 'promotions/:id/edit', component: EditPromotion },
+  { path: 'scratch-card', component: ScratchCard },
   { path: 'scratch-rewards', component: RewardList },
   { path: 'scratch-rewards/create', component: CreateReward },
   { path: 'analytics', component: TourDemands },

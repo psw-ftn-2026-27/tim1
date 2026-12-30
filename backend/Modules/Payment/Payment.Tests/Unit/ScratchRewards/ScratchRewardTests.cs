@@ -38,6 +38,40 @@ public class ScratchRewardTests
     }
 
     [Fact]
+    public void Piece_is_not_given_after_the_last_one()
+    {
+        var reward = CreateReward(quantity: 1);
+        reward.Give(ScratchDate);
+
+        var giving = () => reward.Give(ScratchDate);
+
+        giving.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Withdrawn_reward_is_not_given()
+    {
+        var reward = CreateReward();
+        reward.Withdraw(ScratchDate.AddDays(-1));
+
+        var giving = () => reward.Give(ScratchDate);
+
+        giving.Should().Throw<DomainException>();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void Reward_is_not_given_outside_its_scratch_day(int daysFromScratchDay)
+    {
+        var reward = CreateReward();
+
+        var giving = () => reward.Give(ScratchDate.AddDays(daysFromScratchDay));
+
+        giving.Should().Throw<DomainException>();
+    }
+
+    [Fact]
     public void Reward_is_withdrawn_the_day_before_its_scratch_day()
     {
         var reward = CreateReward();

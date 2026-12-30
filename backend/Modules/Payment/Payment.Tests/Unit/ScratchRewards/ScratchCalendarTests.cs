@@ -1,5 +1,7 @@
 using FluentAssertions;
+using Payment.Domain.Coupons;
 using Payment.Domain.ScratchRewards;
+using Shared.Tests;
 using Xunit;
 
 namespace Payment.Tests.Unit.ScratchRewards;
@@ -21,6 +23,23 @@ public class ScratchCalendarTests
         var date = calendar.NextScratchDate(UtcNoon(day));
 
         date.Should().Be(Monday.AddDays(daysAfterMonday));
+    }
+
+    /// <summary>In January Serbia is one hour ahead of UTC.</summary>
+    [Theory]
+    [InlineData(7, 22, 59, CouponStatus.Valid)]
+    [InlineData(7, 23, 0, CouponStatus.Expired)]
+    public void Coupon_of_a_monday_is_valid_until_the_end_of_thursday_in_serbia(
+        int utcDay, int utcHour, int utcMinute, CouponStatus expected)
+    {
+        // 4 January 2100 is a Monday, far enough ahead for a coupon to still expire in the future.
+        var calendar = new ScratchCalendar(DayOfWeek.Monday);
+        var coupon = new Coupon(
+            WellKnownUsers.Explorer, null, 20, calendar.CouponExpiry(new DateOnly(2100, 1, 4)));
+
+        var status = coupon.StatusAt(new DateTime(2100, 1, utcDay, utcHour, utcMinute, 0, DateTimeKind.Utc));
+
+        status.Should().Be(expected);
     }
 
     [Fact]

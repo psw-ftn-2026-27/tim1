@@ -50,6 +50,26 @@ public sealed class ScratchReward : AggregateRoot
         WithdrawnOn = today;
     }
 
+    /// <summary>
+    /// Gives one piece away and returns its number, from 1 to the quantity. A given piece never
+    /// comes back to the author, so nothing lowers the count.
+    /// </summary>
+    public int Give(DateOnly today)
+    {
+        if (StatusOn(today) != ScratchRewardStatus.Running)
+        {
+            throw new DomainException("A reward is given only on its scratch day and only while it is offered.");
+        }
+
+        if (GivenCount >= Quantity)
+        {
+            throw new DomainException("The reward has no pieces left.");
+        }
+
+        GivenCount++;
+        return GivenCount;
+    }
+
     public ScratchRewardStatus StatusOn(DateOnly today)
     {
         if (WithdrawnOn is not null)

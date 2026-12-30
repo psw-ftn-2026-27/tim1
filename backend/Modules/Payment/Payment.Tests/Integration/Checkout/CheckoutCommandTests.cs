@@ -70,6 +70,22 @@ public class CheckoutCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Coupon_made_for_another_user_is_refused_and_no_money_moves()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+        var dto = new CheckoutDto(ScratchCardSeed.AnotherUsersCoupon.Code, null);
+
+        var response = await client.PostAsJsonAsync("/api/payment/cart/checkout", dto);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.BuyersWallet.Id)
+            .AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance);
+        assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.ProductOwnersWallet.Id)
+            .AvailableBalance.Should().Be(WalletSeed.ProductOwnersWallet.AvailableBalance);
+    }
+
+    [Fact]
     public async Task Bought_tour_leaves_the_wishlist_of_the_buyer()
     {
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
