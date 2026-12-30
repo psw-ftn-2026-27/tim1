@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { UserAvatar } from '../../../../shared/ui/user-avatar/user-avatar';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ProfileDto } from '../../api/social-api-types';
+import { ProfileDto, ScrapbookDto, VisiblePostcardDto } from '../../api/social-api-types';
+import { ScrapbookBook } from '../../scrapbook-arranging/scrapbook-book/scrapbook-book';
 import { ProfileViewing } from '../profile-viewing';
 
 @Component({
-  imports: [RouterLink, UserAvatar],
+  imports: [RouterLink, ScrapbookBook, UserAvatar],
   selector: 'app-profile',
   styleUrl: './profile.scss',
   templateUrl: './profile.html',
@@ -22,6 +23,30 @@ export class Profile {
   protected readonly profile = httpResource<ProfileDto>(
     () => `/api/social/profiles/${this.userId()}`,
   );
+
+  private readonly scrapbookUrl = computed(() => `/api/social/profiles/${this.userId()}/scrapbook`);
+  protected readonly postcardsUrl = computed(() => `${this.scrapbookUrl()}/postcards`);
+
+  protected readonly scrapbook = httpResource<ScrapbookDto>(() => this.scrapbookUrl());
+
+  // How the postcards look is a separate request, so the notes and the stickers are shown even
+  // when it fails. Without postcards in the scrapbook there is nothing to ask for.
+  private readonly scrapbookPostcards = httpResource<VisiblePostcardDto[]>(() =>
+    this.scrapbook.hasValue() && this.scrapbook.value().postcards.length > 0
+      ? this.postcardsUrl()
+      : undefined,
+  );
+  protected readonly loadedPostcards = computed(() =>
+    this.scrapbookPostcards.hasValue() ? this.scrapbookPostcards.value() : null,
+  );
+
+  protected readonly scrapbookIsEmpty = computed(() => {
+    if (!this.scrapbook.hasValue()) {
+      return false;
+    }
+    const { postcards, notes, stickers } = this.scrapbook.value();
+    return postcards.length + notes.length + stickers.length === 0;
+  });
 
   // The server answers 404 when the account is not an explorer.
   protected readonly missing = computed(() => {

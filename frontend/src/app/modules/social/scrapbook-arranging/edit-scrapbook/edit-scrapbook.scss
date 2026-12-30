@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.warning {
+  flex-direction: column;
+}
+
+.warning p {
+  margin: 0;
+}
+
+// Visina knjige je oko 60% njene širine. Širina se zato računa i iz visine prozora, da se
+// strana i fioka vide zajedno dok se stavka prevlači.
+app-scrapbook-book {
+  margin-inline: auto;
+  max-width: max(40rem, min(75rem, (100vh - 24rem) * 1.7));
+  width: 100%;
+}

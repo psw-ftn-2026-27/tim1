@@ -280,6 +280,22 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("Images", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.Scrapbooks.Scrapbook", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Scrapbooks", "social");
+                });
+
             modelBuilder.Entity("Social.Domain.UserProfiles.UserProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -347,6 +363,164 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ClubId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Social.Domain.Scrapbooks.Scrapbook", b =>
+                {
+                    b.OwnsMany("Social.Domain.Scrapbooks.ScrapbookNote", "Notes", b1 =>
+                        {
+                            b1.Property<Guid>("ScrapbookId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Color")
+                                .IsRequired();
+
+                            b1.Property<string>("Text")
+                                .IsRequired();
+
+                            b1.HasKey("ScrapbookId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Scrapbooks", "social");
+
+                            b1
+                                .ToJson("Notes")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ScrapbookId");
+
+                            b1.OwnsOne("Social.Domain.Scrapbooks.Placement", "Placement", b2 =>
+                                {
+                                    b2.Property<Guid>("ScrapbookNoteScrapbookId");
+
+                                    b2.Property<int>("ScrapbookNote__synthesizedOrdinal");
+
+                                    b2.Property<int>("Layer");
+
+                                    b2.Property<int>("Page");
+
+                                    b2.Property<double>("Tilt");
+
+                                    b2.Property<double>("X");
+
+                                    b2.Property<double>("Y");
+
+                                    b2.HasKey("ScrapbookNoteScrapbookId", "ScrapbookNote__synthesizedOrdinal");
+
+                                    b2.ToTable("Scrapbooks", "social");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ScrapbookNoteScrapbookId", "ScrapbookNote__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Placement")
+                                .IsRequired();
+                        });
+
+                    b.OwnsMany("Social.Domain.Scrapbooks.ScrapbookPostcard", "Postcards", b1 =>
+                        {
+                            b1.Property<Guid>("ScrapbookId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<Guid>("PostcardId");
+
+                            b1.HasKey("ScrapbookId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Scrapbooks", "social");
+
+                            b1
+                                .ToJson("Postcards")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ScrapbookId");
+
+                            b1.OwnsOne("Social.Domain.Scrapbooks.Placement", "Placement", b2 =>
+                                {
+                                    b2.Property<Guid>("ScrapbookPostcardScrapbookId");
+
+                                    b2.Property<int>("ScrapbookPostcard__synthesizedOrdinal");
+
+                                    b2.Property<int>("Layer");
+
+                                    b2.Property<int>("Page");
+
+                                    b2.Property<double>("Tilt");
+
+                                    b2.Property<double>("X");
+
+                                    b2.Property<double>("Y");
+
+                                    b2.HasKey("ScrapbookPostcardScrapbookId", "ScrapbookPostcard__synthesizedOrdinal");
+
+                                    b2.ToTable("Scrapbooks", "social");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ScrapbookPostcardScrapbookId", "ScrapbookPostcard__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Placement")
+                                .IsRequired();
+                        });
+
+                    b.OwnsMany("Social.Domain.Scrapbooks.ScrapbookSticker", "Stickers", b1 =>
+                        {
+                            b1.Property<Guid>("ScrapbookId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Kind")
+                                .IsRequired();
+
+                            b1.HasKey("ScrapbookId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Scrapbooks", "social");
+
+                            b1
+                                .ToJson("Stickers")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ScrapbookId");
+
+                            b1.OwnsOne("Social.Domain.Scrapbooks.Placement", "Placement", b2 =>
+                                {
+                                    b2.Property<Guid>("ScrapbookStickerScrapbookId");
+
+                                    b2.Property<int>("ScrapbookSticker__synthesizedOrdinal");
+
+                                    b2.Property<int>("Layer");
+
+                                    b2.Property<int>("Page");
+
+                                    b2.Property<double>("Tilt");
+
+                                    b2.Property<double>("X");
+
+                                    b2.Property<double>("Y");
+
+                                    b2.HasKey("ScrapbookStickerScrapbookId", "ScrapbookSticker__synthesizedOrdinal");
+
+                                    b2.ToTable("Scrapbooks", "social");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ScrapbookStickerScrapbookId", "ScrapbookSticker__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Placement")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Notes");
+
+                    b.Navigation("Postcards");
+
+                    b.Navigation("Stickers");
                 });
 
             modelBuilder.Entity("Social.Domain.UserProfiles.UserProfile", b =>

@@ -1,0 +1,67 @@
+<section class="drawer card" aria-label="Drawer">
+  <div class="group group--postcards">
+    <h2>Postcards</h2>
+    @if (postcards() === null) {
+      <p class="meta">Your postcards are not available.</p>
+    } @else if (shown().length === 0) {
+      <p class="meta">You have no postcards yet.</p>
+    }
+    <div class="supplies">
+      @for (postcard of shown(); track postcard.id) {
+        <button
+          class="supply supply--postcard"
+          type="button"
+          [attr.aria-label]="postcardLabel(postcard)"
+          [disabled]="isUsed(postcard)"
+          (pointerdown)="grabPostcard(postcard, $event)"
+          (click)="pick.emit(postcardItem(postcard))"
+        >
+          <app-postcard-preview
+            [tourId]="postcard.tourId"
+            [tourName]="postcard.tourName"
+            [completedAt]="postcard.completedAt"
+            [design]="postcard"
+            [photoUrl]="photoUrl(postcard)"
+          />
+        </button>
+      }
+    </div>
+    @if (canShowMore()) {
+      <button class="button button--small" type="button" (click)="showMore()">Show more</button>
+    }
+  </div>
+
+  <div class="group">
+    <h2>Notes</h2>
+    <div class="supplies">
+      @for (color of colors; track color) {
+        <button
+          class="supply"
+          type="button"
+          [attr.aria-label]="'Add note, ' + color"
+          (pointerdown)="grab.emit({ item: noteItem(color), event: $event })"
+          (click)="pick.emit(noteItem(color))"
+        >
+          <span class="swatch" [class]="'swatch--' + color.toLowerCase()"></span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>Stickers</h2>
+    <div class="supplies">
+      @for (kind of kinds; track kind) {
+        <button
+          class="supply"
+          type="button"
+          [attr.aria-label]="'Add sticker, ' + kind"
+          (pointerdown)="grab.emit({ item: stickerItem(kind), event: $event })"
+          (click)="pick.emit(stickerItem(kind))"
+        >
+          <span class="swatch" [class]="'swatch--' + kind.toLowerCase()"></span>
+        </button>
+      }
+    </div>
+  </div>
+</section>

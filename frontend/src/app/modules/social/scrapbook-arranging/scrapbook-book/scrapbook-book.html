@@ -1,0 +1,244 @@
+<!-- The pointer is followed on the whole component, because an item is dragged from the drawer to
+     a page. The book must stay at the very top of it (see bookArea in the .ts). It has no
+     meaning of its own for a screen reader, hence the presentation role. -->
+<div
+  class="desk"
+  role="presentation"
+  [class.desk--editing]="editing()"
+  (pointermove)="movePointer($event)"
+  (pointerup)="releasePointer($event)"
+  (pointercancel)="cancelPointer()"
+  (keydown)="keyPressed()"
+>
+  <div
+    class="stage"
+    role="group"
+    tabindex="0"
+    [attr.aria-label]="'Scrapbook of ' + ownerName()"
+    (keydown)="bookKey($event)"
+  >
+    <button class="icon-btn arrow arrow--previous" type="button" aria-label="Previous page" [disabled]="atStart()" (click)="turn(-1)">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+
+    <div
+      class="book"
+      [class.book--held]="flip()?.released === false"
+      [class.book--released]="flip()?.released"
+      [style.--turn-time]="(flip()?.time ?? 0) + 'ms'"
+      [style.translate]="shift() * 50 + '%'"
+      (pointerdown)="pressPaper($event)"
+    >
+      @for (faces of leaves; track $index; let leaf = $index) {
+        <div
+          class="leaf"
+          [style.--angle]="leafAngle(leaf) + 'deg'"
+          [style.--lean]="leafLean(leaf)"
+          [style.z-index]="leafOrder(leaf)"
+          (transitionend)="leafTransitionEnded($event)"
+        >
+          @if (isCover(leaf)) {
+            @for (face of faces; track face.side) {
+              <div class="face" [class]="'face--' + face.side + ' face--' + face.look">
+                @if (face.look === 'cover' && face.side === 'front') {
+                  <div class="title">
+                    <svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="28" /><path d="M12 45l14-21 9 12 5-7 12 16z" stroke-linejoin="round" /></svg>
+                    <strong>Scrapbook</strong>
+                    <span>{{ ownerName() }}</span>
+                  </div>
+                }
+                <div
+                  class="shade"
+                  [class.shade--passing]="flip()?.fromRest && isShaded(leaf, face.side)"
+                  [style.opacity]="isShaded(leaf, face.side) ? shade() : 0"
+                ></div>
+              </div>
+            }
+          } @else {
+            <!-- The strips are the paper of both pages. A spot is a place on the bent paper. -->
+            @for (strip of strips; track strip) {
+              <div class="spot strip" [style.--s]="strip"></div>
+            }
+            @for (face of faces; track face.side) {
+              @for (item of itemsOn(face.page); track item.id) {
+                <div
+                  class="spot"
+                  [class.spot--back]="face.side === 'back'"
+                  [style.--s]="fromSpine(face.side, item.x)"
+                  [style.top.%]="item.y"
+                  [style.z-index]="item.layer"
+                >
+                  <div
+                    [class]="'item item--' + item.type"
+                    [class.item--clickable]="isClickable(item)"
+                    [class.item--selected]="isSelected(item)"
+                    [class.item--landed]="landedId() === item.id"
+                    [class.item--away]="carried()?.item?.id === item.id"
+                    [style.rotate.deg]="item.tilt"
+                    [attr.role]="isClickable(item) ? 'button' : 'img'"
+                    [attr.aria-label]="itemLabel(item)"
+                    [attr.aria-pressed]="editing() ? isSelected(item) : null"
+                    [attr.tabindex]="isClickable(item) && isOpen(face.page) ? 0 : -1"
+                    (pointerdown)="pressItem($event, item)"
+                    (pointerleave)="landedId.set(null)"
+                    (click)="clickItem(item)"
+                    (keydown)="itemKey($event, item)"
+                  >
+                    <div class="swing">
+                      @switch (item.type) {
+                        @case ('postcard') {
+                          <div class="paper">
+                            @if (postcardOf(item); as postcard) {
+                              <app-postcard-preview
+                                [tourId]="postcard.tourId"
+                                [tourName]="postcard.tourName"
+                                [completedAt]="postcard.completedAt"
+                                [design]="postcard"
+                                [photoUrl]="photoUrl(postcard)"
+                              />
+                            } @else {
+                              <div class="empty-frame"></div>
+                            }
+                          </div>
+                          <span class="pin"></span>
+                        }
+                        @case ('note') {
+                          <div class="paper" [class]="'paper--' + item.color.toLowerCase()">{{ item.text }}</div>
+                          <span class="tape"></span>
+                        }
+                        @case ('sticker') {
+                          <div class="paper" [class]="'paper--' + item.kind.toLowerCase()"></div>
+                        }
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <div class="spot spot--foot" [class.spot--back]="face.side === 'back'" style="--s: 0.5">
+                @if (editing()) {
+                  <button
+                    class="number"
+                    type="button"
+                    [class.number--chosen]="targetPage() === face.page"
+                    [attr.aria-label]="'Put new items on page ' + face.page"
+                    [attr.aria-pressed]="targetPage() === face.page"
+                    [attr.tabindex]="isOpen(face.page) ? 0 : -1"
+                    (click)="choosePage(face.page)"
+                  >
+                    {{ face.page }}
+                  </button>
+                } @else {
+                  <span class="number">{{ face.page }}</span>
+                }
+              </div>
+              <div class="spot spot--foot" [class.spot--back]="face.side === 'back'" style="--s: 1">
+                <!-- The arrows do the same for the keyboard and for screen readers. -->
+                <button class="corner" type="button" tabindex="-1" aria-hidden="true" (click)="turnFromCorner(face.side)"></button>
+              </div>
+              <div
+                class="shade shade--page"
+                [class.spot--back]="face.side === 'back'"
+                [class.shade--passing]="flip()?.fromRest && isShaded(leaf, face.side)"
+                [style.opacity]="isShaded(leaf, face.side) ? shade() : 0"
+              ></div>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <button class="icon-btn arrow arrow--next" type="button" aria-label="Next page" [disabled]="atEnd()" (click)="turn(1)">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+
+    <!-- The carried item is drawn over the book and the drawer, because a page cuts off everything
+         outside of it. -->
+    @if (carried(); as hand) {
+      <div
+        [class]="'item item--carried item--' + hand.item.type"
+        [style.left.px]="hand.left"
+        [style.top.px]="hand.top"
+        [style.rotate.deg]="hand.item.tilt"
+      >
+        <div class="swing" [style.rotate.deg]="swing()">
+          @switch (hand.item.type) {
+            @case ('postcard') {
+              <div class="paper">
+                @if (postcardOf(hand.item); as postcard) {
+                  <app-postcard-preview
+                    [tourId]="postcard.tourId"
+                    [tourName]="postcard.tourName"
+                    [completedAt]="postcard.completedAt"
+                    [design]="postcard"
+                    [photoUrl]="photoUrl(postcard)"
+                  />
+                } @else {
+                  <div class="empty-frame"></div>
+                }
+              </div>
+              <span class="pin"></span>
+            }
+            @case ('note') {
+              <div class="paper" [class]="'paper--' + hand.item.color.toLowerCase()">{{ hand.item.text }}</div>
+              <span class="tape"></span>
+            }
+            @case ('sticker') {
+              <div class="paper" [class]="'paper--' + hand.item.kind.toLowerCase()"></div>
+            }
+          }
+        </div>
+      </div>
+    }
+
+    @if (enlarged(); as postcard) {
+      <button class="enlarged" type="button" aria-label="Close the enlarged postcard" (click)="enlarged.set(null)">
+        <app-postcard-preview
+          [tourId]="postcard.tourId"
+          [tourName]="postcard.tourName"
+          [completedAt]="postcard.completedAt"
+          [design]="postcard"
+          [photoUrl]="photoUrl(postcard)"
+        />
+      </button>
+    }
+  </div>
+
+  <p class="meta hint" role="status">{{ hint() }}</p>
+
+  @if (editing()) {
+    <div class="tools">
+      @if (selected(); as item) {
+        @if (item.type === 'note') {
+          <!-- The field writes the text to the form first, and then the event arrives here. -->
+          <div class="field" (input)="noteTyped(item)">
+            <textarea aria-label="Note text" rows="1" [formField]="noteForm.text"></textarea>
+          </div>
+        }
+        <button class="icon-btn" type="button" aria-label="Tilt left" title="Tilt left" (click)="tilt(item, -1)">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.5 10a9 9 0 1 1-.5 4" /></svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Tilt right" title="Tilt right" (click)="tilt(item, 1)">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4v6h-6M20.5 10a9 9 0 1 0 .5 4" /></svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="To previous page" title="To previous page" [disabled]="item.page === 1" (click)="moveToPage(item, item.page - 1)">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H9M13 7l-5 5 5 5M4 5v14" /></svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="To next page" title="To next page" [disabled]="item.page === pageCount" (click)="moveToPage(item, item.page + 1)">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h11M11 7l5 5-5 5M20 5v14" /></svg>
+        </button>
+        <button class="icon-btn icon-btn--danger" type="button" aria-label="Take off" title="Take off" (click)="takeOff(item)">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+        </button>
+      }
+    </div>
+
+    <app-scrapbook-drawer
+      [postcards]="postcards()"
+      [photoBaseUrl]="photoBaseUrl()"
+      [usedPostcardIds]="usedPostcardIds()"
+      (pick)="addFromDrawer($event)"
+      (grab)="pressSupply($event)"
+    />
+  }
+</div>

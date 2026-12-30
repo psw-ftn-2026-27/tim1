@@ -1,0 +1,81 @@
+<div class="page-narrow">
+  @if (auth.user(); as user) {
+    <a class="back" [routerLink]="['/social/profiles', user.id]">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+      <span>My profile</span>
+    </a>
+  }
+
+  <div class="page-header">
+    <h1>My travels</h1>
+  </div>
+
+  @if (travels.hasValue()) {
+    <!-- The longest streak is 0 only for a user who has never been active. -->
+    @if (travels.value().longestStreak === 0) {
+      <div class="empty empty--boxed">
+        <span class="empty-icon">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16" /><path d="M7 16v-4M12 16V5M17 16V9" /></svg>
+        </span>
+        <h2>Your travels start here</h2>
+        <p>Walk a tour or solve a challenge, and your progress will show up on this page.</p>
+        <div class="links">
+          <a class="button" routerLink="/exploration">Tours</a>
+          <a class="button" routerLink="/games">Challenges</a>
+        </div>
+      </div>
+    } @else {
+      <div class="pair">
+        <div class="stat">
+          <span class="stat__value">{{ travels.value().currentStreak }}</span>
+          <span class="stat__label">Current streak (days)</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">{{ travels.value().longestStreak }}</span>
+          <span class="stat__label">Longest streak (days)</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">{{ travels.value().completedTourCount }}</span>
+          <span class="stat__label">Completed tours</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">{{ travels.value().reachedKeypointCount }}</span>
+          <span class="stat__label">Reached key points</span>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>Solved challenges</h2>
+        <ul class="challenges">
+          @for (challenge of travels.value().solvedChallenges; track challenge.type) {
+            <li>
+              <span>{{ challengeLabels[challenge.type] }}</span>
+              <strong>{{ challenge.count }}</strong>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>XP by month</h2>
+        <div class="chart-scroll">
+          <ol class="chart">
+            @for (bar of bars(); track bar.month) {
+              <li>
+                <div class="column">
+                  <span class="points">{{ bar.experiencePoints }}</span>
+                  <div class="bar" [style.height.%]="bar.height"></div>
+                </div>
+                <span class="month">{{ bar.label }}</span>
+              </li>
+            }
+          </ol>
+        </div>
+      </section>
+    }
+  } @else if (travels.error()) {
+    <p class="alert alert--danger">Your travels could not be loaded. Log in and try again.</p>
+  } @else {
+    <p class="empty empty--boxed">Loading travels…</p>
+  }
+</div>

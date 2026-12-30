@@ -8,6 +8,8 @@ using Social.Infrastructure.Images;
 using Social.Infrastructure.Persistence;
 using Social.Tests.Integration.Seeds;
 using Xunit;
+using GamesImage = Games.Domain.Images.Image;
+using GamesImageStorageAdapter = Games.Infrastructure.Images.ImageStorageAdapter;
 
 namespace Social.Tests.Integration;
 
@@ -22,6 +24,7 @@ public sealed class SocialApiFactory : ExplorerApiFactory
 
     private static readonly string ImagesRootFolder = Path.Combine(Path.GetTempPath(), "explorer-test-images-social");
     private static readonly string ImagesFolder = Path.Combine(ImagesRootFolder, ImageStorageAdapter.ModuleFolder);
+    private static readonly string GamesImagesFolder = Path.Combine(ImagesRootFolder, GamesImageStorageAdapter.ModuleFolder);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -40,6 +43,21 @@ public sealed class SocialApiFactory : ExplorerApiFactory
         foreach (var image in images)
         {
             File.WriteAllBytes(StoredImagePath(image.StoredFileName), SeededImageContent);
+        }
+    }
+
+    /// <summary>For tests that also seed Games with images, which Games reads from its own subfolder.</summary>
+    public void ReseedGamesImageFiles(IEnumerable<GamesImage> images)
+    {
+        if (Directory.Exists(GamesImagesFolder))
+        {
+            Directory.Delete(GamesImagesFolder, recursive: true);
+        }
+        Directory.CreateDirectory(GamesImagesFolder);
+
+        foreach (var image in images)
+        {
+            File.WriteAllBytes(Path.Combine(GamesImagesFolder, image.StoredFileName), SeededImageContent);
         }
     }
 

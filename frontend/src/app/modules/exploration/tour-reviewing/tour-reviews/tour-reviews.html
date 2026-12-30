@@ -78,7 +78,7 @@
           @for (review of result.items; track review.id) {
             <li class="card review">
               <div class="review-header">
-                <strong>{{ review.authorName || 'Nepoznat korisnik' }}</strong>
+                <app-user-link [userId]="review.authorId" [username]="review.authorName" />
                 <span class="stars" [attr.aria-label]="'Ocena ' + review.rating + ' od 5'">{{ stars(review.rating) }}</span>
               </div>
               <p class="meta">

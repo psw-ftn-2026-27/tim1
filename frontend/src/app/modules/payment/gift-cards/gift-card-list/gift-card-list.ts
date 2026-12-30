@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { formatAmount } from '../../../../shared/util/format-amount';
 import { GiftCardDto, GiftCardStatus } from '../../api/payment-api-types';
 import { GiftCardArt } from '../gift-card-art/gift-card-art';
@@ -19,7 +20,7 @@ const STATUS_BADGES: Record<GiftCardStatus, string> = {
 };
 
 @Component({
-  imports: [GiftCardArt, RouterLink, RouterLinkActive],
+  imports: [GiftCardArt, RouterLink, RouterLinkActive, UserLink],
   selector: 'app-gift-card-list',
   styleUrl: './gift-card-list.scss',
   templateUrl: './gift-card-list.html',

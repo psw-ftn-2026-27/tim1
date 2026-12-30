@@ -3,10 +3,11 @@ import { Component, signal } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
+import { UserAvatar } from '../../../../shared/ui/user-avatar/user-avatar';
 import { RecipientDto } from '../../api/payment-api-types';
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, UserAvatar],
   selector: 'app-choose-recipient',
   styleUrl: './choose-recipient.scss',
   templateUrl: './choose-recipient.html',

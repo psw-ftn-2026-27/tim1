@@ -1,0 +1,554 @@
+// Registrovan ugao pregledač ume da menja postepeno, pa se i savijanje računa u svakom trenutku
+@property --angle {
+  inherits: true;
+  initial-value: 0deg;
+  syntax: '<angle>';
+}
+
+// Boje papira, kože i čiode postoje samo u ovoj knjizi, pa nisu tokeni
+:host {
+  --ink: #3b3226;
+  --umber: 50 30 5;
+
+  // Boje cedulja koristi i fioka
+  --note-yellow: #f7e08a;
+  --note-pink: #f4bcc0;
+  --note-blue: #bcd9ea;
+  --note-white: #fbf7ea;
+
+  display: block;
+}
+
+.desk {
+  user-select: none;
+}
+
+// Sve mere u knjizi su deo širine strane, a strana je 46% širine komponente (cqi).
+// Iste odnose koristi bookArea u .ts.
+.stage {
+  --page-width: 46cqi;
+
+  container-type: inline-size;
+  position: relative;
+  z-index: 1;
+}
+
+.arrow {
+  border-radius: var(--radius-pill);
+  position: absolute;
+  top: calc(50% - var(--control-height) / 2);
+  z-index: 1;
+}
+
+.arrow--previous {
+  left: 0;
+}
+
+.arrow--next {
+  right: 0;
+}
+
+.book {
+  aspect-ratio: 20 / 13;
+  cursor: grab;
+  margin-inline: auto;
+  position: relative;
+  touch-action: pan-y;
+  width: 92%;
+}
+
+.book--held {
+  cursor: grabbing;
+}
+
+.book--released {
+  transition: translate var(--turn-time) ease-in-out;
+}
+
+// --bend je ukupno savijanje papira u radijanima: najveće kad list stoji uspravno. Kod korica je
+// zanemarljivo malo, ali nije nula jer se njime deli.
+.leaf {
+  --bend: calc(var(--lean) * sin(var(--angle)) + 0.001);
+
+  height: 100%;
+  left: 50%;
+  position: absolute;
+  transform: perspective(calc(var(--page-width) * 5)) rotateY(calc(var(--bend) * 0.5rad - var(--angle)));
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  width: 50%;
+}
+
+.book--released .leaf {
+  transition: --angle var(--turn-time) ease-in-out;
+}
+
+.face {
+  backface-visibility: hidden;
+  inset: 0;
+  overflow: hidden;
+  position: absolute;
+}
+
+.face--back {
+  transform: rotateY(180deg);
+}
+
+// Mesto na savijenom papiru: --s je udaljenost od hrbata (0 do 1), a papir je luk kružnice.
+// Sredina lista je svetlija od ivica, pa se vidi da je zaobljen.
+.spot {
+  backface-visibility: hidden;
+  filter: brightness(calc(1 - sin(var(--angle)) * (0.32 - var(--s) * (1 - var(--s)))));
+  left: 0;
+  position: absolute;
+  transform:
+    translate3d(
+      calc(var(--page-width) * sin(var(--bend) * var(--s)) / var(--bend)),
+      0,
+      calc(var(--page-width) * (1 - cos(var(--bend) * var(--s))) / var(--bend))
+    )
+    rotateY(calc(var(--bend) * var(--s) * -1rad))
+    rotateY(var(--side, 0deg))
+    translateZ(var(--lift, calc(1px + var(--page-width) * 0.05 * sin(var(--angle)))));
+}
+
+.spot--back {
+  --side: 180deg;
+}
+
+.spot--foot {
+  --lift: 2px;
+
+  bottom: 0;
+}
+
+// Traka papira se vidi sa obe strane
+.strip {
+  --lift: 0px;
+  --strip-width: calc(var(--page-width) / 24);
+
+  backface-visibility: visible;
+  background:
+    linear-gradient(90deg, rgb(70 45 10 / 0.42), transparent 13%, transparent 99.5%, #cdbd97) no-repeat,
+    radial-gradient(rgb(120 95 50 / 0.1) 1px, transparent 1.4px) 0 0 / 23px 19px,
+    #efe5cf;
+  background-position-x: calc(var(--strip-width) / 2 - var(--s) * var(--page-width));
+  background-size: var(--page-width) 100%, 23px 19px;
+  height: 100%;
+  margin-left: calc(var(--strip-width) / -2);
+  width: calc(var(--strip-width) + 2px);
+}
+
+// Korice su malo veće od papira, osim uz hrbat
+.face--cover,
+.face--lining {
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.09), transparent 45%, rgb(0 0 0 / 0.22)) #1f4a42;
+  border-radius: 3px 12px 12px 3px;
+  color: var(--color-gold);
+  inset: -7px -7px -7px 0;
+}
+
+.face--cover.face--back,
+.face--lining.face--back {
+  border-radius: 12px 3px 3px 12px;
+  inset: -7px 0 -7px -7px;
+}
+
+.face--lining {
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.1) 0 2px, transparent 2px 16px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.1) 0 2px, transparent 2px 16px),
+    #c98a4b;
+}
+
+.title {
+  align-items: center;
+  border: 1.5px solid;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inset: 22px;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  padding: var(--space-4);
+  position: absolute;
+  text-align: center;
+}
+
+.title svg {
+  width: 38%;
+}
+
+.title strong {
+  font: 600 calc(var(--page-width) * 0.085) / 1.15 Georgia, serif;
+}
+
+.number {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  bottom: 6px;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  left: -0.875rem;
+  line-height: 1.625rem;
+  padding: 0;
+  position: absolute;
+  text-align: center;
+  width: 1.75rem;
+}
+
+button.number {
+  cursor: pointer;
+}
+
+.number--chosen {
+  border-color: currentColor;
+  font-weight: var(--font-weight-bold);
+}
+
+// Savijen ugao: ispod dijagonale se vidi sledeći list
+.corner {
+  background: linear-gradient(315deg, #e0d2b0 0 48%, #bba87c 50%, #f6eedb 72%, #dccca4);
+  border: 0;
+  bottom: 0;
+  box-shadow: -3px -3px 6px rgb(var(--umber) / 0.22);
+  cursor: pointer;
+  height: 34px;
+  padding: 0;
+  position: absolute;
+  right: 0;
+  transition: width 0.22s, height 0.22s;
+  width: 34px;
+}
+
+.spot--back .corner {
+  left: 0;
+  right: auto;
+  transform: scaleX(-1);
+}
+
+.leaf:hover .corner {
+  height: 50px;
+  width: 50px;
+}
+
+.shade {
+  background: #1c1204;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.book--released .shade {
+  transition: opacity var(--turn-time);
+}
+
+.shade--page {
+  backface-visibility: hidden;
+  transform: rotateY(var(--side, 0deg)) translateZ(3px);
+}
+
+.shade--passing {
+  animation: shade-pass var(--turn-time) ease-in-out;
+}
+
+.item {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.item--postcard {
+  --sway: 3deg;
+
+  width: calc(var(--page-width) * 0.54);
+}
+
+.item--note {
+  --sway: 1.4deg;
+
+  width: calc(var(--page-width) * 0.36);
+}
+
+.item--sticker {
+  --sway: 0deg;
+
+  width: calc(var(--page-width) * 0.2);
+}
+
+.item--clickable {
+  cursor: zoom-in;
+}
+
+.desk--editing .item {
+  cursor: grab;
+  touch-action: none;
+}
+
+.item--selected,
+.item:focus-visible {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 5px;
+}
+
+// Dok je stavka u ruci, njeno mesto je prazno, ali zadržava fokus
+.item--away {
+  opacity: 0;
+}
+
+// Pregledač bi inače prevlačio samu sliku iz razglednice
+app-postcard-preview {
+  pointer-events: none;
+}
+
+// Papir visi sa čiode, pa se klati oko sredine gornje ivice
+.swing {
+  position: relative;
+  transform-origin: 50% 0;
+}
+
+.paper {
+  transform-origin: 50% 0;
+  transition: transform 0.18s ease-out, filter 0.18s;
+}
+
+.item--note .paper {
+  box-shadow: 0 2px 4px rgb(var(--umber) / 0.3);
+  color: var(--ink);
+  font: calc(var(--page-width) * 0.036) / 1.45 'Segoe Print', 'Bradley Hand', cursive;
+  min-height: calc(var(--page-width) * 0.25);
+  overflow-wrap: anywhere;
+  padding: calc(var(--page-width) * 0.055) calc(var(--page-width) * 0.03) calc(var(--page-width) * 0.03);
+  white-space: pre-wrap;
+}
+
+.item--sticker .paper {
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(var(--umber) / 0.45));
+  transform-origin: 50% 50%;
+}
+
+.paper--yellow {
+  background: var(--note-yellow);
+}
+
+.paper--pink {
+  background: var(--note-pink);
+}
+
+.paper--blue {
+  background: var(--note-blue);
+}
+
+.paper--white {
+  background: var(--note-white);
+}
+
+.item--sticker .paper--compass {
+  background-image: url('./compass.svg');
+}
+
+.item--sticker .paper--mountain {
+  background-image: url('./mountain.svg');
+}
+
+.item--sticker .paper--tent {
+  background-image: url('./tent.svg');
+}
+
+.item--sticker .paper--plane {
+  background-image: url('./plane.svg');
+}
+
+.empty-frame {
+  aspect-ratio: 4 / 3;
+  border: 2px dashed var(--ink);
+  opacity: 0.4;
+}
+
+.pin {
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 30%, #ffc3b4 0 12%, #e5484d 40%, #9c2226);
+  border-radius: 50%;
+  box-shadow: 2px 4px 3px rgb(var(--umber) / 0.4);
+  left: 46%;
+  position: absolute;
+  top: 0;
+  transition: transform 0.15s;
+  width: 8%;
+}
+
+.tape {
+  background: rgb(240 214 140 / 0.78);
+  clip-path: polygon(0 0, 3% 25%, 0 50%, 3% 75%, 0 100%, 100% 100%, 97% 75%, 100% 50%, 97% 25%, 100% 0);
+  height: calc(var(--page-width) * 0.05);
+  left: 26%;
+  position: absolute;
+  top: calc(var(--page-width) * -0.025);
+  transform: rotate(-3deg);
+  transform-origin: 0 50%;
+  width: 48%;
+}
+
+// U ruci: papir je podignut, čioda izvučena, a selotejp odlepljen
+.item--carried {
+  pointer-events: none;
+  z-index: 20;
+}
+
+.item--carried .paper {
+  filter: drop-shadow(0 20px 14px rgb(var(--umber) / 0.4));
+  transform: scale(1.07);
+}
+
+.item--carried .pin {
+  transform: translate(5px, -15px) scale(1.12);
+}
+
+.item--carried .tape {
+  transform: scaleX(0);
+}
+
+.item--sticker.item--carried .paper {
+  transform: perspective(300px) rotate3d(1, -1, 0, 24deg) scale(1.16);
+}
+
+.item:hover .swing {
+  animation: sway 0.9s ease-out;
+}
+
+// Spuštanje: čioda padne i ubode se, papir se zaklati i smiri
+.item--landed.item--postcard {
+  --sway: 8deg;
+}
+
+.item--landed.item--note {
+  --sway: 3deg;
+}
+
+.item.item--landed .swing {
+  animation: sway 1.6s 0.17s ease-out;
+}
+
+.item--landed .pin {
+  animation: pin-fall 0.17s cubic-bezier(0.6, 0, 1, 0.7);
+}
+
+.item--landed .paper {
+  animation: thud 0.26s 0.17s ease-out;
+}
+
+.item--landed .tape {
+  animation: tape 0.26s ease-out;
+}
+
+.item--landed.item--sticker .paper {
+  animation: slap 0.34s ease-out;
+}
+
+.enlarged {
+  background: rgb(0 0 0 / 0.6);
+  border: 0;
+  border-radius: var(--radius);
+  color: inherit;
+  cursor: zoom-out;
+  display: grid;
+  font: inherit;
+  inset: 0;
+  padding: var(--space-4);
+  place-items: center;
+  position: absolute;
+  text-align: left;
+  z-index: 30;
+}
+
+.enlarged app-postcard-preview {
+  width: min(100%, 30rem);
+}
+
+.hint {
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+// Visina ostaje ista i bez izabrane stavke, da fioka ne skače
+.tools {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+  margin-block: var(--space-3);
+  min-height: var(--control-height);
+}
+
+.tools .field {
+  flex: 0 1 13rem;
+}
+
+@keyframes shade-pass {
+  50% {
+    opacity: 0.16;
+  }
+}
+
+@keyframes sway {
+  20% {
+    rotate: var(--sway);
+  }
+
+  45% {
+    rotate: calc(var(--sway) * -0.6);
+  }
+
+  70% {
+    rotate: calc(var(--sway) * 0.3);
+  }
+
+  88% {
+    rotate: calc(var(--sway) * -0.1);
+  }
+}
+
+@keyframes pin-fall {
+  from {
+    transform: translate(24px, -74px) scale(1.5);
+  }
+}
+
+@keyframes thud {
+  35% {
+    transform: scale(0.965);
+  }
+}
+
+@keyframes tape {
+  from {
+    transform: rotate(-3deg) scaleX(0);
+  }
+}
+
+@keyframes slap {
+  from {
+    transform: scale(1.3);
+  }
+
+  38% {
+    transform: scale(0.88, 0.84);
+  }
+
+  68% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

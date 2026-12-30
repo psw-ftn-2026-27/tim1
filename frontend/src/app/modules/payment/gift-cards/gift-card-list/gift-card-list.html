@@ -52,7 +52,8 @@
                 <p class="gift-message">“{{ card.message }}”</p>
               }
               <div class="gift-bottom">
-                <span>For <strong>{{ card.recipientDisplayName }}</strong></span>
+                <span>For</span>
+                <app-user-link [userId]="card.recipientId" [username]="card.recipientDisplayName" />
                 <span class="gift-muted">{{ dateLabel(card) }}</span>
               </div>
             </li>
@@ -115,7 +116,8 @@
                 <p class="gift-message">“{{ card.message }}”</p>
               }
               <div class="gift-bottom">
-                <span>From <strong>{{ card.creatorDisplayName }}</strong></span>
+                <span>From</span>
+                <app-user-link [userId]="card.creatorId" [username]="card.creatorDisplayName" />
                 <span class="gift-muted">{{ dateLabel(card) }}</span>
               </div>
             </li>

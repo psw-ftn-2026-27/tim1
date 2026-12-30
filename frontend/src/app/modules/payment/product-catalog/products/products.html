@@ -93,7 +93,7 @@
 
           <div class="product-name">
             <h2>{{ product.name }}</h2>
-            <span class="meta">by {{ product.ownerName }}</span>
+            <app-user-link [userId]="product.ownerId" [username]="product.ownerName" meta="Owner" />
           </div>
 
           <div class="product-footer">

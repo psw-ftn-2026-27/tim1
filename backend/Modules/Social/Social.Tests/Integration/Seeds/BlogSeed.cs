@@ -14,6 +14,7 @@ internal static class BlogSeed
     public static readonly Blog CommentedArchivedFestival;
     public static readonly Blog VotedLakeShore;
     public static readonly Blog CommentedByDemoUsersBridge;
+    public static readonly Blog PublishedDemoExplorersMarket;
 
     static BlogSeed()
     {
@@ -42,7 +43,10 @@ internal static class BlogSeed
         CommentedByDemoUsersBridge.Publish();
         CommentedByDemoUsersBridge.AddComment(DemoUsers.Explorer, "Prelep pogled sa mosta!");
         CommentedByDemoUsersBridge.AddComment(DemoUsers.SecondExplorer, "Slažem se, posebno uveče.");
+
+        PublishedDemoExplorersMarket = new(DemoUsers.Explorer, "Subota na pijaci", "Domaći sir, med i razgovor sa prodavcima.", []);
+        PublishedDemoExplorersMarket.Publish();
     }
 
-    public static Blog[] All => [FortressImpressions, CityNotes, SecondExplorersDiary, PublishedRiverbank, CommentedMuseumVisit, PublishedSecondExplorersTrail, CommentedArchivedFestival, VotedLakeShore, CommentedByDemoUsersBridge];
+    public static Blog[] All => [FortressImpressions, CityNotes, SecondExplorersDiary, PublishedRiverbank, CommentedMuseumVisit, PublishedSecondExplorersTrail, CommentedArchivedFestival, VotedLakeShore, CommentedByDemoUsersBridge, PublishedDemoExplorersMarket];
 }

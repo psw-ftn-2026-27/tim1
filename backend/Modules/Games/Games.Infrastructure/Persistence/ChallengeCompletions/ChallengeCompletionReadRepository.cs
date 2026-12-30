@@ -18,4 +18,14 @@ internal sealed class ChallengeCompletionReadRepository : IChallengeCompletionRe
             .Where(completion => completion.PlayerId == playerId)
             .SumAsync(completion => completion.ExperiencePointsAwarded);
     }
+
+    public Task<List<PlayerCompletionDto>> GetByPlayerAsync(Guid playerId)
+    {
+        return _dbContext.ChallengeCompletions
+            .Where(completion => completion.PlayerId == playerId)
+            .OrderBy(completion => completion.CompletedAt)
+            .Select(completion => new PlayerCompletionDto(
+                completion.ChallengeType, completion.CompletedAt, completion.ExperiencePointsAwarded))
+            .ToListAsync();
+    }
 }

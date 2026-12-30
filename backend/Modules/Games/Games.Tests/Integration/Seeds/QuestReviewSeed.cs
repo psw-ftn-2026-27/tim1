@@ -28,7 +28,7 @@ internal static class QuestReviewSeed
 
     static QuestReviewSeed()
     {
-        PendingQuest = new Quest(WellKnownUsers.Explorer, "River walk", "Follow the Danube.", 20);
+        PendingQuest = new Quest(DemoUsers.Explorer, "River walk", "Follow the Danube.", 20);
         PendingQuiz = new Quiz(PendingQuest.Name, PendingQuest.Description, 0,
             [new QuizQuestion("Which river?", [new("Danube", true), new("Tisa", false)])],
             45.25, 19.85, PendingQuest.Id);

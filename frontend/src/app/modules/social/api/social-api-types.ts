@@ -12,6 +12,7 @@ export interface CommentDto {
 export interface BlogDto {
   id: string;
   authorId: string;
+  authorName: string | null;
   title: string;
   description: string;
   createdAt: string;
@@ -25,6 +26,7 @@ export interface BlogDto {
 export interface BlogDetailDto {
   id: string;
   authorId: string;
+  authorName: string | null;
   title: string;
   description: string;
   createdAt: string;
@@ -152,6 +154,7 @@ export interface MyMembershipDto {
 
 export interface MembershipRequestDto {
   userId: string;
+  displayName: string | null;
   createdAt: string;
 }
 
@@ -193,4 +196,88 @@ export interface EditProfileDto {
   lastName: string | null;
   biography: string | null;
   pictureId: string | null;
+}
+
+export type ChallengeType = 'Quiz' | 'Social' | 'Location' | 'Quest';
+
+export interface ChallengeCountDto {
+  type: ChallengeType;
+  count: number;
+}
+
+export interface MonthlyExperienceDto {
+  month: string;
+  experiencePoints: number;
+}
+
+export interface TravelStatisticsDto {
+  currentStreak: number;
+  longestStreak: number;
+  completedTourCount: number;
+  reachedKeypointCount: number;
+  solvedChallenges: ChallengeCountDto[];
+  experienceByMonth: MonthlyExperienceDto[];
+}
+
+export type PostcardFrame = 'Gilded' | 'Botanical' | 'Copper' | 'Walnut' | 'Porcelain' | 'Airmail';
+
+export interface MyPostcardDto {
+  id: string;
+  sessionId: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  hasPhoto: boolean;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string;
+  frameDesign: PostcardFrame | null;
+}
+
+export interface VisiblePostcardDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  hasPhoto: boolean;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string;
+  frameDesign: PostcardFrame | null;
+}
+
+export type NoteColor = 'Yellow' | 'Pink' | 'Blue' | 'White';
+
+export type StickerKind = 'Compass' | 'Mountain' | 'Tent' | 'Plane';
+
+export interface PlacementDto {
+  page: number;
+  x: number;
+  y: number;
+  tilt: number;
+  layer: number;
+}
+
+export interface ScrapbookPostcardDto {
+  postcardId: string;
+  placement: PlacementDto;
+}
+
+export interface ScrapbookNoteDto {
+  text: string;
+  color: NoteColor;
+  placement: PlacementDto;
+}
+
+export interface ScrapbookStickerDto {
+  kind: StickerKind;
+  placement: PlacementDto;
+}
+
+export interface ScrapbookDto {
+  postcards: ScrapbookPostcardDto[];
+  notes: ScrapbookNoteDto[];
+  stickers: ScrapbookStickerDto[];
 }
