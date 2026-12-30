@@ -5,6 +5,7 @@ import { FormField, form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { formatLength } from '../../../../shared/util/format-length';
 import {
   TourReviewListItemDto,
@@ -22,7 +23,7 @@ interface RatingBar {
 }
 
 @Component({
-  imports: [DatePipe, DecimalPipe, FormField, ProtectedImage, RouterLink],
+  imports: [DatePipe, DecimalPipe, FormField, ProtectedImage, RouterLink, UserLink],
   selector: 'app-tour-reviews',
   styleUrl: './tour-reviews.scss',
   templateUrl: './tour-reviews.html',

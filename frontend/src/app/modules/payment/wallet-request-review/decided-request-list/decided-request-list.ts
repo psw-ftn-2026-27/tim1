@@ -1,4 +1,5 @@
 import { Component, input, signal } from '@angular/core';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { formatAmount } from '../../../../shared/util/format-amount';
 import { formatDate } from '../../../../shared/util/format-date';
 import { DecidedRequestDto, WalletRequestStatus } from '../../api/payment-api-types';
@@ -18,7 +19,7 @@ const STATUS_BADGES: Record<WalletRequestStatus, string> = {
 };
 
 @Component({
-  imports: [RiskBadge, RiskDetails],
+  imports: [RiskBadge, RiskDetails, UserLink],
   selector: 'app-decided-request-list',
   styleUrl: './decided-request-list.scss',
   templateUrl: './decided-request-list.html',

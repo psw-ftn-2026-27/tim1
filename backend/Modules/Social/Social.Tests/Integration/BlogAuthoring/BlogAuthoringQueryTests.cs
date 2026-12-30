@@ -25,6 +25,17 @@ public class BlogAuthoringQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Own_blogs_show_the_username_of_their_author()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+
+        var blogs = await client.GetFromJsonAsync<List<BlogDto>>("/api/social/blogs/mine", JsonOptions);
+
+        blogs.Should().ContainSingle(blog => blog.Id == BlogSeed.PublishedDemoExplorersMarket.Id)
+            .Which.AuthorName.Should().Be("explorer1");
+    }
+
+    [Fact]
     public async Task Author_gets_an_image_of_their_draft()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

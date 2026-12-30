@@ -127,6 +127,21 @@ public sealed class ChallengeExplorationQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Leaderboard_shows_the_username_of_a_player_and_none_for_an_account_that_does_not_exist()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var area = ExplorationAreaSeed.PublishedOldTownArea;
+
+        var leaderboard = await client.GetFromJsonAsync<AreaLeaderboardDto>(
+            $"{Url}/areas/{area.Id}/leaderboard", JsonOptions);
+
+        var entries = leaderboard!.Entries.Items;
+        entries.Single(entry => entry.PlayerId == PlayerExplorationSeed.OldTownConqueror)
+            .PlayerName.Should().Be(DemoUsers.ThirdExplorerUsername);
+        entries.Single(entry => entry.PlayerId == WellKnownUsers.SecondExplorer).PlayerName.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Leaderboard_of_an_archived_area_ignores_challenges_solved_after_it_was_archived()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

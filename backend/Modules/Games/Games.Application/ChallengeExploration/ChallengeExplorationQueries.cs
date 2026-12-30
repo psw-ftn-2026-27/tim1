@@ -9,6 +9,7 @@ using Games.Domain.Compasses;
 using Games.Domain.ExplorationAreas;
 using Games.Domain.LocationChallenges;
 using Games.Domain.PlayerExplorations;
+using Identity.Contracts;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -21,6 +22,7 @@ public sealed class ChallengeExplorationQueries
     private readonly IPlayerExplorationRepository _explorationRepository;
     private readonly IChallengeCompletionRepository _completionRepository;
     private readonly IExplorationApi _explorationApi;
+    private readonly IIdentityApi _identityApi;
     private readonly Compass _compass;
     private readonly AreaProgressCalculator _progressCalculator;
     private readonly AreaLeaderboardCalculator _leaderboardCalculator;
@@ -31,6 +33,7 @@ public sealed class ChallengeExplorationQueries
         IPlayerExplorationRepository explorationRepository,
         IChallengeCompletionRepository completionRepository,
         IExplorationApi explorationApi,
+        IIdentityApi identityApi,
         Compass compass,
         AreaProgressCalculator progressCalculator,
         AreaLeaderboardCalculator leaderboardCalculator)
@@ -40,6 +43,7 @@ public sealed class ChallengeExplorationQueries
         _explorationRepository = explorationRepository;
         _completionRepository = completionRepository;
         _explorationApi = explorationApi;
+        _identityApi = identityApi;
         _compass = compass;
         _progressCalculator = progressCalculator;
         _leaderboardCalculator = leaderboardCalculator;
@@ -116,11 +120,12 @@ public sealed class ChallengeExplorationQueries
 
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
-        var items = entries
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+        var pageEntries = entries.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        var players = await _identityApi.GetUsersAsync(pageEntries.Select(entry => entry.PlayerId).ToList());
+        var displayNames = players.ToDictionary(player => player.Id, player => player.DisplayName);
+        var items = pageEntries
             .Select(entry => new AreaLeaderboardEntryDto(
-                entry.Rank, entry.PlayerId, entry.PlayerId == playerId, entry.SolvedCount, entry.ReachedAt, entry.IsConqueror))
+                entry.Rank, entry.PlayerId, displayNames.GetValueOrDefault(entry.PlayerId, ""), entry.PlayerId == playerId, entry.SolvedCount, entry.ReachedAt, entry.IsConqueror))
             .ToList();
 
         return new AreaLeaderboardDto(

@@ -25,6 +25,21 @@ public sealed class GamesApiTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Completed_challenges_are_only_the_users_own_with_their_kind_and_awarded_points()
+    {
+        var expected = ChallengeCompletionSeed.All
+            .Where(completion => completion.PlayerId == PlayerExplorationSeed.OldTownConqueror)
+            .OrderBy(completion => completion.CompletedAt)
+            .Select(completion => (completion.ChallengeType.ToString(), completion.ExperiencePointsAwarded));
+        using var scope = Factory.Services.CreateScope();
+        var api = scope.ServiceProvider.GetRequiredService<IGamesApi>();
+
+        var completed = await api.GetCompletedChallengesAsync(PlayerExplorationSeed.OldTownConqueror);
+
+        completed.Select(challenge => (challenge.Type.ToString(), challenge.ExperiencePoints)).Should().Equal(expected);
+    }
+
+    [Fact]
     public async Task User_without_completed_challenges_has_no_experience_points()
     {
         using var scope = Factory.Services.CreateScope();

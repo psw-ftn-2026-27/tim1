@@ -18,6 +18,12 @@ public interface IExplorationApi
     Task SaveCurrentPositionAsync(Guid userId, double? latitude, double? longitude);
 
     /// <summary>
+    /// Returns every walk of the user through a tour, active, completed and abandoned, or an
+    /// empty list when the user has started none. Nothing is counted or merged; the caller does that.
+    /// </summary>
+    Task<List<TourVisitDto>> GetTravelHistoryAsync(Guid userId);
+
+    /// <summary>
     /// Returns null unless the session belongs to the user and is completed.
     /// The first completion of the same tour is ordered by completion time, then session ID.
     /// Its required keypoint count is null when it was not recorded.

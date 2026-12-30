@@ -15,6 +15,9 @@ namespace Payment.Application;
 /// </summary>
 public sealed class PaymentApi : IPaymentApi
 {
+    /// <summary>Stands in for the name of an owner that Identity no longer knows.</summary>
+    public const string UnknownOwnerName = "Unknown owner";
+
     private readonly ProductCatalogService _productCatalogService;
     private readonly ProductCatalogQueries _productCatalogQueries;
     private readonly PurchaseVerificationQueries _purchaseVerificationQueries;
@@ -58,7 +61,7 @@ public sealed class PaymentApi : IPaymentApi
                 product.Name,
                 product.Price,
                 product.OwnerId,
-                product.OwnerName))
+                product.OwnerName == "" ? UnknownOwnerName : product.OwnerName))
             .ToList();
     }
 

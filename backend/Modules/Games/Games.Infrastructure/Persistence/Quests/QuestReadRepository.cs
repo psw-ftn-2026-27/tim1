@@ -49,7 +49,7 @@ internal sealed class QuestReadRepository : IQuestReadRepository
             .ThenBy(quest => quest.Id)
             .Skip((int)offset)
             .Take(pageSize)
-            .Select(quest => new QuestReviewSummaryDto(quest.Id, quest.Name, quest.Description, quest.AuthorId))
+            .Select(quest => new QuestReviewSummaryDto(quest.Id, quest.Name, quest.Description, quest.AuthorId, ""))
             .ToListAsync();
 
         return new PageResult<QuestReviewSummaryDto>(items, totalCount);
@@ -151,6 +151,6 @@ internal sealed class QuestReadRepository : IQuestReadRepository
             .ToListAsync();
 
         return new QuestReviewDetailDto(details.Id, details.Name, details.Description, details.XpReward, details.AuthorId,
-            details.Status, details.PublishedAt, details.ReturnReason, quiz, steps);
+            "", details.Status, details.PublishedAt, details.ReturnReason, quiz, steps);
     }
 }

@@ -74,30 +74,13 @@ nav a.active {
   color: var(--color-link);
 }
 
+// Uvek uz desnu ivicu, sa profilom na kraju
 .nav-user {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-// Krug sa prvim slovom emaila
-.avatar {
-  align-items: center;
-  background: var(--color-border);
-  border-radius: var(--radius-pill);
-  display: flex;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  height: 2rem;
-  justify-content: center;
-  text-transform: uppercase;
-  width: 2rem;
-}
-
-.email {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  margin-left: auto;
 }
 
 main {

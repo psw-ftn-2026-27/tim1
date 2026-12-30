@@ -1,11 +1,10 @@
 <div class="list-card">
-  <span class="list-card__avatar" aria-hidden="true">{{ follower().displayName.charAt(0) }}</span>
-  <div class="list-card__main">
-    <strong>
-      <a [routerLink]="['/social/profiles', follower().userId]">{{ follower().displayName }}</a>
-    </strong>
-    <span class="meta">Follows you</span>
-  </div>
+  <app-user-link
+    class="list-card__main"
+    [userId]="follower().userId"
+    [username]="follower().displayName"
+    meta="Follows you"
+  />
   <div class="list-card__end">
     <!-- The server says whether the user already follows this person or has a request pending. -->
     @if (follower().isFollowedByUser) {

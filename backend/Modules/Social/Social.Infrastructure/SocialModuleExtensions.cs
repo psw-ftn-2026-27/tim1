@@ -23,6 +23,7 @@ using Social.Application.FollowRequests;
 using Social.Application.Images;
 using Social.Application.ProfileEditing;
 using Social.Application.ProfileViewing;
+using Social.Application.TravelViewing;
 using Social.Application.UserProfiles;
 using Social.Infrastructure.Images;
 using Social.Infrastructure.Persistence;
@@ -80,6 +81,7 @@ public static class SocialModuleExtensions
         services.AddScoped<FollowManagementQueries>();
         services.AddScoped<ProfileEditingService>();
         services.AddScoped<ProfileViewingQueries>();
+        services.AddScoped<TravelViewingQueries>();
 
         return services;
     }
