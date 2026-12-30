@@ -10,6 +10,7 @@ public sealed class Tour : AggregateRoot
 
     private readonly List<TransportTime> _transportTimes = [];
     private readonly List<Keypoint> _keypoints = [];
+    private readonly List<Storypoint> _storypoints = [];
 
     public Guid AuthorId { get; private set; }
     public string Name { get; private set; }
@@ -22,6 +23,7 @@ public sealed class Tour : AggregateRoot
     public GroupSize GroupSize { get; private set; }
     public IReadOnlyList<TransportTime> TransportTimes => _transportTimes;
     public IReadOnlyList<Keypoint> Keypoints => _keypoints;
+    public IReadOnlyList<Storypoint> Storypoints => _storypoints;
     public double Length { get; private set; }
     public Guid? SourceSurveyId { get; private set; }
 
@@ -119,6 +121,7 @@ public sealed class Tour : AggregateRoot
 
     // Returns the id of the image the removed keypoint used. The story of the leg to the removed
     // keypoint goes with it; the next keypoint gets a new, merged leg, which has no story yet.
+    // The storypoints of the removed keypoint go with it too; those of the other keypoints stay as they are.
     public Guid RemoveKeypoint(Guid keypointId, bool hasBuyers)
     {
         EnsureNotArchived();
@@ -139,6 +142,7 @@ public sealed class Tour : AggregateRoot
             _keypoints[position + 1].RemoveLegStory();
         }
         _keypoints.Remove(keypoint);
+        _storypoints.RemoveAll(storypoint => storypoint.KeypointId == keypointId);
         _transportTimes.Clear();
 
         return keypoint.ImageId;
@@ -182,6 +186,37 @@ public sealed class Tour : AggregateRoot
         }
 
         keypoint.RemoveLegStory();
+    }
+
+    // Buyers do not prevent adding or changing a storypoint, only removing it.
+    public void AddStorypoint(Guid keypointId, StorypointKind kind, string name, string story, Coordinate location, int radiusMeters)
+    {
+        EnsureNotArchived();
+
+        var keypoint = FindKeypoint(keypointId);
+        _storypoints.Add(new Storypoint(keypoint.Id, kind, name, story, location, radiusMeters));
+    }
+
+    public void UpdateStorypoint(Guid storypointId, Guid keypointId, StorypointKind kind, string name, string story, Coordinate location, int radiusMeters)
+    {
+        EnsureNotArchived();
+
+        var storypoint = FindStorypoint(storypointId);
+        var keypoint = FindKeypoint(keypointId);
+        storypoint.Update(keypoint.Id, kind, name, story, location, radiusMeters);
+    }
+
+    public void RemoveStorypoint(Guid storypointId, bool hasBuyers)
+    {
+        EnsureNotArchived();
+
+        var storypoint = FindStorypoint(storypointId);
+        if (Status == TourStatus.Published && hasBuyers)
+        {
+            throw new DomainException("A storypoint of a tour that has buyers cannot be removed.");
+        }
+
+        _storypoints.Remove(storypoint);
     }
 
     public void Publish(decimal price)
@@ -294,5 +329,15 @@ public sealed class Tour : AggregateRoot
             throw new NotFoundException($"Keypoint {keypointId} does not exist.");
         }
         return keypoint;
+    }
+
+    private Storypoint FindStorypoint(Guid storypointId)
+    {
+        var storypoint = _storypoints.FirstOrDefault(candidate => candidate.Id == storypointId);
+        if (storypoint is null)
+        {
+            throw new NotFoundException($"Storypoint {storypointId} does not exist.");
+        }
+        return storypoint;
     }
 }

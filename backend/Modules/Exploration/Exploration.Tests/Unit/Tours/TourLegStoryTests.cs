@@ -76,13 +76,20 @@ public class TourLegStoryTests
     }
 
     [Fact]
-    public void Moving_a_keypoint_keeps_every_leg_story()
+    public void Moving_a_keypoint_keeps_every_leg_story_and_its_storypoints()
     {
         var tour = CreatePublishedTourWithFourLegStories();
         var moved = tour.Keypoints[1];
+        var atKeypoint = new Coordinate(45.11, 19.11);
+        var onTheWay = new Coordinate(45.05, 19.05);
+        tour.AddStorypoint(moved.Id, StorypointKind.AtKeypoint, "Stara lipa", "Priča o lipi.", atKeypoint, 50);
+        tour.AddStorypoint(moved.Id, StorypointKind.OnTheWay, "Kovačnica", "Priča o kovačnici.", onTheWay, 80);
 
         tour.UpdateKeypoint(moved.Id, moved.Name, moved.Description, moved.ImageId, null, new Coordinate(45.5, 19.5), false);
 
         tour.Keypoints.Select(keypoint => keypoint.LegStory).Should().Equal("Priča 1", "Priča 2", "Priča 3", "Priča 4");
+        tour.Storypoints.Should().HaveCount(2);
+        tour.Storypoints[0].Should().BeEquivalentTo(new { KeypointId = moved.Id, Kind = StorypointKind.AtKeypoint, Name = "Stara lipa", Story = "Priča o lipi.", Location = atKeypoint, RadiusMeters = 50 });
+        tour.Storypoints[1].Should().BeEquivalentTo(new { KeypointId = moved.Id, Kind = StorypointKind.OnTheWay, Name = "Kovačnica", Story = "Priča o kovačnici.", Location = onTheWay, RadiusMeters = 80 });
     }
 }

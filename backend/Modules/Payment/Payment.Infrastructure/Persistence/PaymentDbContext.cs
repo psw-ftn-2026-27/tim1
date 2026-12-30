@@ -7,6 +7,8 @@ using Payment.Domain.Products;
 using Payment.Domain.Promotions;
 using Payment.Domain.Purchases;
 using Payment.Domain.Receipts;
+using Payment.Domain.ScratchCards;
+using Payment.Domain.ScratchRewards;
 using Payment.Domain.ShoppingCarts;
 using Payment.Domain.TopUpRequests;
 using Payment.Domain.Wallets;
@@ -19,6 +21,8 @@ using Payment.Infrastructure.Persistence.Products;
 using Payment.Infrastructure.Persistence.Promotions;
 using Payment.Infrastructure.Persistence.Purchases;
 using Payment.Infrastructure.Persistence.Receipts;
+using Payment.Infrastructure.Persistence.ScratchCards;
+using Payment.Infrastructure.Persistence.ScratchRewards;
 using Payment.Infrastructure.Persistence.ShoppingCarts;
 using Payment.Infrastructure.Persistence.TopUpRequests;
 using Payment.Infrastructure.Persistence.Wallets;
@@ -43,6 +47,8 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
     public DbSet<WithdrawalRequest> WithdrawalRequests => Set<WithdrawalRequest>();
 
     public DbSet<GiftCard> GiftCards => Set<GiftCard>();
+    public DbSet<ScratchReward> ScratchRewards => Set<ScratchReward>();
+    public DbSet<ScratchCard> ScratchCards => Set<ScratchCard>();
     public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -59,6 +65,8 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
         builder.ConfigureTopUpRequests();
         builder.ConfigureWithdrawalRequests();
         builder.ConfigureGiftCards();
+        builder.ConfigureScratchRewards();
+        builder.ConfigureScratchCards();
         builder.ConfigurePremiumSubscriptions();
     }
 }

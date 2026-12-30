@@ -19,6 +19,9 @@ public interface IProductReadRepository
 
     Task<List<ProductDto>> SearchProductsAsync(decimal? minPrice, decimal? maxPrice, ProductType? type);
     Task<List<OwnedProductDto>> GetOwnedProductsAsync(Guid ownerId);
+
+    /// <summary>The tours of the owner that have a price, so a discount on them means something.</summary>
+    Task<List<OwnedProductDto>> GetOwnedPricedToursAsync(Guid ownerId);
     Task<List<TourDemandCountsDto>> GetTourDemandsOfOwnerAsync(Guid ownerId, DateTime now);
     Task<TourDemandCountsDto?> GetTourDemandOfOwnerAsync(Guid ownerId, Guid tourId, DateTime now);
     Task<List<decimal>> GetTourPricesAsync();

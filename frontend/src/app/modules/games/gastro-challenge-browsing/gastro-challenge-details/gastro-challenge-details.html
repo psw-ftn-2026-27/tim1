@@ -28,6 +28,13 @@
           <span class="badge badge--archived">Završen</span>
         }
       </div>
+      @if (tastings()?.hasPendingComparison) {
+        <p>Rang-listu možeš da vidiš kada završiš poređenje</p>
+      } @else if (canSeeRanking()) {
+        <a class="button" [routerLink]="['/games/gastro-challenges', id(), 'ranking']">
+          {{ details.isOngoing ? 'Rang-lista' : 'Konačna rang-lista' }}
+        </a>
+      }
     </div>
 
     @if (canTaste() && tastings()?.hasPendingComparison) {

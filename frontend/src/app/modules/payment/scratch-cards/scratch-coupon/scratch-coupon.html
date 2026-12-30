@@ -1,0 +1,27 @@
+<div class="coupon">
+  <p class="tour">{{ coupon().tourName }}</p>
+  <p class="percent">−{{ coupon().percent }}%</p>
+
+  @if (coupon().status === 'Used') {
+    <span class="badge">Used</span>
+  } @else {
+    <p class="code">{{ coupon().code }}</p>
+    <p class="time-left">{{ timeLeft() }}</p>
+    <p class="expiry">Valid until {{ formatExpiry(coupon().expiresAt) }}</p>
+    <p class="links">
+      <a [routerLink]="['/exploration/tour', coupon().tourId]">View the tour</a>
+    </p>
+    @if (coupon().tourOwned) {
+      <p>You already own this tour.</p>
+    } @else {
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="pending()"
+        (click)="applyCoupon.emit()"
+      >
+        Apply coupon
+      </button>
+    }
+  }
+</div>

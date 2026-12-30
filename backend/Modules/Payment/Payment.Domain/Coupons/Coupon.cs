@@ -22,12 +22,16 @@ public sealed class Coupon : AggregateRoot
     public string Code { get; private set; }
     public DateTime? UsedAt { get; private set; }
 
+    /// <summary>The only user who may spend the coupon; empty when whoever has the code may.</summary>
+    public Guid? RecipientId { get; private set; }
+
     private Coupon()
     {
         Code = null!;
     }
 
-    public Coupon(Guid ownerId, Guid? productId, int percent, DateTime expiresAt) : base(Guid.NewGuid())
+    public Coupon(Guid ownerId, Guid? productId, int percent, DateTime expiresAt, Guid? recipientId = null)
+        : base(Guid.NewGuid())
     {
         if (percent < 1 || percent > 100)
         {
@@ -45,6 +49,7 @@ public sealed class Coupon : AggregateRoot
         CreatedAt = DateTime.UtcNow;
         ExpiresAt = expiresAt;
         Code = RandomNumberGenerator.GetString(CodeAlphabet, CodeLength);
+        RecipientId = recipientId;
     }
 
     /// <summary>
@@ -56,6 +61,17 @@ public sealed class Coupon : AggregateRoot
         EnsureValidAt(now);
 
         UsedAt = now;
+    }
+
+    /// <summary>Refuses a buyer the coupon was not made for, and a coupon that is not valid.</summary>
+    public void EnsureUsableBy(Guid buyerId, DateTime now)
+    {
+        if (RecipientId is not null && RecipientId != buyerId)
+        {
+            throw new DomainException("The coupon belongs to another user.");
+        }
+
+        EnsureValidAt(now);
     }
 
     /// <summary>Refuses a coupon that is used or has expired, without spending it.</summary>

@@ -13,6 +13,8 @@ using Payment.Application.Products;
 using Payment.Application.Promotions;
 using Payment.Application.Purchases;
 using Payment.Application.Receipts;
+using Payment.Application.ScratchCards;
+using Payment.Application.ScratchRewards;
 using Payment.Application.ShoppingCarts;
 using Payment.Application.TopUpRequests;
 using Payment.Application.WalletFunding;
@@ -26,6 +28,8 @@ using Payment.Domain.Promotions;
 using Payment.Domain.Products;
 using Payment.Domain.Purchases;
 using Payment.Domain.Requests;
+using Payment.Domain.ScratchCards;
+using Payment.Domain.ScratchRewards;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Coupons;
 using Payment.Infrastructure.Persistence.GiftCards;
@@ -34,6 +38,8 @@ using Payment.Infrastructure.Persistence.Products;
 using Payment.Infrastructure.Persistence.Promotions;
 using Payment.Infrastructure.Persistence.Purchases;
 using Payment.Infrastructure.Persistence.Receipts;
+using Payment.Infrastructure.Persistence.ScratchCards;
+using Payment.Infrastructure.Persistence.ScratchRewards;
 using Payment.Infrastructure.Persistence.ShoppingCarts;
 using Payment.Infrastructure.Persistence.TopUpRequests;
 using Payment.Infrastructure.Persistence.Wallets;
@@ -54,6 +60,7 @@ public static class PaymentModuleExtensions
 
         AddRepositories(services);
         AddDomainServices(services);
+        AddScratchCalendar(services, configuration);
         AddUseCases(services);
 
         services.AddScoped<IPaymentApi, PaymentApi>();
@@ -84,6 +91,10 @@ public static class PaymentModuleExtensions
         services.AddScoped<IGiftCardReadRepository, GiftCardReadRepository>();
         services.AddScoped<ICouponRepository, CouponRepository>();
         services.AddScoped<ICouponReadRepository, CouponReadRepository>();
+        services.AddScoped<IScratchRewardRepository, ScratchRewardRepository>();
+        services.AddScoped<IScratchRewardReadRepository, ScratchRewardReadRepository>();
+        services.AddScoped<IScratchCardRepository, ScratchCardRepository>();
+        services.AddScoped<IScratchCardReadRepository, ScratchCardReadRepository>();
         services.AddScoped<IPremiumSubscriptionRepository, PremiumSubscriptionRepository>();
     }
 
@@ -100,6 +111,15 @@ public static class PaymentModuleExtensions
         services.AddScoped<WalletRequestRiskAssessor>();
         services.AddScoped<SimilarRequestFinder>();
         services.AddScoped<TopUpAutoApproval>();
+        services.AddScoped<ScratchRewardOffering>();
+        services.AddScoped<ScratchCardDraw>();
+    }
+
+    private static void AddScratchCalendar(IServiceCollection services, IConfiguration configuration)
+    {
+        var configured = configuration["Payment:ScratchDay"];
+        var scratchDay = configured is null ? DayOfWeek.Monday : Enum.Parse<DayOfWeek>(configured, ignoreCase: true);
+        services.AddSingleton(new ScratchCalendar(scratchDay));
     }
 
     private static void AddUseCases(IServiceCollection services)
@@ -126,6 +146,10 @@ public static class PaymentModuleExtensions
         services.AddScoped<PromotionsService>();
         services.AddScoped<PromotionsQueries>();
         services.AddScoped<DemandAnalyticsQueries>();
+        services.AddScoped<ScratchRewardsService>();
+        services.AddScoped<ScratchRewardsQueries>();
+        services.AddScoped<ScratchCardsService>();
+        services.AddScoped<ScratchCardsQueries>();
         services.AddScoped<PremiumSubscriptionsService>();
         services.AddScoped<PremiumSubscriptionsQueries>();
         services.AddScoped<PremiumVerificationQueries>();

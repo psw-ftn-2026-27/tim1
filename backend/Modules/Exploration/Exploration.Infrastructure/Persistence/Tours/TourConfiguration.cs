@@ -32,5 +32,14 @@ internal static class TourConfiguration
             keypoints.Property(keypoint => keypoint.Name).HasMaxLength(200);
             keypoints.OwnsOne(keypoint => keypoint.Location);
         });
+
+        builder.OwnsMany(tour => tour.Storypoints, storypoints =>
+        {
+            storypoints.ToJson();
+            storypoints.Property(storypoint => storypoint.Id).ValueGeneratedNever();
+            storypoints.Property(storypoint => storypoint.Kind).HasConversion<string>();
+            storypoints.Property(storypoint => storypoint.Name).HasMaxLength(200);
+            storypoints.OwnsOne(storypoint => storypoint.Location);
+        });
     }
 }

@@ -88,6 +88,8 @@ internal static class TourSeed
         PublishedThreePointTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.TrailSecondPhoto.Id, null, false, new Coordinate(45.2600, 19.8350));
         PublishedThreePointTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.TrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
         PublishedThreePointTrail.SetLegStory(PublishedThreePointTrail.Keypoints[1].Id, "Ulica od trga prati staro korito potoka.");
+        PublishedThreePointTrail.AddStorypoint(PublishedThreePointTrail.Keypoints[1].Id, StorypointKind.AtKeypoint, "Stara lipa", "Pod ovom lipom su se nekada sklapali poslovi.", new Coordinate(45.2602, 19.8353), 50);
+        PublishedThreePointTrail.AddStorypoint(PublishedThreePointTrail.Keypoints[2].Id, StorypointKind.OnTheWay, "Kovačnica", "Ovde je radila poslednja kovačnica u gradu.", new Coordinate(45.2640, 19.8341), 80);
         PublishedThreePointTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedThreePointTrail.SetLength(2.0);
         PublishedThreePointTrail.Publish(0);
@@ -97,6 +99,8 @@ internal static class TourSeed
         PublishedSoldTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.SoldTrailSecondPhoto.Id, "Tajna česme", false, new Coordinate(45.2600, 19.8350));
         PublishedSoldTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.SoldTrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
         PublishedSoldTrail.SetLegStory(PublishedSoldTrail.Keypoints[1].Id, "Ovuda su trgovci nekada nosili vodu do trga.");
+        PublishedSoldTrail.AddStorypoint(PublishedSoldTrail.Keypoints[1].Id, StorypointKind.OnTheWay, "Pekara na uglu", "Miris hleba je budio celu ulicu pre zore.", new Coordinate(45.2560, 19.8360), 60);
+        PublishedSoldTrail.AddStorypoint(PublishedSoldTrail.Keypoints[1].Id, StorypointKind.AtKeypoint, "Kameni lav", "Lav je donet iz starog dvorca.", new Coordinate(45.2601, 19.8352), 50);
         PublishedSoldTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedSoldTrail.SetLength(2.0);
         PublishedSoldTrail.Publish(0);

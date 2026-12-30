@@ -14,6 +14,7 @@ import { GastroChallengeDetails } from './gastro-challenge-browsing/gastro-chall
 import { GastroChallenges } from './gastro-challenge-browsing/gastro-challenges/gastro-challenges';
 import { EditChallengeEntry } from './gastro-challenge-entries/edit-challenge-entry/edit-challenge-entry';
 import { EnterGastroChallenge } from './gastro-challenge-entries/enter-gastro-challenge/enter-gastro-challenge';
+import { GastroChallengeRanking } from './gastro-challenge-ranking/gastro-challenge-ranking/gastro-challenge-ranking';
 import { CompareDishes } from './gastro-challenge-tasting/compare-dishes/compare-dishes';
 import { CreateGastroChallenge } from './gastro-challenge-management/create-gastro-challenge/create-gastro-challenge';
 import { PostcardAlbum } from './postcards/postcard-album/postcard-album';
@@ -151,6 +152,11 @@ export const gamesRoutes: Routes = [
   {
     path: 'gastro-challenges/:id',
     component: GastroChallengeDetails,
+    canActivate: [requireGastroChallengeViewer],
+  },
+  {
+    path: 'gastro-challenges/:id/ranking',
+    component: GastroChallengeRanking,
     canActivate: [requireGastroChallengeViewer],
   },
   {

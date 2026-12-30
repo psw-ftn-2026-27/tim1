@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+svg {
+  cursor: crosshair;
+  display: block;
+  height: 100%;
+  // Prevlačenje po kartici ne pomera stranicu na telefonu
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+}
+
+.silver {
+  fill: var(--color-text-subtle);
+}
+
+.hint {
+  dominant-baseline: middle;
+  fill: var(--color-bg);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-display);
+  text-anchor: middle;
+}
+
+.flake {
+  animation: fall 0.6s ease-in forwards;
+  fill: var(--color-text-muted);
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake {
+    display: none;
+  }
+}

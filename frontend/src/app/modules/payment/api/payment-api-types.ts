@@ -167,6 +167,11 @@ export interface CartItemDto {
 export interface CartDto {
   items: CartItemDto[];
   total: number;
+  couponCode: string | null;
+}
+
+export interface ApplyCouponDto {
+  code: string;
 }
 
 export interface ProductReferenceDto {
@@ -326,6 +331,29 @@ export interface TourDemandDetailsDto {
   dailyPurchases: DailyPurchasesDto[];
 }
 
+export type ScratchRewardStatus = 'Scheduled' | 'Running' | 'Finished' | 'Withdrawn';
+
+export interface ScratchRewardDto {
+  id: string;
+  productName: string;
+  percent: number;
+  scratchDate: string;
+  givenCount: number;
+  quantity: number;
+  status: ScratchRewardStatus;
+}
+
+export interface OfferRewardDto {
+  productId: string;
+  percent: number;
+  quantity: number;
+}
+
+export interface RewardOfferDto {
+  scratchDate: string;
+  tours: OwnedProductDto[];
+}
+
 export interface PremiumSubscriptionDto {
   isPremium: boolean;
   trialEndsAt: string | null;
@@ -335,4 +363,23 @@ export interface PremiumSubscriptionDto {
   isPaid: boolean;
   isExpiringSoon: boolean;
   availableBalance: number;
+}
+
+export interface ScratchCouponDto {
+  tourId: string;
+  tourName: string;
+  percent: number;
+  code: string;
+  expiresAt: string;
+  status: CouponStatus;
+  tourOwned: boolean;
+}
+
+export interface ScratchCardDto {
+  isScratchDay: boolean;
+  nextScratchDate: string;
+  maxPercent: number | null;
+  samePercent: boolean;
+  couponExpiresAt: string | null;
+  coupon: ScratchCouponDto | null;
 }

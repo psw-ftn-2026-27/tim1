@@ -121,7 +121,8 @@
             </div>
           </div>
           <app-map
-            [pins]="pins()"
+            [pins]="mapPins()"
+            [fitOnce]="true"
             [routeRequest]="routeRequest()"
             (routeLengthKm)="saveMeasuredLength($event)"
             (routeLegDurationsSeconds)="saveMeasuredLegs($event)"
@@ -137,6 +138,13 @@
         <button class="alert__dismiss" type="button" aria-label="Dismiss" (click)="error.set(null)">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
         </button>
+      </div>
+    }
+
+    @if (storypoints.status() === 'error') {
+      <div class="alert alert--danger" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <p>Couldn’t load the storypoints. Refresh the page; until then keypoints can’t be removed.</p>
       </div>
     }
 
@@ -220,6 +228,13 @@
                   <div class="row-actions">
                     <a
                       class="button button--small"
+                      [routerLink]="['/exploration/tour', id(), 'keypoint', keypoint.id, 'add-storypoint']"
+                      [attr.aria-label]="'Add storypoint: ' + keypoint.name"
+                    >
+                      Add storypoint
+                    </a>
+                    <a
+                      class="button button--small"
                       [routerLink]="['/exploration/tour', id(), 'keypoint', keypoint.id, 'edit']"
                       [attr.aria-label]="'Edit ' + keypoint.name"
                     >
@@ -237,7 +252,7 @@
                     <button
                       class="button button--small button--danger"
                       type="button"
-                      [disabled]="pending()"
+                      [disabled]="pending() || !storypoints.hasValue()"
                       [attr.aria-label]="'Remove ' + keypoint.name"
                       (click)="requestRemoval(list, keypoint)"
                     >
@@ -245,18 +260,30 @@
                     </button>
                   </div>
                   @if (isOpen('keypoint-removal', keypoint)) {
+                    @let lostLegs = legsLosingStory(list, keypoint);
+                    @let lostStorypoints = storypointsOf(keypoint);
                     <div class="removal">
-                      <p>Removing this keypoint also removes these leg stories:</p>
-                      <ul>
-                        @for (leg of legsLosingStory(list, keypoint); track leg.id) {
-                          <li>
-                            <strong>{{ legName(list, leg) }}</strong>
-                            <p class="removal__story">{{ leg.legStory }}</p>
-                          </li>
-                        }
-                      </ul>
+                      @if (lostLegs.length > 0) {
+                        <p>Removing this keypoint also removes these leg stories:</p>
+                        <ul>
+                          @for (leg of lostLegs; track leg.id) {
+                            <li>
+                              <strong>{{ legName(list, leg) }}</strong>
+                              <p class="removal__story">{{ leg.legStory }}</p>
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @if (lostStorypoints.length > 0) {
+                        <p>Removing this keypoint also removes these storypoints:</p>
+                        <ul>
+                          @for (storypoint of lostStorypoints; track storypoint.id) {
+                            <li><strong>{{ storypoint.name }}</strong></li>
+                          }
+                        </ul>
+                      }
                       <div class="form-actions">
-                        <button class="button button--small button--danger" type="button" [disabled]="pending()" (click)="remove(keypoint)">
+                        <button class="button button--small button--danger" type="button" [disabled]="pending() || !storypoints.hasValue()" (click)="remove(keypoint)">
                           Remove keypoint and stories
                         </button>
                         <button class="button button--small" type="button" [disabled]="pending()" (click)="closeSection()">
@@ -267,6 +294,21 @@
                   }
                 }
               </li>
+              @if (storypointsOf(keypoint).length > 0) {
+                <li class="storypoints-row">
+                  <app-storypoint-list
+                    [storypoints]="storypointsOf(keypoint)"
+                    [tourId]="id()"
+                    [keypointName]="keypoint.name"
+                    [editable]="details.status !== 'Archived'"
+                    [inRemoval]="storypointInRemoval(keypoint)"
+                    [pending]="pending()"
+                    (removalRequested)="open('storypoint-removal', $event)"
+                    (remove)="removeStorypoint($event)"
+                    (cancelled)="closeSection()"
+                  />
+                </li>
+              }
             }
           </ol>
         </section>

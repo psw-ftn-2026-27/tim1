@@ -50,4 +50,54 @@
       </div>
     }
   }
+
+  <section class="stack" aria-labelledby="finished-title">
+    <h2 id="finished-title">Završeni izazovi</h2>
+    @if (finishedChallenges.isLoading()) {
+      <p class="empty empty--boxed" role="status">Učitavanje završenih izazova…</p>
+    } @else if (finishedChallenges.error()) {
+      <div class="alert alert--danger" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <p>Završene izazove nije moguće učitati.</p>
+      </div>
+      <div>
+        <button class="button" type="button" (click)="finishedChallenges.reload()">Pokušaj ponovo</button>
+      </div>
+    } @else if (finishedChallenges.hasValue()) {
+      @if (finishedChallenges.value().items.length > 0) {
+        <div class="quiz-grid">
+          @for (challenge of finishedChallenges.value().items; track challenge.id) {
+            <a class="quiz-card" [routerLink]="['/games/gastro-challenges', challenge.id]">
+              <div class="quiz-card__tags">
+                <span class="badge">{{ challenge.dish }}</span>
+                <span class="badge">{{ challenge.city }}</span>
+              </div>
+              <h3 class="quiz-card__name">{{ challenge.name }}</h3>
+              <div class="quiz-card__footer">
+                <span class="meta">Završen {{ formatDateTime(challenge.endsAt) }}</span>
+                <span class="tile-cta">
+                  Otvori
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                </span>
+              </div>
+            </a>
+          }
+        </div>
+      } @else {
+        <p class="empty empty--boxed">Još nema završenih izazova</p>
+      }
+
+      @if (totalPages() > 1) {
+        <nav class="pager" aria-label="Stranice završenih izazova">
+          <button class="button" type="button" [disabled]="page() <= 1" (click)="page.set(page() - 1)">
+            Prethodna
+          </button>
+          <span>Stranica {{ page() }} od {{ totalPages() }}</span>
+          <button class="button" type="button" [disabled]="page() >= totalPages()" (click)="page.set(page() + 1)">
+            Sledeća
+          </button>
+        </nav>
+      }
+    }
+  </section>
 </div>

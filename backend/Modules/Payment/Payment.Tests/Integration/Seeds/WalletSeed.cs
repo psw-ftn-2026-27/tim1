@@ -40,6 +40,12 @@ internal static class WalletSeed
     public static readonly Wallet NewSubscribersWallet;
     public static readonly Wallet WalletBelowMonthlyPrice;
 
+    // Wallets of the owners of the carts that remember a coupon, each covering its cart.
+    public static readonly Wallet CouponCartWallet;
+    public static readonly Wallet ExpiredCouponCartWallet;
+    public static readonly Wallet UsedCouponCartWallet;
+    public static readonly Wallet RemovedTourCartWallet;
+
     static WalletSeed()
     {
         SimilarityWallet = new Wallet(Guid.Parse("30000000-0000-0000-0000-000000000006"));
@@ -64,9 +70,22 @@ internal static class WalletSeed
 
         WalletBelowMonthlyPrice = new Wallet(Guid.Parse("80000000-0000-0000-0000-000000000006"));
         WalletBelowMonthlyPrice.Deposit(20m);
+
+        CouponCartWallet = new Wallet(ShoppingCartSeed.CartWithACoupon.OwnerId);
+        CouponCartWallet.Deposit(5000m);
+
+        ExpiredCouponCartWallet = new Wallet(ShoppingCartSeed.CartWithAnExpiredCoupon.OwnerId);
+        ExpiredCouponCartWallet.Deposit(5000m);
+
+        UsedCouponCartWallet = new Wallet(ShoppingCartSeed.CartWithAUsedCoupon.OwnerId);
+        UsedCouponCartWallet.Deposit(5000m);
+
+        RemovedTourCartWallet = new Wallet(ShoppingCartSeed.CartWithoutTheTourOfItsCoupon.OwnerId);
+        RemovedTourCartWallet.Deposit(5000m);
     }
 
     public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
         UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet,
-        TrialOwnersWallet, PaidMonthOwnersWallet, NewSubscribersWallet, WalletBelowMonthlyPrice];
+        TrialOwnersWallet, PaidMonthOwnersWallet, NewSubscribersWallet, WalletBelowMonthlyPrice,
+        CouponCartWallet, ExpiredCouponCartWallet, UsedCouponCartWallet, RemovedTourCartWallet];
 }

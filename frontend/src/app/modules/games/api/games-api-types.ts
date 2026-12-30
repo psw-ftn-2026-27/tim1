@@ -585,6 +585,14 @@ export interface OngoingGastroChallengeDto {
   endsAt: string;
 }
 
+export interface FinishedGastroChallengeDto {
+  id: string;
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+}
+
 export interface GastroChallengeDto {
   name: string;
   dish: string;
@@ -663,6 +671,39 @@ export interface PendingComparisonDto {
 
 export interface ChooseBetterDishDto {
   entryId: string;
+}
+
+export type NoWinnerReason = 'Ongoing' | 'NotEnoughExplorers';
+
+export interface RankedEntryDto {
+  entryId: string;
+  dishName: string;
+  imageId: string;
+  venueName: string;
+  place: number | null;
+  winPercentage: number | null;
+  wins: number;
+  losses: number;
+  explorerCount: number;
+  isWinner: boolean;
+}
+
+export interface GastroChallengeRankingDto {
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+  isOngoing: boolean;
+  minExplorers: number;
+  entries: RankedEntryDto[];
+  noWinnerReason: NoWinnerReason | null;
+}
+
+export interface DuelDto {
+  opponentEntryId: string;
+  opponentVenueName: string;
+  wins: number;
+  losses: number;
 }
 
 export interface TourRewardDto {

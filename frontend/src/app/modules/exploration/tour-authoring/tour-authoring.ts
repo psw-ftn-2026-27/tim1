@@ -52,6 +52,12 @@ export class TourAuthoring {
     );
   }
 
+  async removeStorypoint(tourId: string, storypointId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.delete<void>(`${BASE_URL}/${tourId}/storypoints/${storypointId}`),
+    );
+  }
+
   async setLength(tourId: string, dto: SetTourLengthDto): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${BASE_URL}/${tourId}/length`, dto));
   }

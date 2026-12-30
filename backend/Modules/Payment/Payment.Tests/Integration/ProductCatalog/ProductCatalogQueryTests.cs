@@ -234,8 +234,8 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
 
         var products = await paymentApi.SearchProductsAsync(null, ProductSeed.TourOfAForgottenOwner.Price, null);
 
-        products.Should().ContainSingle()
-            .Which.Id.Should().Be(ProductSeed.TourOfAForgottenOwner.Id);
+        products.Select(product => product.Id).Should().BeEquivalentTo(
+            [ProductSeed.TourOfAForgottenOwner.Id, ProductSeed.FreeTour.Id]);
     }
 
     [Fact]

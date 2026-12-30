@@ -642,6 +642,62 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                                 .IsRequired();
                         });
 
+                    b.OwnsMany("Exploration.Domain.Tours.Storypoint", "Storypoints", b1 =>
+                        {
+                            b1.Property<Guid>("TourId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<Guid>("Id");
+
+                            b1.Property<Guid>("KeypointId");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired();
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200);
+
+                            b1.Property<int>("RadiusMeters");
+
+                            b1.Property<string>("Story")
+                                .IsRequired();
+
+                            b1.HasKey("TourId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Tours", "exploration");
+
+                            b1
+                                .ToJson("Storypoints")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourId");
+
+                            b1.OwnsOne("Exploration.Domain.Tours.Coordinate", "Location", b2 =>
+                                {
+                                    b2.Property<Guid>("StorypointTourId");
+
+                                    b2.Property<int>("Storypoint__synthesizedOrdinal");
+
+                                    b2.Property<double>("Latitude");
+
+                                    b2.Property<double>("Longitude");
+
+                                    b2.HasKey("StorypointTourId", "Storypoint__synthesizedOrdinal");
+
+                                    b2.ToTable("Tours", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("StorypointTourId", "Storypoint__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Location")
+                                .IsRequired();
+                        });
+
                     b.OwnsMany("Exploration.Domain.Tours.TransportTime", "TransportTimes", b1 =>
                         {
                             b1.Property<Guid>("TourId");
@@ -669,6 +725,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Keypoints");
+
+                    b.Navigation("Storypoints");
 
                     b.Navigation("TransportTimes");
                 });

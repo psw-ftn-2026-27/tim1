@@ -6,21 +6,29 @@ import { Map, type MapPin, type MapRouteMode } from '../../../../shared/ui/map/m
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { formatLength } from '../../../../shared/util/format-length';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { KeypointDto, MeasuredTransportTimeDto, TourDto } from '../../api/exploration-api-types';
+import {
+  KeypointDto,
+  MeasuredTransportTimeDto,
+  StorypointDto,
+  TourDto,
+} from '../../api/exploration-api-types';
 import { LegStory, type LegStorySection } from '../leg-story/leg-story';
+import { StorypointList } from '../storypoint-list/storypoint-list';
 import { TourAuthoring } from '../tour-authoring';
 
 // A tour needs at least this many keypoints to be published (the server checks it on Publish).
 const KEYPOINTS_TO_PUBLISH = 2;
 
-// A section open in the list of keypoints: one of a leg's, or the confirmation of removing a keypoint.
+// A section open in the list of keypoints: one of a leg's, or the confirmation of removing a
+// keypoint or a storypoint.
 interface OpenSection {
-  kind: LegStorySection | 'keypoint-removal';
-  keypointId: string;
+  kind: LegStorySection | 'keypoint-removal' | 'storypoint-removal';
+  // The storypoint for its removal, the keypoint for every other section.
+  itemId: string;
 }
 
 @Component({
-  imports: [FormField, LegStory, Map, ProtectedImage, RouterLink],
+  imports: [FormField, LegStory, Map, ProtectedImage, RouterLink, StorypointList],
   selector: 'app-edit-tour',
   styleUrl: './edit-tour.scss',
   templateUrl: './edit-tour.html',
@@ -40,12 +48,17 @@ export class EditTour {
     () => `/api/exploration/tours/${this.id()}/keypoints`,
   );
 
+  protected readonly storypoints = httpResource<StorypointDto[]>(
+    () => `/api/exploration/tours/${this.id()}/storypoints`,
+  );
+
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
   // The route mode only changes the line on the map; the saved length is always the walking one.
   protected readonly routeForm = form(signal({ mode: 'Walking' as MapRouteMode }));
 
+  // Only the keypoints: the route, the number of keypoints and the measuring depend on these pins.
   protected readonly pins = computed<MapPin[]>(() =>
     this.keypoints.hasValue() ? this.keypoints.value().map((k) => k.location) : [],
   );
@@ -54,6 +67,33 @@ export class EditTour {
     points: this.pins(),
     mode: this.routeForm.mode().value(),
   }));
+
+  // What the map shows: the keypoints and the storypoints with their circles. The map fits its view
+  // to the first pins it gets, so it gets none until both lists have loaded for the first time.
+  // A later reload keeps the old values, and so the old pins, until the new ones arrive.
+  protected readonly mapPins = computed<MapPin[]>(() => {
+    if (this.storypoints.status() === 'loading') {
+      return [];
+    }
+    const storypoints = this.storypoints.hasValue() ? this.storypoints.value() : [];
+    return this.keypoints.hasValue()
+      ? [
+          ...this.pins(),
+          ...storypoints.map((storypoint) => ({
+            ...storypoint.location,
+            kind: 'storypoint' as const,
+            radiusMeters: storypoint.radiusMeters,
+          })),
+        ]
+      : [];
+  });
+
+  // The storypoints of the keypoint, of both kinds. They disappear together with it.
+  protected storypointsOf(keypoint: KeypointDto): StorypointDto[] {
+    return this.storypoints.hasValue()
+      ? this.storypoints.value().filter((storypoint) => storypoint.keypointId === keypoint.id)
+      : [];
+  }
 
   protected imageUrl(keypoint: KeypointDto): string {
     return `/api/exploration/tours/${this.id()}/keypoints/${keypoint.id}/image`;
@@ -80,9 +120,9 @@ export class EditTour {
     return list.slice(position, position + 2).filter((k) => k.legStory !== null);
   }
 
-  protected isOpen(kind: OpenSection['kind'], keypoint: KeypointDto): boolean {
+  protected isOpen(kind: OpenSection['kind'], item: KeypointDto | StorypointDto): boolean {
     const open = this.openSection();
-    return open !== null && open.kind === kind && open.keypointId === keypoint.id;
+    return open !== null && open.kind === kind && open.itemId === item.id;
   }
 
   protected legSection(keypoint: KeypointDto): LegStorySection | null {
@@ -92,9 +132,17 @@ export class EditTour {
     return this.isOpen('removal', keypoint) ? 'removal' : null;
   }
 
-  protected open(kind: OpenSection['kind'], keypoint: KeypointDto): void {
+  // The storypoint whose removal waits for a confirmation, among those of the keypoint.
+  protected storypointInRemoval(keypoint: KeypointDto): string | null {
+    const waiting = this.storypointsOf(keypoint).find((storypoint) =>
+      this.isOpen('storypoint-removal', storypoint),
+    );
+    return waiting?.id ?? null;
+  }
+
+  protected open(kind: OpenSection['kind'], item: KeypointDto | StorypointDto): void {
     this.closeSection();
-    this.openSection.set({ kind, keypointId: keypoint.id });
+    this.openSection.set({ kind, itemId: item.id });
   }
 
   // After a refused save the page has not loaded anything yet, so it catches up here.
@@ -134,9 +182,21 @@ export class EditTour {
     );
   }
 
-  // The author confirms the removal only when a story disappears with the keypoint.
+  // The storypoints are not on the route, so nothing is measured again.
+  protected async removeStorypoint(storypoint: StorypointDto): Promise<void> {
+    this.clearSection();
+    await this.run(
+      () => this.tourAuthoring.removeStorypoint(this.id(), storypoint.id),
+      'Could not remove the storypoint.',
+    );
+  }
+
+  // The author confirms the removal only when a leg story or a storypoint disappears with the keypoint.
   protected async requestRemoval(list: KeypointDto[], keypoint: KeypointDto): Promise<void> {
-    if (this.legsLosingStory(list, keypoint).length > 0) {
+    if (
+      this.legsLosingStory(list, keypoint).length > 0 ||
+      this.storypointsOf(keypoint).length > 0
+    ) {
       this.open('keypoint-removal', keypoint);
       return;
     }
@@ -275,5 +335,6 @@ export class EditTour {
     }
     this.tour.reload();
     this.keypoints.reload();
+    this.storypoints.reload();
   }
 }

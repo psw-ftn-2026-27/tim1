@@ -312,6 +312,20 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
         preview.Should().NotContain(seeded.Keypoints[1].LegStory);
     }
 
+    // Looked for in the response itself, for the same reason as the leg story above.
+    [Fact]
+    public async Task Buyer_does_not_get_the_name_or_the_story_of_any_storypoint_in_the_preview()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var seeded = TourSeed.PublishedSoldTrail;
+
+        var preview = await client.GetStringAsync($"/api/exploration/tours/{seeded.Id}/preview");
+
+        preview.Should().Contain(seeded.Keypoints[1].Id.ToString());
+        preview.Should().NotContainAny(seeded.Storypoints.Select(storypoint => storypoint.Name));
+        preview.Should().NotContainAny(seeded.Storypoints.Select(storypoint => storypoint.Story));
+    }
+
     [Fact]
     public async Task Author_gets_all_keypoints_of_their_tour_with_secrets()
     {
