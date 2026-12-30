@@ -7,6 +7,7 @@ internal static class ImageSeed
 {
     public static readonly Image DraftFirstKeypointPhoto;
     public static readonly Image DraftSecondKeypointPhoto;
+    public static readonly Image LinkedVenueKeypointPhoto;
     public static readonly Image RiversideStartPhoto;
     public static readonly Image RiversideEndPhoto;
     public static readonly Image VineyardsStartPhoto;
@@ -41,6 +42,9 @@ internal static class ImageSeed
 
         DraftSecondKeypointPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         DraftSecondKeypointPhoto.Attach(WellKnownUsers.Explorer);
+
+        LinkedVenueKeypointPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        LinkedVenueKeypointPhoto.Attach(WellKnownUsers.Explorer);
 
         RiversideStartPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         RiversideStartPhoto.Attach(WellKnownUsers.Explorer);
@@ -116,6 +120,7 @@ internal static class ImageSeed
     [
         DraftFirstKeypointPhoto,
         DraftSecondKeypointPhoto,
+        LinkedVenueKeypointPhoto,
         RiversideStartPhoto,
         RiversideEndPhoto,
         VineyardsStartPhoto,

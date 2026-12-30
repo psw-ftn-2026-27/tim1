@@ -4,6 +4,7 @@ using Exploration.Application.DeparturePlanning;
 using Exploration.Application.Images;
 using Exploration.Application.KeypointAuthoring;
 using Exploration.Application.KeypointAvailabilityEditing;
+using Exploration.Application.KeypointVenueLinking;
 using Exploration.Application.ImageUpload;
 using Exploration.Application.LocationSearches;
 using Exploration.Application.TourAuthoring;
@@ -84,6 +85,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourAuthoringQueries>();
         services.AddScoped<KeypointAuthoringService>();
         services.AddScoped<KeypointAuthoringQueries>();
+        services.AddScoped<KeypointVenueLinkingService>();
+        services.AddScoped<KeypointVenueLinkingQueries>();
         services.AddScoped<ImageUploadService>();
         services.AddScoped<TourBrowsingService>();
         services.AddScoped<TourBrowsingQueries>();

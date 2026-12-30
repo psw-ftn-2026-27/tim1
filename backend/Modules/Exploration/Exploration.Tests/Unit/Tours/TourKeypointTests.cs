@@ -247,4 +247,62 @@ public class TourKeypointTests
 
         change.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Keypoint_linked_to_a_premium_venue_keeps_the_venue()
+    {
+        var tour = CreatePublishedTour();
+        var venueId = Guid.NewGuid();
+
+        tour.LinkKeypointToVenue(tour.Keypoints[0].Id, venueId, true);
+
+        tour.Keypoints[0].VenueId.Should().Be(venueId);
+    }
+
+    [Fact]
+    public void Keypoint_linked_to_another_venue_keeps_only_the_other_venue()
+    {
+        var tour = CreatePublishedTour();
+        var keypointId = tour.Keypoints[0].Id;
+        var otherVenueId = Guid.NewGuid();
+        tour.LinkKeypointToVenue(keypointId, Guid.NewGuid(), true);
+
+        tour.LinkKeypointToVenue(keypointId, otherVenueId, true);
+
+        tour.Keypoints[0].VenueId.Should().Be(otherVenueId);
+    }
+
+    [Fact]
+    public void Keypoint_cannot_be_linked_to_a_venue_that_is_not_premium()
+    {
+        var tour = CreatePublishedTour();
+
+        var link = () => tour.LinkKeypointToVenue(tour.Keypoints[0].Id, Guid.NewGuid(), false);
+
+        link.Should().Throw<DomainException>();
+        tour.Keypoints[0].VenueId.Should().BeNull();
+    }
+
+    [Fact]
+    public void Keypoint_of_an_archived_tour_cannot_be_linked_to_a_venue()
+    {
+        var tour = CreateArchivedTour();
+
+        var link = () => tour.LinkKeypointToVenue(tour.Keypoints[0].Id, Guid.NewGuid(), true);
+
+        link.Should().Throw<DomainException>();
+        tour.Keypoints[0].VenueId.Should().BeNull();
+    }
+
+    [Fact]
+    public void Unlinked_keypoint_no_longer_has_a_venue()
+    {
+        var tour = CreatePublishedTour();
+        var keypointId = tour.Keypoints[0].Id;
+        tour.LinkKeypointToVenue(keypointId, Guid.NewGuid(), true);
+
+        tour.UnlinkKeypointFromVenue(keypointId);
+
+        tour.Keypoints[0].VenueId.Should().BeNull();
+    }
 }
