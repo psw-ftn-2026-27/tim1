@@ -3,6 +3,7 @@ using Exploration.Application.Tours;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
+using Shared.Domain;
 
 namespace Exploration.Api;
 
@@ -48,6 +49,7 @@ public sealed class TourExecutingController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<ActionResult<TourExecutionDto>> GetSession(Guid id)
     {
         return await _executingQueries.GetSessionAsync(User.GetUserId(), id);
@@ -57,5 +59,12 @@ public sealed class TourExecutingController : ControllerBase
     public async Task<ActionResult<List<PurchasedTourDto>>> GetMyPurchasedTours()
     {
         return await _executingQueries.GetMyPurchasedToursAsync(User.GetUserId());
+    }
+
+    [HttpGet("completed")]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<ActionResult<PageResult<CompletedTourExecutionDto>>> GetCompletedSessions(int page = 1, int pageSize = 20)
+    {
+        return await _executingQueries.GetCompletedSessionsAsync(User.GetUserId(), page, pageSize);
     }
 }

@@ -36,51 +36,52 @@ public sealed class TourExecutingService
     public async Task<Guid> StartAsync(Guid touristId, StartTourExecutionDto dto)
     {
         var purchased = await _paymentApi.HasPurchasedAsync(touristId, ProductType.Tour, dto.TourId);
-        var existingExecutions = await _executionRepository.GetByTouristAndTourAsync(touristId, dto.TourId);
         var startPosition = await GetSavedPositionAsync(touristId);
 
-        var execution = _starter.Start(touristId, dto.TourId, startPosition, purchased, existingExecutions);
-
-        _executionRepository.Add(execution);
-        await _unitOfWork.SaveChangesAsync();
-        return execution.Id;
-    }
-
-    public async Task CheckPositionAsync(Guid touristId, Guid executionId)
-    {
-        var execution = await GetOwnExecutionAsync(touristId, executionId);
-        var position = await GetSavedPositionAsync(touristId);
-        var tour = await GetTourAsync(execution.TourId);
-
-        execution.CheckPosition(position, tour.Keypoints);
-        await _unitOfWork.SaveChangesAsync();
-    }
-
-    public async Task CompleteAsync(Guid touristId, Guid executionId)
-    {
-        var execution = await GetOwnExecutionAsync(touristId, executionId);
-        var tour = await GetTourAsync(execution.TourId);
-
-        execution.Complete(tour.Keypoints);
-        await _unitOfWork.SaveChangesAsync();
-    }
-
-    public async Task AbandonAsync(Guid touristId, Guid executionId)
-    {
-        var execution = await GetOwnExecutionAsync(touristId, executionId);
-
-        execution.Abandon();
-        await _unitOfWork.SaveChangesAsync();
-    }
-
-    private async Task<TourExecution> GetOwnExecutionAsync(Guid touristId, Guid executionId)
-    {
-        var execution = await _executionRepository.GetByIdAsync(executionId);
-        if (execution is null || execution.TouristId != touristId)
+        return await _executionRepository.WithTourExecutionLockAsync(touristId, dto.TourId, async () =>
         {
-            throw new NotFoundException($"Tour execution {executionId} does not exist.");
-        }
-        return execution;
+            var existingExecutions = await _executionRepository.GetByTouristAndTourAsync(touristId, dto.TourId);
+            var execution = _starter.Start(touristId, dto.TourId, startPosition, purchased, existingExecutions);
+            _executionRepository.Add(execution);
+            await _unitOfWork.SaveChangesAsync();
+            return execution.Id;
+        });
+    }
+
+    public Task CheckPositionAsync(Guid touristId, Guid executionId)
+        => ChangeExecutionAsync(touristId, executionId, async execution =>
+        {
+            var position = await GetSavedPositionAsync(touristId);
+            var tour = await GetTourAsync(execution.TourId);
+            execution.CheckPosition(position, tour.Keypoints);
+        });
+
+    public Task CompleteAsync(Guid touristId, Guid executionId)
+        => ChangeExecutionAsync(touristId, executionId, async execution =>
+        {
+            var tour = await GetTourAsync(execution.TourId);
+            execution.Complete(tour.Keypoints);
+        });
+
+    public Task AbandonAsync(Guid touristId, Guid executionId)
+        => ChangeExecutionAsync(touristId, executionId, execution =>
+        {
+            execution.Abandon();
+            return Task.CompletedTask;
+        });
+
+    private async Task ChangeExecutionAsync(Guid touristId, Guid executionId, Func<TourExecution, Task> change)
+    {
+        var tourId = await _executionRepository.GetOwnedTourIdAsync(touristId, executionId)
+            ?? throw new NotFoundException($"Tour execution {executionId} does not exist.");
+
+        await _executionRepository.WithTourExecutionLockAsync(touristId, tourId, async () =>
+        {
+            var execution = await _executionRepository.GetByIdAsync(executionId)
+                ?? throw new NotFoundException($"Tour execution {executionId} does not exist.");
+            await change(execution);
+            return await _unitOfWork.SaveChangesAsync();
+        });
     }
 
     // The position the tourist last saved in the position simulator is the only source of their position.

@@ -2,9 +2,11 @@ using Exploration.Application.TourExecuting;
 using Exploration.Application.TourExecutions;
 using Exploration.Application.TourStatistics;
 using Exploration.Application.Tours;
+using Exploration.Contracts;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.Tours;
 using Microsoft.EntityFrameworkCore;
+using Shared.Domain;
 
 namespace Exploration.Infrastructure.Persistence.TourExecutions;
 
@@ -16,6 +18,54 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
     {
         _dbContext = dbContext;
     }
+
+    public Task<CompletedTourSessionDto?> GetCompletedTourSessionAsync(Guid userId, Guid sessionId)
+    {
+        var completedSessions = CompletedSessions(userId);
+
+        var query =
+            from session in completedSessions
+            where session.Id == sessionId
+            join tour in _dbContext.Tours on session.TourId equals tour.Id
+            from firstSession in completedSessions
+                .Where(candidate => candidate.TourId == session.TourId)
+                .OrderBy(candidate => candidate.EndedAt)
+                .ThenBy(candidate => candidate.Id)
+                .Take(1)
+            select new CompletedTourSessionDto(
+                session.Id,
+                session.TourId,
+                tour.Name,
+                session.EndedAt!.Value,
+                firstSession.Id,
+                firstSession.RequiredKeypointCountAtCompletion);
+
+        return query.SingleOrDefaultAsync();
+    }
+
+    public async Task<PageResult<CompletedTourExecutionDto>> GetCompletedSessionsAsync(Guid touristId, int page, int pageSize)
+    {
+        var history = from session in CompletedSessions(touristId)
+                      join tour in _dbContext.Tours on session.TourId equals tour.Id
+                      select new { session.Id, TourName = tour.Name, CompletedAt = session.EndedAt!.Value };
+        var totalCount = await history.CountAsync();
+        var skip = (long)(page - 1) * pageSize;
+        if (skip >= totalCount)
+        {
+            return new PageResult<CompletedTourExecutionDto>([], totalCount);
+        }
+
+        var items = await history.OrderByDescending(session => session.CompletedAt)
+            .ThenByDescending(session => session.Id)
+            .Skip((int)skip).Take(pageSize)
+            .Select(session => new CompletedTourExecutionDto(session.Id, session.TourName, session.CompletedAt))
+            .ToListAsync();
+        return new PageResult<CompletedTourExecutionDto>(items, totalCount);
+    }
+
+    private IQueryable<TourExecution> CompletedSessions(Guid touristId)
+        => _dbContext.TourExecutions.Where(session => session.TouristId == touristId
+            && session.Status == TourExecutionStatus.Completed && session.EndedAt != null);
 
     public Task<List<PurchasedTourDto>> GetPurchasedToursAsync(Guid touristId, List<Guid> tourIds)
     {

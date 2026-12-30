@@ -8,6 +8,9 @@
         <p>Go out, find a challenge and earn XP.</p>
       }
     </div>
+    @if (isExplorer() && !isAdministrator()) {
+      <a class="button button--secondary" routerLink="/games/postcards">Moj album</a>
+    }
   </div>
 
   @if (isAdministrator()) {
