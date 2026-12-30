@@ -1,3 +1,4 @@
+using Identity.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Blogs;
 using Social.Application.Images;
@@ -9,20 +10,26 @@ public sealed class BlogAuthoringQueries
     private readonly IBlogReadRepository _blogReadRepository;
     private readonly IImageReadRepository _imageReadRepository;
     private readonly IImageStorage _imageStorage;
+    private readonly IIdentityApi _identityApi;
 
     public BlogAuthoringQueries(
         IBlogReadRepository blogReadRepository,
         IImageReadRepository imageReadRepository,
-        IImageStorage imageStorage)
+        IImageStorage imageStorage,
+        IIdentityApi identityApi)
     {
         _blogReadRepository = blogReadRepository;
         _imageReadRepository = imageReadRepository;
         _imageStorage = imageStorage;
+        _identityApi = identityApi;
     }
 
-    public Task<List<BlogDto>> GetByAuthorAsync(Guid authorId)
+    public async Task<List<BlogDto>> GetByAuthorAsync(Guid authorId)
     {
-        return _blogReadRepository.GetByAuthorAsync(authorId);
+        var blogs = await _blogReadRepository.GetByAuthorAsync(authorId);
+        var authorName = await GetAuthorNameAsync(authorId);
+
+        return blogs.Select(blog => blog with { AuthorName = authorName }).ToList();
     }
 
     public async Task<BlogDto> GetOwnBlogByIdAsync(Guid blogId, Guid authorId)
@@ -32,7 +39,8 @@ public sealed class BlogAuthoringQueries
         {
             throw new NotFoundException($"Blog {blogId} does not exist.");
         }
-        return blog;
+
+        return blog with { AuthorName = await GetAuthorNameAsync(authorId) };
     }
 
     public async Task<ImageContentDto> GetOwnBlogImageAsync(Guid blogId, Guid imageId, Guid userId)
@@ -49,5 +57,11 @@ public sealed class BlogAuthoringQueries
             throw new NotFoundException($"Image {imageId} does not exist.");
         }
         return content;
+    }
+
+    private async Task<string?> GetAuthorNameAsync(Guid authorId)
+    {
+        var authors = await _identityApi.GetUsersAsync([authorId]);
+        return authors.FirstOrDefault()?.DisplayName;
     }
 }

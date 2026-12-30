@@ -216,8 +216,9 @@ public sealed class WalletRequestReviewQueries
         return users.ToDictionary(user => user.Id, user => user.DisplayName);
     }
 
+    // Empty when the account no longer exists; an ID is never shown in place of a name.
     private static string NameOf(Dictionary<Guid, string> names, Guid userId)
     {
-        return names.TryGetValue(userId, out var name) ? name : userId.ToString();
+        return names.GetValueOrDefault(userId, "");
     }
 }

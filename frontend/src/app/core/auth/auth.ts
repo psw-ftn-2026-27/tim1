@@ -7,7 +7,7 @@ const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role
 
 export interface User {
   id: string;
-  // Ime koje se prikazuje svuda; nalozi stariji od korisničkih imena imaju adresu kao ime
+  // Korisničko ime, koje se prikazuje svuda; token izdat ranije može još da nosi adresu kao ime
   username: string;
   email: string;
   roles: string[];

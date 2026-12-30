@@ -4,9 +4,7 @@
   <h2>Ruta potrage</h2>
   <p>{{ current.description }}</p>
   <p>Nagrada za završetak: {{ current.xpReward }} XP</p>
-  <p>
-    ID autora <span class="author-id">{{ current.authorId }}</span>
-  </p>
+  <app-user-link [userId]="current.authorId" [username]="current.authorName" meta="Autor potrage" />
   @if (pins().length > 0) {
     <app-map [pins]="pins()" />
   }

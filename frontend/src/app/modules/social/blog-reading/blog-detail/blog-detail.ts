@@ -3,6 +3,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { BlogDetailDto, VoteType } from '../../api/social-api-types';
 import { BlogComments, CommentEdit } from '../blog-comments/blog-comments';
@@ -10,7 +11,7 @@ import { BlogDescription } from '../blog-description/blog-description';
 import { BlogReading } from '../blog-reading';
 
 @Component({
-  imports: [BlogComments, BlogDescription, ProtectedImage, RouterLink],
+  imports: [BlogComments, BlogDescription, ProtectedImage, RouterLink, UserLink],
   selector: 'app-blog-detail',
   styleUrl: './blog-detail.scss',
   templateUrl: './blog-detail.html',
