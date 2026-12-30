@@ -327,6 +327,7 @@ export interface QuestReviewSummaryDto {
   name: string;
   description: string;
   authorId: string;
+  authorName: string;
 }
 
 export interface QuestReviewDetailDto {
@@ -335,6 +336,7 @@ export interface QuestReviewDetailDto {
   description: string;
   xpReward: number;
   authorId: string;
+  authorName: string;
   status: QuestStatus;
   publishedAt: string | null;
   returnReason: string | null;
@@ -470,6 +472,7 @@ export interface AreaProgressDto {
 export interface AreaLeaderboardEntryDto {
   rank: number;
   playerId: string;
+  playerName: string;
   isCurrentPlayer: boolean;
   solvedCount: number;
   reachedAt: string;

@@ -26,7 +26,7 @@
       <div class="album-grid" [attr.aria-busy]="album.isLoading()">
         @for (postcard of album.value().items; track postcard.id) {
           <a class="album-frame" [routerLink]="['/games/postcards', postcard.sessionId]">
-            <app-postcard-preview [tourId]="postcard.tourId" [tourName]="postcard.tourName" [completedAt]="postcard.completedAt" [design]="postcard" />
+            <app-postcard-preview [tourId]="postcard.tourId" [tourName]="postcard.tourName" [completedAt]="postcard.completedAt" [design]="postcard" [photoUrl]="photoUrl(postcard.photoId)" />
           </a>
         }
       </div>

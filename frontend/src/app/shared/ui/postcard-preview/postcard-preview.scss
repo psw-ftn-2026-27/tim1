@@ -1,10 +1,13 @@
+// Sizes in cqi follow the width of the postcard, so a small one keeps its proportions. They
+// take effect only below about 20rem; a wider postcard uses the usual sizes.
 :host {
+  container-type: inline-size;
   display: block;
   min-width: 0;
 }
 
 .framed-postcard {
-  --rim: clamp(var(--space-4), 4vw, var(--space-7));
+  --rim: min(clamp(var(--space-4), 4vw, var(--space-7)), 15cqi);
   --paper: color-mix(in srgb, var(--color-text-strong) 78%, var(--color-warning));
   --ink: var(--color-secret-bg);
   --trim: var(--color-secret-border);
@@ -93,7 +96,7 @@
 .corner {
   position: absolute;
   z-index: 1;
-  width: var(--space-4);
+  width: min(var(--space-4), 5cqi);
   aspect-ratio: 1;
   border-top: 3px double var(--trim);
   border-left: 3px double var(--trim);
@@ -212,7 +215,7 @@ app-protected-image {
 }
 
 .frame-rail {
-  padding-top: var(--space-3);
+  padding-top: min(var(--space-3), 3.75cqi);
 }
 
 .engraving {
@@ -220,8 +223,8 @@ app-protected-image {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-2) var(--space-3);
+  gap: min(var(--space-1), 1.25cqi) min(var(--space-3), 3.75cqi);
+  padding: min(var(--space-2), 2.5cqi) min(var(--space-3), 3.75cqi);
   border-top: 1px solid var(--trim);
   background: var(--paper);
   overflow-wrap: anywhere;
@@ -232,13 +235,13 @@ app-protected-image {
 }
 
 .engraving time {
-  font-size: var(--font-size-xs);
+  font-size: min(var(--font-size-xs), 3.75cqi);
   font-weight: var(--font-weight-bold);
 }
 
 .engraving strong {
   font-family: var(--font-family-heading);
-  font-size: var(--font-size-title-sm);
+  font-size: min(var(--font-size-title-sm), 5.625cqi);
   line-height: 1.2;
 }
 
@@ -246,6 +249,6 @@ app-protected-image {
   flex-basis: 100%;
   margin: var(--space-1) 0 0;
   font-family: var(--font-family-heading);
-  font-size: var(--font-size-sm);
+  font-size: min(var(--font-size-sm), 4.375cqi);
   white-space: pre-wrap;
 }

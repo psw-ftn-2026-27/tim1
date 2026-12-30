@@ -4,13 +4,14 @@ import { FormField, form } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Analytics } from '../../../../core/analytics/analytics';
 import { PageResult } from '../../../../shared/api/page-result';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { formatAmount } from '../../../../shared/util/format-amount';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { ProductDto, ProductSortOrder } from '../../api/payment-api-types';
 import { ProductCatalog } from '../product-catalog';
 
 @Component({
-  imports: [FormField, RouterLink, RouterLinkActive],
+  imports: [FormField, RouterLink, RouterLinkActive, UserLink],
   selector: 'app-products',
   styleUrl: './products.scss',
   templateUrl: './products.html',

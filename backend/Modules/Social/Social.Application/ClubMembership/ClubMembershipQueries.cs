@@ -53,6 +53,12 @@ public sealed class ClubMembershipQueries
             throw new NotFoundException($"Club {clubId} does not exist.");
         }
 
-        return requests;
+        var requesterIds = requests.Select(request => request.UserId).ToList();
+        var requesters = await _identityApi.GetUsersAsync(requesterIds);
+        var displayNames = requesters.ToDictionary(requester => requester.Id, requester => requester.DisplayName);
+
+        return requests
+            .Select(request => request with { DisplayName = displayNames.GetValueOrDefault(request.UserId) })
+            .ToList();
     }
 }

@@ -32,4 +32,18 @@ public sealed class UsernameRulesTests
 
         allowed.Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData("marko.novak@test.com", "marko.novak")]
+    [InlineData("ana-m+1@test.com", "anam1")]
+    [InlineData("aleksandar.jovanovic.ns@test.com", "aleksandar.jovanovic")]
+    [InlineData("ab@test.com", "user_ab")]
+    [InlineData("+-@test.com", "user_")]
+    public void Username_made_from_an_address_follows_the_rules(string email, string expected)
+    {
+        var username = UsernameRules.FromEmail(email);
+
+        username.Should().Be(expected);
+        UsernameRules.IsValid(username).Should().BeTrue();
+    }
 }

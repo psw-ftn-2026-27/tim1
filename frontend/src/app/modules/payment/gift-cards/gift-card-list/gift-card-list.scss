@@ -67,6 +67,9 @@
 
 // Primljena važeća kartica: narandžasta
 .gift--live {
+  // Link ka profilu na narandžastoj podlozi dobija tamnu boju teksta
+  --color-link: var(--color-accent-text);
+  --color-link-hover: var(--color-accent-text);
   background: var(--color-accent);
   color: var(--color-accent-text);
 }

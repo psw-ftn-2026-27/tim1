@@ -1,0 +1,81 @@
+.card h2 {
+  margin: 0 0 var(--space-4);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+
+// Prvi red su nizovi, drugi ture i ključne tačke
+.pair {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.challenges,
+.chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.challenges li {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+}
+
+.challenges li:first-child {
+  border-top: 0;
+}
+
+// Na uskom ekranu grafikon se pomera vodoravno, da brojevi ostanu čitljivi
+.chart-scroll {
+  overflow-x: auto;
+}
+
+.chart {
+  display: flex;
+  min-width: 32rem;
+}
+
+.chart li {
+  flex: 1 1 0;
+  text-align: center;
+}
+
+// Visina stubića je procenat visine kolone; razmak na vrhu je mesto za broj iznad najvišeg
+.column {
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-field);
+  box-sizing: content-box;
+  display: flex;
+  flex-direction: column;
+  height: 10rem;
+  justify-content: flex-end;
+  padding-top: var(--space-5);
+}
+
+.points {
+  color: var(--color-text);
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+}
+
+.bar {
+  background: var(--color-accent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  flex-shrink: 0;
+  width: 60%;
+}
+
+.month {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}

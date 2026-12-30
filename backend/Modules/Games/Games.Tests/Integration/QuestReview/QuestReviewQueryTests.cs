@@ -18,7 +18,7 @@ public sealed class QuestReviewQueryTests : BaseIntegrationTest
     public QuestReviewQueryTests(GamesApiFactory factory) : base(factory, [.. QuestSeed.All, .. QuestReviewSeed.All]) { }
 
     [Fact]
-    public async Task The_review_queue_contains_only_submitted_quests_and_their_author_ids()
+    public async Task The_review_queue_contains_only_submitted_quests_and_the_usernames_of_their_authors()
     {
         using var client = Administrator();
         var quest = QuestReviewSeed.PendingQuest;
@@ -30,7 +30,7 @@ public sealed class QuestReviewQueryTests : BaseIntegrationTest
         var expected = QuestReviewSeed.All.OfType<Quest>().Where(candidate => candidate.Status == QuestStatus.SubmittedForReview);
         queue!.TotalCount.Should().Be(expected.Count());
         queue.Items.Should().ContainSingle().Which.Should().Be(
-            new QuestReviewSummaryDto(quest.Id, quest.Name, quest.Description, quest.AuthorId));
+            new QuestReviewSummaryDto(quest.Id, quest.Name, quest.Description, quest.AuthorId, DemoUsers.ExplorerUsername));
     }
 
     [Fact]
@@ -57,6 +57,7 @@ public sealed class QuestReviewQueryTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var details = await response.Content.ReadFromJsonAsync<QuestReviewDetailDto>(JsonOptions);
         details!.AuthorId.Should().Be(quest.AuthorId);
+        details.AuthorName.Should().Be(DemoUsers.ExplorerUsername);
         details.StartingQuiz!.Latitude.Should().Be(quiz.Latitude);
         details.StartingQuiz.Longitude.Should().Be(quiz.Longitude);
         details.StartingQuiz.Questions.Should().ContainSingle().Which.Answers.Select(answer => answer.IsCorrect)

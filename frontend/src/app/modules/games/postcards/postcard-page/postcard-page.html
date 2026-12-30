@@ -34,7 +34,7 @@
         @if (savedNotice()) {
           <p class="notice" role="status">Razglednica je sačuvana u tvom albumu.</p>
         }
-        <app-postcard-preview [tourId]="saved.tourId" [tourName]="saved.tourName" [completedAt]="saved.completedAt" [design]="saved" />
+        <app-postcard-preview [tourId]="saved.tourId" [tourName]="saved.tourName" [completedAt]="saved.completedAt" [design]="saved" [photoUrl]="photoUrl(saved.photoId)" />
         <button class="button" type="button" (click)="edit()">Uredi razglednicu</button>
       </div>
     } @else if (noPostcard() || editing()) {
@@ -122,6 +122,7 @@
             [tourName]="postcard.hasValue() ? postcard.value().tourName : session.tourName"
             [completedAt]="postcard.hasValue() ? postcard.value().completedAt : session.completedAt"
             [design]="draft()"
+            [photoUrl]="photoUrl(draft().photoId)"
           />
         </div>
       </div>

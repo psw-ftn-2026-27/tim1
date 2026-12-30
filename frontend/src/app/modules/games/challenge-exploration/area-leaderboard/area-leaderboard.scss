@@ -30,6 +30,12 @@
   white-space: nowrap;
 }
 
+.player {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+}
+
 // The signed-in player's own row.
 .current td {
   color: var(--color-text-strong);

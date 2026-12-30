@@ -29,6 +29,20 @@ public sealed class ExplorationApi : IExplorationApi
         return position is null ? null : new UserPositionDto(position.Latitude, position.Longitude, position.UpdatedAt);
     }
 
+    public async Task<List<TourVisitDto>> GetTravelHistoryAsync(Guid userId)
+    {
+        var executions = await _tourExecutions.GetByTouristAsync(userId);
+
+        return executions
+            .Select(execution => new TourVisitDto(
+                execution.TourId,
+                execution.CompletedAt,
+                execution.ReachedKeypoints
+                    .Select(reached => new KeypointVisitDto(reached.KeypointId, reached.ReachedAt))
+                    .ToList()))
+            .ToList();
+    }
+
     public Task<CompletedTourSessionDto?> GetCompletedTourSessionAsync(Guid userId, Guid sessionId)
         => _tourExecutions.GetCompletedTourSessionAsync(userId, sessionId);
 }

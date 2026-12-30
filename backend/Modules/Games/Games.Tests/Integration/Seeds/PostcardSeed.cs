@@ -9,6 +9,10 @@ internal static class PostcardSeed
     public static readonly Guid PhotoOwner = Guid.NewGuid();
     public static readonly Image PrivatePhoto = Image.ForPostcard(PhotoOwner, 200, 200, 1024);
 
+    public static readonly Postcard PostcardWithPhoto = new(PhotoOwner, Guid.NewGuid(),
+        Guid.NewGuid(), "Šetnja sa fotografijom", new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc),
+        PrivatePhoto.Id, new PhotoCrop(0, 0, 1), new PostcardMessage(null));
+
     public static readonly Postcard ExplorersEarlierPostcard = new(WellKnownUsers.Explorer, Guid.NewGuid(),
         Guid.NewGuid(), "Ranija šetnja", new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc),
         null, new PhotoCrop(0, 0, 1), new PostcardMessage(null));

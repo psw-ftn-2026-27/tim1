@@ -2,9 +2,9 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
+import { PostcardPreview } from '../../../../shared/ui/postcard-preview/postcard-preview';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { PostcardDto, TourRewardStatusDto } from '../../api/games-api-types';
-import { PostcardPreview } from '../../postcards/postcard-preview/postcard-preview';
 import { TourRewards } from '../tour-rewards';
 
 @Component({

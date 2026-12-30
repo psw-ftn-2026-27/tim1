@@ -1,7 +1,18 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
-import { PostcardFrame, SavePostcardDto } from '../../api/games-api-types';
+import { ProtectedImage } from '../protected-image/protected-image';
+
+export type PostcardFrame = 'Gilded' | 'Botanical' | 'Copper' | 'Walnut' | 'Porcelain' | 'Airmail';
+
+// How the owner arranged the postcard. The postcard DTOs of the modules have these fields too,
+// so a page passes its DTO as it is.
+export interface PostcardDesign {
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string | null;
+  frameDesign: PostcardFrame | null;
+}
 
 export const postcardFrames: readonly { value: PostcardFrame; label: string; styleClass: string }[] = [
   { value: 'Gilded', label: 'Zlatni pergament', styleClass: 'frame--gilded' },
@@ -18,6 +29,9 @@ export function defaultPostcardFrame(tourId: string): PostcardFrame {
   return postcardFrames[lastDigit % 5]?.value ?? 'Gilded';
 }
 
+// Draws a postcard: the framed photo, the tour, the date and the message. The page passes the
+// address of the photo, because the owner and a visitor read it from different addresses; the
+// server decides who may see it. Without a photo the postcard shows a neutral picture.
 @Component({
   selector: 'app-postcard-preview',
   imports: [DatePipe, ProtectedImage],
@@ -28,9 +42,9 @@ export class PostcardPreview {
   readonly tourId = input.required<string>();
   readonly tourName = input.required<string>();
   readonly completedAt = input.required<string>();
+  readonly photoUrl = input<string | null>(null);
   readonly sampleFrame = input<PostcardFrame | null>(null);
-  readonly design = input<SavePostcardDto>({
-    photoId: null,
+  readonly design = input<PostcardDesign>({
     horizontalOffset: 0,
     verticalOffset: 0,
     zoom: 1,
