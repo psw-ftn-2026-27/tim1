@@ -1,6 +1,7 @@
 using Exploration.Application.TourExecutions;
 using Exploration.Application.Tours;
 using Payment.Contracts;
+using Shared.Domain;
 using Shared.Domain.Exceptions;
 
 namespace Exploration.Application.TourExecuting;
@@ -58,10 +59,15 @@ public sealed class TourExecutingQueries
             tour.Id,
             tour.Name,
             execution.Status,
+            execution.EndedAt,
+            execution.RequiredKeypointCountAtCompletion,
             new CoordinateDto(execution.StartPosition.Latitude, execution.StartPosition.Longitude),
             execution.NextKeypoint(tour.Keypoints)?.Id,
             keypoints);
     }
+
+    public Task<PageResult<CompletedTourExecutionDto>> GetCompletedSessionsAsync(Guid touristId, int page, int pageSize)
+        => _executionReadRepository.GetCompletedSessionsAsync(touristId, Math.Max(page, 1), Math.Clamp(pageSize, 1, 100));
 
     // Compromise until Payment offers a list of a user's purchases: one contract call per published tour.
     public async Task<List<PurchasedTourDto>> GetMyPurchasedToursAsync(Guid touristId)

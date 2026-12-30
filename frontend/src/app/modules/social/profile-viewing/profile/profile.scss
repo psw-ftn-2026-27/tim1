@@ -1,0 +1,74 @@
+// Slika levo, podaci desno; na uskom ekranu podaci prelaze ispod slike
+.profile {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.picture {
+  width: 10rem;
+}
+
+.details {
+  align-items: flex-start;
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details h1,
+.details p {
+  margin: 0;
+}
+
+.details h1 {
+  font-size: var(--font-size-xl);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.count {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-sm);
+  min-width: 6rem;
+  padding: var(--space-3);
+  text-decoration: none;
+}
+
+.count strong {
+  color: var(--color-text);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+}
+
+a.count:hover {
+  background: var(--color-surface-hover);
+}
+
+.name {
+  font-weight: var(--font-weight-bold);
+}
+
+// Novi redovi iz biografije ostaju vidljivi
+.biography {
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

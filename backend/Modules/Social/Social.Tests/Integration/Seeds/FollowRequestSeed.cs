@@ -17,6 +17,9 @@ internal static class FollowRequestSeed
     public static readonly FollowRequest DemoThirdExplorerAcceptedToExplorer = new(DemoUsers.ThirdExplorer, DemoUsers.Explorer);
     public static readonly FollowRequest DemoSecondAdministratorPendingToExplorer = new(DemoUsers.SecondAdministrator, DemoUsers.Explorer);
 
+    public static readonly FollowRequest ExplorerRejectedToDemoThirdExplorer = new(WellKnownUsers.Explorer, DemoUsers.ThirdExplorer);
+    public static readonly FollowRequest DemoThirdExplorerAcceptedToSecondExplorer = new(DemoUsers.ThirdExplorer, WellKnownUsers.SecondExplorer);
+
     static FollowRequestSeed()
     {
         DemoSecondExplorerAcceptedToExplorer.Accept(DemoUsers.Explorer);
@@ -24,9 +27,12 @@ internal static class FollowRequestSeed
         DemoExplorerAcceptedToSecondExplorer.Accept(DemoUsers.SecondExplorer);
         DemoExplorerRejectedToAdministrator.Reject(DemoUsers.Administrator);
         SecondExplorerRejectedToExplorer.Reject(WellKnownUsers.Explorer);
+        ExplorerRejectedToDemoThirdExplorer.Reject(DemoUsers.ThirdExplorer);
+        DemoThirdExplorerAcceptedToSecondExplorer.Accept(WellKnownUsers.SecondExplorer);
     }
 
     public static FollowRequest[] All => [ExplorerPendingToSecondExplorer, AdministratorPendingToExplorer, SecondExplorerRejectedToExplorer,
         DemoExplorerAcceptedToSecondExplorer, DemoExplorerPendingToThirdExplorer, DemoExplorerRejectedToAdministrator,
-        DemoSecondExplorerAcceptedToExplorer, DemoThirdExplorerAcceptedToExplorer, DemoSecondAdministratorPendingToExplorer];
+        DemoSecondExplorerAcceptedToExplorer, DemoThirdExplorerAcceptedToExplorer, DemoSecondAdministratorPendingToExplorer,
+        ExplorerRejectedToDemoThirdExplorer, DemoThirdExplorerAcceptedToSecondExplorer];
 }

@@ -1,0 +1,251 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.framed-postcard {
+  --rim: clamp(var(--space-4), 4vw, var(--space-7));
+  --paper: color-mix(in srgb, var(--color-text-strong) 78%, var(--color-warning));
+  --ink: var(--color-secret-bg);
+  --trim: var(--color-secret-border);
+
+  position: relative;
+  margin: 0;
+  padding: var(--rim);
+  border: 1px solid var(--trim);
+  border-radius: var(--radius-xs);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+}
+
+.frame--gilded {
+  --trim: color-mix(in srgb, var(--color-secret-border) 65%, var(--color-gold));
+  background:
+    radial-gradient(ellipse at center, transparent 48%, var(--color-accent-bg)),
+    repeating-linear-gradient(45deg, transparent 0 3px, var(--color-warning-bg) 3px 4px),
+    var(--paper);
+  box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--trim), var(--shadow-md);
+}
+
+.frame--botanical {
+  --paper: color-mix(in srgb, var(--color-text-strong) 73%, var(--color-success));
+  --ink: var(--color-bg);
+  --trim: var(--color-surface-gift);
+  background:
+    radial-gradient(ellipse 32% 18% at 24% 24%, var(--color-success-border) 96%, transparent) 0 0 / 23px 23px,
+    radial-gradient(ellipse 18% 32% at 58% 53%, var(--color-success-border) 96%, transparent) 0 0 / 23px 23px,
+    var(--paper);
+}
+
+.frame--copper {
+  --paper: color-mix(in srgb, var(--color-secret) 74%, var(--color-state-retired));
+  --trim: var(--color-accent-soft);
+  border-radius: 12% 12% var(--radius-xs) var(--radius-xs) / 15% 15% var(--radius-xs) var(--radius-xs);
+  background:
+    radial-gradient(ellipse at top center, var(--color-warning-bg) 25%, var(--color-accent-bg) 76%),
+    repeating-linear-gradient(90deg, transparent 0 5px, var(--color-danger-bg) 5px 7px),
+    var(--paper);
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--trim), var(--shadow-md);
+}
+
+.frame--walnut {
+  --paper: var(--color-secret);
+  --trim: var(--color-secret-border);
+  background:
+    repeating-linear-gradient(8deg, var(--color-secret-border) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(176deg, var(--color-secret-bg) 0 2px, var(--color-accent-soft) 2px 9px);
+}
+
+.frame--porcelain {
+  --paper: color-mix(in srgb, var(--color-text-strong) 80%, var(--color-type-quiz));
+  --ink: var(--color-type-quiz-bg);
+  --trim: var(--color-type-quiz-bg);
+  border-radius: 8% 8% 8% 8% / 12% 12% 12% 12%;
+  background:
+    radial-gradient(ellipse 21% 43% at 50% 50%, var(--color-type-quiz) 92%, transparent) 0 0 / 22px 22px,
+    radial-gradient(ellipse 43% 21% at 50% 50%, var(--color-type-quiz) 92%, transparent) 0 0 / 22px 22px,
+    var(--paper);
+}
+
+.frame--airmail {
+  --paper: color-mix(in srgb, var(--color-text-strong) 88%, var(--color-warning));
+  --ink: var(--color-type-quiz-bg);
+  --trim: var(--color-type-quiz-bg);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--paper), var(--paper)) center / calc(100% - 18px) calc(100% - 18px) no-repeat,
+    repeating-linear-gradient(-42deg, var(--color-danger-solid) 0 10px, var(--paper) 10px 20px,
+      var(--trim) 20px 30px, var(--paper) 30px 40px);
+}
+
+.frame--gilded,
+.frame--airmail {
+  // Repeated cut-outs on each edge give the postcard a perforated paper border.
+  mask:
+    radial-gradient(circle at top, transparent 3px, black 3.5px) left top / 12px 100% repeat-x,
+    radial-gradient(circle at bottom, transparent 3px, black 3.5px) left bottom / 12px 100% repeat-x,
+    radial-gradient(circle at left, transparent 3px, black 3.5px) left top / 100% 12px repeat-y,
+    radial-gradient(circle at right, transparent 3px, black 3.5px) right top / 100% 12px repeat-y;
+  mask-composite: intersect;
+}
+
+.corner {
+  position: absolute;
+  z-index: 1;
+  width: var(--space-4);
+  aspect-ratio: 1;
+  border-top: 3px double var(--trim);
+  border-left: 3px double var(--trim);
+  border-top-left-radius: 65%;
+  pointer-events: none;
+}
+
+.frame--botanical .corner,
+.frame--porcelain .corner {
+  border-radius: 80% 0 80% 0;
+  background: var(--trim);
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+
+.frame--copper .corner,
+.frame--airmail .corner {
+  display: none;
+}
+
+.frame--walnut .corner {
+  --trim: var(--color-secret);
+  border-top-left-radius: 0;
+}
+
+.corner--top-left,
+.corner--top-right {
+  top: var(--space-2);
+}
+
+.corner--bottom-left,
+.corner--bottom-right {
+  bottom: var(--space-2);
+}
+
+.corner--top-left,
+.corner--bottom-left {
+  left: var(--space-2);
+}
+
+.corner--top-right,
+.corner--bottom-right {
+  right: var(--space-2);
+}
+
+.corner--top-right { transform: rotate(90deg); }
+.corner--bottom-left { transform: rotate(-90deg); }
+.corner--bottom-right { transform: rotate(180deg); }
+
+.viewfinder {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 2px solid var(--trim);
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--trim);
+}
+
+.frame--botanical .viewfinder {
+  border-radius: 50%;
+}
+
+.frame--copper .viewfinder {
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+}
+
+.frame--walnut .viewfinder {
+  width: 62.5%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.frame--porcelain .viewfinder {
+  border-radius: 22% 5% 22% 5% / 30% 8% 30% 8%;
+}
+
+.frame--airmail .viewfinder {
+  border: 1px dashed var(--trim);
+  box-shadow: none;
+}
+
+.framed-postcard.frame-sample {
+  padding: var(--space-3);
+}
+
+.frame-sample .corner {
+  display: none;
+}
+
+.frame-sample .viewfinder {
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.artwork,
+.landscape {
+  position: absolute;
+  inset: 0;
+}
+
+.artwork {
+  transform: translate(calc(var(--pan-x) * 24%), calc(var(--pan-y) * 24%)) scale(var(--zoom));
+}
+
+app-protected-image {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.landscape {
+  background:
+    url('./danube-postcard.webp') center / cover no-repeat,
+    linear-gradient(145deg, var(--color-accent-soft), var(--color-surface-gift));
+}
+
+.frame-rail {
+  padding-top: var(--space-3);
+}
+
+.engraving {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--trim);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.frame--airmail .engraving {
+  border-top-style: dashed;
+}
+
+.engraving time {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.engraving strong {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-title-sm);
+  line-height: 1.2;
+}
+
+.engraving p {
+  flex-basis: 100%;
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+}

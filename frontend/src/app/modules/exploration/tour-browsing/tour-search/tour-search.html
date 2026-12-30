@@ -119,6 +119,52 @@
     </div>
   </div>
 
+  <div class="field" role="group" aria-labelledby="visit-label" [class.field--error]="visitError() !== null">
+    <span id="visit-label" class="label">Visit time</span>
+    <div class="price-row">
+      <input
+        type="date"
+        aria-label="Day of the visit"
+        [attr.aria-describedby]="visitError() ? 'visit-error' : 'visit-hint'"
+        [formField]="form.visitDateInput"
+        (change)="instant() && applyVisit()"
+      />
+      <input
+        type="time"
+        aria-label="Departure time"
+        [attr.aria-describedby]="visitError() ? 'visit-error' : 'visit-hint'"
+        [formField]="form.visitDepartureInput"
+        (change)="instant() && applyVisit()"
+      />
+    </div>
+    <div class="options options--4">
+      <button
+        type="button"
+        class="button"
+        [class.is-selected]="current().visitTransport === null"
+        [attr.aria-pressed]="current().visitTransport === null"
+        (click)="setVisitTransport(null)"
+      >
+        Any
+      </button>
+      @for (transport of transports; track transport) {
+        <button
+          type="button"
+          class="button"
+          [class.is-selected]="current().visitTransport === transport"
+          [attr.aria-pressed]="current().visitTransport === transport"
+          (click)="setVisitTransport(transport)"
+        >
+          {{ transport }}
+        </button>
+      }
+    </div>
+    <span id="visit-hint" class="help">Only tours you can do in full, with every stop open, at that time.</span>
+    @if (visitError(); as message) {
+      <p class="error" id="visit-error" role="alert">{{ message }}</p>
+    }
+  </div>
+
   <div class="field" role="group" aria-labelledby="difficulty-label">
     <span id="difficulty-label" class="label">Difficulty</span>
     <div class="options options--4">

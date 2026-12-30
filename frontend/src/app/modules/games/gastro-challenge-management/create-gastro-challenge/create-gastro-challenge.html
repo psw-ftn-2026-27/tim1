@@ -1,0 +1,112 @@
+<div class="games games--narrow">
+  <a class="back" routerLink="/games/gastro-challenges">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Gastro izazovi
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Novi izazov</h1>
+      <p>Izazov počinje čim ga objaviš i posle toga ne može da se menja.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  <form class="card card--flush" (submit)="publish($event)" novalidate>
+    <div class="card-body">
+      <div class="field">
+        <label for="name">Naziv</label>
+        <input id="name" type="text" [formField]="form.name" />
+        @if (form.name().touched()) {
+          @for (message of form.name().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      <div class="cols-2">
+        <div class="field">
+          <label for="dish">Jelo</label>
+          <input id="dish" type="text" [formField]="form.dish" />
+          @if (form.dish().touched()) {
+            @for (message of form.dish().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+        <div class="field">
+          <label for="city">Grad</label>
+          <input id="city" type="text" [formField]="form.city" />
+          @if (form.city().touched()) {
+            @for (message of form.city().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="cols-2">
+        <div class="field">
+          <label for="ends-at">Kraj</label>
+          <input id="ends-at" type="datetime-local" aria-describedby="ends-at-hint" [formField]="form.endsAt" />
+          <p id="ends-at-hint" class="help">Izazov traje najmanje 24 sata od objave.</p>
+          @if (form.endsAt().touched()) {
+            @for (message of form.endsAt().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+        <div class="field">
+          <label for="radius-meters">Poluprečnik (m)</label>
+          <input id="radius-meters" type="number" step="1" placeholder="500 – 15000" [formField]="form.radiusMeters" />
+          @if (form.radiusMeters().touched()) {
+            @for (message of form.radiusMeters().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">Centar područja <span class="label-hint">· klikni na mapu da ga postaviš</span></span>
+        <!-- The map is not an input, so leaving it is what marks the center as touched. -->
+        <div class="map-frame" (focusout)="form.center().markAsTouched()">
+          <app-map
+            [pins]="pins()"
+            [selectionEnabled]="!pending()"
+            [showSelectionPin]="false"
+            (locationSelected)="placeCenter($event)"
+          />
+        </div>
+        @if (form.center().value(); as center) {
+          <p class="help">
+            Centar {{ coordinates(center) }}
+            @if (form.radiusMeters().value(); as radius) {
+              · poluprečnik {{ radius }} m
+            }
+          </p>
+        }
+        @if (form.center().touched()) {
+          @for (message of form.center().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <span class="meta">Sva polja su obavezna.</span>
+      <div class="form-actions">
+        <button class="button button--primary" type="submit" [disabled]="pending() || !form().valid()">
+          {{ pending() ? 'Objavljivanje…' : 'Objavi izazov' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

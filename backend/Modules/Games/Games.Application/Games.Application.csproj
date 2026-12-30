@@ -8,7 +8,9 @@
     <ProjectReference Include="..\Games.Domain\Games.Domain.csproj" />
     <ProjectReference Include="..\Games.Contracts\Games.Contracts.csproj" />
     <ProjectReference Include="..\..\Exploration\Exploration.Contracts\Exploration.Contracts.csproj" />
+    <ProjectReference Include="..\..\Hospitality\Hospitality.Contracts\Hospitality.Contracts.csproj" />
     <ProjectReference Include="..\..\Notifications\Notifications.Contracts\Notifications.Contracts.csproj" />
+    <ProjectReference Include="..\..\Payment\Payment.Contracts\Payment.Contracts.csproj" />
     <ProjectReference Include="..\..\Search\Search.Contracts\Search.Contracts.csproj" />
   </ItemGroup>
 

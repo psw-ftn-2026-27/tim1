@@ -24,6 +24,16 @@
     </ul>
   }
 
+  @if (tour().visitWaitMinutes !== null) {
+    <p class="visit-wait">
+      @if (tour().visitWaitMinutes === 0) {
+        Every stop open at your time, no waiting
+      } @else {
+        Every stop open at your time, {{ tour().visitWaitMinutes }} min of waiting
+      }
+    </p>
+  }
+
   @if (estimate(); as estimateText) {
     <p class="summary">
       <span class="summary__estimate">{{ estimateText }}</span>

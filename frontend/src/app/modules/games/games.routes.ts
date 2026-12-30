@@ -12,6 +12,12 @@ import { ExplorationAreas } from './exploration-area-management/exploration-area
 import { CreateFoodPlace } from './food-place-management/create-food-place/create-food-place';
 import { FoodPlaces } from './food-place-management/food-places/food-places';
 import { GamesHome } from './games-home/games-home';
+import { GastroChallengeDetails } from './gastro-challenge-browsing/gastro-challenge-details/gastro-challenge-details';
+import { GastroChallenges } from './gastro-challenge-browsing/gastro-challenges/gastro-challenges';
+import { CreateGastroChallenge } from './gastro-challenge-management/create-gastro-challenge/create-gastro-challenge';
+import { PostcardAlbum } from './postcards/postcard-album/postcard-album';
+import { PostcardPage } from './postcards/postcard-page/postcard-page';
+import { TourReward } from './tour-rewards/tour-reward/tour-reward';
 import { QuestAnalytics } from './quest-analytics/quest-analytics/quest-analytics';
 import { EditQuest } from './quest-management/edit-quest/edit-quest';
 import { MyQuests } from './quest-management/my-quests/my-quests';
@@ -51,8 +57,18 @@ const requireExplorer: CanActivateFn = () => {
     : inject(Router).createUrlTree(['/games']);
 };
 
+const requireGastroChallengeViewer: CanActivateFn = () => {
+  const roles = inject(Auth).user()?.roles ?? [];
+  return roles.includes('administrator') || roles.includes('explorer') || roles.includes('venue')
+    ? true
+    : inject(Router).createUrlTree(['/games']);
+};
+
 export const gamesRoutes: Routes = [
   { path: '', component: GamesHome },
+  { path: 'tour-rewards/:sessionId', component: TourReward, canActivate: [requireExplorer] },
+  { path: 'postcards', component: PostcardAlbum, canActivate: [requireExplorer] },
+  { path: 'postcards/:sessionId', component: PostcardPage, canActivate: [requireExplorer] },
   { path: 'quests', component: MyQuests, canActivate: [requireExplorer] },
   { path: 'quests/review', component: PendingQuests, canActivate: [requireAdministrator] },
   { path: 'quests/review/:id', component: ReviewQuest, canActivate: [requireAdministrator] },
@@ -123,6 +139,21 @@ export const gamesRoutes: Routes = [
     path: 'secret-restaurant/discovered',
     component: DiscoveredPlaces,
     canActivate: [requireExplorer],
+  },
+  {
+    path: 'gastro-challenges',
+    component: GastroChallenges,
+    canActivate: [requireGastroChallengeViewer],
+  },
+  {
+    path: 'gastro-challenges/new',
+    component: CreateGastroChallenge,
+    canActivate: [requireAdministrator],
+  },
+  {
+    path: 'gastro-challenges/:id',
+    component: GastroChallengeDetails,
+    canActivate: [requireGastroChallengeViewer],
   },
   { path: 'explore', component: Explore, canActivate: [requireExplorer] },
   { path: 'explore/areas', component: AreaProgress, canActivate: [requireExplorer] },

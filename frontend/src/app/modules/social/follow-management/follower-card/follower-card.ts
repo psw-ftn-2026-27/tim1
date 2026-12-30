@@ -1,7 +1,9 @@
 import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FollowerDto } from '../../api/social-api-types';
 
 @Component({
+  imports: [RouterLink],
   selector: 'app-follower-card',
   styleUrl: './follower-card.scss',
   templateUrl: './follower-card.html',

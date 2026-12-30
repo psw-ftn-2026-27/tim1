@@ -1,10 +1,10 @@
 import { httpResource } from '@angular/common/http';
-import { Component, inject, input, linkedSignal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { FormField, debounce, form } from '@angular/forms/signals';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
-import { BlogDto, FollowCountsDto } from '../../api/social-api-types';
+import { BlogDto } from '../../api/social-api-types';
 import { BlogCard } from '../blog-card/blog-card';
 
 @Component({
@@ -31,7 +31,9 @@ export class BlogList {
       `/api/social/blogs/published?q=${encodeURIComponent(this.form.text().value())}&page=1&pageSize=20`,
   );
 
-  protected readonly counts = httpResource<FollowCountsDto>(() =>
-    this.auth.isLoggedIn() ? '/api/social/follow-counts' : undefined,
-  );
+  // Only explorers have a profile, so the others get no "My profile" link.
+  protected readonly ownProfileId = computed(() => {
+    const user = this.auth.user();
+    return user?.roles.includes('explorer') ? user.id : null;
+  });
 }

@@ -672,3 +672,71 @@ export interface DiscoveredPlaceDto {
   visitUntil: string;
   arrivedAt: string | null;
 }
+
+export interface PublishGastroChallengeDto {
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+  center: LocationDto;
+  radiusMeters: number;
+}
+
+export interface OngoingGastroChallengeDto {
+  id: string;
+  name: string;
+  dish: string;
+  city: string;
+  endsAt: string;
+}
+
+export interface GastroChallengeDto {
+  name: string;
+  dish: string;
+  city: string;
+  startsAt: string;
+  endsAt: string;
+  center: LocationDto;
+  radiusMeters: number;
+  isOngoing: boolean;
+}
+
+export interface TourRewardDto {
+  tourId: string;
+  firstCompletedSessionId: string;
+  experiencePointsAwarded: number;
+}
+
+export interface TourRewardStatusDto {
+  sessionId: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  claimableExperiencePoints: number | null;
+  reward: TourRewardDto | null;
+}
+
+export type PostcardFrame = 'Gilded' | 'Botanical' | 'Copper' | 'Walnut' | 'Porcelain' | 'Airmail';
+
+export interface SavePostcardDto {
+  photoId: string | null;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string | null;
+  frameDesign: PostcardFrame | null;
+}
+
+export interface PostcardDto {
+  id: string;
+  sessionId: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  photoId: string | null;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string;
+  frameDesign: PostcardFrame | null;
+}

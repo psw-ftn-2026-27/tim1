@@ -171,3 +171,26 @@ export interface MyInvitationDto {
   clubName: string;
   createdAt: string;
 }
+
+export type FollowRelation = 'None' | 'FollowsVisitor' | 'Requested' | 'Following';
+
+export interface ProfileDto {
+  userId: string;
+  displayName: string;
+  firstName: string | null;
+  lastName: string | null;
+  biography: string;
+  pictureId: string | null;
+  followerCount: number;
+  followingCount: number;
+  experiencePoints: number;
+  relation: FollowRelation;
+  followRequestId: string | null;
+}
+
+export interface EditProfileDto {
+  firstName: string | null;
+  lastName: string | null;
+  biography: string | null;
+  pictureId: string | null;
+}

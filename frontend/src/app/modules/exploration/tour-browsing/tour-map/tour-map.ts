@@ -22,6 +22,9 @@ const EMPTY_CRITERIA: TourCriteria = {
   maxPrice: null,
   minLength: null,
   maxLength: null,
+  visitDate: '',
+  visitDeparture: '',
+  visitTransport: null,
   sort: 'Newest',
 };
 
@@ -91,6 +94,13 @@ export class TourMap {
     if (s.radiusKm !== null) {
       params.append('radiusKm', String(s.radiusKm));
     }
+    if (s.visitDate !== null && s.visitDeparture !== null) {
+      params.append('visitDate', s.visitDate);
+      params.append('visitDeparture', s.visitDeparture);
+      if (s.visitTransport !== null) {
+        params.append('visitTransport', s.visitTransport);
+      }
+    }
     params.append('sort', s.sort);
     params.append('page', String(this.page()));
     params.append('pageSize', String(PAGE_SIZE));
@@ -154,6 +164,14 @@ export class TourMap {
       centerLatitude: center === null ? null : center.latitude,
       centerLongitude: center === null ? null : center.longitude,
       radiusKm: center === null || radiusText === '' ? null : Number(radiusText),
+      // The visit time is sent only complete; the transport alone means nothing.
+      ...(criteria.visitDate !== '' && criteria.visitDeparture !== ''
+        ? {
+            visitDate: criteria.visitDate,
+            visitDeparture: criteria.visitDeparture,
+            visitTransport: criteria.visitTransport,
+          }
+        : { visitDate: null, visitDeparture: null, visitTransport: null }),
       sort: criteria.sort,
     };
   }

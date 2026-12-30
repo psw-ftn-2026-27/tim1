@@ -1,0 +1,53 @@
+<div class="games">
+  <a class="back" routerLink="/games">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Games
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Gastro izazovi</h1>
+      <p>Izazovi koji su u toku. Prvi su oni koji se najranije završavaju.</p>
+    </div>
+    @if (isAdministrator()) {
+      <a class="button button--primary" routerLink="/games/gastro-challenges/new">Novi izazov</a>
+    }
+  </div>
+
+  @if (challenges.isLoading()) {
+    <p class="empty empty--boxed" role="status">Učitavanje izazova…</p>
+  } @else if (challenges.error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>Izazove nije moguće učitati.</p>
+    </div>
+    <div>
+      <button class="button" type="button" (click)="challenges.reload()">Pokušaj ponovo</button>
+    </div>
+  } @else if (challenges.hasValue()) {
+    @if (challenges.value().length > 0) {
+      <div class="quiz-grid">
+        @for (challenge of challenges.value(); track challenge.id) {
+          <a class="quiz-card" [routerLink]="['/games/gastro-challenges', challenge.id]">
+            <div class="quiz-card__tags">
+              <span class="badge">{{ challenge.dish }}</span>
+              <span class="badge">{{ challenge.city }}</span>
+            </div>
+            <h2 class="quiz-card__name">{{ challenge.name }}</h2>
+            <div class="quiz-card__footer">
+              <span class="meta">Traje do {{ formatDateTime(challenge.endsAt) }}</span>
+              <span class="tile-cta">
+                Otvori
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="empty empty--boxed">
+        <h2>Trenutno nema gastro izazova</h2>
+      </div>
+    }
+  }
+</div>

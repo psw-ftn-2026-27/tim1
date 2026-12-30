@@ -3,6 +3,7 @@ using Shared.Domain;
 using Social.Application.FollowManagement;
 using Social.Application.FollowRequesting;
 using Social.Application.FollowRequests;
+using Social.Application.ProfileViewing;
 using Social.Domain.FollowRequests;
 
 namespace Social.Infrastructure.Persistence.FollowRequests;
@@ -103,5 +104,27 @@ internal sealed class FollowRequestReadRepository : IFollowRequestReadRepository
             .CountAsync(request => request.SenderId == userId && request.Status == FollowRequestStatus.Accepted);
 
         return new FollowCountsDto(followerCount, followingCount);
+    }
+
+    // The visitor's own request decides first; a rejected one counts as if it was never sent.
+    public async Task<FollowRelationDto> GetRelationAsync(Guid visitorId, Guid ownerId)
+    {
+        var sent = await _dbContext.FollowRequests
+            .Where(request => request.SenderId == visitorId
+                && request.RecipientId == ownerId
+                && request.Status != FollowRequestStatus.Rejected)
+            .Select(request => new { request.Id, request.Status })
+            .FirstOrDefaultAsync();
+        if (sent is not null)
+        {
+            var relation = sent.Status == FollowRequestStatus.Accepted ? FollowRelation.Following : FollowRelation.Requested;
+            return new FollowRelationDto(relation, sent.Id);
+        }
+
+        var ownerFollowsVisitor = await _dbContext.FollowRequests
+            .AnyAsync(request => request.SenderId == ownerId
+                && request.RecipientId == visitorId
+                && request.Status == FollowRequestStatus.Accepted);
+        return new FollowRelationDto(ownerFollowsVisitor ? FollowRelation.FollowsVisitor : FollowRelation.None, null);
     }
 }

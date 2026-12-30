@@ -1,0 +1,30 @@
+<div class="upload">
+  @if (previewUrl(); as url) {
+    <img class="picture" [src]="url" alt="Chosen picture" />
+  } @else {
+    <app-user-avatar class="picture" [userId]="userId()" [showPicture]="!removed()" />
+  }
+
+  <div class="stack">
+    <div class="actions">
+      <!-- The label opens the browser's own file picker; the input inside it stays invisible. -->
+      <label class="button picker" [class.picker--disabled]="sendingUrl() !== null">
+        {{ sendingUrl() ? 'Uploading…' : 'Change picture' }}
+        <input
+          type="file"
+          [accept]="accept"
+          [disabled]="sendingUrl() !== null"
+          (change)="choose($event)"
+        />
+      </label>
+      @if (canRemove()) {
+        <button class="button" type="button" [disabled]="sendingUrl() !== null" (click)="remove()">
+          Remove picture
+        </button>
+      }
+    </div>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </div>
+</div>

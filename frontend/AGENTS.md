@@ -40,8 +40,9 @@ frontend/src/
       api/                   shared types (PageResult, ProblemDetails),
                              mirror the server, no client-only fields          [platform]
       ui/                    shared components any module may use: image-upload,
-                             protected-image, map, notification-type-icon (also
-                             used by the core/notifications toasts); additions
+                             avatar-upload, protected-image, map, user-avatar,
+                             notification-type-icon
+                             (also used by the core/notifications toasts); additions
                              need a decision                                    [platform]
     modules/
       <name>/
@@ -139,7 +140,7 @@ construct means adding a lesson, so treat it as a platform decision.
   after a command.
 - Platform decision, only for `shared/ui/`: `URL.createObjectURL` / `revokeObjectURL`
   (local preview, protected image), `ngOnDestroy` (to revoke what the component created)
-  and one `effect()` in `protected-image`. Feature modules use the components, not the
+  and one `effect()` in `protected-image` and in `user-avatar`. Feature modules use the components, not the
   constructs.
 - In `shared/ui/map/`, `ElementRef` and `afterNextRender` hand the rendered map container to
   Leaflet, `DestroyRef` releases the map, and an `effect()` keeps Leaflet markers in sync
@@ -216,5 +217,14 @@ assigned to the platform team, and misalignment is an accepted learning experien
   protected content (`protected-image`) fetches it itself with `httpResource`, because a
   plain `<img src>` sends no token. The page passes only the address; the server decides
   who may see it. These exceptions apply only to the named shared components.
+- `user-avatar` shows a user anywhere from the user ID alone. It fetches the picture itself
+  from Social (`/api/social/profiles/{userId}/picture`), the one exception to "never calls
+  another module's endpoints", so modules never carry pictures in their DTOs. It injects
+  `UserPictures`, a service next to it whose signal makes the avatars on the screen read the
+  picture again; the page that saves a profile calls `changed()` after its command. The colours
+  of the generated icon are computed from the user ID, so they are not tokens.
+- `avatar-upload` lets a user choose or remove their own picture and shows it at once. It takes
+  the page's upload command as a function input, like `image-upload`, and reports the picture ID
+  (null after removal); the page sends that ID when it saves.
 - Do not produce Vitest tests unless specifically instructed. Frontend testing is not
   taught; it is a platform-team assignment.
