@@ -1,3 +1,4 @@
+using Identity.Contracts;
 using Shared.Domain.Exceptions;
 using Social.Application.Images;
 using Social.Application.UserProfiles;
@@ -12,6 +13,7 @@ public sealed class ProfileEditingService
     private readonly IImageRepository _imageRepository;
     private readonly IImageProcessor _imageProcessor;
     private readonly IImageStorage _imageStorage;
+    private readonly IIdentityApi _identityApi;
     private readonly IUnitOfWork _unitOfWork;
 
     public ProfileEditingService(
@@ -19,12 +21,14 @@ public sealed class ProfileEditingService
         IImageRepository imageRepository,
         IImageProcessor imageProcessor,
         IImageStorage imageStorage,
+        IIdentityApi identityApi,
         IUnitOfWork unitOfWork)
     {
         _userProfileRepository = userProfileRepository;
         _imageRepository = imageRepository;
         _imageProcessor = imageProcessor;
         _imageStorage = imageStorage;
+        _identityApi = identityApi;
         _unitOfWork = unitOfWork;
     }
 
@@ -50,7 +54,9 @@ public sealed class ProfileEditingService
         return image.Id;
     }
 
-    // The first save creates the profile (P2). The previous picture is deleted last, once
+    // The first save creates the profile (P2). Identity saves the username in its own transaction, so
+    // it is asked only after the profile data and the new picture were accepted in memory; when it
+    // refuses the name, nothing here is saved. The previous picture is deleted last, once
     // nothing can reject the change any more.
     public async Task EditProfileAsync(Guid userId, EditProfileDto dto)
     {
@@ -63,12 +69,18 @@ public sealed class ProfileEditingService
 
         var previousPictureId = profile.PictureId;
         profile.Edit(PersonName.FromOptional(dto.FirstName, dto.LastName), dto.Biography ?? "", dto.PictureId);
-        if (dto.PictureId != previousPictureId)
+        var pictureChanged = dto.PictureId != previousPictureId;
+        if (pictureChanged)
         {
             await AttachPictureAsync(userId, dto.PictureId);
-            await DeletePictureAsync(previousPictureId);
         }
 
+        await _identityApi.ChangeUsernameAsync(userId, dto.Username);
+
+        if (pictureChanged)
+        {
+            await DeletePictureAsync(previousPictureId);
+        }
         await _unitOfWork.SaveChangesAsync();
     }
 

@@ -192,6 +192,7 @@ export interface ProfileDto {
 }
 
 export interface EditProfileDto {
+  username: string;
   firstName: string | null;
   lastName: string | null;
   biography: string | null;
