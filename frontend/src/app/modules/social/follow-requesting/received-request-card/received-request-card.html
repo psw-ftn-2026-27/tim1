@@ -1,9 +1,10 @@
 <div class="list-card">
-  <span class="list-card__avatar" aria-hidden="true">{{ request().senderDisplayName.charAt(0) }}</span>
-  <div class="list-card__main">
-    <strong>{{ request().senderDisplayName }}</strong>
-    <span class="meta">Sent {{ formatDate(request().createdAt) }}</span>
-  </div>
+  <app-user-link
+    class="list-card__main"
+    [userId]="request().senderId"
+    [username]="request().senderDisplayName"
+    [meta]="'Sent ' + formatDate(request().createdAt)"
+  />
   <div class="list-card__end">
     @switch (request().status) {
       @case ('Pending') {

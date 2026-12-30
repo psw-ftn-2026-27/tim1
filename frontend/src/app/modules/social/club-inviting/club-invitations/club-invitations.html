@@ -47,8 +47,7 @@
             <div class="stack">
               @for (user of users.value()?.items ?? []; track user.id) {
                 <div class="list-card">
-                  <span class="list-card__avatar" aria-hidden="true">{{ user.displayName.charAt(0) }}</span>
-                  <div class="list-card__main"><strong>{{ user.displayName }}</strong></div>
+                  <app-user-link class="list-card__main" [userId]="user.id" [username]="user.displayName" />
                   <div class="list-card__end">
                     <button
                       class="button button--primary button--small"
@@ -81,10 +80,12 @@
           <div class="stack">
             @for (invitation of invitations.value() ?? []; track invitation.userId) {
               <div class="list-card">
-                <div class="list-card__main">
-                  <strong>{{ invitation.userDisplayName }}</strong>
-                  <span class="meta">Invited {{ formatDate(invitation.createdAt) }}</span>
-                </div>
+                <app-user-link
+                  class="list-card__main"
+                  [userId]="invitation.userId"
+                  [username]="invitation.userDisplayName"
+                  [meta]="'Invited ' + formatDate(invitation.createdAt)"
+                />
                 <div class="list-card__end">
                   <span class="badge badge--warning">Pending</span>
                 </div>

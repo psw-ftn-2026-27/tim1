@@ -32,12 +32,17 @@
             <tr [class.current]="entry.isCurrentPlayer">
               <td class="number">{{ entry.rank }}</td>
               <td>
-                {{ playerName(entry) }}
-                @if (entry.isConqueror) {
-                  <span class="badge badge--gold" title="The first player to solve every challenge of the area.">
-                    Conqueror
-                  </span>
-                }
+                <div class="player">
+                  <app-user-link
+                    [userId]="entry.playerId"
+                    [username]="entry.isCurrentPlayer ? 'You' : entry.playerName"
+                  />
+                  @if (entry.isConqueror) {
+                    <span class="badge badge--gold" title="The first player to solve every challenge of the area.">
+                      Conqueror
+                    </span>
+                  }
+                </div>
               </td>
               <td class="number">{{ entry.solvedCount }} / {{ board.challengeCount }}</td>
               <td>{{ formatDate(entry.reachedAt) }}</td>

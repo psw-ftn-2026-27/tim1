@@ -86,6 +86,20 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
             .ToListAsync();
     }
 
+    public Task<List<TouristExecutionDto>> GetByTouristAsync(Guid touristId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.TouristId == touristId)
+            .OrderBy(execution => execution.StartedAt)
+            .Select(execution => new TouristExecutionDto(
+                execution.TourId,
+                execution.Status == TourExecutionStatus.Completed ? execution.EndedAt : null,
+                execution.ReachedKeypoints
+                    .Select(reached => new ReachedKeypointDto(reached.KeypointId, reached.ReachedAt))
+                    .ToList()))
+            .ToListAsync();
+    }
+
     // Published and archived tours both count, because both have had sessions (P1, P7).
     public async Task<TourStatisticsOverviewDto> GetAuthorOverviewAsync(Guid authorId)
     {

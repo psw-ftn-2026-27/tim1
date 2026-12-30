@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { formatAmount } from '../../../../shared/util/format-amount';
 import { formatDate } from '../../../../shared/util/format-date';
 import { serverMessage } from '../../../../shared/util/server-message';
@@ -33,7 +34,7 @@ interface Attempt {
 }
 
 @Component({
-  imports: [DecidedRequestList, FormField, RiskBadge, RiskDetails, RouterLink, SimilarRequestList],
+  imports: [DecidedRequestList, FormField, RiskBadge, RiskDetails, RouterLink, SimilarRequestList, UserLink],
   selector: 'app-wallet-requests',
   styleUrl: './wallet-requests.scss',
   templateUrl: './wallet-requests.html',

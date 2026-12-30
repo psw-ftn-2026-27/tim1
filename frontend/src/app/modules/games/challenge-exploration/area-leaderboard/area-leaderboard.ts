@@ -1,13 +1,14 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { formatDate } from '../../../../shared/util/format-date';
-import { AreaLeaderboardDto, AreaLeaderboardEntryDto } from '../../api/games-api-types';
+import { AreaLeaderboardDto } from '../../api/games-api-types';
 
 const PAGE_SIZE = 20;
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, UserLink],
   selector: 'app-area-leaderboard',
   styleUrl: './area-leaderboard.scss',
   templateUrl: './area-leaderboard.html',
@@ -29,9 +30,4 @@ export class AreaLeaderboard {
   );
 
   protected readonly formatDate = formatDate;
-
-  // Games knows players only by their ID, so others are shown by its first characters.
-  protected playerName(entry: AreaLeaderboardEntryDto): string {
-    return entry.isCurrentPlayer ? 'You' : `Player ${entry.playerId.slice(0, 8)}`;
-  }
 }
