@@ -1,6 +1,7 @@
 using Games.Application.GastroChallengeBrowsing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Domain;
 
 namespace Games.Api;
 
@@ -20,6 +21,13 @@ public sealed class GastroChallengeBrowsingController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<OngoingGastroChallengeDto>>> GetOngoing()
     {
         return Ok(await _queries.GetOngoingAsync());
+    }
+
+    [HttpGet("finished")]
+    public async Task<ActionResult<PageResult<FinishedGastroChallengeDto>>> GetFinished(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        return await _queries.GetFinishedAsync(page, pageSize);
     }
 
     [HttpGet("{id:guid}")]

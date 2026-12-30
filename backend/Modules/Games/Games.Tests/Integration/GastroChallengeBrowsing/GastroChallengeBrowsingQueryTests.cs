@@ -9,6 +9,7 @@ using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Hospitality.Contracts;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Domain;
 using Shared.Tests;
 using Xunit;
 
@@ -36,6 +37,29 @@ public sealed class GastroChallengeBrowsingQueryTests : BaseIntegrationTest
         var challenges = await client.GetFromJsonAsync<List<OngoingGastroChallengeDto>>(Url, JsonOptions);
 
         challenges.Should().BeEquivalentTo(expected, options => options
+            .WithStrictOrdering()
+            .Using<DateTime>(date => date.Subject.Should().BeCloseTo(date.Expectation, TimeSpan.FromTicks(10)))
+            .WhenTypeIs<DateTime>());
+    }
+
+    [Theory]
+    [InlineData("administrator")]
+    [InlineData("explorer")]
+    [InlineData("venue")]
+    public async Task Every_role_sees_only_the_ended_challenges_among_the_finished_and_the_one_that_ended_last_on_top(string role)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, role);
+        var expected = GastroChallengeSeed.All
+            .Where(challenge => !challenge.IsOngoingAt(DateTime.UtcNow))
+            .OrderByDescending(challenge => challenge.Period.EndsAt)
+            .Select(challenge => new FinishedGastroChallengeDto(
+                challenge.Id, challenge.Name, challenge.Dish, challenge.City, challenge.Period.EndsAt))
+            .ToList();
+
+        var finished = await client.GetFromJsonAsync<PageResult<FinishedGastroChallengeDto>>($"{Url}/finished", JsonOptions);
+
+        finished!.TotalCount.Should().Be(expected.Count);
+        finished.Items.Should().BeEquivalentTo(expected, options => options
             .WithStrictOrdering()
             .Using<DateTime>(date => date.Subject.Should().BeCloseTo(date.Expectation, TimeSpan.FromTicks(10)))
             .WhenTypeIs<DateTime>());

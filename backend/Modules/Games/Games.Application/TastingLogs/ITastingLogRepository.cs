@@ -6,6 +6,9 @@ public interface ITastingLogRepository
 {
     Task<TastingLog?> GetByExplorerAsync(Guid challengeId, Guid explorerId);
 
+    /// <summary>The tasting logs of all explorers in the challenge.</summary>
+    Task<IReadOnlyList<TastingLog>> GetByChallengeAsync(Guid challengeId);
+
     /// <summary>
     /// In how many finished comparisons of all explorers each entry of the challenge took part. An
     /// entry that took part in none is left out.
