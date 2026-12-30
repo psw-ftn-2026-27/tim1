@@ -16,4 +16,10 @@ public interface IExplorationApi
     /// The caller supplies the authenticated explorer's ID.
     /// </summary>
     Task SaveCurrentPositionAsync(Guid userId, double? latitude, double? longitude);
+
+    /// <summary>
+    /// Returns every walk of the user through a tour, active, completed and abandoned, or an
+    /// empty list when the user has started none. Nothing is counted or merged; the caller does that.
+    /// </summary>
+    Task<List<TourVisitDto>> GetTravelHistoryAsync(Guid userId);
 }
