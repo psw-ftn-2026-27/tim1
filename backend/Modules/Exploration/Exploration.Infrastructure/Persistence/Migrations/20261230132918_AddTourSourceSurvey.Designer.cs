@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Exploration.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ExplorationDbContext))]
-    [Migration("20261210213225_AddTourSourceSurvey")]
+    [Migration("20261230132918_AddTourSourceSurvey")]
     partial class AddTourSourceSurvey
     {
         /// <inheritdoc />
@@ -28,6 +28,23 @@ namespace Exploration.Infrastructure.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Exploration.Domain.AvailabilitySchedules.AvailabilitySchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TourId")
+                        .IsUnique();
+
+                    b.ToTable("AvailabilitySchedules", "exploration");
+                });
 
             modelBuilder.Entity("Exploration.Domain.Images.Image", b =>
                 {
@@ -317,6 +334,89 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.ToTable("UserPositions", "exploration");
                 });
 
+            modelBuilder.Entity("Exploration.Domain.AvailabilitySchedules.AvailabilitySchedule", b =>
+                {
+                    b.OwnsMany("Exploration.Domain.AvailabilitySchedules.KeypointAvailability", "Keypoints", b1 =>
+                        {
+                            b1.Property<Guid>("AvailabilityScheduleId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<bool>("AlwaysOpen");
+
+                            b1.Property<Guid>("Id");
+
+                            b1.Property<Guid>("KeypointId");
+
+                            b1.Property<int>("StayMinutes");
+
+                            b1.HasKey("AvailabilityScheduleId", "__synthesizedOrdinal");
+
+                            b1.ToTable("AvailabilitySchedules", "exploration");
+
+                            b1
+                                .ToJson("Keypoints")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AvailabilityScheduleId");
+
+                            b1.OwnsMany("Exploration.Domain.AvailabilitySchedules.AvailabilityException", "Exceptions", b2 =>
+                                {
+                                    b2.Property<Guid>("KeypointAvailabilityAvailabilityScheduleId");
+
+                                    b2.Property<int>("KeypointAvailability__synthesizedOrdinal");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<DateOnly>("Date");
+
+                                    b2.Property<TimeOnly?>("From");
+
+                                    b2.Property<TimeOnly?>("To");
+
+                                    b2.HasKey("KeypointAvailabilityAvailabilityScheduleId", "KeypointAvailability__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                    b2.ToTable("AvailabilitySchedules", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("KeypointAvailabilityAvailabilityScheduleId", "KeypointAvailability__synthesizedOrdinal");
+                                });
+
+                            b1.OwnsMany("Exploration.Domain.AvailabilitySchedules.OpeningInterval", "WeeklyHours", b2 =>
+                                {
+                                    b2.Property<Guid>("KeypointAvailabilityAvailabilityScheduleId");
+
+                                    b2.Property<int>("KeypointAvailability__synthesizedOrdinal");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<string>("Day")
+                                        .IsRequired();
+
+                                    b2.Property<TimeOnly>("From");
+
+                                    b2.Property<TimeOnly>("To");
+
+                                    b2.HasKey("KeypointAvailabilityAvailabilityScheduleId", "KeypointAvailability__synthesizedOrdinal", "__synthesizedOrdinal");
+
+                                    b2.ToTable("AvailabilitySchedules", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("KeypointAvailabilityAvailabilityScheduleId", "KeypointAvailability__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Exceptions");
+
+                            b1.Navigation("WeeklyHours");
+                        });
+
+                    b.Navigation("Keypoints");
+                });
+
             modelBuilder.Entity("Exploration.Domain.LocationSearches.LocationSearch", b =>
                 {
                     b.OwnsOne("Exploration.Domain.LocationSearches.SearchArea", "Area", b1 =>
@@ -546,6 +646,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
+
+                            b1.PrimitiveCollection<string>("LegSeconds");
 
                             b1.Property<int>("Minutes");
 
