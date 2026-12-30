@@ -9,7 +9,10 @@
         <h1>{{ details.name }}</h1>
         <p>{{ venueTypeLabels[details.type] }}</p>
       </div>
-      <a class="button" routerLink="/payment/subscription">Pretplata</a>
+      <div class="row-actions">
+        <a class="button" routerLink="/games/gastro-challenges">Gastro izazovi</a>
+        <a class="button" routerLink="/payment/subscription">Pretplata</a>
+      </div>
     </div>
     <section class="card stack" aria-label="Podaci o objektu">
       <p><strong>Adresa:</strong> {{ details.address }}</p>
