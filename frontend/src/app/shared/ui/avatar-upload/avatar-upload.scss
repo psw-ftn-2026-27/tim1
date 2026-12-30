@@ -26,6 +26,14 @@ img.picture {
   position: relative;
 }
 
+// A label has no :disabled state, so it copies the look of a disabled button.
+.picker--disabled,
+.picker--disabled:hover {
+  background: var(--color-surface);
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
 .picker:focus-within {
   outline: 2px solid var(--color-accent);
 }

@@ -1,10 +1,6 @@
 import { Component, OnDestroy, input, output, signal } from '@angular/core';
+import { ACCEPTED_IMAGE_TYPES, checkImage } from '../../util/check-image';
 import { serverMessage } from '../../util/server-message';
-
-// The same limits the server checks (Shared.Infrastructure ImageProcessor). The client
-// checks only size and type, and only for a faster answer; the server checks everything again.
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 // One entry of the list. View state only, never sent to the server.
 interface ImageItem {
@@ -28,7 +24,7 @@ export class ImageUpload implements OnDestroy {
   readonly imageIds = output<string[]>();
   readonly sending = output<boolean>();
 
-  protected readonly accept = IMAGE_TYPES.join(',');
+  protected readonly accept = ACCEPTED_IMAGE_TYPES;
   protected readonly items = signal<ImageItem[]>([]);
   private nextKey = 0;
 
@@ -41,7 +37,7 @@ export class ImageUpload implements OnDestroy {
     const toSend: { key: number; file: File }[] = [];
     for (const file of files) {
       const key = this.nextKey++;
-      const message = this.check(file);
+      const message = checkImage(file);
       this.add({
         key,
         name: file.name,
@@ -69,16 +65,6 @@ export class ImageUpload implements OnDestroy {
     for (const item of this.items()) {
       this.revoke(item.previewUrl);
     }
-  }
-
-  private check(file: File): string | null {
-    if (!IMAGE_TYPES.includes(file.type)) {
-      return 'Only JPEG, PNG and WebP images are accepted.';
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      return 'The image is larger than 5 MB.';
-    }
-    return null;
   }
 
   private async send(key: number, file: File): Promise<void> {
