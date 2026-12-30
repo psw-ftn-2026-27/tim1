@@ -4,6 +4,8 @@ using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.LocationChallenges;
 using Games.Domain.ChallengeCompletions;
 using Games.Domain.ExplorationAreas;
+using Games.Domain.FoodPlaces;
+using Games.Domain.GuessingRounds;
 using Games.Domain.PlayerExplorations;
 using Games.Domain.QuizAttempts;
 using Games.Domain.Quizzes;
@@ -20,6 +22,8 @@ using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.ChallengeCompletions;
 using Games.Infrastructure.Persistence.ExplorationAreas;
+using Games.Infrastructure.Persistence.FoodPlaces;
+using Games.Infrastructure.Persistence.GuessingRounds;
 using Games.Infrastructure.Persistence.PlayerExplorations;
 using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
@@ -47,6 +51,8 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<ChallengeCompletion> ChallengeCompletions => Set<ChallengeCompletion>();
     public DbSet<ExplorationArea> ExplorationAreas => Set<ExplorationArea>();
     public DbSet<PlayerExploration> PlayerExplorations => Set<PlayerExploration>();
+    public DbSet<FoodPlace> FoodPlaces => Set<FoodPlace>();
+    public DbSet<GuessingRound> GuessingRounds => Set<GuessingRound>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -65,5 +71,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureChallengeCompletions();
         builder.ConfigureExplorationAreas();
         builder.ConfigurePlayerExplorations();
+        builder.ConfigureFoodPlaces();
+        builder.ConfigureGuessingRounds();
     }
 }
