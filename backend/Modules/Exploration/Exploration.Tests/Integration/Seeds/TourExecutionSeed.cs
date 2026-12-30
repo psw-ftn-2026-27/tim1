@@ -12,6 +12,7 @@ namespace Exploration.Tests.Integration.Seeds;
 internal static class TourExecutionSeed
 {
     public static readonly TourExecution ExplorersFreshBelgradeFortress;
+    public static readonly TourExecution ExplorersAbandonedBelgradeFortress;
     public static readonly TourExecution ExplorersHalfwayIronGate;
     public static readonly TourExecution ExplorersAllReachedLakeside;
     public static readonly TourExecution TrailActiveAtFirst;
@@ -29,52 +30,55 @@ internal static class TourExecutionSeed
 
     static TourExecutionSeed()
     {
-        TrailActiveAtFirst = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
-        TrailAbandonedWithoutKeypoints = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
-        TrailAbandonedAfterFirst = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
-        TrailAbandonedAfterSecond = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
-        TrailAbandonedAgainAfterSecond = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
-        TrailAbandonedAtThirdOnly = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
+        TrailActiveAtFirst = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailAbandonedWithoutKeypoints = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailAbandonedAfterFirst = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailAbandonedAfterSecond = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailAbandonedAgainAfterSecond = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailAbandonedAtThirdOnly = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
 
-        ExplorersFreshBelgradeFortress = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedBelgradeFortress.Id, new Coordinate(44.8150, 20.4600), true, []);
+        ExplorersFreshBelgradeFortress = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedBelgradeFortress.Id, new Coordinate(44.8150, 20.4600), true, [], TourSeed.PublishedBelgradeFortress.Keypoints);
 
-        ExplorersHalfwayIronGate = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedIronGate.Id, new Coordinate(44.5500, 22.0200), true, []);
-        ExplorersHalfwayIronGate.CheckPosition(TourSeed.PublishedIronGate.Keypoints[0].Location, TourSeed.PublishedIronGate.Keypoints);
+        ExplorersAbandonedBelgradeFortress = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedBelgradeFortress.Id, new Coordinate(44.8150, 20.4600), true, [], TourSeed.PublishedBelgradeFortress.Keypoints);
+        ExplorersAbandonedBelgradeFortress.Abandon();
 
-        ExplorersAllReachedLakeside = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedLakeside.Id, new Coordinate(45.2500, 19.8300), true, []);
-        ExplorersAllReachedLakeside.CheckPosition(TourSeed.PublishedLakeside.Keypoints[0].Location, TourSeed.PublishedLakeside.Keypoints);
-        ExplorersAllReachedLakeside.CheckPosition(TourSeed.PublishedLakeside.Keypoints[1].Location, TourSeed.PublishedLakeside.Keypoints);
+        ExplorersHalfwayIronGate = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedIronGate.Id, new Coordinate(44.5500, 22.0200), true, [], TourSeed.PublishedIronGate.Keypoints);
+        ExplorersHalfwayIronGate.CheckPosition(TourSeed.PublishedIronGate.Keypoints[0].Location, TourSeed.PublishedIronGate.Keypoints, TourSeed.PublishedIronGate.Storypoints);
 
-        TrailActiveAtFirst.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailAbandonedAfterFirst.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailAbandonedAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailAbandonedAgainAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
+        ExplorersAllReachedLakeside = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedLakeside.Id, new Coordinate(45.2500, 19.8300), true, [], TourSeed.PublishedLakeside.Keypoints);
+        ExplorersAllReachedLakeside.CheckPosition(TourSeed.PublishedLakeside.Keypoints[0].Location, TourSeed.PublishedLakeside.Keypoints, TourSeed.PublishedLakeside.Storypoints);
+        ExplorersAllReachedLakeside.CheckPosition(TourSeed.PublishedLakeside.Keypoints[1].Location, TourSeed.PublishedLakeside.Keypoints, TourSeed.PublishedLakeside.Storypoints);
 
-        TrailCompleted = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
-        TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailActiveAtFirst.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailAbandonedAfterFirst.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailAbandonedAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailAbandonedAgainAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+
+        TrailCompleted = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
         TrailCompleted.Complete([TourSeed.PublishedThreePointTrail.Keypoints[0], TourSeed.PublishedThreePointTrail.Keypoints[1]]);
 
-        TrailCompletedAgain = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
-        TrailCompletedAgain.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailCompletedAgain.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailCompletedAgain.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailCompletedAgain = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailCompletedAgain.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailCompletedAgain.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailCompletedAgain.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
         TrailCompletedAgain.Complete(TourSeed.PublishedThreePointTrail.Keypoints);
 
-        OrchardsCompleted = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.ArchivedOrchards.Id, new Coordinate(45.2510, 19.8360), true, []);
-        OrchardsCompleted.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[0].Location, TourSeed.ArchivedOrchards.Keypoints);
-        OrchardsCompleted.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[1].Location, TourSeed.ArchivedOrchards.Keypoints);
-        OrchardsCompletedAtSameTime = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.ArchivedOrchards.Id, new Coordinate(45.2510, 19.8360), true, []);
-        OrchardsCompletedAtSameTime.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[0].Location, TourSeed.ArchivedOrchards.Keypoints);
-        OrchardsCompletedAtSameTime.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[1].Location, TourSeed.ArchivedOrchards.Keypoints);
+        OrchardsCompleted = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.ArchivedOrchards.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.ArchivedOrchards.Keypoints);
+        OrchardsCompleted.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[0].Location, TourSeed.ArchivedOrchards.Keypoints, TourSeed.ArchivedOrchards.Storypoints);
+        OrchardsCompleted.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[1].Location, TourSeed.ArchivedOrchards.Keypoints, TourSeed.ArchivedOrchards.Storypoints);
+        OrchardsCompletedAtSameTime = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.ArchivedOrchards.Id, new Coordinate(45.2510, 19.8360), true, [], TourSeed.ArchivedOrchards.Keypoints);
+        OrchardsCompletedAtSameTime.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[0].Location, TourSeed.ArchivedOrchards.Keypoints, TourSeed.ArchivedOrchards.Storypoints);
+        OrchardsCompletedAtSameTime.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[1].Location, TourSeed.ArchivedOrchards.Keypoints, TourSeed.ArchivedOrchards.Storypoints);
         var orchardsCompletedAt = DateTime.UtcNow;
         OrchardsCompleted.Complete(TourSeed.ArchivedOrchards.Keypoints, orchardsCompletedAt);
         OrchardsCompletedAtSameTime.Complete(TourSeed.ArchivedOrchards.Keypoints, orchardsCompletedAt);
 
-        TrailAbandonedAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailAbandonedAgainAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailAbandonedAtThirdOnly.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailAbandonedAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailAbandonedAgainAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        TrailAbandonedAtThirdOnly.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
 
         TrailAbandonedWithoutKeypoints.Abandon();
         TrailAbandonedAfterFirst.Abandon();
@@ -82,18 +86,19 @@ internal static class TourExecutionSeed
         TrailAbandonedAgainAfterSecond.Abandon();
         TrailAbandonedAtThirdOnly.Abandon();
 
-        SecondExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, []);
-        SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints);
-        SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints);
+        SecondExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, [], TourSeed.PublishedSoldTrail.Keypoints);
+        SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
 
-        ExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, []);
-        ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints);
-        ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints);
+        ExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, [], TourSeed.PublishedSoldTrail.Keypoints);
+        ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
     }
 
     public static TourExecution[] All =>
     [
         ExplorersFreshBelgradeFortress,
+        ExplorersAbandonedBelgradeFortress,
         ExplorersHalfwayIronGate,
         ExplorersAllReachedLakeside,
         TrailActiveAtFirst,

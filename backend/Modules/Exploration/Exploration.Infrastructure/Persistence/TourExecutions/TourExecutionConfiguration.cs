@@ -22,5 +22,13 @@ internal static class TourExecutionConfiguration
         {
             reachedKeypoints.ToJson();
         });
+        builder.OwnsMany(execution => execution.RecordedLegStories, recordedLegStories =>
+        {
+            recordedLegStories.ToJson();
+        });
+        builder.OwnsMany(execution => execution.DiscoveredStorypoints, discoveredStorypoints =>
+        {
+            discoveredStorypoints.ToJson();
+        });
     }
 }

@@ -15,7 +15,8 @@ public sealed class TourExecutionStarter
         Guid tourId,
         Coordinate startPosition,
         bool purchased,
-        IReadOnlyList<TourExecution> existingExecutions)
+        IReadOnlyList<TourExecution> existingExecutions,
+        IReadOnlyList<Keypoint> keypoints)
     {
         if (!purchased)
         {
@@ -29,6 +30,6 @@ public sealed class TourExecutionStarter
             throw new DomainException("The tour already has an active session; continue it instead.");
         }
 
-        return new TourExecution(touristId, tourId, startPosition);
+        return new TourExecution(touristId, tourId, startPosition, keypoints);
     }
 }

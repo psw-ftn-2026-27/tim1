@@ -36,12 +36,13 @@ public sealed class TourExecutingService
     public async Task<Guid> StartAsync(Guid touristId, StartTourExecutionDto dto)
     {
         var purchased = await _paymentApi.HasPurchasedAsync(touristId, ProductType.Tour, dto.TourId);
+        var tour = await GetTourAsync(dto.TourId);
         var startPosition = await GetSavedPositionAsync(touristId);
 
         return await _executionRepository.WithTourExecutionLockAsync(touristId, dto.TourId, async () =>
         {
             var existingExecutions = await _executionRepository.GetByTouristAndTourAsync(touristId, dto.TourId);
-            var execution = _starter.Start(touristId, dto.TourId, startPosition, purchased, existingExecutions);
+            var execution = _starter.Start(touristId, dto.TourId, startPosition, purchased, existingExecutions, tour.Keypoints);
             _executionRepository.Add(execution);
             await _unitOfWork.SaveChangesAsync();
             return execution.Id;
@@ -53,7 +54,7 @@ public sealed class TourExecutingService
         {
             var position = await GetSavedPositionAsync(touristId);
             var tour = await GetTourAsync(execution.TourId);
-            execution.CheckPosition(position, tour.Keypoints);
+            execution.CheckPosition(position, tour.Keypoints, tour.Storypoints);
         });
 
     public Task CompleteAsync(Guid touristId, Guid executionId)

@@ -82,7 +82,7 @@ public class StorypointAuthoringCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var assertContext = Factory.CreateContext<ExplorationDbContext>();
         assertContext.Tours.Single(tour => tour.Id == ThreePointTour.Id).Storypoints.Select(storypoint => storypoint.Id)
-            .Should().Equal(ThreePointTour.Storypoints[1].Id);
+            .Should().Equal(ThreePointTour.Storypoints.Skip(1).Select(storypoint => storypoint.Id));
     }
 
     [Fact]

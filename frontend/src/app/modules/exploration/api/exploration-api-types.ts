@@ -233,6 +233,14 @@ export interface ExecutionKeypointDto {
   location: CoordinateDto;
   reached: boolean;
   secret: string | null;
+  legStory: string | null;
+}
+
+export interface DiscoveredStorypointDto {
+  id: string;
+  name: string;
+  story: string;
+  location: CoordinateDto;
 }
 
 export interface TourExecutionDto {
@@ -245,6 +253,8 @@ export interface TourExecutionDto {
   startPosition: CoordinateDto;
   nextKeypointId: string | null;
   keypoints: ExecutionKeypointDto[];
+  discoveredStorypoints: DiscoveredStorypointDto[];
+  undiscoveredStorypointLocations: CoordinateDto[];
 }
 
 export interface CreateTourReviewDto {
