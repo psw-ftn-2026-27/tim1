@@ -7,6 +7,8 @@ import { CreateTour } from './tour-authoring/create-tour/create-tour';
 import { CreateTourFromSurvey } from './tour-authoring/create-tour-from-survey/create-tour-from-survey';
 import { AddKeypoint } from './keypoint-authoring/add-keypoint/add-keypoint';
 import { EditKeypoint } from './keypoint-authoring/edit-keypoint/edit-keypoint';
+import { AddStorypoint } from './storypoint-authoring/add-storypoint/add-storypoint';
+import { EditStorypoint } from './storypoint-authoring/edit-storypoint/edit-storypoint';
 import { DeparturePlan } from './departure-planning/departure-plan/departure-plan';
 import { TourAvailability } from './keypoint-availability-editing/tour-availability/tour-availability';
 import { EditTour } from './tour-authoring/edit-tour/edit-tour';
@@ -45,6 +47,8 @@ export const explorationRoutes: Routes = [
   { path: 'tour/:id/edit', component: EditTour },
   { path: 'tour/:id/add-keypoint', component: AddKeypoint },
   { path: 'tour/:id/keypoint/:keypointId/edit', component: EditKeypoint },
+  { path: 'tour/:id/keypoint/:keypointId/add-storypoint', component: AddStorypoint },
+  { path: 'tour/:id/storypoint/:storypointId/edit', component: EditStorypoint },
   { path: 'tour/:id/availability', component: TourAvailability },
   { path: 'tour/:id/plan', component: DeparturePlan },
   { path: 'preferences', component: TourPreferences },

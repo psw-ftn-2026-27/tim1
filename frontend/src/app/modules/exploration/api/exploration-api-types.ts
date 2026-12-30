@@ -172,6 +172,36 @@ export interface SetLegStoryDto {
   story: string;
 }
 
+export type StorypointKind = 'AtKeypoint' | 'OnTheWay';
+
+export interface StorypointDto {
+  id: string;
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface AddStorypointDto {
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface UpdateStorypointDto {
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
 export interface SetTourLengthDto {
   lengthKm: number;
 }

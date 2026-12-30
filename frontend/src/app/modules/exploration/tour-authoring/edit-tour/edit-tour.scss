@@ -77,6 +77,16 @@
   border-top: 0;
 }
 
+// The storypoints of the keypoint above them
+.storypoints-row {
+  padding: 0 var(--space-5) var(--space-3-5);
+}
+
+// Four buttons do not fit in one line on a phone
+.kp-row .row-actions {
+  flex-wrap: wrap;
+}
+
 // The confirmation takes the whole width under the keypoint
 .removal {
   display: grid;
