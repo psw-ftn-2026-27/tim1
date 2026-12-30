@@ -1,0 +1,22 @@
+<!-- The user's name always stands next to the avatar, so screen readers skip the picture. -->
+@if (url(); as url) {
+  <img [src]="url" alt="" />
+} @else {
+  <svg viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" [style.fill]="landscape().sky" />
+    <circle
+      r="4.5"
+      [attr.cx]="landscape().sunX"
+      [attr.cy]="landscape().sunY"
+      [style.fill]="landscape().sun"
+    />
+    <polygon
+      [attr.points]="landscape().backMountainPoints"
+      [style.fill]="landscape().backMountain"
+    />
+    <polygon
+      [attr.points]="landscape().frontMountainPoints"
+      [style.fill]="landscape().frontMountain"
+    />
+  </svg>
+}

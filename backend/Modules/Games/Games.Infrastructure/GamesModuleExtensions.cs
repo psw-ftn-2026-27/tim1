@@ -36,6 +36,7 @@ using Games.Application.SocialChallengeExecutions;
 using Games.Application.SocialChallengeManagement;
 using Games.Application.SocialChallengeParticipation;
 using Games.Application.SocialChallenges;
+using Games.Contracts;
 using Games.Domain.Compasses;
 using Games.Domain.ExplorationAreas;
 using Games.Domain.LocationChallengeAttempts;
@@ -122,6 +123,7 @@ public static class GamesModuleExtensions
         services.AddScoped<ChallengeImagesQueries>();
         services.AddScoped<IQuizAttemptRepository, QuizAttemptRepository>();
         services.AddScoped<IChallengeCompletionRepository, ChallengeCompletionRepository>();
+        services.AddScoped<IChallengeCompletionReadRepository, ChallengeCompletionReadRepository>();
         services.AddScoped<QuizActivation>();
         services.AddScoped<QuizAnswering>();
         services.AddScoped<QuizPlayingService>();
@@ -151,6 +153,8 @@ public static class GamesModuleExtensions
         services.AddScoped<IGastroChallengeReadRepository, GastroChallengeReadRepository>();
         services.AddScoped<GastroChallengeManagementService>();
         services.AddScoped<GastroChallengeBrowsingQueries>();
+
+        services.AddScoped<IGamesApi, GamesApi>();
 
         return services;
     }

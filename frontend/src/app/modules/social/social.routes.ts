@@ -16,6 +16,8 @@ import { MyInvitations } from './club-inviting/my-invitations/my-invitations';
 import { MembershipRequests } from './club-membership/membership-requests/membership-requests';
 import { CreateClub } from './club-management/create-club/create-club';
 import { MyClubs } from './club-management/my-clubs/my-clubs';
+import { EditProfile } from './profile-editing/edit-profile/edit-profile';
+import { Profile } from './profile-viewing/profile/profile';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
@@ -34,5 +36,7 @@ export const socialRoutes: Routes = [
   { path: 'clubs/:id/invitations', component: ClubInvitations },
   { path: 'invitations', component: MyInvitations },
   { path: 'clubs/:id', component: ClubDetail },
+  { path: 'profiles/edit', component: EditProfile },
+  { path: 'profiles/:userId', component: Profile },
   { path: ':id', component: BlogDetail },
 ];

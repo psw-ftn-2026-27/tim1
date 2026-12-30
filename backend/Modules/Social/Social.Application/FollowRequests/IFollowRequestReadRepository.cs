@@ -1,6 +1,7 @@
 using Shared.Domain;
 using Social.Application.FollowManagement;
 using Social.Application.FollowRequesting;
+using Social.Application.ProfileViewing;
 
 namespace Social.Application.FollowRequests;
 
@@ -12,4 +13,5 @@ public interface IFollowRequestReadRepository
     Task<PageResult<FollowerDto>> GetFollowersAsync(Guid userId, int page, int pageSize);
     Task<PageResult<FollowingDto>> GetFollowingAsync(Guid userId, int page, int pageSize);
     Task<FollowCountsDto> GetFollowCountsAsync(Guid userId);
+    Task<FollowRelationDto> GetRelationAsync(Guid visitorId, Guid ownerId);
 }

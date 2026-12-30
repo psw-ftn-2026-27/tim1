@@ -1,7 +1,9 @@
 <div class="list-card">
   <span class="list-card__avatar" aria-hidden="true">{{ following().displayName.charAt(0) }}</span>
   <div class="list-card__main">
-    <strong>{{ following().displayName }}</strong>
+    <strong>
+      <a [routerLink]="['/social/profiles', following().userId]">{{ following().displayName }}</a>
+    </strong>
     <span class="meta">You follow them</span>
   </div>
   <div class="list-card__end">
