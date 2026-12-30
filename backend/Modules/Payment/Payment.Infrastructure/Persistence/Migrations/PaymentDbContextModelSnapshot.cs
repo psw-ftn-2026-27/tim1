@@ -49,9 +49,6 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ProductId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("RecipientId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime?>("UsedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -251,88 +248,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("Receipts", "payment");
                 });
 
-            modelBuilder.Entity("Payment.Domain.ScratchCards.ScratchCard", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CouponId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("PieceNumber")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("RewardId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateOnly>("ScratchDate")
-                        .HasColumnType("date");
-
-                    b.Property<DateTime>("ScratchedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RewardId", "PieceNumber")
-                        .IsUnique();
-
-                    b.HasIndex("UserId", "ScratchDate")
-                        .IsUnique();
-
-                    b.ToTable("ScratchCards", "payment");
-                });
-
-            modelBuilder.Entity("Payment.Domain.ScratchRewards.ScratchReward", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("GivenCount")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("OwnerId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Percent")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("integer");
-
-                    b.Property<DateOnly>("ScratchDate")
-                        .HasColumnType("date");
-
-                    b.Property<DateOnly?>("WithdrawnOn")
-                        .HasColumnType("date");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OwnerId");
-
-                    b.HasIndex("ProductId", "ScratchDate")
-                        .IsUnique()
-                        .HasFilter("\"WithdrawnOn\" IS NULL");
-
-                    b.ToTable("ScratchRewards", "payment");
-                });
-
             modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
-
-                    b.Property<string>("CouponCode")
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)");
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
