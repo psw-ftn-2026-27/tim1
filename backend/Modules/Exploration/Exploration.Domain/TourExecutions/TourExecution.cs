@@ -22,6 +22,7 @@ public sealed class TourExecution : AggregateRoot
     public DateTime StartedAt { get; private set; }
     public DateTime LastActivityAt { get; private set; }
     public DateTime? EndedAt { get; private set; }
+    public int? RequiredKeypointCountAtCompletion { get; private set; }
     // The share of the tour's keypoints reached, from 0 to 100, as of the last position check.
     public double CompletionPercentage { get; private set; }
     public IReadOnlyList<ReachedKeypoint> ReachedKeypoints => _reachedKeypoints;
@@ -74,7 +75,7 @@ public sealed class TourExecution : AggregateRoot
         return IsReached(keypointId);
     }
 
-    public void Complete(IReadOnlyList<Keypoint> keypoints)
+    public void Complete(IReadOnlyList<Keypoint> keypoints, DateTime? completedAt = null)
     {
         EnsureActive();
         if (keypoints.Any(keypoint => !IsReached(keypoint.Id)))
@@ -83,7 +84,8 @@ public sealed class TourExecution : AggregateRoot
         }
 
         Status = TourExecutionStatus.Completed;
-        EndedAt = DateTime.UtcNow;
+        EndedAt = completedAt ?? DateTime.UtcNow;
+        RequiredKeypointCountAtCompletion = keypoints.Count;
     }
 
     public void Abandon()

@@ -208,4 +208,52 @@ public class DeparturePlannerTests
         _planner.HasOpeningHours(tour, schedule).Should().BeFalse();
         _planner.HasOpeningHours(tour, CreateSchedule(tour)).Should().BeTrue();
     }
+
+    [Fact]
+    public void Tour_fits_a_slot_without_a_skipped_keypoint_and_reports_the_wait()
+    {
+        var tour = CreateTour();
+
+        var wait = _planner.WaitInSlot(tour, CreateSchedule(tour), new VisitSlot(Monday, new TimeOnly(7, 25), null));
+
+        wait.Should().Be(25);
+    }
+
+    [Fact]
+    public void Tour_that_skips_a_keypoint_does_not_fit_the_slot()
+    {
+        var tour = CreateTour();
+
+        var wait = _planner.WaitInSlot(tour, CreateSchedule(tour), new VisitSlot(Sunday, new TimeOnly(9, 0), null));
+
+        wait.Should().BeNull();
+    }
+
+    [Fact]
+    public void Tour_with_opening_hours_does_not_fit_a_slot_for_a_transport_it_has_not_measured()
+    {
+        var tour = CreateTour();
+
+        var wait = _planner.WaitInSlot(tour, CreateSchedule(tour), new VisitSlot(Monday, new TimeOnly(9, 0), TransportMode.Car));
+
+        wait.Should().BeNull();
+    }
+
+    [Fact]
+    public void Tour_without_opening_hours_always_fits_without_waiting()
+    {
+        var tour = CreateTour();
+
+        var wait = _planner.WaitInSlot(tour, null, new VisitSlot(Sunday, new TimeOnly(23, 0), TransportMode.Car));
+
+        wait.Should().Be(0);
+    }
+
+    [Fact]
+    public void Visit_time_requires_a_day_and_a_departure()
+    {
+        var creation = () => new VisitSlot(Monday, null, null);
+
+        creation.Should().Throw<DomainException>();
+    }
 }

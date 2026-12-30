@@ -141,5 +141,20 @@ public class TourExecutionTests
 
         completing.Should().Throw<DomainException>();
         execution.Status.Should().Be(TourExecutionStatus.Active);
+        execution.RequiredKeypointCountAtCompletion.Should().BeNull();
+    }
+
+    [Fact]
+    public void Completion_counts_the_required_points_even_if_a_previously_reached_point_is_no_longer_required()
+    {
+        var keypoints = CreateKeypoints();
+        var execution = StartExecution();
+        execution.CheckPosition(First, keypoints);
+        execution.CheckPosition(Second, keypoints);
+        execution.CheckPosition(Third, keypoints);
+
+        execution.Complete([keypoints[0], keypoints[1]]);
+
+        execution.RequiredKeypointCountAtCompletion.Should().Be(2);
     }
 }

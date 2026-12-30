@@ -54,6 +54,7 @@ export interface PricedTourDto {
   price: number;
   firstKeypointLocation: CoordinateDto;
   summary: TourSummaryDto | null;
+  visitWaitMinutes: number | null;
 }
 
 export interface WeekdayRunDto {
@@ -88,6 +89,9 @@ export interface TourSearchDto {
   centerLatitude: number | null;
   centerLongitude: number | null;
   radiusKm: number | null;
+  visitDate: string | null;
+  visitDeparture: string | null;
+  visitTransport: TransportMode | null;
   sort: TourSortOrder;
 }
 
@@ -201,6 +205,8 @@ export interface TourExecutionDto {
   tourId: string;
   tourName: string;
   status: TourExecutionStatus;
+  endedAt: string | null;
+  requiredKeypointCountAtCompletion: number | null;
   startPosition: CoordinateDto;
   nextKeypointId: string | null;
   keypoints: ExecutionKeypointDto[];
@@ -270,6 +276,12 @@ export interface PurchasedTourDto {
   description: string;
   difficulty: TourDifficulty;
   activeExecutionId: string | null;
+}
+
+export interface CompletedTourExecutionDto {
+  id: string;
+  tourName: string;
+  completedAt: string;
 }
 
 export interface StatisticsTourDto {
@@ -453,4 +465,15 @@ export interface DeparturePlanDto {
   window: DepartureWindowDto | null;
   nextFullDay: string | null;
   area: TourAreaDto;
+}
+
+export interface TourSuggestionDto {
+  difficulty: TourDifficulty;
+  tags: string[];
+  location: CoordinateDto;
+}
+
+export interface CreateTourFromSurveyDto {
+  tour: CreateTourDto;
+  keypoint: AddKeypointDto;
 }

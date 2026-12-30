@@ -8,6 +8,8 @@ public sealed record TourExecutionDto(
     Guid TourId,
     string TourName,
     TourExecutionStatus Status,
+    DateTime? EndedAt,
+    int? RequiredKeypointCountAtCompletion,
     CoordinateDto StartPosition,
     Guid? NextKeypointId,
     List<ExecutionKeypointDto> Keypoints);

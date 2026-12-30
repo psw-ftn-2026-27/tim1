@@ -87,4 +87,61 @@ public class TourSurveyResultsQueryTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    private static string SuggestionUrl(Guid surveyId) => $"/api/exploration/tour-surveys/{surveyId}/tour-suggestion";
+
+    [Fact]
+    public async Task Author_gets_the_tour_suggestion_of_their_survey()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var survey = TourSurveySeed.ExplorersSurveyWithFiveAnswers;
+
+        var suggestion = await client.GetFromJsonAsync<TourSuggestionDto>(SuggestionUrl(survey.Id), JsonOptions);
+
+        var expected = survey.GetTourSuggestion()!;
+        suggestion!.Difficulty.Should().Be(expected.Difficulty);
+        suggestion.Tags.Should().Equal(expected.Tags);
+        suggestion.Location.Latitude.Should().Be(expected.Location.Latitude);
+        suggestion.Location.Longitude.Should().Be(expected.Location.Longitude);
+    }
+
+    [Fact]
+    public async Task Author_gets_no_tour_suggestion_for_a_survey_with_few_answers()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync(SuggestionUrl(TourSurveySeed.ExplorersAnsweredSurvey.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task User_does_not_get_a_tour_suggestion_for_another_authors_survey()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.GetAsync(SuggestionUrl(TourSurveySeed.ExplorersSurveyWithFiveAnswers.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_get_a_tour_suggestion()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync(SuggestionUrl(TourSurveySeed.ExplorersSurveyWithFiveAnswers.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_get_a_tour_suggestion()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(SuggestionUrl(TourSurveySeed.ExplorersSurveyWithFiveAnswers.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
 }

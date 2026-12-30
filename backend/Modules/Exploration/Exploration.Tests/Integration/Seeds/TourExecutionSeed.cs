@@ -23,6 +23,7 @@ internal static class TourExecutionSeed
     public static readonly TourExecution TrailCompleted;
     public static readonly TourExecution TrailCompletedAgain;
     public static readonly TourExecution OrchardsCompleted;
+    public static readonly TourExecution OrchardsCompletedAtSameTime;
     public static readonly TourExecution SecondExplorersTwoThirdsSoldTrail;
     public static readonly TourExecution ExplorersTwoThirdsSoldTrail;
 
@@ -53,7 +54,7 @@ internal static class TourExecutionSeed
         TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
         TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints);
         TrailCompleted.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints);
-        TrailCompleted.Complete(TourSeed.PublishedThreePointTrail.Keypoints);
+        TrailCompleted.Complete([TourSeed.PublishedThreePointTrail.Keypoints[0], TourSeed.PublishedThreePointTrail.Keypoints[1]]);
 
         TrailCompletedAgain = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedThreePointTrail.Id, new Coordinate(45.2510, 19.8360), true, []);
         TrailCompletedAgain.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[0].Location, TourSeed.PublishedThreePointTrail.Keypoints);
@@ -64,7 +65,12 @@ internal static class TourExecutionSeed
         OrchardsCompleted = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.ArchivedOrchards.Id, new Coordinate(45.2510, 19.8360), true, []);
         OrchardsCompleted.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[0].Location, TourSeed.ArchivedOrchards.Keypoints);
         OrchardsCompleted.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[1].Location, TourSeed.ArchivedOrchards.Keypoints);
-        OrchardsCompleted.Complete(TourSeed.ArchivedOrchards.Keypoints);
+        OrchardsCompletedAtSameTime = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.ArchivedOrchards.Id, new Coordinate(45.2510, 19.8360), true, []);
+        OrchardsCompletedAtSameTime.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[0].Location, TourSeed.ArchivedOrchards.Keypoints);
+        OrchardsCompletedAtSameTime.CheckPosition(TourSeed.ArchivedOrchards.Keypoints[1].Location, TourSeed.ArchivedOrchards.Keypoints);
+        var orchardsCompletedAt = DateTime.UtcNow;
+        OrchardsCompleted.Complete(TourSeed.ArchivedOrchards.Keypoints, orchardsCompletedAt);
+        OrchardsCompletedAtSameTime.Complete(TourSeed.ArchivedOrchards.Keypoints, orchardsCompletedAt);
 
         TrailAbandonedAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints);
         TrailAbandonedAgainAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints);
@@ -99,6 +105,7 @@ internal static class TourExecutionSeed
         TrailCompleted,
         TrailCompletedAgain,
         OrchardsCompleted,
+        OrchardsCompletedAtSameTime,
         SecondExplorersTwoThirdsSoldTrail,
         ExplorersTwoThirdsSoldTrail
     ];

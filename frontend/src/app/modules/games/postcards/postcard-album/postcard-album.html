@@ -1,0 +1,45 @@
+<section class="games album">
+  <header class="page-header">
+    <div>
+      <h1>Moj album</h1>
+      <p>Razglednice sa tura koje si završio. Album je vidljiv samo tebi.</p>
+    </div>
+    <a class="button button--secondary" routerLink="/games">Games</a>
+  </header>
+
+  @if (!signedIn()) {
+    <a class="button" routerLink="/login">Prijavi se da otvoriš album</a>
+  } @else if (album.isLoading() && !album.hasValue()) {
+    <p role="status">Učitavanje albuma…</p>
+  } @else if (album.error()) {
+    <div class="card stack">
+      <p class="error" role="alert">{{ loadError() }}</p>
+      <button class="button" type="button" (click)="album.reload()">Pokušaj ponovo</button>
+    </div>
+  } @else if (album.hasValue()) {
+    @if (album.value().items.length === 0 && page() === 1) {
+      <div class="card empty-album">
+        <h2>Još nemaš razglednice</h2>
+        <p>Posle završene ture preuzmi nagradu i napravi prvu razglednicu.</p>
+      </div>
+    } @else {
+      <div class="album-grid" [attr.aria-busy]="album.isLoading()">
+        @for (postcard of album.value().items; track postcard.id) {
+          <a class="album-frame" [routerLink]="['/games/postcards', postcard.sessionId]">
+            <app-postcard-preview [tourId]="postcard.tourId" [tourName]="postcard.tourName" [completedAt]="postcard.completedAt" [design]="postcard" />
+          </a>
+        }
+      </div>
+    }
+
+    @if (totalPages() > 1 || page() > 1) {
+      <nav class="pagination" aria-label="Stranice albuma">
+        <button class="button" type="button" [disabled]="page() <= 1 || album.isLoading()"
+          (click)="page.set(page() - 1)">Prethodna</button>
+        <span>Stranica {{ page() }} od {{ totalPages() }}</span>
+        <button class="button" type="button" [disabled]="page() >= totalPages() || album.isLoading()"
+          (click)="page.set(page() + 1)">Sledeća</button>
+      </nav>
+    }
+  }
+</section>

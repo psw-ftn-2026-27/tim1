@@ -395,4 +395,40 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
         vineyards.EstimatedMinutes.Should().Be(60);
         vineyards.BestDepartures.Should().BeEmpty();
     }
+
+    // The Kalemegdan schedule opens its first keypoint on Mondays and Fridays at 09:00.
+    [Fact]
+    public async Task Visit_time_keeps_the_tours_that_fit_and_reports_their_wait()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>(
+            "/api/exploration/tours/published?pageSize=100&visitDate=2027-01-04&visitDeparture=08:40", JsonOptions);
+
+        tours!.Items.Single(tour => tour.Id == TourSeed.PublishedBelgradeFortress.Id).VisitWaitMinutes.Should().Be(20);
+        tours.Items.Single(tour => tour.Id == TourSeed.PublishedVineyards.Id).VisitWaitMinutes.Should().Be(0);
+        tours.TotalCount.Should().Be(tours.Items.Count);
+    }
+
+    [Fact]
+    public async Task Visit_time_leaves_out_a_tour_that_would_skip_a_keypoint()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>(
+            "/api/exploration/tours/published?pageSize=100&visitDate=2027-01-03&visitDeparture=09:00", JsonOptions);
+
+        tours!.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedBelgradeFortress.Id);
+        tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+    }
+
+    [Fact]
+    public async Task Visit_time_without_a_departure_is_rejected()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync("/api/exploration/tours/published?visitDate=2027-01-04");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
 }

@@ -29,6 +29,13 @@ public sealed class TourAuthoringController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("from-survey/{surveyId:guid}")]
+    public async Task<ActionResult> CreateFromSurvey(Guid surveyId, CreateTourFromSurveyDto dto)
+    {
+        await _authoringService.CreateFromSurveyAsync(User.GetUserId(), surveyId, dto);
+        return NoContent();
+    }
+
     [HttpPost("{id:guid}/publish")]
     public async Task<ActionResult> Publish(Guid id, PublishTourDto dto)
     {
