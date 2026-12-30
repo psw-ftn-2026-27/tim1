@@ -1,8 +1,8 @@
 namespace Identity.Contracts;
 
 /// <summary>
-/// Platform users for other modules: reading them, and opening an account for a venue. DisplayName
-/// is the username, never the e-mail.
+/// Platform users for other modules: reading them, changing a username, and opening an account for
+/// a venue. DisplayName is the username, never the e-mail.
 /// </summary>
 public interface IIdentityApi
 {
@@ -32,6 +32,15 @@ public interface IIdentityApi
     /// Returns true when the account exists and has the role "explorer".
     /// </summary>
     Task<bool> IsExplorerAsync(Guid userId);
+
+    /// <summary>
+    /// Changes the username of the account. The same name changes nothing, and a user may change
+    /// only the letter case of their own. A name that is taken, regardless of letter case, or that
+    /// breaks the rules is refused with a DomainException; an unknown user with a
+    /// NotFoundException. The old name is free at once. Whether the caller may change this account
+    /// is for the calling module to check.
+    /// </summary>
+    Task ChangeUsernameAsync(Guid userId, string username);
 
     /// <summary>
     /// Creates an account with the role "venue" and no password, under the ID the caller chose.
