@@ -1,0 +1,23 @@
+<div class="stack page">
+  <p><a class="back" routerLink="/games/exploration-areas">← Exploration areas</a></p>
+
+  <div>
+    <h1>New area</h1>
+    <p class="subtitle">
+      Players explore the published challenges inside the circle. New areas start as drafts.
+    </p>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--danger">{{ error() }}</p>
+  }
+
+  <section class="card">
+    <app-exploration-area-form
+      [fields]="fields"
+      [pending]="pending()"
+      saveLabel="Create draft"
+      (save)="create($event)"
+    />
+  </section>
+</div>

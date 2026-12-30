@@ -99,6 +99,29 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("GiftCards", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.PremiumSubscriptions.PremiumSubscription", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("PaidUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("TrialEndsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId")
+                        .IsUnique();
+
+                    b.ToTable("PremiumSubscriptions", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.Products.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -177,9 +200,55 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("ReceiptId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Purchases", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Receipts.Receipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BuyerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("CouponDiscount")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("GiftCardAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("WalletAmount")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerId");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.ToTable("Receipts", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
@@ -438,6 +507,67 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Payment.Domain.Receipts.Receipt", b =>
+                {
+                    b.OwnsMany("Payment.Domain.Receipts.ReceiptLine", "Lines", b1 =>
+                        {
+                            b1.Property<Guid>("ReceiptId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<decimal>("PaidPrice")
+                                .HasColumnType("numeric");
+
+                            b1.Property<decimal>("RegularPrice")
+                                .HasColumnType("numeric");
+
+                            b1.HasKey("ReceiptId", "Id");
+
+                            b1.ToTable("ReceiptLines", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReceiptId");
+
+                            b1.OwnsOne("Payment.Domain.Products.ProductReference", "Reference", b2 =>
+                                {
+                                    b2.Property<Guid>("ReceiptLineReceiptId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("ReceiptLineId")
+                                        .HasColumnType("integer");
+
+                                    b2.Property<Guid>("EntityId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("EntityType")
+                                        .IsRequired()
+                                        .HasMaxLength(20)
+                                        .HasColumnType("character varying(20)");
+
+                                    b2.HasKey("ReceiptLineReceiptId", "ReceiptLineId");
+
+                                    b2.ToTable("ReceiptLines", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ReceiptLineReceiptId", "ReceiptLineId");
+                                });
+
+                            b1.Navigation("Reference");
+                        });
+
+                    b.Navigation("Lines");
+                });
+
             modelBuilder.Entity("Payment.Domain.ShoppingCarts.ShoppingCart", b =>
                 {
                     b.OwnsMany("Payment.Domain.ShoppingCarts.OrderItem", "Items", b1 =>
@@ -487,6 +617,78 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Payment.Domain.TopUpRequests.TopUpRequest", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Requests.RequestDecision", "Decision", b1 =>
+                        {
+                            b1.Property<Guid>("TopUpRequestId");
+
+                            b1.Property<DateTime>("DecidedAt");
+
+                            b1.Property<string>("DecidedBy")
+                                .IsRequired();
+
+                            b1.HasKey("TopUpRequestId");
+
+                            b1.ToTable("TopUpRequests", "payment");
+
+                            b1
+                                .ToJson("Decision")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TopUpRequestId");
+
+                            b1.OwnsOne("Payment.Domain.Requests.RiskAssessment", "Assessment", b2 =>
+                                {
+                                    b2.Property<Guid>("RequestDecisionTopUpRequestId");
+
+                                    b2.Property<string>("Level")
+                                        .IsRequired();
+
+                                    b2.Property<decimal>("Score");
+
+                                    b2.HasKey("RequestDecisionTopUpRequestId");
+
+                                    b2.ToTable("TopUpRequests", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("RequestDecisionTopUpRequestId");
+
+                                    b2.OwnsMany("Payment.Domain.Requests.RiskSignal", "Signals", b3 =>
+                                        {
+                                            b3.Property<Guid>("RiskAssessmentRequestDecisionTopUpRequestId");
+
+                                            b3.Property<int>("__synthesizedOrdinal")
+                                                .ValueGeneratedOnAdd();
+
+                                            b3.Property<decimal?>("Contribution");
+
+                                            b3.Property<string>("Kind")
+                                                .IsRequired();
+
+                                            b3.Property<string>("SkippedBecause");
+
+                                            b3.Property<decimal?>("Value");
+
+                                            b3.HasKey("RiskAssessmentRequestDecisionTopUpRequestId", "__synthesizedOrdinal");
+
+                                            b3.ToTable("TopUpRequests", "payment");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("RiskAssessmentRequestDecisionTopUpRequestId");
+                                        });
+
+                                    b2.Navigation("Signals");
+                                });
+
+                            b1.Navigation("Assessment")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Decision");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Transaction", b =>
@@ -552,6 +754,78 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Reference")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Payment.Domain.WithdrawalRequests.WithdrawalRequest", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Requests.RequestDecision", "Decision", b1 =>
+                        {
+                            b1.Property<Guid>("WithdrawalRequestId");
+
+                            b1.Property<DateTime>("DecidedAt");
+
+                            b1.Property<string>("DecidedBy")
+                                .IsRequired();
+
+                            b1.HasKey("WithdrawalRequestId");
+
+                            b1.ToTable("WithdrawalRequests", "payment");
+
+                            b1
+                                .ToJson("Decision")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WithdrawalRequestId");
+
+                            b1.OwnsOne("Payment.Domain.Requests.RiskAssessment", "Assessment", b2 =>
+                                {
+                                    b2.Property<Guid>("RequestDecisionWithdrawalRequestId");
+
+                                    b2.Property<string>("Level")
+                                        .IsRequired();
+
+                                    b2.Property<decimal>("Score");
+
+                                    b2.HasKey("RequestDecisionWithdrawalRequestId");
+
+                                    b2.ToTable("WithdrawalRequests", "payment");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("RequestDecisionWithdrawalRequestId");
+
+                                    b2.OwnsMany("Payment.Domain.Requests.RiskSignal", "Signals", b3 =>
+                                        {
+                                            b3.Property<Guid>("RiskAssessmentRequestDecisionWithdrawalRequestId");
+
+                                            b3.Property<int>("__synthesizedOrdinal")
+                                                .ValueGeneratedOnAdd();
+
+                                            b3.Property<decimal?>("Contribution");
+
+                                            b3.Property<string>("Kind")
+                                                .IsRequired();
+
+                                            b3.Property<string>("SkippedBecause");
+
+                                            b3.Property<decimal?>("Value");
+
+                                            b3.HasKey("RiskAssessmentRequestDecisionWithdrawalRequestId", "__synthesizedOrdinal");
+
+                                            b3.ToTable("WithdrawalRequests", "payment");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("RiskAssessmentRequestDecisionWithdrawalRequestId");
+                                        });
+
+                                    b2.Navigation("Signals");
+                                });
+
+                            b1.Navigation("Assessment")
+                                .IsRequired();
+                        });
+
+                    b.Navigation("Decision");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>

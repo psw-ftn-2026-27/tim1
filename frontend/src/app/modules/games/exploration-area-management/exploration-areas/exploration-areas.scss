@@ -1,0 +1,61 @@
+.back {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.page-header {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+// Links that look like buttons: no underline, and the button's own text colour on hover.
+.new-area,
+.link-button {
+  text-decoration: none;
+}
+
+.new-area:hover {
+  color: var(--color-accent-text);
+}
+
+.link-button:hover {
+  color: var(--color-text);
+}
+
+// A narrow screen scrolls the table sideways instead of squeezing it.
+.table-card {
+  overflow-x: auto;
+}
+
+.column-titles th {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.name {
+  font-weight: var(--font-weight-bold);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: right;
+}
+
+.row-actions {
+  align-items: center;
+  justify-content: flex-end;
+}

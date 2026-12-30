@@ -4,7 +4,7 @@ Explorer je nastavni projekat: platforma za istraživanje turističkih sadržaja
 
 ## Moduli
 
-Platforma ima četiri funkcionalna modula. `Exploration` i `Games` su osnovni moduli, jer nude iskustva zbog kojih korisnici dolaze na platformu. `Social` i `Payment` su pomoćni moduli, koji ta iskustva šire i naplaćuju. Svaki zahtev treba da služi cilju svog modula, pa ciljeve opisane u nastavku koristite kao oslonac kada razmatrate zahteve.
+Platforma ima četiri funkcionalna modula. `Exploration` i `Games` su osnovni moduli, jer nude iskustva zbog kojih korisnici dolaze na platformu. `Social` i `Payment` su pomoćni moduli, koji ta iskustva šire i naplaćuju. Svaki zahtev treba da služi cilju svog modula, pa ciljeve opisane u nastavku koristite kao oslonac kada razmatrate zahteve. Uz njih postoji i `Hospitality`, modul platformskog tima za saradnju sa ugostiteljskim objektima.
 
 ### Exploration
 
@@ -21,6 +21,10 @@ Social postoji zbog mrežnog efekta: što više ljudi učestvuje, platforma vred
 ### Payment
 
 Payment pretvara sadržaj platforme u prihod, pre svega sadržaj osnovnih modula. Nudi uobičajene funkcionalnosti kupovine: katalog, korpu i plaćanje, istoriju kupovina, pakete, akcije i popuste, a kasnije možda i pretplate. Prodavcu pruža analitiku o tome šta se prodaje i koliko donosi, a kupcu pregled onoga što poseduje i koliko je potrošio. Modul prodaje proizvode kao apstrakciju, pa može da proda turu, igru ili paket koji sadrži oba, a da ne poznaje njihovu unutrašnju strukturu. Modul kome proizvod pripada pita Payment da li je proizvod kupljen. Kupovina je dobro poznat problem, pa je ovde cilj uobičajen i pouzdan dizajn, a ne novina. Platforma ostvaruje prihod, a autori zarađuju, čime se finansira nov sadržaj. Korisnik dobija poznat način kupovine kome može da veruje.
+
+### Hospitality
+
+Hospitality povezuje platformu sa ugostiteljima duž tura. Vlasnik restorana, kafića ili smeštaja prijavljuje objekat bez naloga, a administrator odlučuje da li platforma sarađuje sa njim. Prihvaćen ugostitelj dobija nalog i vidi svoj objekat. Modul za sada samo prikuplja partnere. Prikaz objekata turistima i ponude su mogući naredni koraci.
 
 ## Veštine za rad sa agentom
 

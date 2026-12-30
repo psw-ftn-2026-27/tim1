@@ -1,9 +1,13 @@
 <div class="stack">
+  @if (isVenueOwner()) {
+    <p><a class="back" routerLink="/payment/subscription">← Pretplata</a></p>
+  }
+
   <div class="page-header">
     <div>
       <div class="title">
         <h1>Wallet</h1>
-        @if (!isAdministrator()) {
+        @if (!isAdministrator() && !isVenueOwner()) {
           <a
             class="gift"
             routerLink="/payment/gift-cards"
@@ -23,7 +27,7 @@
       <p>Your balance, requests and transaction history. All amounts are in EC.</p>
     </div>
 
-    @if (!isAdministrator()) {
+    @if (!isAdministrator() && !isVenueOwner()) {
       <nav class="tabs" aria-label="Payment">
         <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Wallet</a>
         <a routerLink="/payment/products" routerLinkActive="active" ariaCurrentWhenActive="page">Products</a>
@@ -93,12 +97,14 @@
           </span>
           <div>
             <h2 id="top-up-title">Top up</h2>
-            <p class="meta">Your balance changes once an administrator approves it.</p>
+            <p class="meta">Some top-ups are approved right away, others are reviewed by an administrator.</p>
           </div>
         </div>
 
         @if (topUpError()) {
           <p class="alert alert--danger" role="alert">{{ topUpError() }}</p>
+        } @else if (topUpOutcome()) {
+          <p class="alert alert--info" role="status">{{ topUpOutcome() }}</p>
         }
 
         <div class="field" [class.field--error]="topUpForm.amount().touched() && topUpForm.amount().invalid()">

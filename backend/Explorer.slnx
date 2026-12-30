@@ -37,6 +37,14 @@
     <Project Path="Modules/Payment/Payment.Infrastructure/Payment.Infrastructure.csproj" />
     <Project Path="Modules/Payment/Payment.Tests/Payment.Tests.csproj" />
   </Folder>
+  <Folder Name="/Modules/Hospitality/">
+    <Project Path="Modules/Hospitality/Hospitality.Api/Hospitality.Api.csproj" />
+    <Project Path="Modules/Hospitality/Hospitality.Application/Hospitality.Application.csproj" />
+    <Project Path="Modules/Hospitality/Hospitality.Contracts/Hospitality.Contracts.csproj" />
+    <Project Path="Modules/Hospitality/Hospitality.Domain/Hospitality.Domain.csproj" />
+    <Project Path="Modules/Hospitality/Hospitality.Infrastructure/Hospitality.Infrastructure.csproj" />
+    <Project Path="Modules/Hospitality/Hospitality.Tests/Hospitality.Tests.csproj" />
+  </Folder>
   <Folder Name="/Modules/Search/">
     <Project Path="Modules/Search/Search.Api/Search.Api.csproj" />
     <Project Path="Modules/Search/Search.Application/Search.Application.csproj" />

@@ -14,10 +14,14 @@
           <div>
             <h1>{{ state.quizName }}</h1>
             @if (state.latitude !== null) {
-              <p>Get within 50 m of the pin to start. Up to <span class="xp">{{ state.experiencePoints }} XP</span>.</p>
+              <p>Get within 50 m of the pin to start.</p>
             } @else {
-              <p>This quiz can be played anywhere. Up to <span class="xp">{{ state.experiencePoints }} XP</span>.</p>
+              <p>This quiz can be played anywhere.</p>
             }
+            <p>
+              Each correct answer earns you a point. The XP you get at the end depends on how many answers
+              are correct, up to <span class="xp">{{ state.experiencePoints }} XP</span>.
+            </p>
           </div>
         </div>
         <app-quiz-activation [state]="state" [pending]="pending()" [error]="error()" [savePosition]="savePosition" (activated)="activate($event)" />

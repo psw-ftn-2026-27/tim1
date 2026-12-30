@@ -6,6 +6,7 @@ import { TourDemands } from './demand-analytics/tour-demands/tour-demands';
 import { BuyGiftCard } from './gift-cards/buy-gift-card/buy-gift-card';
 import { ChooseRecipient } from './gift-cards/choose-recipient/choose-recipient';
 import { GiftCardList } from './gift-cards/gift-card-list/gift-card-list';
+import { Subscription } from './premium-subscriptions/subscription/subscription';
 import { Products } from './product-catalog/products/products';
 import { CreatePromotion } from './promotions/create-promotion/create-promotion';
 import { EditPromotion } from './promotions/edit-promotion/edit-promotion';
@@ -30,5 +31,6 @@ export const paymentRoutes: Routes = [
   { path: 'analytics/:tourId', component: TourDemandDetails },
   { path: 'cart', component: Cart },
   { path: 'wishlist', component: Wishlist },
+  { path: 'subscription', component: Subscription },
   { path: 'admin/requests', component: WalletRequests },
 ];

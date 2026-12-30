@@ -6,7 +6,7 @@ import { Map, type MapPin, type MapRouteMode } from '../../../../shared/ui/map/m
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { formatLength } from '../../../../shared/util/format-length';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { KeypointDto, TourDto } from '../../api/exploration-api-types';
+import { KeypointDto, MeasuredTransportTimeDto, TourDto } from '../../api/exploration-api-types';
 import { TourAuthoring } from '../tour-authoring';
 
 // A tour needs at least this many keypoints to be published (the server checks it on Publish).
@@ -64,10 +64,72 @@ export class EditTour {
         // Fewer than two keypoints have no route, so there is nothing to measure.
         await this.tourAuthoring.setLength(this.id(), { lengthKm: 0 });
       } else {
-        this.routeForm.mode().value.set('Walking');
         this.pinCountAwaitingLength.set(remaining);
+        // The server cleared the travel times, so they are measured again for the remaining keypoints.
+        await this.startMeasuring(remaining);
       }
     }, 'Could not remove the keypoint.');
+  }
+
+  // While travel times are measured: how many keypoints the measured route goes through and
+  // which transport modes are still to come, in order. Null when nothing is being measured.
+  private readonly measurement = signal<{ pinCount: number; remaining: MapRouteMode[] } | null>(null);
+
+  // The travel times measured so far in the current measurement.
+  protected readonly measuredTimes = signal<MeasuredTransportTimeDto[]>([]);
+
+  protected readonly measuring = computed(() => this.measurement() !== null);
+
+  // The leg durations of the route on the map now. The map reports them only when its route
+  // changes, so a measurement that starts on the mode already shown takes them from here.
+  private latestLegSeconds: number[] | null = null;
+
+  // The map measures only the mode on screen, so the page shows the modes one after another.
+  protected async startMeasuring(pinCount = this.pins().length): Promise<void> {
+    const firstModeShown = this.routeForm.mode().value() === this.modes[0];
+    this.measuredTimes.set([]);
+    this.measurement.set({ pinCount, remaining: [...this.modes] });
+    this.routeForm.mode().value.set(this.modes[0]);
+    if (firstModeShown) {
+      await this.saveMeasuredLegs(this.latestLegSeconds);
+    }
+  }
+
+  // The map reports the leg durations every time its route changes. Only those of the mode the
+  // measurement waits for, through the expected keypoints, are kept.
+  protected async saveMeasuredLegs(legSeconds: number[] | null): Promise<void> {
+    this.latestLegSeconds = legSeconds;
+    const waiting = this.measurement();
+    const mode = this.routeForm.mode().value();
+    if (
+      legSeconds === null ||
+      waiting === null ||
+      waiting.remaining[0] !== mode ||
+      legSeconds.length !== waiting.pinCount - 1
+    ) {
+      return;
+    }
+    this.measuredTimes.update((times) => [...times, { transport: mode, legSeconds }]);
+
+    const remaining = waiting.remaining.slice(1);
+    if (remaining.length > 0) {
+      this.measurement.set({ ...waiting, remaining });
+      this.routeForm.mode().value.set(remaining[0]);
+      return;
+    }
+    await this.saveTransportTimes();
+  }
+
+  // Also used when a mode has no route on the map: the modes measured so far are saved.
+  protected async saveTransportTimes(): Promise<void> {
+    const times = this.measuredTimes();
+    this.measurement.set(null);
+    this.measuredTimes.set([]);
+    this.routeForm.mode().value.set('Walking');
+    await this.run(
+      () => this.tourAuthoring.setTransportTimes(this.id(), { times }),
+      'Could not save the travel times.',
+    );
   }
 
   // The map reports a length every time its route changes. Only the first walking length

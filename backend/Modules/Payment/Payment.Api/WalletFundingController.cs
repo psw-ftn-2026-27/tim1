@@ -7,7 +7,7 @@ namespace Payment.Api;
 
 [ApiController]
 [Route("api/payment/wallet")]
-[Authorize(Roles = "explorer")]
+[Authorize(Roles = "explorer,venue")]
 public sealed class WalletFundingController : ControllerBase
 {
     private readonly WalletFundingService _fundingService;
@@ -28,10 +28,9 @@ public sealed class WalletFundingController : ControllerBase
     }
 
     [HttpPost("top-up-requests")]
-    public async Task<ActionResult> RequestTopUp(RequestTopUpDto dto)
+    public async Task<ActionResult<TopUpOutcomeDto>> RequestTopUp(RequestTopUpDto dto)
     {
-        await _fundingService.RequestTopUpAsync(User.GetUserId(), dto);
-        return NoContent();
+        return await _fundingService.RequestTopUpAsync(User.GetUserId(), dto);
     }
 
     [HttpPost("withdrawal-requests")]

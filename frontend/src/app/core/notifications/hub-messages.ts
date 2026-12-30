@@ -2,7 +2,7 @@
 // servera (NotificationDto, NotificationActionDto, UnreadSummaryDto) samo za core/, jer core/
 // ne sme da uvozi iz modula notifications. Promena na serveru menja i ovaj fajl (vidi README).
 
-export type NotificationType = 'Payment' | 'Club' | 'Announcement' | 'Challenge' | 'Follow';
+export type NotificationType = 'Payment' | 'Club' | 'Announcement' | 'Challenge' | 'Follow' | 'Partnership';
 
 export type NotificationPriority = 'Normal' | 'High';
 

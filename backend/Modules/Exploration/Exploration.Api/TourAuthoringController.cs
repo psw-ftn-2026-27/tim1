@@ -36,13 +36,6 @@ public sealed class TourAuthoringController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:guid}/transport-times")]
-    public async Task<ActionResult> AddTransportTime(Guid id, TransportTimeDto dto)
-    {
-        await _authoringService.AddTransportTimeAsync(id, User.GetUserId(), dto);
-        return NoContent();
-    }
-
     [HttpPost("{id:guid}/publish")]
     public async Task<ActionResult> Publish(Guid id, PublishTourDto dto)
     {

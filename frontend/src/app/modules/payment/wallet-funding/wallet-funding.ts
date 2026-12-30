@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { RequestTopUpDto, RequestWithdrawalDto } from '../api/payment-api-types';
+import { RequestTopUpDto, RequestWithdrawalDto, TopUpOutcomeDto } from '../api/payment-api-types';
 
 const BASE_URL = '/api/payment/wallet';
 
@@ -9,8 +9,8 @@ const BASE_URL = '/api/payment/wallet';
 export class WalletFunding {
   private readonly http = inject(HttpClient);
 
-  async requestTopUp(dto: RequestTopUpDto): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${BASE_URL}/top-up-requests`, dto));
+  async requestTopUp(dto: RequestTopUpDto): Promise<TopUpOutcomeDto> {
+    return await firstValueFrom(this.http.post<TopUpOutcomeDto>(`${BASE_URL}/top-up-requests`, dto));
   }
 
   async requestWithdrawal(dto: RequestWithdrawalDto): Promise<void> {

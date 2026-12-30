@@ -1,0 +1,81 @@
+.compass {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.dial {
+  border: 2px solid var(--color-border-field);
+  border-radius: 50%;
+  height: 8rem;
+  position: relative;
+  width: 8rem;
+}
+
+// Without a reading the needle rests on north, faded.
+.dial--idle .needle {
+  opacity: 0.3;
+}
+
+.mark {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  position: absolute;
+}
+
+.mark--north {
+  left: 50%;
+  top: var(--space-1);
+  transform: translateX(-50%);
+}
+
+.mark--south {
+  bottom: var(--space-1);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.mark--east {
+  right: var(--space-1-5);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mark--west {
+  left: var(--space-1-5);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+// The needle turns to its new direction instead of jumping there.
+.needle {
+  height: 60%;
+  left: 20%;
+  position: absolute;
+  top: 20%;
+  transition: transform 600ms ease-in-out;
+  width: 60%;
+}
+
+.needle-point {
+  fill: var(--color-accent);
+}
+
+.needle-tail {
+  fill: var(--color-text-subtle);
+}
+
+.label {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    transition: none;
+  }
+}

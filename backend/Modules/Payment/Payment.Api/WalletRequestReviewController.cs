@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Payment.Application.WalletRequestReview;
+using Shared.Domain;
 
 namespace Payment.Api;
 
@@ -20,16 +21,36 @@ public sealed class WalletRequestReviewController : ControllerBase
         _reviewQueries = reviewQueries;
     }
 
-    [HttpGet]
-    public async Task<ActionResult<WalletRequestsDto>> GetRequests()
+    [HttpGet("pending")]
+    public async Task<ActionResult<List<PendingRequestDto>>> GetPendingRequests()
     {
-        return await _reviewQueries.GetRequestsAsync();
+        return await _reviewQueries.GetPendingRequestsAsync();
+    }
+
+    [HttpGet("decided")]
+    public async Task<ActionResult<PageResult<DecidedRequestDto>>> GetDecidedRequests(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        return await _reviewQueries.GetDecidedRequestsAsync(page, pageSize);
+    }
+
+    [HttpGet("top-ups/{id:guid}/similar")]
+    public async Task<ActionResult<List<SimilarRequestDto>>> GetSimilarTopUps(Guid id)
+    {
+        return await _reviewQueries.GetSimilarTopUpsAsync(id);
+    }
+
+    [HttpGet("withdrawals/{id:guid}/similar")]
+    public async Task<ActionResult<List<SimilarRequestDto>>> GetSimilarWithdrawals(Guid id)
+    {
+        return await _reviewQueries.GetSimilarWithdrawalsAsync(id);
     }
 
     [HttpPost("top-ups/{id:guid}/approve")]
-    public async Task<ActionResult> ApproveTopUp(Guid id)
+    public async Task<ActionResult> ApproveTopUp(Guid id, DecideRequestDto dto)
     {
-        await _reviewService.ApproveTopUpAsync(id);
+        await _reviewService.ApproveTopUpAsync(id, dto);
         return NoContent();
     }
 
@@ -41,9 +62,9 @@ public sealed class WalletRequestReviewController : ControllerBase
     }
 
     [HttpPost("withdrawals/{id:guid}/approve")]
-    public async Task<ActionResult> ApproveWithdrawal(Guid id)
+    public async Task<ActionResult> ApproveWithdrawal(Guid id, DecideRequestDto dto)
     {
-        await _reviewService.ApproveWithdrawalAsync(id);
+        await _reviewService.ApproveWithdrawalAsync(id, dto);
         return NoContent();
     }
 

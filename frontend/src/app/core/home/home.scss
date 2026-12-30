@@ -132,7 +132,7 @@ h2 {
   font-size: clamp(1.8rem, 3vw, 2.6rem);
 }
 .tiles {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 }
 .capability {
   display: grid;

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { featureGroup, icon, map, marker, polyline, tileLayer } from 'leaflet';
 import type { FeatureGroup, Map as LeafletMap, LeafletMouseEvent, Marker } from 'leaflet';
+import { AddressLookup } from './address-lookup';
 import { MapRouting } from './map-routing';
 
 export interface MapPin {
@@ -45,15 +46,24 @@ export class Map {
   readonly selectionEnabled = input(false);
   readonly showSelectionPin = input(true);
   readonly routeLengthKm = output<number | null>();
+  // Seconds per leg between consecutive pins, for the mode on screen; null while there is no route.
+  readonly routeLegDurationsSeconds = output<number[] | null>();
   readonly locationSelected = output<MapPin>();
+  // When enabled, the map looks up the address of every selected location. addressFound is
+  // emitted only when there is one; the consumer decides whether to use it.
+  readonly addressLookupEnabled = input(false);
+  readonly addressFound = output<string>();
 
   protected readonly tileLoadFailed = signal(false);
   protected readonly routeStatus = signal<'idle' | 'loading' | 'not-found' | 'error'>('idle');
+  protected readonly addressStatus = signal<'idle' | 'loading' | 'not-found'>('idle');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   // After a click the map must stay where it is, so the pin remains under the cursor.
   private keepView = false;
   private readonly routing = inject(MapRouting);
+  private readonly addressLookup = inject(AddressLookup);
+  private addressRequest: AbortController | null = null;
   private readonly mapView = signal<{
     map: LeafletMap;
     markers: FeatureGroup;
@@ -89,6 +99,9 @@ export class Map {
         if (!this.selectionEnabled()) return;
         this.keepView = true;
         this.locationSelected.emit({ latitude: latlng.lat, longitude: latlng.lng });
+        if (this.addressLookupEnabled()) {
+          void this.findAddress({ latitude: latlng.lat, longitude: latlng.lng });
+        }
         if (!this.showSelectionPin()) return;
 
         if (selectedPin) {
@@ -104,7 +117,10 @@ export class Map {
         }
       });
 
-      this.destroyRef.onDestroy(() => view.remove());
+      this.destroyRef.onDestroy(() => {
+        this.addressRequest?.abort();
+        view.remove();
+      });
       this.mapView.set({ map: view, markers, route });
     });
 
@@ -134,6 +150,7 @@ export class Map {
 
       view.route.clearLayers();
       this.routeLengthKm.emit(null);
+      this.routeLegDurationsSeconds.emit(null);
       if (!request || request.points.length < 2) {
         this.routeStatus.set('idle');
         return;
@@ -144,6 +161,23 @@ export class Map {
       this.routeStatus.set('loading');
       void this.showRoute(view, request, controller.signal);
     });
+  }
+
+  // A new click cancels the lookup of the previous one, so an old answer never replaces a new one.
+  private async findAddress(location: MapPin): Promise<void> {
+    this.addressRequest?.abort();
+    const controller = new AbortController();
+    this.addressRequest = controller;
+    this.addressStatus.set('loading');
+    try {
+      const address = await this.addressLookup.findAddress(location, controller.signal);
+      if (controller.signal.aborted) return;
+
+      this.addressStatus.set(address === null ? 'not-found' : 'idle');
+      if (address !== null) this.addressFound.emit(address);
+    } catch {
+      if (!controller.signal.aborted) this.addressStatus.set('not-found');
+    }
   }
 
   private async showRoute(
@@ -158,6 +192,7 @@ export class Map {
       if (result === null) {
         this.routeStatus.set('not-found');
         this.routeLengthKm.emit(null);
+        this.routeLegDurationsSeconds.emit(null);
         return;
       }
 
@@ -165,12 +200,14 @@ export class Map {
       view.map.fitBounds(line.getBounds(), { padding: [24, 24], maxZoom: 15, animate: false });
       this.routeStatus.set('idle');
       this.routeLengthKm.emit(result.lengthKm);
+      this.routeLegDurationsSeconds.emit(result.legDurationsSeconds);
     } catch {
       if (signal.aborted || this.routeRequest() !== request) return;
 
       view.route.clearLayers();
       this.routeStatus.set('error');
       this.routeLengthKm.emit(null);
+      this.routeLegDurationsSeconds.emit(null);
     }
   }
 }

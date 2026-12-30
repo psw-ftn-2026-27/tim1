@@ -1,0 +1,18 @@
+<div class="compass">
+  <div class="dial" [class.dial--idle]="reading() === null" aria-hidden="true">
+    <span class="mark mark--north">N</span>
+    <span class="mark mark--east">E</span>
+    <span class="mark mark--south">S</span>
+    <span class="mark mark--west">W</span>
+    <svg class="needle" viewBox="0 0 24 24" [style.transform]="rotation()">
+      <path class="needle-point" d="M12 2 L16 12 L8 12 Z" />
+      <path class="needle-tail" d="M12 22 L16 12 L8 12 Z" />
+    </svg>
+  </div>
+
+  @if (reading() !== null) {
+    <p class="label">{{ label() }}</p>
+  } @else {
+    <p class="meta">{{ emptyMessage() }}</p>
+  }
+</div>

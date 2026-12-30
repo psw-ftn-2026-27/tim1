@@ -6,7 +6,7 @@ import {
   CreateTourFromSurveyDto,
   PublishTourDto,
   SetTourLengthDto,
-  TransportTimeDto,
+  SetTransportTimesDto,
 } from '../api/exploration-api-types';
 
 const BASE_URL = '/api/exploration/tours';
@@ -35,16 +35,16 @@ export class TourAuthoring {
     await firstValueFrom(this.http.post<void>(`${BASE_URL}/${id}/reactivate`, {}));
   }
 
-  async addTransportTime(id: string, dto: TransportTimeDto): Promise<void> {
-    await firstValueFrom(this.http.post<void>(`${BASE_URL}/${id}/transport-times`, dto));
-  }
-
   async removeKeypoint(tourId: string, keypointId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${BASE_URL}/${tourId}/keypoints/${keypointId}`));
   }
 
   async setLength(tourId: string, dto: SetTourLengthDto): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${BASE_URL}/${tourId}/length`, dto));
+  }
+
+  async setTransportTimes(tourId: string, dto: SetTransportTimesDto): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${BASE_URL}/${tourId}/transport-times`, dto));
   }
 
   async setKeypointVisibility(

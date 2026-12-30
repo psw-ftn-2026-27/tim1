@@ -3,10 +3,10 @@
 
   <form class="stack" (submit)="submit($event)">
     <div class="field">
-      <label for="email">Email</label>
-      <input id="email" type="email" [formField]="form.email" />
-      @if (form.email().touched()) {
-        @for (message of form.email().errors(); track $index) {
+      <label for="usernameOrEmail">Username or email</label>
+      <input id="usernameOrEmail" type="text" autocomplete="username" [formField]="form.usernameOrEmail" />
+      @if (form.usernameOrEmail().touched()) {
+        @for (message of form.usernameOrEmail().errors(); track $index) {
           <p class="error">{{ message.message }}</p>
         }
       }

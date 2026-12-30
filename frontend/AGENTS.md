@@ -30,7 +30,7 @@ frontend/src/
   app/
     core/                    auth (state, interceptor, login, register, confirm-email,
                              email-confirmation-banner, forgot-password,
-                             reset-password), consent (state, banner),
+                             reset-password, accept-invitation), consent (state, banner),
                              analytics (service, event catalog, README), search (header search,
                              types, README), notifications (hub connection, toasts, README),
                              home,
@@ -40,8 +40,9 @@ frontend/src/
       api/                   shared types (PageResult, ProblemDetails),
                              mirror the server, no client-only fields          [platform]
       ui/                    shared components any module may use: image-upload,
-                             protected-image, map, notification-type-icon (also
-                             used by the core/notifications toasts); additions
+                             avatar-upload, protected-image, map, user-avatar,
+                             notification-type-icon
+                             (also used by the core/notifications toasts); additions
                              need a decision                                    [platform]
     modules/
       <name>/
@@ -139,14 +140,16 @@ construct means adding a lesson, so treat it as a platform decision.
   after a command.
 - Platform decision, only for `shared/ui/`: `URL.createObjectURL` / `revokeObjectURL`
   (local preview, protected image), `ngOnDestroy` (to revoke what the component created)
-  and one `effect()` in `protected-image`. Feature modules use the components, not the
+  and one `effect()` in `protected-image` and in `user-avatar`. Feature modules use the components, not the
   constructs.
 - In `shared/ui/map/`, `ElementRef` and `afterNextRender` hand the rendered map container to
   Leaflet, `DestroyRef` releases the map, and an `effect()` keeps Leaflet markers in sync
   with the pin input. A second effect synchronizes routing with the optional route input.
   The map may inject its adjacent routing service, which uses browser `fetch` and
   `AbortController` for direct public routing requests without application credentials.
-  Consumers use the Angular component's inputs and outputs.
+  The adjacent address lookup asks Nominatim for the address of a selected location the same
+  way; never use `HttpClient` for an outside service, because the interceptor adds the user's
+  token. Consumers use the Angular component's inputs and outputs.
 - Platform decision, only for `core/analytics/`: one `effect()` in the analytics service sends
   `page_view` when the consent choice or `Router.lastSuccessfulNavigation` (a signal) changes,
   and a second one sets the user role in GA when the signed-in user or the consent choice
@@ -214,5 +217,14 @@ assigned to the platform team, and misalignment is an accepted learning experien
   protected content (`protected-image`) fetches it itself with `httpResource`, because a
   plain `<img src>` sends no token. The page passes only the address; the server decides
   who may see it. These exceptions apply only to the named shared components.
+- `user-avatar` shows a user anywhere from the user ID alone. It fetches the picture itself
+  from Social (`/api/social/profiles/{userId}/picture`), the one exception to "never calls
+  another module's endpoints", so modules never carry pictures in their DTOs. It injects
+  `UserPictures`, a service next to it whose signal makes the avatars on the screen read the
+  picture again; the page that saves a profile calls `changed()` after its command. The colours
+  of the generated icon are computed from the user ID, so they are not tokens.
+- `avatar-upload` lets a user choose or remove their own picture and shows it at once. It takes
+  the page's upload command as a function input, like `image-upload`, and reports the picture ID
+  (null after removal); the page sends that ID when it saves.
 - Do not produce Vitest tests unless specifically instructed. Frontend testing is not
   taught; it is a platform-team assignment.

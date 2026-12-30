@@ -1,0 +1,81 @@
+<div class="stack">
+  <div>
+    <a class="button" [routerLink]="['/games/quests', id(), 'edit']">Nazad na potragu</a>
+  </div>
+  <h1>Analitika potrage</h1>
+
+  @if (analytics.isLoading()) {
+    <p role="status">Učitavanje analitike…</p>
+  } @else if (analytics.hasValue()) {
+    @let result = analytics.value();
+    <div class="grid">
+      <section class="card">
+        <h2>Započeti pokušaji</h2>
+        <p class="metric">{{ result.startedAttemptsCount }}</p>
+      </section>
+      <section class="card">
+        <h2>Stopa završetka</h2>
+        <p class="metric">
+          @if (result.completionRatePercent !== null) {
+            {{ result.completionRatePercent | number: '1.0-2' }}%
+          } @else {
+            Nema dovoljno podataka
+          }
+        </p>
+        <p>Aktivni pokušaji ({{ result.activeAttemptsCount }})</p>
+      </section>
+      <section class="card">
+        <h2>Medijana trajanja završenih pokušaja</h2>
+        <p class="metric">{{ formatDuration(result.medianDurationSeconds) }}</p>
+      </section>
+    </div>
+
+    <section class="card stack">
+      <h2>Najviše odustajanja</h2>
+      @if (result.mostAbandonedSteps.length > 0) {
+        <ul>
+          @for (step of result.mostAbandonedSteps; track step.position) {
+            <li>{{ step.stepLabel }} ({{ step.abandonmentCount }})</li>
+          }
+        </ul>
+      } @else {
+        <p>Nema dovoljno podataka</p>
+      }
+    </section>
+
+    <section class="card stack" aria-labelledby="step-averages-heading">
+      <h2 id="step-averages-heading">Prosečno vreme rešavanja po koraku</h2>
+      <div class="table-scroll">
+        <table class="table" aria-labelledby="step-averages-heading">
+          <thead>
+            <tr>
+              <th scope="col">Korak</th>
+              <th scope="col">Prosečno trajanje</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (step of result.stepAverages; track step.position) {
+              <tr>
+                <td>{{ step.stepLabel }}</td>
+                <td>{{ formatDuration(step.averageDurationSeconds) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else if (analytics.error()) {
+    @switch (errorStatus()) {
+      @case (404) {
+        <p class="error" role="alert">Potraga nije pronađena ili nije dostupna</p>
+      }
+      @case (409) {
+        <p class="error" role="alert">Analitika je dostupna samo za objavljene potrage</p>
+      }
+      @default {
+        <p class="error" role="alert">Analitiku nije moguće učitati.</p>
+        <div><button class="button" type="button" (click)="analytics.reload()">Pokušaj ponovo</button></div>
+      }
+    }
+  }
+</div>

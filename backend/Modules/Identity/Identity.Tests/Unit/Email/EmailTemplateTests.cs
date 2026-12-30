@@ -27,4 +27,18 @@ public sealed class EmailTemplateTests
 
         html.Should().Be("<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>");
     }
+
+    [Fact]
+    public void Rendered_part_is_inserted_as_is_while_values_stay_encoded()
+    {
+        var row = EmailTemplate.FromText("<tr><td>{{Name}}</td></tr>");
+        var table = EmailTemplate.FromText("<h1>{{Title}}</h1><table>{{Rows}}</table>");
+        var rows = row.Render(new Dictionary<string, string> { ["Name"] = "Tura & šetnja" });
+
+        var html = table.Render(
+            new Dictionary<string, string> { ["Title"] = "<b>Račun</b>" },
+            new Dictionary<string, string> { ["Rows"] = rows });
+
+        html.Should().Be("<h1>&lt;b&gt;Račun&lt;/b&gt;</h1><table><tr><td>Tura &amp; šetnja</td></tr></table>");
+    }
 }

@@ -50,6 +50,13 @@ public sealed class KeypointAuthoringController : ControllerBase
         return NoContent();
     }
 
+    [HttpPut("{id:guid}/transport-times")]
+    public async Task<ActionResult> SetTransportTimes(Guid id, SetTransportTimesDto dto)
+    {
+        await _keypointService.SetTransportTimesAsync(id, User.GetUserId(), dto);
+        return NoContent();
+    }
+
     [HttpPut("{id:guid}/keypoints/{keypointId:guid}/visibility")]
     public async Task<ActionResult> SetKeypointVisibility(Guid id, Guid keypointId, SetKeypointVisibilityDto dto)
     {

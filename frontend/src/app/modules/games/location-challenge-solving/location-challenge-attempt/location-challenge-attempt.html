@@ -20,6 +20,11 @@
           [savePosition]="savePosition"
           [disabled]="checking()"
           (saving)="savingPosition.set($event)"
+          (saved)="attempt.reload()"
+        />
+        <app-compass
+          [reading]="attempt.value().compass"
+          emptyMessage="Set your position on the map to see which way to go."
         />
         @if (error()) {
           <p class="alert alert--danger">{{ error() }}</p>

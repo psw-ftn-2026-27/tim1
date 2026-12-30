@@ -37,7 +37,10 @@ public sealed class QuizActivation
 
         if (!quiz.IsWithinReach(position))
         {
-            throw new DomainException("You are too far from the quiz. Get closer to activate it.");
+            // Only a quiz with a location can be out of reach, so its distance is known here.
+            var distance = Math.Round(quiz.DistanceTo(position)!.Value);
+            throw new DomainException(
+                $"You are {distance} m from the quiz. Get within {Quiz.ReachMeters} m to activate it.");
         }
 
         return new QuizAttempt(playerId, quiz.Id, now);

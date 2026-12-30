@@ -8,6 +8,11 @@ using Games.Application.LocationChallengeManagement;
 using Games.Application.LocationChallenges;
 using Games.Application.LocationChallengeSolving;
 using Games.Application.ChallengeCompletions;
+using Games.Application.ChallengeExploration;
+using Games.Application.ExplorableChallenges;
+using Games.Application.ExplorationAreaManagement;
+using Games.Application.ExplorationAreas;
+using Games.Application.PlayerExplorations;
 using Games.Application.QuizAttempts;
 using Games.Application.QuestImages;
 using Games.Application.QuestLocationChallenges;
@@ -15,6 +20,7 @@ using Games.Application.QuestManagement;
 using Games.Application.QuestReview;
 using Games.Application.QuestAttempts;
 using Games.Application.QuestPlaying;
+using Games.Application.QuestAnalytics;
 using Games.Infrastructure.Persistence.QuestAttempts;
 using Games.Application.Quests;
 using Games.Domain.Quests;
@@ -27,6 +33,9 @@ using Games.Application.SocialChallengeExecutions;
 using Games.Application.SocialChallengeManagement;
 using Games.Application.SocialChallengeParticipation;
 using Games.Application.SocialChallenges;
+using Games.Contracts;
+using Games.Domain.Compasses;
+using Games.Domain.ExplorationAreas;
 using Games.Domain.LocationChallengeAttempts;
 using Games.Domain.QuizAttempts;
 using Games.Domain.SocialChallengeExecutions;
@@ -35,6 +44,9 @@ using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.ChallengeCompletions;
 using Games.Infrastructure.Persistence.ChallengeOverview;
 using Games.Infrastructure.Persistence.ChallengeSearching;
+using Games.Infrastructure.Persistence.ExplorableChallenges;
+using Games.Infrastructure.Persistence.ExplorationAreas;
+using Games.Infrastructure.Persistence.PlayerExplorations;
 using Games.Infrastructure.Persistence.Images;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
@@ -78,6 +90,8 @@ public static class GamesModuleExtensions
         services.AddScoped<IQuestAttemptReadRepository, QuestAttemptReadRepository>();
         services.AddScoped<QuestPlayingService>();
         services.AddScoped<QuestPlayingQueries>();
+        services.AddScoped<QuestAnalyticsCalculator>();
+        services.AddScoped<QuestAnalyticsQueries>();
         services.AddScoped<QuestManagementService>();
         services.AddScoped<QuestManagementQueries>();
         services.AddScoped<QuestImagesService>();
@@ -105,6 +119,7 @@ public static class GamesModuleExtensions
         services.AddScoped<ChallengeImagesQueries>();
         services.AddScoped<IQuizAttemptRepository, QuizAttemptRepository>();
         services.AddScoped<IChallengeCompletionRepository, ChallengeCompletionRepository>();
+        services.AddScoped<IChallengeCompletionReadRepository, ChallengeCompletionReadRepository>();
         services.AddScoped<QuizActivation>();
         services.AddScoped<QuizAnswering>();
         services.AddScoped<QuizPlayingService>();
@@ -116,6 +131,21 @@ public static class GamesModuleExtensions
         services.AddScoped<LocationDiscovery>();
         services.AddScoped<LocationChallengeSolvingService>();
         services.AddScoped<LocationChallengeSolvingQueries>();
+
+        services.AddScoped<IExplorableChallengeReadRepository, ExplorableChallengeReadRepository>();
+        services.AddScoped<IExplorationAreaRepository, ExplorationAreaRepository>();
+        services.AddScoped<IExplorationAreaReadRepository, ExplorationAreaReadRepository>();
+        services.AddScoped<IPlayerExplorationRepository, PlayerExplorationRepository>();
+        services.AddScoped<Compass>();
+        services.AddScoped<AreaProgressCalculator>();
+        services.AddScoped<AreaLeaderboardCalculator>();
+        services.AddScoped<AreaStatisticsCalculator>();
+        services.AddScoped<ExplorationAreaManagementService>();
+        services.AddScoped<ExplorationAreaManagementQueries>();
+        services.AddScoped<ChallengeExplorationService>();
+        services.AddScoped<ChallengeExplorationQueries>();
+
+        services.AddScoped<IGamesApi, GamesApi>();
 
         return services;
     }

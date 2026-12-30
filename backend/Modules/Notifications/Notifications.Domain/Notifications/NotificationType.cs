@@ -6,5 +6,6 @@ public enum NotificationType
     Club,
     Announcement,
     Challenge,
-    Follow
+    Follow,
+    Partnership
 }

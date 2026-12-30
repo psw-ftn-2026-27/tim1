@@ -26,7 +26,7 @@ public class WalletFundingCommandTests : BaseIntegrationTest
 
         var response = await client.PostAsJsonAsync("/api/payment/wallet/top-up-requests", request);
 
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
         var storedWallet = assertContext.Wallets.Single(wallet => wallet.OwnerId == newCustomer);
         storedWallet.AvailableBalance.Should().Be(0);
@@ -38,7 +38,7 @@ public class WalletFundingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task Top_up_request_of_a_customer_with_a_wallet_leaves_both_balances_untouched()
+    public async Task Top_up_request_that_does_not_qualify_waits_and_leaves_the_wallet_untouched()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
         var request = new RequestTopUpDto(1200m);
@@ -48,7 +48,8 @@ public class WalletFundingCommandTests : BaseIntegrationTest
 
         var response = await client.PostAsJsonAsync("/api/payment/wallet/top-up-requests", request);
 
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<TopUpOutcomeDto>(JsonOptions))!.Status.Should().Be(WalletRequestStatus.Pending);
         using var assertContext = Factory.CreateContext<PaymentDbContext>();
         assertContext.Wallets.Count().Should().Be(walletCountBefore);
         assertContext.TopUpRequests.Count().Should().Be(requestCountBefore + 1);
@@ -56,6 +57,23 @@ public class WalletFundingCommandTests : BaseIntegrationTest
         storedWallet.AvailableBalance.Should().Be(WalletSeed.ExplorersWallet.AvailableBalance);
         storedWallet.ReservedBalance.Should().Be(WalletSeed.ExplorersWallet.ReservedBalance);
         storedWallet.Transactions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Venue_owner_requests_a_top_up()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.TrialOwnersWallet.OwnerId, "venue");
+        var request = new RequestTopUpDto(50m);
+        using var arrangeContext = Factory.CreateContext<PaymentDbContext>();
+        var requestCountBefore = arrangeContext.TopUpRequests.Count();
+
+        var response = await client.PostAsJsonAsync("/api/payment/wallet/top-up-requests", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.TopUpRequests.Count().Should().Be(requestCountBefore + 1);
+        assertContext.TopUpRequests.Should().ContainSingle(topUpRequest =>
+            topUpRequest.WalletId == WalletSeed.TrialOwnersWallet.Id && topUpRequest.Amount == 50m);
     }
 
     [Fact]

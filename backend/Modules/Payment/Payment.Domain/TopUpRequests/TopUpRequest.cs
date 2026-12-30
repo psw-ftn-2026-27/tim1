@@ -12,6 +12,18 @@ public sealed class TopUpRequest : AggregateRoot
     public DateTime CreatedAt { get; private set; }
     public string? RejectionReason { get; private set; }
 
+    /// <summary>The record of the decision, or <c>null</c> while the request waits and for decisions made before records existed.</summary>
+    public RequestDecision? Decision { get; private set; }
+
+    /// <summary>True when the request is approved and its record says the system decided.</summary>
+    public bool IsApprovedBySystem => Status == WalletRequestStatus.Approved && Decision?.DecidedBy == DecisionMaker.System;
+
+    /// <summary>
+    /// True when the request is approved and the system did not decide it. An approval without a
+    /// record, made before risk was assessed, counts as an administrator's.
+    /// </summary>
+    public bool IsApprovedByAdministrator => Status == WalletRequestStatus.Approved && !IsApprovedBySystem;
+
     private TopUpRequest() { }
 
     public TopUpRequest(Guid walletId, decimal amount) : base(Guid.NewGuid())
@@ -27,7 +39,7 @@ public sealed class TopUpRequest : AggregateRoot
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void Approve()
+    public void Approve(RequestDecision decision)
     {
         if (Status != WalletRequestStatus.Pending)
         {
@@ -35,9 +47,10 @@ public sealed class TopUpRequest : AggregateRoot
         }
 
         Status = WalletRequestStatus.Approved;
+        Decision = decision;
     }
 
-    public void Reject(string reason)
+    public void Reject(string reason, RequestDecision decision)
     {
         if (Status != WalletRequestStatus.Pending)
         {
@@ -51,5 +64,6 @@ public sealed class TopUpRequest : AggregateRoot
 
         Status = WalletRequestStatus.Rejected;
         RejectionReason = reason;
+        Decision = decision;
     }
 }

@@ -17,13 +17,15 @@ backend/
   Directory.Packages.props         central package versions                  [platform]
   Host.Api/                        composition root: program, JWT validation,
                                    exception middleware, ConfirmedEmail 403
-                                   response, OpenAPI + Scalar                [platform]
+                                   response, public form rate limit,
+                                   OpenAPI + Scalar                          [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException       [platform]
     Shared.Api/                    ClaimsPrincipal.GetUserId(),
-                                   AuthorizationPolicies (ConfirmedEmail)    [platform]
+                                   AuthorizationPolicies (ConfirmedEmail),
+                                   RateLimitPolicies (PublicForm)            [platform]
     Shared.Infrastructure/         AddModuleDbContext (Npgsql, schema-per-
                                    module, per-schema migrations history)    [platform]
                                    Images/: ImageProcessor, LocalImageStorage
@@ -46,6 +48,8 @@ backend/
                                    INotificationsApi, the SignalR hub, see below [platform]
     Search/                        global search: composes every module's
                                    ISearchSource, owns no data, see its README [platform]
+    Hospitality/                   the six feature-module projects, platform-owned;
+                                   partnership applications and venues, see its README [platform]
     <Name>/
       <Name>.Api/                  API controllers, speaking Application DTOs
       <Name>.Application/          services, DTOs, mapper profile (AutoMapper), port interfaces
@@ -104,9 +108,10 @@ platform decision. Do not change the version or add a license key.
 Identity is a deliberate exception to the module structure: one platform-owned project
 that students use but never modify or reference, plus `Identity.Contracts`. It holds
 ASP.NET Core Identity on the `identity` schema, register/login endpoints issuing JWTs,
-and role seeding at startup (`administrator`, `explorer`); the details live in the
+and role seeding at startup (`administrator`, `explorer`, `venue`); the details live in the
 project itself. `Identity.Contracts` declares `IIdentityApi` (user search and lookup by
-IDs, `DisplayName` is currently the e-mail), which other modules may reference; the
+IDs, `DisplayName` is the username, the e-mail for accounts made before usernames;
+administrator IDs; whether an account is an explorer; opening an invited account for a venue), which other modules may reference; the
 single `Identity` project implements it, since Identity has no Application layer.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are
@@ -121,6 +126,11 @@ action uses `Factory.CreateClientWithUnconfirmedEmailFor(userId, role)`. Control
 caller's ID with `User.GetUserId()` from `Shared.Api` and pass it to application
 services as an explicit `Guid userId` parameter. There is no ambient current-user
 abstraction.
+
+An action open to visitors without an account that writes data or sends mail carries
+`[EnableRateLimiting(RateLimitPolicies.PublicForm)]` from `Shared.Api`. `Host.Api` counts the
+requests per network address (`RateLimiting:PublicFormRequestsPerHour`, 5 by default, 100 in
+development so the tests are not limited) and answers 429 as ProblemDetails.
 
 Migrations are added with `dotnet ef` (tool manifest in `.config/`), e.g.
 `dotnet ef migrations add X --project Modules/Identity/Identity --startup-project Host.Api --context IdentityModuleDbContext`.

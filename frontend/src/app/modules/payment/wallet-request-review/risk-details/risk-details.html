@@ -1,0 +1,22 @@
+<p class="main-reason">{{ risk().mainReason }}</p>
+
+@if (counted().length > 0) {
+  <h4>Razlozi</h4>
+  <ul>
+    @for (signal of counted(); track signal.kind) {
+      <li>
+        {{ signal.text }}
+        <span class="muted">(vrednost {{ signal.value }})</span>
+      </li>
+    }
+  </ul>
+}
+
+@if (skipped().length > 0) {
+  <h4>Preskočeni signali</h4>
+  <ul>
+    @for (signal of skipped(); track signal.kind) {
+      <li>{{ signal.text }}</li>
+    }
+  </ul>
+}

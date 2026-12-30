@@ -1,0 +1,109 @@
+<div class="page-narrow">
+  <a routerLink="/hospitality">← Moj objekat</a>
+
+  @if (error()) {
+    <p class="alert alert--danger" role="alert">{{ error() }}</p>
+  } @else if (monthPaid()) {
+    <p class="alert alert--success" role="status">Uplata je uspela.</p>
+  }
+
+  @if (subscription.error()) {
+    <p class="alert alert--danger" role="alert">
+      Pretplata nije učitana. Prijavite se nalogom ugostitelja i pokušajte ponovo.
+    </p>
+  } @else if (subscription.value(); as details) {
+    <div class="page-header">
+      <div>
+        <h1>Pretplata</h1>
+        <p>Status vašeg naloga na platformi.</p>
+      </div>
+      <div role="status">
+        @if (details.isPremium && details.expiresAt; as expiresAt) {
+          <span class="badge badge--success">
+            {{ details.isPaid ? 'Premium' : 'Probni period' }} do {{ formatDate(expiresAt) }}
+          </span>
+        } @else {
+          <span class="badge">Besplatan nalog</span>
+        }
+      </div>
+    </div>
+
+    @if (details.isExpiringSoon && details.expiresAt; as expiresAt) {
+      <p class="alert alert--warning" role="status">
+        Premium nalog ističe {{ formatDate(expiresAt) }} i posle toga ćete imati besplatan nalog.
+      </p>
+    }
+
+    @if (!details.isPremium) {
+      <section class="card stack" aria-labelledby="offer-title">
+        <h2 id="offer-title">Ponuda</h2>
+
+        <h3>Besplatan nalog</h3>
+        <p>Sarađujete sa platformom i imate stranicu sa podacima o svom objektu.</p>
+
+        <h3>Premium nalog</h3>
+        <p>
+          Sve iz besplatnog naloga i dodatne mogućnosti koje treba da vam dovedu više gostiju.
+          Tačan spisak mogućnosti objavićemo naknadno.
+        </p>
+        <p>
+          Cena: <span class="amount">{{ formatAmount(details.monthlyPrice) }} EC</span> mesečno
+        </p>
+
+        @if (details.canStartTrial) {
+          <p>Premium nalog možete besplatno da isprobate mesec dana.</p>
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="commandsDisabled()"
+            (click)="startTrial()"
+          >
+            Započni probni period
+          </button>
+        }
+      </section>
+    }
+
+    <section class="card stack" aria-labelledby="pay-title">
+      <h2 id="pay-title">Plati mesec</h2>
+
+      <p>
+        Cena: <span class="amount">{{ formatAmount(details.monthlyPrice) }} EC</span>
+      </p>
+      <p>
+        Dostupno stanje u novčaniku:
+        <span class="amount">{{ formatAmount(details.availableBalance) }} EC</span>
+      </p>
+
+      @if (details.isPremium) {
+        <p>Mesec se dodaje na postojeći datum isteka.</p>
+      }
+      @if (details.canStartTrial) {
+        <p>Ako sada platite, više nećete moći da iskoristite besplatan probni period.</p>
+      }
+
+      @if (notEnoughMoney()) {
+        <div class="alert alert--danger" role="alert">
+          <p>
+            Nemate dovoljno novca u novčaniku.
+            <a routerLink="/payment">Dopunite novčanik</a>
+          </p>
+        </div>
+      }
+
+      <div class="form-actions">
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="commandsDisabled()"
+          (click)="payMonth()"
+        >
+          Plati
+        </button>
+        <a class="button" routerLink="/payment">Otvori novčanik</a>
+      </div>
+    </section>
+  } @else {
+    <p class="empty empty--boxed" role="status">Učitavamo pretplatu…</p>
+  }
+</div>

@@ -69,6 +69,9 @@ export class QuizForm {
   // The × on the server error at the top of the form.
   readonly dismissed = output<void>();
 
+  // True after the first Save, so the message under the form waits until then.
+  protected readonly submitted = signal(false);
+
   // The map shows the picked location as its only pin.
   protected readonly locationPins = computed<MapPin[]>(() => {
     const location = this.fields().location().value();
@@ -115,10 +118,25 @@ export class QuizForm {
     });
   }
 
+  // The XP field takes digits only, typed or pasted, so a stray space or sign cannot
+  // make the form invalid without the author noticing.
+  protected allowDigitsOnly(event: InputEvent): void {
+    if (event.data !== null && /\D/.test(event.data)) {
+      event.preventDefault();
+    }
+  }
+
   protected submit(event: Event): void {
     event.preventDefault();
+    if (this.pending()) {
+      return;
+    }
+
+    this.submitted.set(true);
     const state = this.fields()();
-    if (this.pending() || !state.valid()) {
+    if (!state.valid()) {
+      // Marks every field, the questions and answers included, so each error shows.
+      state.markAsTouched();
       return;
     }
 

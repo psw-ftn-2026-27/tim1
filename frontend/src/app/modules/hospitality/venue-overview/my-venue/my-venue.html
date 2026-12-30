@@ -1,0 +1,22 @@
+<div class="page-narrow">
+  @if (venue.error()) {
+    <p class="alert alert--danger" role="alert">
+      Objekat nije učitan. Prijavite se nalogom ugostitelja i pokušajte ponovo.
+    </p>
+  } @else if (venue.value(); as details) {
+    <div class="page-header">
+      <div>
+        <h1>{{ details.name }}</h1>
+        <p>{{ venueTypeLabels[details.type] }}</p>
+      </div>
+      <a class="button" routerLink="/payment/subscription">Pretplata</a>
+    </div>
+    <section class="card stack" aria-label="Podaci o objektu">
+      <p><strong>Adresa:</strong> {{ details.address }}</p>
+      <p><strong>Telefon:</strong> {{ details.phone }}</p>
+      <app-map [pins]="pins()" />
+    </section>
+  } @else {
+    <p class="empty empty--boxed" role="status">Učitavamo objekat…</p>
+  }
+</div>

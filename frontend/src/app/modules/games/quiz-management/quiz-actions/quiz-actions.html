@@ -15,6 +15,7 @@
       class="button button--danger-solid"
       [class.button--small]="small()"
       [disabled]="pending()"
+      title="Delete it permanently"
       (click)="requested.emit('delete')"
     >
       Delete
@@ -35,18 +36,33 @@
           class="button button--primary"
           [class.button--small]="small()"
           [disabled]="pending()"
+          title="Make it visible to players"
           (click)="requested.emit('publish')"
         >
           Publish
         </button>
       }
       @case ('Published') {
-        <button type="button" class="button" [class.button--small]="small()" [disabled]="pending()" (click)="requested.emit('retire')">
+        <button
+          type="button"
+          class="button"
+          [class.button--small]="small()"
+          [disabled]="pending()"
+          title="Stop offering it to new players; it stays saved"
+          (click)="requested.emit('retire')"
+        >
           Retire
         </button>
       }
       @case ('Retired') {
-        <button type="button" class="button" [class.button--small]="small()" [disabled]="pending()" (click)="requested.emit('archive')">
+        <button
+          type="button"
+          class="button"
+          [class.button--small]="small()"
+          [disabled]="pending()"
+          title="Move it to the archive; it can be deleted afterwards"
+          (click)="requested.emit('archive')"
+        >
           Archive
         </button>
       }
@@ -57,6 +73,7 @@
         class="button button--danger"
         [class.button--small]="small()"
         [disabled]="pending()"
+        title="Delete it permanently"
         (click)="confirmingChange.emit(true)"
       >
         @if (withEdit()) {

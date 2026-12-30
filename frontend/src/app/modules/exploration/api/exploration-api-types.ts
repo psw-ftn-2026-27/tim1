@@ -53,6 +53,20 @@ export interface PricedTourDto {
   length: number;
   price: number;
   firstKeypointLocation: CoordinateDto;
+  summary: TourSummaryDto | null;
+}
+
+export interface WeekdayRunDto {
+  firstDay: DayOfWeek;
+  lastDay: DayOfWeek;
+  from: string | null;
+  to: string | null;
+}
+
+export interface TourSummaryDto {
+  transport: TransportMode;
+  estimatedMinutes: number;
+  bestDepartures: WeekdayRunDto[];
 }
 
 export type TourSortOrder =
@@ -151,6 +165,15 @@ export interface UpdateKeypointDto {
 
 export interface SetTourLengthDto {
   lengthKm: number;
+}
+
+export interface MeasuredTransportTimeDto {
+  transport: TransportMode;
+  legSeconds: number[];
+}
+
+export interface SetTransportTimesDto {
+  times: MeasuredTransportTimeDto[];
 }
 
 export interface SetKeypointVisibilityDto {
@@ -353,6 +376,83 @@ export interface TourSurveyAnswerDto {
   tags: string[];
   location: CoordinateDto;
   transport: TransportMode | null;
+}
+
+export type DayOfWeek =
+  | 'Sunday'
+  | 'Monday'
+  | 'Tuesday'
+  | 'Wednesday'
+  | 'Thursday'
+  | 'Friday'
+  | 'Saturday';
+
+export interface OpeningIntervalDto {
+  day: DayOfWeek;
+  from: string;
+  to: string;
+}
+
+export interface AvailabilityExceptionDto {
+  date: string;
+  from: string | null;
+  to: string | null;
+}
+
+export interface AvailabilityDto {
+  alwaysOpen: boolean;
+  stayMinutes: number;
+  weeklyHours: OpeningIntervalDto[];
+  exceptions: AvailabilityExceptionDto[];
+}
+
+export interface KeypointAvailabilityDto {
+  keypointId: string;
+  keypointName: string;
+  availability: AvailabilityDto;
+}
+
+export type StopStatus = 'Open' | 'Waited' | 'Skipped';
+
+export interface OpenPeriodDto {
+  from: string;
+  to: string;
+}
+
+export interface PlannedStopDto {
+  position: number;
+  name: string | null;
+  arrivalMinute: number;
+  waitMinutes: number;
+  stayMinutes: number;
+  status: StopStatus;
+  openPeriods: OpenPeriodDto[];
+}
+
+export interface DepartureWindowDto {
+  from: string;
+  to: string;
+}
+
+export interface TourAreaDto {
+  center: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface DeparturePlanDto {
+  tourId: string;
+  tourName: string;
+  date: string;
+  departure: string;
+  transport: TransportMode;
+  measuredTransports: TransportMode[];
+  stops: PlannedStopDto[];
+  finishMinute: number;
+  totalWaitMinutes: number;
+  skippedCount: number;
+  window: DepartureWindowDto | null;
+  nextFullDay: string | null;
+  area: TourAreaDto;
 }
 
 export interface TourSuggestionDto {

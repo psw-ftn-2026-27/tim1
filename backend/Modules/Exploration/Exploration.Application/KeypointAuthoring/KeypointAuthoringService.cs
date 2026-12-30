@@ -76,6 +76,15 @@ public sealed class KeypointAuthoringService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    // The client measures the route through the current keypoints for each transport mode.
+    public async Task SetTransportTimesAsync(Guid tourId, Guid authorId, SetTransportTimesDto dto)
+    {
+        var tour = await GetOwnedTourAsync(tourId, authorId);
+
+        tour.SetTransportTimes(dto.Times.Select(time => new TransportTime(time.Transport, time.LegSeconds)).ToList());
+        await _unitOfWork.SaveChangesAsync();
+    }
+
     public async Task SetKeypointVisibilityAsync(Guid tourId, Guid authorId, Guid keypointId, SetKeypointVisibilityDto dto)
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);

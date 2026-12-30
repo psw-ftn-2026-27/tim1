@@ -61,10 +61,13 @@ export class LocationChallengeForm {
   // null means the click places the start location.
   protected readonly selectedPoint = signal<number | null>(null);
 
-  // For the hint above the map: what the next click places.
+  // True after the first Save, so the message under the form waits until then.
+  protected readonly submitted = signal(false);
+
+  // For the line above the map: what the next click places.
   protected readonly placing = computed(() => {
     const index = this.selectedPoint();
-    return index === null ? 'the start location' : `point ${index + 1}`;
+    return index === null ? 'Start location' : `Point ${index + 1}`;
   });
 
   // The map shows the start location and every placed hidden point as pins.
@@ -109,10 +112,25 @@ export class LocationChallengeForm {
     return `${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`;
   }
 
+  // The XP field takes digits only, typed or pasted, so a stray space or sign cannot
+  // make the form invalid without the author noticing.
+  protected allowDigitsOnly(event: InputEvent): void {
+    if (event.data !== null && /\D/.test(event.data)) {
+      event.preventDefault();
+    }
+  }
+
   protected submit(event: Event): void {
     event.preventDefault();
+    if (this.pending()) {
+      return;
+    }
+
+    this.submitted.set(true);
     const state = this.fields()();
-    if (this.pending() || !state.valid()) {
+    if (!state.valid()) {
+      // Marks every field, the start location and the hidden points included, so each error shows.
+      state.markAsTouched();
       return;
     }
 

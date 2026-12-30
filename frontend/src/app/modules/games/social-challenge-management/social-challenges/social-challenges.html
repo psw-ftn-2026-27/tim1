@@ -75,6 +75,7 @@
                         class="button button--small button--danger-solid"
                         type="button"
                         [disabled]="pending()"
+                        title="Delete it permanently"
                         (click)="confirmDelete(challenge)"
                       >
                         Delete
@@ -89,6 +90,7 @@
                             class="button button--small button--primary"
                             type="button"
                             [disabled]="pending()"
+                            title="Make it visible to players"
                             (click)="publish(challenge)"
                           >
                             Publish
@@ -97,18 +99,31 @@
                             class="button button--small button--danger"
                             type="button"
                             [disabled]="pending()"
+                            title="Delete it permanently"
                             (click)="startDelete(challenge.id)"
                           >
                             Delete
                           </button>
                         }
                         @case ('Published') {
-                          <button class="button button--small" type="button" [disabled]="pending()" (click)="retire(challenge)">
+                          <button
+                            class="button button--small"
+                            type="button"
+                            [disabled]="pending()"
+                            title="Stop offering it to new players; it stays saved"
+                            (click)="retire(challenge)"
+                          >
                             Retire
                           </button>
                         }
                         @case ('Retired') {
-                          <button class="button button--small" type="button" [disabled]="pending()" (click)="archive(challenge)">
+                          <button
+                            class="button button--small"
+                            type="button"
+                            [disabled]="pending()"
+                            title="Move it to the archive; it can be deleted afterwards"
+                            (click)="archive(challenge)"
+                          >
                             Archive
                           </button>
                         }
@@ -117,6 +132,7 @@
                             class="button button--small button--danger"
                             type="button"
                             [disabled]="pending()"
+                            title="Delete it permanently"
                             (click)="startDelete(challenge.id)"
                           >
                             Delete

@@ -4,6 +4,8 @@ using Exploration.Api;
 using Exploration.Infrastructure;
 using Games.Api;
 using Games.Infrastructure;
+using Hospitality.Api;
+using Hospitality.Infrastructure;
 using Host.Api;
 using Identity.Api;
 using Identity.Infrastructure;
@@ -44,7 +46,8 @@ builder.Services.AddControllers()
     .AddSocialControllers()
     .AddPaymentControllers()
     .AddNotificationsControllers()
-    .AddSearchControllers();
+    .AddSearchControllers()
+    .AddHospitalityControllers();
 
 // Live notifications. Enums travel as strings, the same as in the REST responses, so the
 // frontend mirrors one shape of a notification. See Modules/Notifications/README.md.
@@ -88,6 +91,9 @@ builder.Services.AddAuthorization(options => options.AddPolicy(
 // authorization result keeps the framework's default response.
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ConfirmedEmailResultHandler>();
 
+// Public forms are limited per network address; see [EnableRateLimiting] on the action.
+builder.Services.AddPublicFormRateLimit(builder.Configuration);
+
 // One mail queue for the whole application, sent in the background. See
 // Shared/Shared.Infrastructure/Email/README.md.
 builder.Services.AddEmail(builder.Configuration);
@@ -99,7 +105,8 @@ builder.Services
     .AddSocialModule(builder.Configuration)
     .AddPaymentModule(builder.Configuration)
     .AddNotificationsModule(builder.Configuration)
-    .AddSearchModule(builder.Configuration);
+    .AddSearchModule(builder.Configuration)
+    .AddHospitalityModule(builder.Configuration);
 
 var app = builder.Build();
 
@@ -125,6 +132,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference(options => options.AddPreferredSecuritySchemes("Bearer"));
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

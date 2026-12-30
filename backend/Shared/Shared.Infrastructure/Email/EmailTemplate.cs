@@ -30,10 +30,24 @@ public sealed class EmailTemplate
 
     public string Render(IReadOnlyDictionary<string, string> values)
     {
+        return Render(values, new Dictionary<string, string>());
+    }
+
+    /// <summary>
+    /// Like <see cref="Render(IReadOnlyDictionary{string, string})"/>, but also puts parts that
+    /// other templates already rendered (e.g. one table row per bought product) into their markers
+    /// as they are. Only pass the output of Render here: it is not encoded a second time.
+    /// </summary>
+    public string Render(IReadOnlyDictionary<string, string> values, IReadOnlyDictionary<string, string> renderedParts)
+    {
         var html = _html;
         foreach (var (marker, value) in values)
         {
             html = html.Replace("{{" + marker + "}}", WebUtility.HtmlEncode(value));
+        }
+        foreach (var (marker, part) in renderedParts)
+        {
+            html = html.Replace("{{" + marker + "}}", part);
         }
         return html;
     }

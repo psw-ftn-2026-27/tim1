@@ -1,0 +1,157 @@
+// Room under the last element, so the content does not stick to the bottom of the window.
+:host {
+  display: block;
+  padding-bottom: var(--space-7);
+}
+
+.controls {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+}
+
+.departure {
+  flex: 1 1 16rem;
+}
+
+.departure input {
+  width: 100%;
+}
+
+.transports {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.timeline {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.timeline h2 {
+  margin: 0;
+}
+
+// Every row is a label on the left and a track of the day on the right; the axis lines up with the tracks.
+.axis,
+.track {
+  margin-left: 14rem;
+  position: relative;
+}
+
+.axis {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  height: 1.5rem;
+}
+
+.axis__hour {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.axis__window {
+  background: var(--color-success);
+  border-radius: var(--radius-sm);
+  bottom: 0;
+  height: 0.375rem;
+  opacity: 0.7;
+  position: absolute;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  align-items: center;
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+}
+
+.row .track {
+  margin-left: 0;
+}
+
+.row__label {
+  display: grid;
+  gap: var(--space-1);
+  padding-right: var(--space-3);
+}
+
+.row__name {
+  font-weight: 600;
+}
+
+.track {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+  height: 1.5rem;
+  overflow: hidden;
+}
+
+// Grey bands: when the stop is open that day
+.track__open {
+  background: var(--color-border-field);
+  bottom: 0;
+  position: absolute;
+  top: 0;
+}
+
+// The visit: from the arrival through the wait and the stay
+.track__visit {
+  border-radius: var(--radius-sm);
+  bottom: 0.25rem;
+  min-width: 0.375rem;
+  position: absolute;
+  top: 0.25rem;
+}
+
+.track__visit--open {
+  background: var(--color-success);
+}
+
+.track__visit--waited {
+  background: var(--color-warning);
+}
+
+.track__visit--skipped {
+  background: var(--color-danger);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.summary dd {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+@media (max-width: 48rem) {
+  .axis {
+    margin-left: 0;
+  }
+
+  .row {
+    gap: var(--space-2);
+    grid-template-columns: 1fr;
+  }
+}

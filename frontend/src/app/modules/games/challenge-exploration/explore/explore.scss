@@ -1,0 +1,112 @@
+.back {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.page-header {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  margin: 0;
+  max-width: 44rem;
+}
+
+// Links that look like buttons: no underline, and the button's own text colour on hover.
+.areas-link,
+.link-button {
+  text-decoration: none;
+}
+
+.areas-link:hover {
+  color: var(--color-text);
+}
+
+.link-button:hover {
+  color: var(--color-accent-text);
+}
+
+// The map on the left and the compass with the list on the right; on a narrow screen the
+// list goes under the map.
+.explore {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.map-column {
+  flex: 999 1 0;
+  min-width: min(100%, 28rem);
+}
+
+.side {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.section-title {
+  font-size: var(--font-size-md);
+  margin: 0;
+}
+
+.route {
+  margin: 0;
+}
+
+.challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.challenge {
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+}
+
+// The challenge the route on the map leads to.
+.challenge--selected {
+  border-color: var(--color-accent);
+}
+
+.challenge-name {
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}
+
+.challenge-actions {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.summary-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin-top: var(--space-3);
+}
+
+.figure {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}

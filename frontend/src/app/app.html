@@ -12,9 +12,20 @@
     <nav aria-label="Glavni meni">
       <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Home</a>
       <a routerLink="/exploration" routerLinkActive="active" ariaCurrentWhenActive="page">Exploration</a>
-      <a routerLink="/games" routerLinkActive="active" ariaCurrentWhenActive="page">Games</a>
+      <!-- Server ugostitelju odbija igre i plaćanja, pa mu se te veze ne nude -->
+      @if (!auth.user()?.roles?.includes('venue')) {
+        <a routerLink="/games" routerLinkActive="active" ariaCurrentWhenActive="page">Games</a>
+      }
       <a routerLink="/social" routerLinkActive="active" ariaCurrentWhenActive="page">Social</a>
-      <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page">Payment</a>
+      @if (!auth.user()?.roles?.includes('venue')) {
+        <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page">Payment</a>
+      }
+      @if (auth.user()?.roles?.includes('administrator')) {
+        <a routerLink="/hospitality/admin/applications" routerLinkActive="active" ariaCurrentWhenActive="page">Saradnja</a>
+      }
+      @if (auth.user()?.roles?.includes('venue')) {
+        <a routerLink="/hospitality" routerLinkActive="active" ariaCurrentWhenActive="page">Moj objekat</a>
+      }
     </nav>
 
     <div class="nav-user">
@@ -30,8 +41,8 @@
             </span>
           }
         </a>
-        <span class="avatar" aria-hidden="true">{{ user.email.charAt(0) }}</span>
-        <span class="email">{{ user.email }}</span>
+        <span class="avatar" aria-hidden="true">{{ user.username.charAt(0) }}</span>
+        <span class="email">{{ user.username }}</span>
         <button class="button button--small" type="button" (click)="auth.logout()">Logout</button>
       } @else {
         <a routerLink="/login">Login</a>

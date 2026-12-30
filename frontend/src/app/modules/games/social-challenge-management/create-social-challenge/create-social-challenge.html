@@ -11,7 +11,7 @@
     </div>
   </div>
 
-  <form class="card card--flush" (submit)="submit($event)">
+  <form class="card card--flush" (submit)="submit($event)" novalidate>
     <div class="card-body">
       @if (error()) {
         <div class="alert alert--danger" role="alert">
@@ -41,6 +41,11 @@
             <span class="map-hint">Click to set the location</span>
           }
         </div>
+        @if (form.latitude().touched()) {
+          @for (message of form.latitude().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
       </div>
 
       <div class="cols-2">
@@ -99,7 +104,13 @@
         </div>
         <div class="field">
           <label for="experience-points">XP</label>
-          <input id="experience-points" type="number" step="1" [formField]="form.experiencePoints" />
+          <input
+            id="experience-points"
+            type="number"
+            step="1"
+            [formField]="form.experiencePoints"
+            (beforeinput)="allowDigitsOnly($event)"
+          />
           @if (form.experiencePoints().touched()) {
             @for (message of form.experiencePoints().errors(); track $index) {
               <p class="error">{{ message.message }}</p>
@@ -127,10 +138,14 @@
     </div>
 
     <div class="card-footer">
-      <span class="meta">New challenges start as drafts.</span>
+      @if (submitted() && form().invalid()) {
+        <span class="error" role="alert">Fix the highlighted fields before saving.</span>
+      } @else {
+        <span class="meta">New challenges start as drafts.</span>
+      }
       <div class="form-actions">
         <a class="button" routerLink="/games/social-challenges">Cancel</a>
-        <button class="button button--primary" type="submit" [disabled]="!form().valid() || pending()">
+        <button class="button button--primary" type="submit" [disabled]="pending()">
           {{ pending() ? 'Creating…' : 'Create draft' }}
         </button>
       </div>

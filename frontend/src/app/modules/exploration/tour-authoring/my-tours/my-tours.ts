@@ -1,22 +1,21 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, min, required, validate } from '@angular/forms/signals';
+import { Component, inject, signal } from '@angular/core';
+import { FormField, form, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Analytics } from '../../../../core/analytics/analytics';
 import { formatLength } from '../../../../shared/util/format-length';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { TourDto, TransportMode } from '../../api/exploration-api-types';
+import { TourDto } from '../../api/exploration-api-types';
 import { TourAuthoring } from '../tour-authoring';
 
 type Charge = 'Free' | 'Paid';
 
-// The section open under one row of the table: publishing the tour or adding a travel time.
+// The section open under one row of the table: publishing the tour. Travel times are measured
+// on the tour's edit page, so there is no section for them here.
 interface OpenPanel {
   tourId: string;
-  kind: 'publish' | 'time';
+  kind: 'publish';
 }
-
-const TRANSPORTS: TransportMode[] = ['Walking', 'Bicycle', 'Car'];
 
 @Component({
   imports: [FormField, RouterLink],
@@ -35,7 +34,7 @@ export class MyTours {
   protected readonly pending = signal(false);
   // A failed Archive or Reactivate, shown above the table.
   protected readonly error = signal<string | null>(null);
-  // A failed Publish or Add time, shown at the top of the open section.
+  // A failed Publish, shown at the top of the open section.
   protected readonly panelError = signal<string | null>(null);
 
   protected readonly panel = signal<OpenPanel | null>(null);
@@ -51,26 +50,6 @@ export class MyTours {
     },
   );
 
-  protected readonly timeForm = form(
-    signal({ transport: 'Walking' as TransportMode, minutes: 30 }),
-    (path) => {
-      required(path.minutes, { message: 'Minutes are required.' });
-      min(path.minutes, 1, { message: 'Minutes must be at least 1.' });
-    },
-  );
-
-  // The transport modes the tour in the open section has no time for yet.
-  protected readonly freeTransports = computed(() => {
-    const open = this.panel();
-    const tour = this.tours.value()?.find((t) => t.id === open?.tourId);
-    return tour === undefined ? [] : this.transportsWithoutTime(tour);
-  });
-
-  protected transportsWithoutTime(tour: TourDto): TransportMode[] {
-    const taken = tour.transportTimes.map((time) => time.transport);
-    return TRANSPORTS.filter((transport) => !taken.includes(transport));
-  }
-
   protected isOpen(tourId: string, kind: OpenPanel['kind']): boolean {
     const open = this.panel();
     return open?.tourId === tourId && open.kind === kind;
@@ -79,11 +58,6 @@ export class MyTours {
   protected openPublish(tourId: string): void {
     this.publishForm().reset({ charge: 'Free', price: 0 });
     this.openPanel({ tourId, kind: 'publish' });
-  }
-
-  protected openTime(tour: TourDto): void {
-    this.timeForm().reset({ transport: this.transportsWithoutTime(tour)[0] ?? 'Walking', minutes: 30 });
-    this.openPanel({ tourId: tour.id, kind: 'time' });
   }
 
   protected closePanel(): void {
@@ -104,16 +78,6 @@ export class MyTours {
       await this.tourAuthoring.publish(tour.id, { price });
       this.analytics.track('tour_published', { tour_id: tour.id, difficulty: tour.difficulty });
     }, 'Could not publish the tour.');
-  }
-
-  protected async addTime(event: Event, tourId: string): Promise<void> {
-    event.preventDefault();
-    const transport = this.timeForm.transport().value();
-    const minutes = this.timeForm.minutes().value();
-    await this.runInPanel(
-      () => this.tourAuthoring.addTransportTime(tourId, { transport, minutes }),
-      'Could not add the travel time.',
-    );
   }
 
   protected async archive(tourId: string): Promise<void> {

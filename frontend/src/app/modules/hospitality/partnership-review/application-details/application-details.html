@@ -1,0 +1,109 @@
+<div class="page">
+  <p><a routerLink="/hospitality/admin/applications">← Sve prijave</a></p>
+
+  @if (message()) {
+    <p class="alert alert--success" role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="alert alert--danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (application.error()) {
+    <p class="alert alert--danger" role="alert">
+      Prijava nije učitana. Možda ne postoji ili niste prijavljeni kao administrator.
+    </p>
+  } @else if (application.value(); as details) {
+    <div class="page-header">
+      <div>
+        <h1>{{ details.venueName }}</h1>
+        <p>{{ venueTypeLabels[details.venueType] }}, prijava od {{ formatDate(details.submittedAt) }}</p>
+      </div>
+      <span [class]="statusBadges[details.status]">{{ statusLabels[details.status] }}</span>
+    </div>
+
+    <div class="split columns">
+      <section class="card" aria-labelledby="data-title">
+        <h2 id="data-title">Podaci iz prijave</h2>
+        <dl>
+          <dt>Adresa</dt>
+          <dd>{{ details.address }}</dd>
+          <dt>Kontakt osoba</dt>
+          <dd>{{ details.contactName }}</dd>
+          <dt>Email</dt>
+          <dd>{{ details.email }}</dd>
+          <dt>Telefon</dt>
+          <dd>{{ details.phone }}</dd>
+          <dt>Poruka</dt>
+          <dd class="text">{{ details.message ?? 'Bez poruke' }}</dd>
+          @if (details.decidedAt) {
+            <dt>Odluka doneta</dt>
+            <dd>{{ formatDate(details.decidedAt) }}</dd>
+          }
+          @if (details.rejectionReason) {
+            <dt>Obrazloženje</dt>
+            <dd class="text">{{ details.rejectionReason }}</dd>
+          }
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="map-title">
+        <h2 id="map-title">Lokacija</h2>
+        <app-map [pins]="pins()" />
+      </section>
+    </div>
+
+    @if (details.status === 'Pending') {
+      <div class="split columns">
+        <form class="card fields" (submit)="accept($event)" novalidate>
+          <h2>Prihvati prijavu</h2>
+          <p class="help">Otvara nalog i šalje ugostitelju link za postavljanje lozinke.</p>
+          <div class="field">
+            <label for="username">Korisničko ime za ugostitelja</label>
+            <input id="username" type="text" autocomplete="off" [formField]="acceptForm.username" />
+            @if (acceptForm.username().touched()) {
+              @for (problem of acceptForm.username().errors(); track problem.kind) {
+                <p class="error">{{ problem.message }}</p>
+              }
+            }
+          </div>
+          <div class="form-actions">
+            <button class="button button--primary" type="submit" [disabled]="!acceptForm().valid() || pending()">
+              Prihvati
+            </button>
+          </div>
+        </form>
+
+        <form class="card fields" (submit)="reject($event)" novalidate>
+          <h2>Odbij prijavu</h2>
+          <p class="help">Obrazloženje stiže podnosiocu mejlom.</p>
+          <div class="field">
+            <label for="reason">Obrazloženje</label>
+            <textarea id="reason" rows="3" [formField]="rejectForm.reason"></textarea>
+            @if (rejectForm.reason().touched()) {
+              @for (problem of rejectForm.reason().errors(); track problem.kind) {
+                <p class="error">{{ problem.message }}</p>
+              }
+            }
+          </div>
+          <div class="form-actions">
+            <button class="button button--danger" type="submit" [disabled]="!rejectForm().valid() || pending()">
+              Odbij
+            </button>
+          </div>
+        </form>
+      </div>
+    } @else if (details.status === 'Accepted') {
+      <section class="card fields" aria-labelledby="invitation-title">
+        <h2 id="invitation-title">Link za postavljanje lozinke</h2>
+        <p class="help">Važi 7 dana. Ako je istekao ili se izgubio, pošaljite nov.</p>
+        <div class="form-actions">
+          <button class="button" type="button" [disabled]="pending()" (click)="resendInvitation()">
+            Pošalji nov link
+          </button>
+        </div>
+      </section>
+    }
+  } @else {
+    <p class="empty empty--boxed" role="status">Učitavamo prijavu…</p>
+  }
+</div>

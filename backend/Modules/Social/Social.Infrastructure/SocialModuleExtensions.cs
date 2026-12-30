@@ -21,12 +21,16 @@ using Social.Application.FollowManagement;
 using Social.Application.FollowRequesting;
 using Social.Application.FollowRequests;
 using Social.Application.Images;
+using Social.Application.ProfileEditing;
+using Social.Application.ProfileViewing;
+using Social.Application.UserProfiles;
 using Social.Infrastructure.Images;
 using Social.Infrastructure.Persistence;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.FollowRequests;
 using Social.Infrastructure.Persistence.Images;
+using Social.Infrastructure.Persistence.UserProfiles;
 
 namespace Social.Infrastructure;
 
@@ -52,6 +56,8 @@ public static class SocialModuleExtensions
 
         services.AddScoped<IFollowRequestRepository, FollowRequestRepository>();
         services.AddScoped<IFollowRequestReadRepository, FollowRequestReadRepository>();
+        services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+        services.AddScoped<IUserProfileReadRepository, UserProfileReadRepository>();
 
         services.AddScoped<BlogAuthoringService>();
         services.AddScoped<BlogAuthoringQueries>();
@@ -72,6 +78,8 @@ public static class SocialModuleExtensions
         services.AddScoped<FollowRequestingQueries>();
         services.AddScoped<FollowManagementService>();
         services.AddScoped<FollowManagementQueries>();
+        services.AddScoped<ProfileEditingService>();
+        services.AddScoped<ProfileViewingQueries>();
 
         return services;
     }

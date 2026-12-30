@@ -1,0 +1,83 @@
+<div class="stack page">
+  <p><a class="back" routerLink="/games/explore/areas">← Exploration areas</a></p>
+
+  @if (leaderboard.hasValue()) {
+    @let board = leaderboard.value();
+    <div>
+      <h1>{{ board.areaName }}</h1>
+      <p class="subtitle">
+        Ranked by challenges solved out of {{ board.challengeCount }}; with the same count, whoever
+        got there first is ahead.
+      </p>
+    </div>
+
+    @if (board.status === 'Archived') {
+      <p class="alert alert--info">
+        This area is archived, so its leaderboard is locked: only challenges solved before then count.
+      </p>
+    }
+
+    <div class="card table-card">
+      <table class="table">
+        <thead class="column-titles">
+          <tr>
+            <th scope="col" class="number">Rank</th>
+            <th scope="col">Player</th>
+            <th scope="col" class="number">Solved</th>
+            <th scope="col">Reached</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of board.entries.items; track entry.playerId) {
+            <tr [class.current]="entry.isCurrentPlayer">
+              <td class="number">{{ entry.rank }}</td>
+              <td>
+                {{ playerName(entry) }}
+                @if (entry.isConqueror) {
+                  <span class="badge badge--gold" title="The first player to solve every challenge of the area.">
+                    Conqueror
+                  </span>
+                }
+              </td>
+              <td class="number">{{ entry.solvedCount }} / {{ board.challengeCount }}</td>
+              <td>{{ formatDate(entry.reachedAt) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">Nobody has solved a challenge of this area yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (totalPages() > 1) {
+        <div class="table-footer form-actions">
+          <button
+            class="button button--small"
+            type="button"
+            [disabled]="page() <= 1"
+            (click)="page.set(page() - 1)"
+          >
+            ← Previous
+          </button>
+          <span class="meta">Page {{ page() }} of {{ totalPages() }}</span>
+          <button
+            class="button button--small"
+            type="button"
+            [disabled]="page() >= totalPages()"
+            (click)="page.set(page() + 1)"
+          >
+            Next →
+          </button>
+        </div>
+      }
+    </div>
+  } @else if (leaderboard.error()) {
+    <p class="alert alert--danger">
+      Could not load the leaderboard. The area may not be published, or you may need to log in as an
+      explorer.
+    </p>
+  } @else {
+    <p>Loading the leaderboard…</p>
+  }
+</div>

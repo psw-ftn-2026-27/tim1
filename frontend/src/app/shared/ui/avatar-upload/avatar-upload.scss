@@ -1,0 +1,47 @@
+.upload {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.picture {
+  width: 8rem;
+}
+
+// The same circle as user-avatar, cut from the middle of the picture
+img.picture {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.picker {
+  position: relative;
+}
+
+// A label has no :disabled state, so it copies the look of a disabled button.
+.picker--disabled,
+.picker--disabled:hover {
+  background: var(--color-surface);
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.picker:focus-within {
+  outline: 2px solid var(--color-accent);
+}
+
+// Hidden from view but still reachable by keyboard, so the label works as the button.
+.picker input {
+  height: 1px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}

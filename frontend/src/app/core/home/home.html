@@ -73,7 +73,7 @@
       <p>Pronađi inspiraciju za svoje sledeće otkriće.</p>
     </div>
     <div class="grid tiles">
-      @for (capability of capabilities; track capability.id) {
+      @for (capability of visibleCapabilities(); track capability.id) {
         @if (capability.id !== 'purchases' || paymentRoute()) {
           <a
             class="card capability linked"
@@ -222,5 +222,15 @@
       }
     </nav>
   </section>
+  @if (!auth.user()) {
+    <section class="home-section card join" aria-labelledby="partner-title">
+      <div class="end">
+        <p class="eyebrow">ZA UGOSTITELJE</p>
+        <h2 id="partner-title">Želite da sarađujete sa nama?</h2>
+        <p>Prijavite svoj restoran, kafić ili smeštaj i postanite deo Explorera.</p>
+      </div>
+      <div><a class="button cta alt" routerLink="/hospitality/apply">Prijavite objekat</a></div>
+    </section>
+  }
   <footer class="home-section meta">© Explorer</footer>
 </div>

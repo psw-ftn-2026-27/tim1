@@ -27,38 +27,9 @@
   </div>
 
   <div class="layout-side">
-    @if (auth.isLoggedIn()) {
+    @if (ownProfileId(); as userId) {
       <aside class="layout-side__aside">
-        <section class="card network" aria-labelledby="network-title">
-          <div class="network-title">
-            <span class="empty-icon network-icon">
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" /></svg>
-            </span>
-            <h2 id="network-title">Your network</h2>
-          </div>
-
-          <div class="counts">
-            <a class="count" routerLink="/social/followers">
-              <strong>{{ counts.value()?.followerCount ?? 0 }}</strong>
-              <span>Followers</span>
-            </a>
-            <a class="count" routerLink="/social/following">
-              <strong>{{ counts.value()?.followingCount ?? 0 }}</strong>
-              <span>Following</span>
-            </a>
-          </div>
-
-          <div class="side-links">
-            <a routerLink="/social/follow-requests">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" /></svg>
-              <span>Sent requests</span>
-            </a>
-            <a routerLink="/social/people">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" /></svg>
-              <span>Find people</span>
-            </a>
-          </div>
-        </section>
+        <a class="button" [routerLink]="['/social/profiles', userId]">My profile</a>
       </aside>
     }
 
