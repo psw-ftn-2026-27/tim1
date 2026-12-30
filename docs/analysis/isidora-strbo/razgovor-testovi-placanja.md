@@ -1,14 +1,15 @@
 # Efektivnost automatskih testova u plaćanju korpe
 
-Razgovor sa agentom o tome da li testovi štite od regresija. Pregledani kod je u [commitu 0042e9b](https://github.com/psw-ftn-2026-27/tim1/commit/0042e9b). Poruke su doslovne, osim teksta zadatka u prvoj; izostavljene su kratke poruke o toku rada, a linkovi ka kodu vode na taj commit.
+Razgovor sa agentom o tome da li testovi štite od regresija. Pregledani kod je u [commitu 0042e9b](https://github.com/psw-ftn-2026-27/tim1/commit/0042e9b). Poruke su doslovne, osim teksta zadatka u prvoj; izostavljene su kratke poruke o toku rada i razgovor o predaji zadatka, a linkovi ka kodu vode na taj commit.
 
-**Ukratko:** od 16 namernih grešaka u plaćanju testovi su uhvatili 7. Usput je nađen bag: dva istovremena kupca mogu da iskoriste isti kupon, a prodavac pri tome izgubi jednu uplatu. Predloženo rešenje je isprobano u kopiji repozitorijuma i nije uneto u projekat.
+**Ukratko:** od 16 namernih grešaka u plaćanju testovi su uhvatili 7. Usput je nađen bag: dva istovremena kupca mogu da iskoriste isti kupon, a prodavac pri tome izgubi jednu uplatu. Predloženo rešenje je isprobano u kopiji repozitorijuma i nije uneto u projekat. Na kraju je [dopuna](#dopuna) sa mestima u kodu i gotovim testom.
 
 ## Prilozi
 
 - [mutate.mjs](prilozi/mutate.mjs) — skripta koja ubacuje greške u kopiju repozitorijuma i pokreće testove; [rezultati.json](prilozi/rezultati.json) — ishod za svaku grešku (M00 je kontrola bez izmene).
 - [ConcurrentCheckoutProbe.cs](prilozi/ConcurrentCheckoutProbe.cs) — proba sa istovremenim kupcima; ishod [pre](prilozi/istovremeni-kupci.txt) i [posle](prilozi/istovremeni-kupci-posle-resenja.txt) rešenja.
 - [predlog-resenja.patch](prilozi/predlog-resenja.patch) — isprobano rešenje, bez generisanih fajlova migracije (snapshot i Designer). Migraciju treba napraviti kroz `dotnet ef`.
+- [predlog-testa.patch](prilozi/predlog-testa.patch) — gotov integracioni test za dva istovremena kupca, sa potrebnim početnim podacima.
 
 ## Korisnik
 
@@ -222,3 +223,52 @@ Na odbrani za tri minuta odgovaraš na tri pitanja: kakvu si analizu sproveo/la,
 Nemoj da učiš tekst napamet. Najvažnije je da svojim rečima objasniš kako **oba zahteva pročitaju staro stanje pre nego što ijedan upiše novo**. Probaj to da mi napišeš u dve-tri rečenice, pa ću ti reći da li nešto fali.
 
 Pored odbrane, treba da predaš i **link do commita** sa sačuvanom analizom. To još nije urađeno, a za naziv foldera i grane mi treba tvoje GitHub korisničko ime.
+
+## Dopuna
+
+Ovaj deo je agent dodao posle razgovora.
+
+### Kako je bag povezan sa testovima
+
+Testovi za plaćanje dobro proveravaju posledice u bazi, ali svaki šalje **jedan zahtev u jednom trenutku**. Pravilo „kupon važi za jednu kupovinu“ zato je provereno samo kad kupovine idu jedna za drugom. Linija koja troši kupon jeste pokrivena testovima, a bag ipak postoji. To je odgovor na početno pitanje: pokrivenost pokazuje da je kod izvršen, a ne u kojim okolnostima je ispravan.
+
+Modul Games već ima [test sa istovremenim zahtevima](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Games/Games.Tests/Integration/QuestPlaying/QuestPlayingCommandTests.cs#L64), pa predloženi test ne uvodi nov pristup.
+
+### Gotov test
+
+[Predloženi test](prilozi/predlog-testa.patch) `Coupon_two_buyers_use_at_the_same_time_is_spent_once_and_the_seller_earns_every_sale`:
+
+1. **Početno stanje:** dva kupca imaju istu turu u korpi i dovoljno novca. Dodati su jedna korpa i jedan novčanik.
+2. **Akcija:** oba kupca istovremeno plaćaju istim kuponom.
+3. **Očekivani ishod:** tačno jedan zahtev uspeva, kupon je na tačno jednoj kupovini, a prodavac je zaradio njenu cenu.
+
+| Kod | Predloženi test | Postojeća 403 testa |
+|---|---|---|
+| Sadašnji | **pada**, jer uspevaju oba zahteva | prolaze |
+| Sa rešenjem | prolazi | prolaze |
+
+Test ne propisuje da li drugi kupac dobija 400 ili 409. Ako zahtevi slučajno stignu jedan za drugim, drugi dobija 400 jer je kupon već iskorišćen, i to je ispravno. U tom slučaju test prolazi i na neispravnom kodu, pa ne garantuje da će bag uhvatiti pri svakom pokretanju. U probi pre rešenja bag se javio u 20 od 20 pokušaja.
+
+### Zašto verziju proveravaju i novčanik i kupon
+
+Isti kupon uvek znači i istog prodavca, pa bi provera novčanika skoro uvek bila dovoljna. Izuzetak je kupon od **100%**: cena je 0, novčanik prodavca se ne menja, pa kupon štiti samo njegova sopstvena verzija. Sa rešenjem je i taj slučaj prošao u 20 od 20 pokušaja.
+
+### Mesta u kodu za greške koje testovi nisu primetili
+
+| Ubačena greška | Mesto | Test koji nedostaje |
+|---|---|---|
+| Ostatak kartice propada posle prve stavke | [CartCheckout.cs:68](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Purchases/CartCheckout.cs#L68) | Kartica prelazi sa prve na drugu stavku, uz proveru novčanika kupca |
+| Tuđa kartica plaća korpu | [CartCheckout.cs:58](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Purchases/CartCheckout.cs#L58), [CartPricing.cs:77](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Purchases/CartPricing.cs#L77) | Plaćanje tuđom karticom se odbija i kartica ostaje neiskorišćena |
+| Nepostojeća kartica se ignoriše | [CheckoutDiscounts.cs:44](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Application/Checkout/CheckoutDiscounts.cs#L44) | Nepostojeća kartica vraća 404 i ništa se ne kupuje |
+| Kartica se ograničava cenom pre kupona | [CartPricing.cs:79](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Purchases/CartPricing.cs#L79) | Kupon i kartica veća od preostale cene |
+| Kupon se upisuje uz svaku kupovinu | [CartCheckout.cs:84](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Purchases/CartCheckout.cs#L84) | Kupovina bez popusta nema kupon |
+| Kupac sa tačno dovoljno novca je odbijen | [Wallet.cs:81](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Wallets/Wallet.cs#L81) | Cena jednaka saldu prolazi |
+| Istekle kartice se nude za plaćanje | [GiftCardReadRepository.cs:41](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Infrastructure/Persistence/GiftCards/GiftCardReadRepository.cs#L41) | Istekla kartica nije na listi (kartica uvek važi 3 godine, pa početni podaci traže poseban dogovor) |
+| Kupon od 1% je odbijen | [Coupon.cs:32](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Coupons/Coupon.cs#L32) | Popusti od 1% i 100% su dozvoljeni |
+| Kupon ističe tren ranije | [Coupon.cs:77](https://github.com/psw-ftn-2026-27/tim1/blob/0042e9b/backend/Modules/Payment/Payment.Domain/Coupons/Coupon.cs#L77) | Nije prioritet |
+
+### Ograničenja analize
+
+- Mesta za 16 grešaka su birana ciljano, pa odnos 7 uhvaćenih i 9 propuštenih ne važi za ceo projekat.
+- Nalazi za praćenje, profile i notifikacije su dobijeni čitanjem koda i nisu provereni pokretanjem.
+- Dva kupca bez kupona koja istovremeno kupuju od istog prodavca takođe se sudaraju, pa jedan mora da pokuša ponovo.

@@ -1,0 +1,92 @@
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs b/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs
+index 2e9c830..13de470 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Checkout/CheckoutCommandTests.cs
+@@ -248,6 +248,26 @@ public class CheckoutCommandTests : BaseIntegrationTest
+         buyersWallet.AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance);
+     }
+ 
++    [Fact]
++    public async Task Coupon_two_buyers_use_at_the_same_time_is_spent_once_and_the_seller_earns_every_sale()
++    {
++        var firstBuyer = Factory.CreateClientFor(ShoppingCartSeed.BuyersCart.OwnerId, "explorer");
++        var secondBuyer = Factory.CreateClientFor(ShoppingCartSeed.OtherBuyersCart.OwnerId, "explorer");
++        var coupon = CouponSeed.DemoExplorersTourCoupon;
++        var request = new CheckoutDto(coupon.Code, null);
++
++        var responses = await Task.WhenAll(
++            firstBuyer.PostAsJsonAsync("/api/payment/cart/checkout", request),
++            secondBuyer.PostAsJsonAsync("/api/payment/cart/checkout", request));
++
++        responses.Should().ContainSingle(response => response.StatusCode == HttpStatusCode.NoContent);
++        using var assertContext = Factory.CreateContext<PaymentDbContext>();
++        var purchase = assertContext.Purchases.Where(purchase => purchase.CouponId == coupon.Id)
++            .Should().ContainSingle().Which;
++        var sellersWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.ProductOwnersWallet.Id);
++        sellersWallet.AvailableBalance.Should().Be(WalletSeed.ProductOwnersWallet.AvailableBalance + purchase.Price);
++    }
++
+     [Fact]
+     public async Task Anonymous_user_cannot_buy_a_cart()
+     {
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs
+index b4a2572..c753ad1 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/ShoppingCartSeed.cs
+@@ -23,6 +23,12 @@ internal static class ShoppingCartSeed
+     /// </summary>
+     public static readonly ShoppingCart BuyersCart;
+ 
++    /// <summary>
++    /// Holds the demo tour alone, so its owner and the owner of <see cref="BuyersCart"/> can buy
++    /// from the same seller at the same time.
++    /// </summary>
++    public static readonly ShoppingCart OtherBuyersCart;
++
+     /// <summary>Holds a tour no product stands for any more.</summary>
+     public static readonly ShoppingCart CartWithAnUnregisteredProduct;
+ 
+@@ -44,11 +50,15 @@ internal static class ShoppingCartSeed
+         BuyersCart.AddItem(
+             new ProductReference(ProductType.Tour, ProductSeed.TourOfAForgottenOwner.Reference.EntityId));
+ 
++        OtherBuyersCart = new ShoppingCart(Guid.Parse("30000000-0000-0000-0000-000000000010"));
++        OtherBuyersCart.AddItem(
++            new ProductReference(ProductType.Tour, ProductSeed.DemoExplorersTour.Reference.EntityId));
++
+         CartWithAnUnregisteredProduct = new ShoppingCart(DemoUsers.Explorer);
+         CartWithAnUnregisteredProduct.AddItem(
+             new ProductReference(ProductType.Tour, Guid.Parse("30000000-0000-0000-0000-000000000009")));
+     }
+ 
+     public static ShoppingCart[] All =>
+-        [ExplorersCart, SecondExplorersCart, BuyersCart, CartWithAnUnregisteredProduct];
++        [ExplorersCart, SecondExplorersCart, BuyersCart, OtherBuyersCart, CartWithAnUnregisteredProduct];
+ }
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
+index 1f91bc3..ade4ab6 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
+@@ -20,6 +20,9 @@ internal static class WalletSeed
+     /// </summary>
+     public static readonly Wallet BuyersWallet;
+ 
++    /// <summary>The wallet of the owner of <see cref="ShoppingCartSeed.OtherBuyersCart"/>, which it covers.</summary>
++    public static readonly Wallet OtherBuyersWallet;
++
+     // Wallets of the review list: no history at all (two amounts, to order unknown risk), and
+     // two with an approved top-up but no transactions, one of them with a larger pending request.
+     public static readonly Wallet UnknownLargeWallet = new(Guid.Parse("30000000-0000-0000-0000-000000000001"));
+@@ -44,8 +47,11 @@ internal static class WalletSeed
+ 
+         BuyersWallet = new Wallet(DemoUsers.SecondExplorer);
+         BuyersWallet.Deposit(5000m);
++
++        OtherBuyersWallet = new Wallet(ShoppingCartSeed.OtherBuyersCart.OwnerId);
++        OtherBuyersWallet.Deposit(5000m);
+     }
+ 
+-    public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
++    public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet, OtherBuyersWallet,
+         UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet];
+ }

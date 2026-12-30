@@ -121,4 +121,29 @@ public class ConcurrentCheckoutProbe : BaseIntegrationTest
         }
         problems.Should().Be(0);
     }
+
+    // Kupon od 100%: cena je 0, novcanik prodavca se ne menja, pa ga stiti samo verzija kupona.
+    [Fact]
+    public async Task Free_coupon_is_spent_once_by_two_buyers()
+    {
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            Factory.Reseed<PaymentDbContext>(PaymentSeed.All);
+            var coupon = new Payment.Domain.Coupons.Coupon(
+                DemoUsers.Explorer, ProductSeed.DemoExplorersTour.Id, 100, DateTime.UtcNow.AddDays(7));
+            using (var arrange = Factory.CreateContext<PaymentDbContext>())
+            {
+                arrange.Coupons.Add(coupon);
+                arrange.SaveChanges();
+            }
+            var body = new CheckoutDto(coupon.Code, null);
+            var responses = await Task.WhenAll(
+                Factory.CreateClientFor(ShoppingCartSeed.BuyersCart.OwnerId, "explorer").PostAsJsonAsync("/api/payment/cart/checkout", body),
+                Factory.CreateClientFor(ShoppingCartSeed.OtherBuyersCart.OwnerId, "explorer").PostAsJsonAsync("/api/payment/cart/checkout", body));
+            using var context = Factory.CreateContext<PaymentDbContext>();
+            var uses = context.Purchases.Count(purchase => purchase.CouponId == coupon.Id);
+            _output.WriteLine($"STO {attempt}: {string.Join(", ", responses.Select(r => (int)r.StatusCode))} iskoriscen {uses}x");
+            uses.Should().Be(1);
+        }
+    }
 }
