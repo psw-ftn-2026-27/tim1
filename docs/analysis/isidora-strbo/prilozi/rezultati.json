@@ -1,0 +1,171 @@
+[
+ {
+  "code": "M00",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 108,
+  "opis": "bez izmene (kontrola)"
+ },
+ {
+  "code": "M01",
+  "stage": "jedinicni",
+  "exit": 1,
+  "total": "215",
+  "failed": [
+   "Payment.Tests.Unit.Purchases.CartPricingTests.Coupon_discount_is_rounded_to_cents_away_from_zero"
+  ],
+  "seconds": 7,
+  "opis": "zaokruzivanje popusta ToEven umesto AwayFromZero"
+ },
+ {
+  "code": "M02",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 106,
+  "opis": "kupon istice u samom trenutku isteka (> u >=)"
+ },
+ {
+  "code": "M03",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 106,
+  "opis": "kupon od 1% je odbijen (< u <=)"
+ },
+ {
+  "code": "M04",
+  "stage": "jedinicni",
+  "exit": 1,
+  "total": "215",
+  "failed": [
+   "Payment.Tests.Unit.Purchases.CartCheckoutTests.Coupon_lowers_the_price_the_buyer_pays_and_the_seller_earns_and_the_purchase_remembers_it"
+  ],
+  "seconds": 7,
+  "opis": "kupon se ne trosi pri placanju"
+ },
+ {
+  "code": "M05",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 106,
+  "opis": "ostatak kartice propada posle prve stavke"
+ },
+ {
+  "code": "M06",
+  "stage": "jedinicni",
+  "exit": 1,
+  "total": "215",
+  "failed": [
+   "Payment.Tests.Unit.Purchases.CartCheckoutTests.Receipt_of_the_checkout_shows_what_the_coupon_and_the_gift_card_took_and_what_the_wallet_paid"
+  ],
+  "seconds": 7,
+  "opis": "udeo kartice nije ogranicen cenom stavke"
+ },
+ {
+  "code": "M07",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 105,
+  "opis": "kartica ogranicena cenom pre kupona, a ne posle"
+ },
+ {
+  "code": "M08",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 102,
+  "opis": "tudja poklon kartica moze da plati korpu"
+ },
+ {
+  "code": "M09",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 83,
+  "opis": "nepostojeca kartica se precuti umesto 404"
+ },
+ {
+  "code": "M10",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 82,
+  "opis": "istekle kartice se nude za placanje"
+ },
+ {
+  "code": "M11",
+  "stage": "jedinicni",
+  "exit": 1,
+  "total": "215",
+  "failed": [
+   "Payment.Tests.Unit.Purchases.CartPricingTests.Coupon_tied_to_no_product_lowers_the_dearest_item_of_its_owner",
+   "Payment.Tests.Unit.Purchases.CartPricingTests.Coupon_tied_to_no_product_measures_the_dearest_item_by_its_promotional_price"
+  ],
+  "seconds": 7,
+  "opis": "opsti kupon vazi i za proizvode drugih prodavaca"
+ },
+ {
+  "code": "M12",
+  "stage": "jedinicni",
+  "exit": 1,
+  "total": "215",
+  "failed": [
+   "Payment.Tests.Unit.Purchases.CartPricingTests.Coupon_tied_to_no_product_lowers_the_dearest_item_of_its_owner",
+   "Payment.Tests.Unit.Purchases.CartPricingTests.Coupon_tied_to_no_product_measures_the_dearest_item_by_its_promotional_price"
+  ],
+  "seconds": 7,
+  "opis": "opsti kupon spusta najjeftiniju stavku"
+ },
+ {
+  "code": "M13",
+  "stage": "jedinicni",
+  "exit": 1,
+  "total": "215",
+  "failed": [
+   "Payment.Tests.Unit.Purchases.CartCheckoutTests.Gift_card_lowers_only_what_the_buyer_pays_and_the_sellers_still_earn_the_full_price"
+  ],
+  "seconds": 7,
+  "opis": "prodavac zaradjuje umanjeno za karticu"
+ },
+ {
+  "code": "M14",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 81,
+  "opis": "kupac sa tacno dovoljno novca je odbijen (> u >=)"
+ },
+ {
+  "code": "M15",
+  "stage": "jedinicni",
+  "exit": 1,
+  "total": "215",
+  "failed": [
+   "Payment.Tests.Unit.Wallets.WalletTests.Gift_card_can_be_paid_with_the_whole_available_balance"
+  ],
+  "seconds": 6,
+  "opis": "kartica se ne moze kupiti za ceo saldo (> u >=)"
+ },
+ {
+  "code": "M16",
+  "stage": "svi",
+  "exit": 0,
+  "total": "403",
+  "failed": [],
+  "seconds": 82,
+  "opis": "kupon se pripisuje svakoj kupovini iz korpe"
+ }
+]

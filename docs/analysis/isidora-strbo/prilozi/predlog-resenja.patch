@@ -1,0 +1,91 @@
+diff --git a/backend/Host.Api/ExceptionHandlingMiddleware.cs b/backend/Host.Api/ExceptionHandlingMiddleware.cs
+index 2473821..973a392 100644
+--- a/backend/Host.Api/ExceptionHandlingMiddleware.cs
++++ b/backend/Host.Api/ExceptionHandlingMiddleware.cs
+@@ -29,6 +29,11 @@ public sealed class ExceptionHandlingMiddleware
+             await Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: exception.Message)
+                 .ExecuteAsync(context);
+         }
++        catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
++        {
++            await Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Someone changed this at the same time. Try again.")
++                .ExecuteAsync(context);
++        }
+         catch (Exception exception)
+         {
+             _logger.LogError(exception, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
+diff --git a/backend/Modules/Payment/Payment.Infrastructure/Persistence/Coupons/CouponConfiguration.cs b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Coupons/CouponConfiguration.cs
+index 4c81121..2fb1cac 100644
+--- a/backend/Modules/Payment/Payment.Infrastructure/Persistence/Coupons/CouponConfiguration.cs
++++ b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Coupons/CouponConfiguration.cs
+@@ -16,5 +16,6 @@ internal static class CouponConfiguration
+         builder.Property(coupon => coupon.Code).HasMaxLength(Coupon.CodeLength);
+         builder.HasIndex(coupon => coupon.Code).IsUnique();
+         builder.HasIndex(coupon => coupon.OwnerId);
++        builder.Property<uint>("xmin").IsRowVersion();
+     }
+ }
+diff --git a/backend/Modules/Payment/Payment.Infrastructure/Persistence/Migrations/20261230104734_AddedWalletAndCouponVersions.cs b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Migrations/20261230104734_AddedWalletAndCouponVersions.cs
+new file mode 100644
+index 0000000..7362964
+--- /dev/null
++++ b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Migrations/20261230104734_AddedWalletAndCouponVersions.cs
+@@ -0,0 +1,46 @@
++﻿using Microsoft.EntityFrameworkCore.Migrations;
++
++#nullable disable
++
++namespace Payment.Infrastructure.Persistence.Migrations
++{
++    /// <inheritdoc />
++    public partial class AddedWalletAndCouponVersions : Migration
++    {
++        /// <inheritdoc />
++        protected override void Up(MigrationBuilder migrationBuilder)
++        {
++            migrationBuilder.AddColumn<uint>(
++                name: "xmin",
++                schema: "payment",
++                table: "Wallets",
++                type: "xid",
++                rowVersion: true,
++                nullable: false,
++                defaultValue: 0u);
++
++            migrationBuilder.AddColumn<uint>(
++                name: "xmin",
++                schema: "payment",
++                table: "Coupons",
++                type: "xid",
++                rowVersion: true,
++                nullable: false,
++                defaultValue: 0u);
++        }
++
++        /// <inheritdoc />
++        protected override void Down(MigrationBuilder migrationBuilder)
++        {
++            migrationBuilder.DropColumn(
++                name: "xmin",
++                schema: "payment",
++                table: "Wallets");
++
++            migrationBuilder.DropColumn(
++                name: "xmin",
++                schema: "payment",
++                table: "Coupons");
++        }
++    }
++}
+diff --git a/backend/Modules/Payment/Payment.Infrastructure/Persistence/Wallets/WalletConfiguration.cs b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Wallets/WalletConfiguration.cs
+index bcc5510..2d9413e 100644
+--- a/backend/Modules/Payment/Payment.Infrastructure/Persistence/Wallets/WalletConfiguration.cs
++++ b/backend/Modules/Payment/Payment.Infrastructure/Persistence/Wallets/WalletConfiguration.cs
+@@ -15,6 +15,7 @@ internal static class WalletConfiguration
+     private static void ConfigureWallet(EntityTypeBuilder<Wallet> builder)
+     {
+         builder.HasIndex(wallet => wallet.OwnerId).IsUnique();
++        builder.Property<uint>("xmin").IsRowVersion();
+ 
+         builder.HasMany(wallet => wallet.Transactions)
+             .WithOne()
