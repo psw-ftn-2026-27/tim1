@@ -1,0 +1,30 @@
+<div class="games games--narrow">
+  <a class="back" [routerLink]="['/games/gastro-challenges', id()]">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+    Gastro izazov
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Prijava objekta</h1>
+      <p>Turisti će videti jelo koje ponudiš, njegovu sliku i cenu.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--danger" role="alert">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  <app-challenge-entry-form
+    [fields]="fields"
+    [challengeId]="id()"
+    [upload]="uploadImage"
+    [pending]="pending()"
+    saveLabel="Prijavi se"
+    pendingLabel="Prijavljivanje…"
+    (save)="enter($event)"
+  />
+</div>

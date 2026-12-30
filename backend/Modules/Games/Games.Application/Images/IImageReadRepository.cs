@@ -7,4 +7,5 @@ public interface IImageReadRepository
     Task<ImageFileDto?> GetQuestStepPhotoAsync(Guid attemptId, Guid stepId, Guid photoId, Guid playerId);
     Task<ImageFileDto?> GetQuestReviewPhotoAsync(Guid questId, Guid photoId);
     Task<ImageFileDto?> GetQuestPhotoAsync(Guid questId, Guid photoId, Guid authorId);
+    Task<ImageFileDto?> GetGastroChallengeEntryImageAsync(Guid challengeId, Guid imageId);
 }

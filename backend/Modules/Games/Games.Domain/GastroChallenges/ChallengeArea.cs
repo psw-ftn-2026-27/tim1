@@ -27,4 +27,9 @@ public sealed record ChallengeArea
         Center = center;
         RadiusMeters = radiusMeters;
     }
+
+    public bool Contains(Location location)
+    {
+        return Center.DistanceTo(location) <= RadiusMeters;
+    }
 }

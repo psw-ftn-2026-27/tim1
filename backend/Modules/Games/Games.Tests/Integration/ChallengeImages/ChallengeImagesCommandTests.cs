@@ -18,10 +18,13 @@ public sealed class ChallengeImagesCommandTests : BaseIntegrationTest
 
     public ChallengeImagesCommandTests(GamesApiFactory factory) : base(factory) { }
 
-    [Fact]
-    public async Task Administrator_uploads_a_challenge_photo_that_is_stored_with_its_file()
+    [Theory]
+    [InlineData("administrator")]
+    [InlineData("venue")]
+    public async Task Uploaded_challenge_photo_is_stored_with_its_file_and_its_uploader(string role)
     {
-        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var uploaderId = Guid.NewGuid();
+        var client = Factory.CreateClientFor(uploaderId, role);
         using var form = PhotoForm(Png(300, 200));
         using var arrangeContext = Factory.CreateContext<GamesDbContext>();
         var imageCountBefore = arrangeContext.Images.Count();
@@ -33,13 +36,14 @@ public sealed class ChallengeImagesCommandTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<GamesDbContext>();
         assertContext.Images.Count().Should().Be(imageCountBefore + 1);
         var stored = assertContext.Images.Single(image => image.Id == imageId);
+        stored.UploadedBy.Should().Be(uploaderId);
         File.Exists(StoredImagePath(stored.StoredFileName)).Should().BeTrue();
     }
 
     [Theory]
     [InlineData(false, HttpStatusCode.Unauthorized)]
     [InlineData(true, HttpStatusCode.Forbidden)]
-    public async Task Only_an_administrator_can_upload_a_challenge_photo(bool signedIn, HttpStatusCode expectedStatus)
+    public async Task Only_an_administrator_or_a_venue_owner_can_upload_a_challenge_photo(bool signedIn, HttpStatusCode expectedStatus)
     {
         var client = signedIn ? Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer") : Factory.CreateClient();
         using var form = PhotoForm();
