@@ -218,3 +218,19 @@ export interface TravelStatisticsDto {
   solvedChallenges: ChallengeCountDto[];
   experienceByMonth: MonthlyExperienceDto[];
 }
+
+export type PostcardFrame = 'Gilded' | 'Botanical' | 'Copper' | 'Walnut' | 'Porcelain' | 'Airmail';
+
+export interface MyPostcardDto {
+  id: string;
+  sessionId: string;
+  tourId: string;
+  tourName: string;
+  completedAt: string;
+  hasPhoto: boolean;
+  horizontalOffset: number;
+  verticalOffset: number;
+  zoom: number;
+  message: string;
+  frameDesign: PostcardFrame | null;
+}
