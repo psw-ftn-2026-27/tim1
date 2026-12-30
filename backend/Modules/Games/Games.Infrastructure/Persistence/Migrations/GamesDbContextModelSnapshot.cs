@@ -110,59 +110,6 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ExplorationAreas", "games");
                 });
 
-            modelBuilder.Entity("Games.Domain.GastroChallenges.GastroChallenge", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("City")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Dish")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Area", "Games.Domain.GastroChallenges.GastroChallenge.Area#ChallengeArea", b1 =>
-                        {
-                            b1.IsRequired();
-
-                            b1.Property<int>("RadiusMeters")
-                                .HasColumnType("integer");
-
-                            b1.ComplexProperty(typeof(Dictionary<string, object>), "Center", "Games.Domain.GastroChallenges.GastroChallenge.Area#ChallengeArea.Center#Location", b2 =>
-                                {
-                                    b2.IsRequired();
-
-                                    b2.Property<double>("Latitude")
-                                        .HasColumnType("double precision");
-
-                                    b2.Property<double>("Longitude")
-                                        .HasColumnType("double precision");
-                                });
-                        });
-
-                    b.ComplexProperty(typeof(Dictionary<string, object>), "Period", "Games.Domain.GastroChallenges.GastroChallenge.Period#ChallengePeriod", b1 =>
-                        {
-                            b1.IsRequired();
-
-                            b1.Property<DateTime>("EndsAt")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.Property<DateTime>("StartsAt")
-                                .HasColumnType("timestamp with time zone");
-                        });
-
-                    b.HasKey("Id");
-
-                    b.ToTable("GastroChallenges", "games");
-                });
-
             modelBuilder.Entity("Games.Domain.Images.Image", b =>
                 {
                     b.Property<Guid>("Id")
