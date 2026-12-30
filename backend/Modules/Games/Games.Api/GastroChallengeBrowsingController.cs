@@ -27,4 +27,18 @@ public sealed class GastroChallengeBrowsingController : ControllerBase
     {
         return await _queries.GetByIdAsync(id);
     }
+
+    [HttpGet("{id:guid}/entries")]
+    public async Task<ActionResult<IReadOnlyList<GastroChallengeEntryDto>>> GetEntries(Guid id)
+    {
+        return Ok(await _queries.GetEntriesAsync(id));
+    }
+
+    // Returns the image file itself (image/webp), not a JSON DTO.
+    [HttpGet("{id:guid}/entries/images/{imageId:guid}")]
+    public async Task<ActionResult> GetEntryImage(Guid id, Guid imageId)
+    {
+        var image = await _queries.GetEntryImageAsync(id, imageId);
+        return File(image.Content, image.ContentType);
+    }
 }

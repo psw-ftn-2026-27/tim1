@@ -9,6 +9,7 @@ internal static class GastroChallengeSeed
     public static readonly GastroChallenge OngoingEndingLast;
     public static readonly GastroChallenge OngoingEndingFirst;
     public static readonly GastroChallenge Ended;
+    public static readonly GastroChallenge OngoingWithEntry;
 
     static GastroChallengeSeed()
     {
@@ -25,7 +26,15 @@ internal static class GastroChallengeSeed
         Ended = new("Fiš paprikaš na Dunavu", "Fiš paprikaš", "Sombor",
             new ChallengeArea(new Location(45.7733, 19.1151), 5000),
             new ChallengePeriod(now.AddDays(-30), now.AddDays(-10)));
+
+        // Hospitality chooses the ID of a demo venue, so the entry here has an invented one.
+        var ruma = new Location(45.0081, 19.8222);
+        OngoingWithEntry = new("Kolači Rume", "Krempita", "Ruma",
+            new ChallengeArea(ruma, 2000),
+            new ChallengePeriod(now.AddDays(-3), now.AddDays(10)));
+        OngoingWithEntry.Enter(DemoVenueOwners.KafeterijaGradskiTrg, Guid.NewGuid(), ruma,
+            new DishOffer("Domaća krempita", "Po receptu iz 1950.", 320), ImageSeed.KafeterijaDishPhoto.Id, now);
     }
 
-    public static GastroChallenge[] All => [OngoingEndingLast, OngoingEndingFirst, Ended];
+    public static GastroChallenge[] All => [OngoingEndingLast, OngoingEndingFirst, Ended, OngoingWithEntry];
 }

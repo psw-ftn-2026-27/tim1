@@ -30,4 +30,20 @@ internal sealed class GastroChallengeReadRepository : IGastroChallengeReadReposi
                 challenge.Period.EndsAt))
             .ToListAsync();
     }
+
+    public async Task<IReadOnlyList<GastroChallengeEntryData>?> GetEntriesAsync(Guid challengeId)
+    {
+        return await _dbContext.GastroChallenges
+            .AsNoTracking()
+            .Where(challenge => challenge.Id == challengeId)
+            .Select(challenge => challenge.Entries
+                .Select(entry => new GastroChallengeEntryData(
+                    entry.VenueId,
+                    entry.Dish.Name,
+                    entry.Dish.Description,
+                    entry.Dish.Price,
+                    entry.ImageId))
+                .ToList())
+            .SingleOrDefaultAsync();
+    }
 }
