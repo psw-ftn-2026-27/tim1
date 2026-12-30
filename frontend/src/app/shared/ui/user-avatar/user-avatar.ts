@@ -16,10 +16,14 @@ export class UserAvatar {
   private readonly userPictures = inject(UserPictures);
 
   readonly userId = input.required<string>();
+  // False shows the generated icon even when the user has a picture.
+  readonly showPicture = input(true);
 
   // The version makes the address new after a change, so the picture is read again.
-  private readonly picture = httpResource.blob(
-    () => `/api/social/profiles/${this.userId()}/picture?version=${this.userPictures.version()}`,
+  private readonly picture = httpResource.blob(() =>
+    this.showPicture()
+      ? `/api/social/profiles/${this.userId()}/picture?version=${this.userPictures.version()}`
+      : undefined,
   );
 
   protected readonly landscape = computed(() => avatarLandscape(this.userId()));
