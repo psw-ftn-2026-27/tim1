@@ -93,7 +93,7 @@ public sealed class GastroChallengeBrowsingQueryTests : BaseIntegrationTest
         var entries = await client.GetFromJsonAsync<List<GastroChallengeEntryDto>>($"{Url}/{challenge.Id}/entries", JsonOptions);
 
         entries.Should().Equal(new GastroChallengeEntryDto(
-            "Teleća čorba", "Sa domaćim hlebom", 410.50m, ImageSeed.SkadarskaKucaDishPhoto.Id,
+            challenge.Entries.Single().Id, "Teleća čorba", "Sa domaćim hlebom", 410.50m, ImageSeed.SkadarskaKucaDishPhoto.Id,
             venue.Name, venue.Address, new LocationDto(venue.Latitude, venue.Longitude)));
     }
 

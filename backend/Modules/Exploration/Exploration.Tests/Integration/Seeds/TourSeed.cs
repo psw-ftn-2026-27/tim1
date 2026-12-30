@@ -87,6 +87,7 @@ internal static class TourSeed
         PublishedThreePointTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.TrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedThreePointTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.TrailSecondPhoto.Id, null, false, new Coordinate(45.2600, 19.8350));
         PublishedThreePointTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.TrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedThreePointTrail.SetLegStory(PublishedThreePointTrail.Keypoints[1].Id, "Ulica od trga prati staro korito potoka.");
         PublishedThreePointTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedThreePointTrail.SetLength(2.0);
         PublishedThreePointTrail.Publish(0);
@@ -95,6 +96,7 @@ internal static class TourSeed
         PublishedSoldTrail.AddKeypoint("Trg", "Prva tačka na trgu.", ImageSeed.SoldTrailFirstPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedSoldTrail.AddKeypoint("Česma", "Druga tačka kod česme.", ImageSeed.SoldTrailSecondPhoto.Id, "Tajna česme", false, new Coordinate(45.2600, 19.8350));
         PublishedSoldTrail.AddKeypoint("Vidikovac", "Treća tačka na vidikovcu.", ImageSeed.SoldTrailThirdPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedSoldTrail.SetLegStory(PublishedSoldTrail.Keypoints[1].Id, "Ovuda su trgovci nekada nosili vodu do trga.");
         PublishedSoldTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedSoldTrail.SetLength(2.0);
         PublishedSoldTrail.Publish(0);

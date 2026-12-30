@@ -30,6 +30,15 @@
       </div>
     </div>
 
+    @if (canTaste() && tastings()?.hasPendingComparison) {
+      <div class="notice pending-comparison">
+        <p>Imaš jedno nezavršeno poređenje</p>
+        <a class="button button--primary" [routerLink]="['/games/gastro-challenges', id(), 'comparison']">
+          Završi poređenje
+        </a>
+      </div>
+    }
+
     <section class="card card--flush">
       <div class="card-body split">
         <dl class="data-list">
@@ -40,8 +49,21 @@
         </dl>
         <div class="field">
           <span class="label">Mapa</span>
-          <app-map [pins]="pins()" />
-          <p class="help">Oznake pokazuju centar područja i objekte učesnika.</p>
+          @if (canTaste()) {
+            <p class="help">Klikni na mapu da postaviš svoju poziciju</p>
+          }
+          <app-map
+            [pins]="pins()"
+            [selectionEnabled]="canTaste()"
+            [showSelectionPin]="false"
+            (locationSelected)="setPosition($event)"
+          />
+          @if (position(); as point) {
+            <p>Tvoja pozicija: {{ point.latitude.toFixed(5) }}, {{ point.longitude.toFixed(5) }}</p>
+            <p class="help">Oznake pokazuju centar područja, objekte učesnika i tvoju poziciju.</p>
+          } @else {
+            <p class="help">Oznake pokazuju centar područja i objekte učesnika.</p>
+          }
         </div>
       </div>
     </section>
@@ -82,6 +104,23 @@
 
     <section class="stack" aria-labelledby="entries-title">
       <h2 id="entries-title">Učesnici</h2>
+      @if (firstTastingRecorded()) {
+        <p class="alert alert--success" role="status">
+          Prva proba je zabeležena. Probaj još jedno mesto da bi mogao/la da porediš.
+        </p>
+      }
+      @if (canTaste() && nextTastingTime(); as time) {
+        <p class="notice">Sledeću probu možeš da zabeležiš u {{ time }}</p>
+      }
+      @if (myTastings.error()) {
+        <div class="alert alert--danger" role="alert">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+          <p>Tvoje probe nije moguće učitati.</p>
+        </div>
+        <div>
+          <button class="button" type="button" (click)="myTastings.reload()">Pokušaj ponovo</button>
+        </div>
+      }
       @if (entries.isLoading()) {
         <p class="empty empty--boxed" role="status">Učitavanje učesnika…</p>
       } @else if (entries.error()) {
@@ -95,8 +134,17 @@
       } @else if (entries.hasValue()) {
         @if (entries.value().length > 0) {
           <div class="quiz-grid">
-            @for (entry of entries.value(); track entry.imageId) {
-              <app-challenge-entry-card [challengeId]="id()" [entry]="entry" />
+            @for (entry of entries.value(); track entry.id) {
+              <app-challenge-entry-card
+                [challengeId]="id()"
+                [entry]="entry"
+                [tasted]="tastings()?.tastedEntryIds?.includes(entry.id) ?? false"
+                [canTaste]="canTaste() && tastings() !== null"
+                [tastingDisabled]="tastingDisabled()"
+                [recording]="recordingEntryId() === entry.id"
+                [tastingError]="tastingError()?.entryId === entry.id ? tastingError()!.message : null"
+                (taste)="recordTasting(entry.id)"
+              />
             }
           </div>
         } @else {

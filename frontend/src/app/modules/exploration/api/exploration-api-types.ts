@@ -127,6 +127,7 @@ export interface KeypointDto {
   secret: string | null;
   location: CoordinateDto;
   publiclyVisible: boolean;
+  legStory: string | null;
 }
 
 export interface KeypointPreviewDto {
@@ -165,6 +166,10 @@ export interface UpdateKeypointDto {
   secret: string | null;
   location: CoordinateDto;
   lengthKm: number;
+}
+
+export interface SetLegStoryDto {
+  story: string;
 }
 
 export interface SetTourLengthDto {
