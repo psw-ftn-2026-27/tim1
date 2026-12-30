@@ -59,7 +59,7 @@
             @let level = reachLevel(keypoint.reachedPercentage);
             <li class="card stack">
               <div class="keypoint-head">
-                <strong>{{ keypoint.name }}</strong>
+                <strong>{{ $index + 1 }}. {{ keypoint.name }}</strong>
                 <span [class]="'badge ' + level.badge">{{ level.label }}</span>
                 @if (keypoint.id === details.dropOffKeypointId) {
                   <span class="badge badge--accent">Najčešće odustajanje posle ove tačke</span>

@@ -102,5 +102,15 @@
       [showSelectionPin]="false"
       (locationSelected)="pickLocation($event)"
     />
+    @if (savedLocation() !== null) {
+      <button
+        class="button button--small reset-location"
+        type="button"
+        [disabled]="pending() || !locationChanged()"
+        (click)="resetLocation()"
+      >
+        Reset location
+      </button>
+    }
   </section>
 </div>
