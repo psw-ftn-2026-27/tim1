@@ -9,14 +9,40 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { featureGroup, icon, map, marker, polyline, tileLayer } from 'leaflet';
-import type { FeatureGroup, Map as LeafletMap, LeafletMouseEvent, Marker } from 'leaflet';
+import {
+  circle,
+  divIcon,
+  featureGroup,
+  icon,
+  latLng,
+  latLngBounds,
+  map,
+  marker,
+  polyline,
+  tileLayer,
+} from 'leaflet';
+import type {
+  DivIcon,
+  FeatureGroup,
+  Icon,
+  Map as LeafletMap,
+  LeafletMouseEvent,
+  Marker,
+} from 'leaflet';
 import { AddressLookup } from './address-lookup';
 import { MapRouting } from './map-routing';
+
+// What a pin marks: an ordinary place, the tourist's position, or a storypoint before and after
+// it is discovered. Every kind has its own shape, not only its own color.
+export type MapPinKind = 'default' | 'position' | 'storypoint' | 'discovered-storypoint';
 
 export interface MapPin {
   latitude: number;
   longitude: number;
+  // Without a kind the pin is 'default'.
+  kind?: MapPinKind;
+  // Draws a circle of this radius around the pin; without it there is no circle.
+  radiusMeters?: number;
 }
 
 export type MapRouteMode = 'Walking' | 'Bicycle' | 'Car';
@@ -35,6 +61,35 @@ const pinIcon = icon({
   shadowSize: [41, 41],
 });
 
+// Leaflet creates these elements, so the component's styles do not reach them; the colors are
+// tokens written in the drawing itself.
+function drawnIcon(shape: string): DivIcon {
+  return divIcon({
+    html: `<svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28">${shape}</svg>`,
+    className: '',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+  });
+}
+
+const pinIcons: Record<MapPinKind, Icon | DivIcon> = {
+  default: pinIcon,
+  // A round dot with a ring
+  position: drawnIcon(
+    '<circle cx="14" cy="14" r="9" style="fill: var(--color-alert-info-border); stroke: var(--color-text-strong); stroke-width: 3" />',
+  ),
+  // A diamond with a dot
+  storypoint: drawnIcon(
+    '<path d="M14 2 26 14 14 26 2 14z" style="fill: var(--color-accent); stroke: var(--color-accent-text); stroke-width: 2" />' +
+      '<circle cx="14" cy="14" r="3.5" style="fill: var(--color-accent-text)" />',
+  ),
+  // A square with a check mark
+  'discovered-storypoint': drawnIcon(
+    '<rect x="3" y="3" width="22" height="22" rx="3" style="fill: var(--color-state-published); stroke: var(--color-state-published-bg); stroke-width: 2" />' +
+      '<path d="m8 14.5 4 4 8-9" style="fill: none; stroke: var(--color-state-published-bg); stroke-width: 3" />',
+  ),
+};
+
 @Component({
   selector: 'app-map',
   templateUrl: './map.html',
@@ -45,6 +100,9 @@ export class Map {
   readonly routeRequest = input<MapRouteRequest | null>(null);
   readonly selectionEnabled = input(false);
   readonly showSelectionPin = input(true);
+  // When set, the view fits only the first time the map has pins; after that neither pins nor a
+  // route move it. Otherwise it fits on every change of the pins and on every new route.
+  readonly fitOnce = input(false);
   readonly routeLengthKm = output<number | null>();
   // Seconds per leg between consecutive pins, for the mode on screen; null while there is no route.
   readonly routeLegDurationsSeconds = output<number[] | null>();
@@ -61,6 +119,8 @@ export class Map {
   private readonly destroyRef = inject(DestroyRef);
   // After a click the map must stay where it is, so the pin remains under the cursor.
   private keepView = false;
+  // True once the view has been fitted to the pins, for fitOnce.
+  private fitted = false;
   private readonly routing = inject(MapRouting);
   private readonly addressLookup = inject(AddressLookup);
   private addressRequest: AbortController | null = null;
@@ -130,13 +190,35 @@ export class Map {
       if (!view) return;
 
       view.markers.clearLayers();
-      for (const { latitude, longitude } of this.pins()) {
-        marker([latitude, longitude], { icon: pinIcon }).addTo(view.markers);
+      // Built from the places and radii: a drawn circle has no bounds until the map has a view.
+      const bounds = latLngBounds([]);
+      for (const { latitude, longitude, kind = 'default', radiusMeters } of this.pins()) {
+        const location = latLng(latitude, longitude);
+        // A click on a drawn icon or a circle goes through to the map, so it can choose a place there.
+        const clickable = kind === 'default';
+        marker(location, {
+          icon: pinIcons[kind],
+          interactive: clickable,
+          keyboard: clickable,
+        }).addTo(view.markers);
+        if (radiusMeters === undefined) {
+          bounds.extend(location);
+        } else {
+          circle(location, {
+            radius: radiusMeters,
+            color: 'var(--color-accent)',
+            weight: 2,
+            interactive: false,
+          }).addTo(view.markers);
+          // toBounds takes the side of the square around the place.
+          bounds.extend(location.toBounds(radiusMeters * 2));
+        }
       }
 
-      const bounds = view.markers.getBounds();
+      if (this.fitOnce() && this.fitted) return;
       if (this.keepView && bounds.isValid()) return;
       if (bounds.isValid()) {
+        this.fitted = true;
         view.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15, animate: false });
       } else {
         view.map.setView([44, 21], 6);
@@ -197,7 +279,9 @@ export class Map {
       }
 
       const line = polyline(result.coordinates).addTo(view.route);
-      view.map.fitBounds(line.getBounds(), { padding: [24, 24], maxZoom: 15, animate: false });
+      if (!this.fitOnce()) {
+        view.map.fitBounds(line.getBounds(), { padding: [24, 24], maxZoom: 15, animate: false });
+      }
       this.routeStatus.set('idle');
       this.routeLengthKm.emit(result.lengthKm);
       this.routeLegDurationsSeconds.emit(result.legDurationsSeconds);
