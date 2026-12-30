@@ -86,6 +86,18 @@ public sealed class GastroChallengeEntriesCommandTests : BaseIntegrationTest
         StoredEntries(GastroChallengeSeed.OngoingWithEntry).Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Entry_whose_dish_has_been_tasted_is_not_withdrawn()
+    {
+        var client = Factory.CreateClientFor(DemoVenueOwners.KafeterijaGradskiTrg, "venue");
+
+        var response = await client.DeleteAsync(MyEntryUrl(GastroChallengeSeed.OngoingWithTastings));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        StoredEntries(GastroChallengeSeed.OngoingWithTastings)
+            .Should().Contain(entry => entry.OwnerId == DemoVenueOwners.KafeterijaGradskiTrg);
+    }
+
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
     [InlineData("explorer", HttpStatusCode.Forbidden)]

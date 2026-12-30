@@ -1,4 +1,5 @@
 using Games.Application.GastroChallenges;
+using Games.Application.TastingLogs;
 using Games.Domain.GastroChallenges;
 using Games.Domain.LocationChallenges;
 using Hospitality.Contracts;
@@ -10,17 +11,20 @@ namespace Games.Application.GastroChallengeEntries;
 public sealed class GastroChallengeEntriesQueries
 {
     private readonly IGastroChallengeRepository _challengeRepository;
+    private readonly ITastingLogRepository _tastingLogRepository;
     private readonly ChallengeEntryPolicy _entryPolicy;
     private readonly IHospitalityApi _hospitalityApi;
     private readonly IPaymentApi _paymentApi;
 
     public GastroChallengeEntriesQueries(
         IGastroChallengeRepository challengeRepository,
+        ITastingLogRepository tastingLogRepository,
         ChallengeEntryPolicy entryPolicy,
         IHospitalityApi hospitalityApi,
         IPaymentApi paymentApi)
     {
         _challengeRepository = challengeRepository;
+        _tastingLogRepository = tastingLogRepository;
         _entryPolicy = entryPolicy;
         _hospitalityApi = hospitalityApi;
         _paymentApi = paymentApi;
@@ -40,8 +44,9 @@ public sealed class GastroChallengeEntriesQueries
         var entry = challenge.Entries.SingleOrDefault(entry => entry.OwnerId == userId);
         if (entry is not null)
         {
+            var canBeChanged = challenge.IsOngoingAt(now) && !await _tastingLogRepository.HasTastingAsync(entry.Id);
             var dish = new EnteredDishDto(
-                entry.Dish.Name, entry.Dish.Description, entry.Dish.Price, entry.ImageId, challenge.IsOngoingAt(now));
+                entry.Dish.Name, entry.Dish.Description, entry.Dish.Price, entry.ImageId, canBeChanged);
             return new MyEntryDto(venue?.Name, venue?.Address, dish, Obstacle: null);
         }
 

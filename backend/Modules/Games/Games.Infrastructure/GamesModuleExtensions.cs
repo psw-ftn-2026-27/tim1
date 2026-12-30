@@ -17,6 +17,7 @@ using Games.Application.GastroChallengeBrowsing;
 using Games.Application.GastroChallengeEntries;
 using Games.Application.GastroChallengeManagement;
 using Games.Application.GastroChallenges;
+using Games.Application.GastroChallengeTasting;
 using Games.Application.PlayerExplorations;
 using Games.Application.PlayerProgresses;
 using Games.Application.PostcardPhotos;
@@ -41,6 +42,7 @@ using Games.Application.SocialChallengeExecutions;
 using Games.Application.SocialChallengeManagement;
 using Games.Application.SocialChallengeParticipation;
 using Games.Application.SocialChallenges;
+using Games.Application.TastingLogs;
 using Games.Application.TourRewards;
 using Games.Contracts;
 using Games.Domain.Compasses;
@@ -68,6 +70,7 @@ using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallengeExecutions;
 using Games.Infrastructure.Persistence.SocialChallenges;
+using Games.Infrastructure.Persistence.TastingLogs;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Search.Contracts;
@@ -166,6 +169,10 @@ public static class GamesModuleExtensions
         services.AddScoped<ChallengeEntryPolicy>();
         services.AddScoped<GastroChallengeEntriesService>();
         services.AddScoped<GastroChallengeEntriesQueries>();
+        services.AddScoped<ITastingLogRepository, TastingLogRepository>();
+        services.AddScoped<ITastingLogReadRepository, TastingLogReadRepository>();
+        services.AddScoped<GastroChallengeTastingService>();
+        services.AddScoped<GastroChallengeTastingQueries>();
 
         services.AddScoped<IGamesApi, GamesApi>();
 

@@ -1,0 +1,16 @@
+// A card that is a button: the whole card is clicked to select the dish.
+.dish {
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.dish.is-selected {
+  background: var(--color-accent-bg);
+  border-color: var(--color-accent);
+}

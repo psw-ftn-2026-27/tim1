@@ -775,6 +775,53 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("SocialChallenges", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.TastingLogs.Comparison", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ChosenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FirstEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SecondEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TastingLogId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("WinnerEntryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TastingLogId");
+
+                    b.ToTable("Comparisons", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.TastingLogs.TastingLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExplorerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChallengeId", "ExplorerId")
+                        .IsUnique();
+
+                    b.ToTable("TastingLogs", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.FrameCollections.FrameCollection", b =>
                 {
                     b.OwnsMany("Games.Domain.FrameCollections.TourFrame", "TourFrames", b1 =>
@@ -1090,6 +1137,40 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.Navigation("Participants");
                 });
 
+            modelBuilder.Entity("Games.Domain.TastingLogs.Comparison", b =>
+                {
+                    b.HasOne("Games.Domain.TastingLogs.TastingLog", null)
+                        .WithMany("Comparisons")
+                        .HasForeignKey("TastingLogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.TastingLogs.TastingLog", b =>
+                {
+                    b.OwnsMany("Games.Domain.TastingLogs.Tasting", "Tastings", b1 =>
+                        {
+                            b1.Property<Guid>("TastingLogId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("EntryId")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("TastedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("TastingLogId", "EntryId");
+
+                            b1.ToTable("Tastings", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TastingLogId");
+                        });
+
+                    b.Navigation("Tastings");
+                });
+
             modelBuilder.Entity("Games.Domain.GastroChallenges.GastroChallenge", b =>
                 {
                     b.Navigation("Entries");
@@ -1108,6 +1189,11 @@ namespace Games.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Games.Domain.Quizzes.Quiz", b =>
                 {
                     b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("Games.Domain.TastingLogs.TastingLog", b =>
+                {
+                    b.Navigation("Comparisons");
                 });
 #pragma warning restore 612, 618
         }
