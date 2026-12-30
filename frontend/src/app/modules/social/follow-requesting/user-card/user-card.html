@@ -1,10 +1,9 @@
 <div class="list-card">
-  <span class="list-card__avatar" aria-hidden="true">{{ user().displayName.charAt(0) }}</span>
-  <div class="list-card__main">
-    <strong>
-      <a [routerLink]="['/social/profiles', user().id]">{{ user().displayName }}</a>
-    </strong>
-  </div>
+  <app-user-link
+    class="list-card__main"
+    [userId]="user().id"
+    [username]="user().displayName"
+  />
   <div class="list-card__end">
     <button
       class="badge badge--info badge-button"

@@ -9,7 +9,8 @@ namespace Identity.Tests.Integration.Seeds;
 /// (no registration time). RecentlyRegisteredUnconfirmed and LongUnconfirmed have not confirmed
 /// their address, one day and eight days after registration. JelenaPetrovic registered with a
 /// username of her own. LongInvitedVenue was invited eight days ago and has no password
-/// yet. Every other account comes from before usernames and has its e-mail as one.
+/// yet. Every other account comes from before usernames and has its e-mail as one;
+/// AleksandarJovanovic and AleksandarJovanovicFromWork share the part before the @.
 /// Unlike feature-module seeds, these rows cannot come from a domain constructor:
 /// Reseed inserts them straight into the database, bypassing UserManager, so the
 /// normalized columns and the password hash must be filled in here.
@@ -92,6 +93,28 @@ internal static class UserSeed
         RegisteredAt = DateTime.UtcNow.AddDays(-3)
     };
 
+    public static readonly ApplicationUser AleksandarJovanovic = new()
+    {
+        Id = Guid.Parse("10000000-0000-0000-0000-000000000004"),
+        UserName = "aleksandar.jovanovic.ns@test.com",
+        NormalizedUserName = "ALEKSANDAR.JOVANOVIC.NS@TEST.COM",
+        Email = "aleksandar.jovanovic.ns@test.com",
+        NormalizedEmail = "ALEKSANDAR.JOVANOVIC.NS@TEST.COM",
+        PasswordHash = Hasher.HashPassword(null!, Password),
+        SecurityStamp = "b8c9d0e1-8b1c-4d6e-9a0b-7c2d1e3f4a5b"
+    };
+
+    public static readonly ApplicationUser AleksandarJovanovicFromWork = new()
+    {
+        Id = Guid.Parse("10000000-0000-0000-0000-000000000005"),
+        UserName = "aleksandar.jovanovic.ns@work.com",
+        NormalizedUserName = "ALEKSANDAR.JOVANOVIC.NS@WORK.COM",
+        Email = "aleksandar.jovanovic.ns@work.com",
+        NormalizedEmail = "ALEKSANDAR.JOVANOVIC.NS@WORK.COM",
+        PasswordHash = Hasher.HashPassword(null!, Password),
+        SecurityStamp = "c9d0e1f2-8b1c-4d6e-9a0b-7c2d1e3f4a5b"
+    };
+
     public static readonly ApplicationUser Administrator = new()
     {
         Id = WellKnownUsers.Administrator,
@@ -119,5 +142,5 @@ internal static class UserSeed
 
     public static readonly IdentityUserRole<Guid> AdministratorRole = new() { UserId = WellKnownUsers.Administrator, RoleId = RoleSeed.Administrator.Id };
 
-    public static object[] All => [Administrator, LongInvitedVenue, AdministratorRole, Explorer, AnaJovic, MarkoNovak, RecentlyRegisteredUnconfirmed, LongUnconfirmed, JelenaPetrovic, ExplorerRole];
+    public static object[] All => [Administrator, LongInvitedVenue, AdministratorRole, Explorer, AnaJovic, MarkoNovak, RecentlyRegisteredUnconfirmed, LongUnconfirmed, JelenaPetrovic, AleksandarJovanovic, AleksandarJovanovicFromWork, ExplorerRole];
 }

@@ -87,7 +87,7 @@ public class GiftCardsQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
 
         var recipients = await client.GetFromJsonAsync<PageResult<RecipientDto>>(
-            "/api/payment/gift-cards/recipients?text=explorer1@explorer.dev&page=1&pageSize=50", JsonOptions);
+            "/api/payment/gift-cards/recipients?text=explorer1&page=1&pageSize=50", JsonOptions);
 
         recipients!.Items.Should().BeEmpty();
         recipients.TotalCount.Should().Be(0);
