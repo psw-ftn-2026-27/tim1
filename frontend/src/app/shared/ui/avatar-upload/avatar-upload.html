@@ -8,7 +8,7 @@
   <div class="stack">
     <div class="actions">
       <!-- The label opens the browser's own file picker; the input inside it stays invisible. -->
-      <label class="button picker">
+      <label class="button picker" [class.picker--disabled]="sendingUrl() !== null">
         {{ sendingUrl() ? 'Uploading…' : 'Change picture' }}
         <input
           type="file"
