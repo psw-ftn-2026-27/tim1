@@ -116,9 +116,6 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("LastActivityAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("RequiredKeypointCountAtCompletion")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -606,8 +603,6 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                             b1.Property<bool>("PubliclyVisible");
 
                             b1.Property<string>("Secret");
-
-                            b1.Property<Guid?>("VenueId");
 
                             b1.HasKey("TourId", "__synthesizedOrdinal");
 
