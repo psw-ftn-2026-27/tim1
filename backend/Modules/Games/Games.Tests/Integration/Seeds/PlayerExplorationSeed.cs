@@ -12,7 +12,7 @@ namespace Games.Tests.Integration.Seeds;
 /// </summary>
 internal static class PlayerExplorationSeed
 {
-    public static readonly Guid OldTownConqueror = Guid.NewGuid();
+    public static readonly Guid OldTownConqueror = DemoUsers.ThirdExplorer;
     public static readonly Guid WanderingPlayer = Guid.NewGuid();
 
     public static readonly PlayerExploration ExplorersOldTownExploration;

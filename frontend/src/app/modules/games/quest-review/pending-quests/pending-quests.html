@@ -18,9 +18,7 @@
             <a [routerLink]="['/games/quests/review', quest.id]">{{ quest.name }}</a>
           </h2>
           <p>{{ quest.description }}</p>
-          <p>
-            ID autora <span class="author-id">{{ quest.authorId }}</span>
-          </p>
+          <app-user-link [userId]="quest.authorId" [username]="quest.authorName" meta="Autor potrage" />
         </li>
       } @empty {
         <li>
