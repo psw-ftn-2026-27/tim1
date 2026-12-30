@@ -1,0 +1,130 @@
+<section class="games postcard-page">
+  <header class="page-header">
+    <div>
+      <a class="back-link" [routerLink]="['/games/tour-rewards', sessionId()]">Nagrada za turu</a>
+      <h1>{{ editing() ? 'Uredi razglednicu' : postcard.hasValue() ? 'Razglednica' : 'Napravi razglednicu' }}</h1>
+    </div>
+    <a class="button button--secondary" routerLink="/games/postcards">Moj album</a>
+  </header>
+
+  @if (!signedIn()) {
+    <a class="button" routerLink="/login">Prijavi se da vidiš razglednicu</a>
+  } @else if (reward.isLoading() || postcard.isLoading()) {
+    <p role="status">Učitavanje razglednice…</p>
+  } @else if (reward.error()) {
+    <div class="card stack">
+      <p class="error" role="alert">{{ loadError() }}</p>
+      <button class="button" type="button" (click)="reward.reload()">Pokušaj ponovo</button>
+    </div>
+  } @else if (reward.hasValue()) {
+    @let session = reward.value();
+    @if (!session.reward) {
+      <div class="card stack">
+        <p>Preuzmi nagradu za turu da otključaš ram.</p>
+        <a class="button button--primary" [routerLink]="['/games/tour-rewards', sessionId()]">Pogledaj nagradu</a>
+      </div>
+    } @else if (postcard.error() && !noPostcard()) {
+      <div class="card stack">
+        <p class="error" role="alert">Nismo uspeli da učitamo razglednicu.</p>
+        <button class="button" type="button" (click)="postcard.reload()">Pokušaj ponovo</button>
+      </div>
+    } @else if (postcard.hasValue() && !editing()) {
+      @let saved = postcard.value();
+      <div class="saved-postcard">
+        @if (savedNotice()) {
+          <p class="notice" role="status">Razglednica je sačuvana u tvom albumu.</p>
+        }
+        <app-postcard-preview [tourId]="saved.tourId" [tourName]="saved.tourName" [completedAt]="saved.completedAt" [design]="saved" />
+        <button class="button" type="button" (click)="edit()">Uredi razglednicu</button>
+      </div>
+    } @else if (noPostcard() || editing()) {
+      <div class="editor">
+        <form class="card controls" (submit)="save($event)">
+          <fieldset class="controls" [disabled]="working()">
+            <legend>Uredi razglednicu</legend>
+
+            <div class="frame-picker" role="group" aria-labelledby="frame-picker-title">
+              <span id="frame-picker-title">Izaberi ram</span>
+              <div class="frame-options">
+                @for (frame of frameOptions; track frame.value) {
+                  <button type="button" class="frame-option" [attr.aria-pressed]="draft().frameDesign === frame.value"
+                    (click)="selectFrame(frame.value)">
+                    <app-postcard-preview
+                      [tourId]="session.tourId"
+                      [tourName]="session.tourName"
+                      [completedAt]="session.completedAt"
+                      [sampleFrame]="frame.value"
+                      aria-hidden="true"
+                    />
+                    <span>{{ frame.label }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="photo-picker">
+              <label for="postcard-photo">{{ draft().photoId ? 'Zameni fotografiju' : 'Dodaj ličnu fotografiju' }}</label>
+              <input id="postcard-photo" type="file" accept="image/jpeg,image/png,image/webp" (change)="upload($event)" />
+              @if (draft().photoId) {
+                <button class="button button--ghost button--small" type="button" (click)="useNeutralArtwork()">
+                  Koristi neutralnu grafiku
+                </button>
+              }
+            </div>
+
+            <div class="range-field">
+              <label for="postcard-horizontal">Horizontalni pomeraj</label>
+              <output for="postcard-horizontal">{{ draft().horizontalOffset }}</output>
+              <input id="postcard-horizontal" type="range" step="0.05" [formField]="designForm.horizontalOffset" />
+            </div>
+            <div class="range-field">
+              <label for="postcard-vertical">Vertikalni pomeraj</label>
+              <output for="postcard-vertical">{{ draft().verticalOffset }}</output>
+              <input id="postcard-vertical" type="range" step="0.05" [formField]="designForm.verticalOffset" />
+            </div>
+            <div class="range-field">
+              <label for="postcard-zoom">Zum</label>
+              <output for="postcard-zoom">{{ draft().zoom }}×</output>
+              <input id="postcard-zoom" type="range" step="0.05" [formField]="designForm.zoom" />
+            </div>
+
+            <div class="message-field">
+              <label for="postcard-message">Poruka</label>
+              <span id="postcard-message-count">{{ draft().message.length }}/160</span>
+              <textarea id="postcard-message" rows="3" aria-describedby="postcard-message-count"
+                [formField]="designForm.message"></textarea>
+            </div>
+
+            <div class="actions">
+              <button class="button button--primary" type="submit" [disabled]="!designForm().valid()">
+                {{ saving() ? 'Čuvanje…' : 'Sačuvaj u album' }}
+              </button>
+              @if (postcard.hasValue()) {
+                <button class="button button--ghost" type="button" (click)="cancel(postcard.value())">Otkaži</button>
+              }
+            </div>
+          </fieldset>
+          @if (uploading()) {
+            <p role="status">Slanje fotografije…</p>
+          }
+          @if (uploadError(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+          @if (saveError(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+        </form>
+
+        <div class="live-preview">
+          <h2>Pregled uživo</h2>
+          <app-postcard-preview
+            [tourId]="session.tourId"
+            [tourName]="postcard.hasValue() ? postcard.value().tourName : session.tourName"
+            [completedAt]="postcard.hasValue() ? postcard.value().completedAt : session.completedAt"
+            [design]="draft()"
+          />
+        </div>
+      </div>
+    }
+  }
+</section>

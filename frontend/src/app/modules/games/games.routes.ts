@@ -10,6 +10,9 @@ import { EditExplorationArea } from './exploration-area-management/edit-explorat
 import { ExplorationAreaStatistics } from './exploration-area-management/exploration-area-statistics/exploration-area-statistics';
 import { ExplorationAreas } from './exploration-area-management/exploration-areas/exploration-areas';
 import { GamesHome } from './games-home/games-home';
+import { PostcardAlbum } from './postcards/postcard-album/postcard-album';
+import { PostcardPage } from './postcards/postcard-page/postcard-page';
+import { TourReward } from './tour-rewards/tour-reward/tour-reward';
 import { QuestAnalytics } from './quest-analytics/quest-analytics/quest-analytics';
 import { EditQuest } from './quest-management/edit-quest/edit-quest';
 import { MyQuests } from './quest-management/my-quests/my-quests';
@@ -49,6 +52,9 @@ const requireExplorer: CanActivateFn = () => {
 
 export const gamesRoutes: Routes = [
   { path: '', component: GamesHome },
+  { path: 'tour-rewards/:sessionId', component: TourReward, canActivate: [requireExplorer] },
+  { path: 'postcards', component: PostcardAlbum, canActivate: [requireExplorer] },
+  { path: 'postcards/:sessionId', component: PostcardPage, canActivate: [requireExplorer] },
   { path: 'quests', component: MyQuests, canActivate: [requireExplorer] },
   { path: 'quests/review', component: PendingQuests, canActivate: [requireAdministrator] },
   { path: 'quests/review/:id', component: ReviewQuest, canActivate: [requireAdministrator] },
