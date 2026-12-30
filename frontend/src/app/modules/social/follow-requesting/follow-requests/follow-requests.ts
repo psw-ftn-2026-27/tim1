@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { FollowRequestDto } from '../../api/social-api-types';
 import { FollowRequestCard } from '../follow-request-card/follow-request-card';
@@ -13,6 +14,7 @@ import { FollowRequesting } from '../follow-requesting';
   templateUrl: './follow-requests.html',
 })
 export class FollowRequests {
+  protected readonly auth = inject(Auth);
   private readonly followRequesting = inject(FollowRequesting);
 
   protected readonly requests = httpResource<FollowRequestDto[]>(
