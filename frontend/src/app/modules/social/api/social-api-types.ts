@@ -12,6 +12,7 @@ export interface CommentDto {
 export interface BlogDto {
   id: string;
   authorId: string;
+  authorName: string | null;
   title: string;
   description: string;
   createdAt: string;
@@ -25,6 +26,7 @@ export interface BlogDto {
 export interface BlogDetailDto {
   id: string;
   authorId: string;
+  authorName: string | null;
   title: string;
   description: string;
   createdAt: string;
@@ -152,6 +154,7 @@ export interface MyMembershipDto {
 
 export interface MembershipRequestDto {
   userId: string;
+  displayName: string | null;
   createdAt: string;
 }
 
@@ -189,6 +192,7 @@ export interface ProfileDto {
 }
 
 export interface EditProfileDto {
+  username: string;
   firstName: string | null;
   lastName: string | null;
   biography: string | null;

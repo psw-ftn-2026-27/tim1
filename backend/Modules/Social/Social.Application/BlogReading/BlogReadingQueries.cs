@@ -34,23 +34,29 @@ public sealed class BlogReadingQueries
             throw new NotFoundException($"Blog {id} does not exist.");
         }
 
-        var authorIds = blog.Comments.Select(comment => comment.UserId).Distinct().ToList();
-        var authors = await _identityApi.GetUsersAsync(authorIds);
-        var displayNames = authors.ToDictionary(author => author.Id, author => author.DisplayName);
+        var displayNames = await GetDisplayNamesAsync(
+            blog.Comments.Select(comment => comment.UserId).Append(blog.AuthorId));
 
         var comments = blog.Comments
             .Select(comment => comment with { AuthorName = displayNames.GetValueOrDefault(comment.UserId) })
             .ToList();
 
-        return blog with { Comments = comments };
+        return blog with { AuthorName = displayNames.GetValueOrDefault(blog.AuthorId), Comments = comments };
     }
 
-    public Task<PageResult<BlogDto>> GetVisibleAsync(string? text, int page, int pageSize)
+    public async Task<PageResult<BlogDto>> GetVisibleAsync(string? text, int page, int pageSize)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        return _blogReadRepository.GetVisibleAsync(string.IsNullOrWhiteSpace(text) ? null : text.Trim(), page, pageSize);
+        var blogs = await _blogReadRepository.GetVisibleAsync(string.IsNullOrWhiteSpace(text) ? null : text.Trim(), page, pageSize);
+        var displayNames = await GetDisplayNamesAsync(blogs.Items.Select(blog => blog.AuthorId));
+
+        var items = blogs.Items
+            .Select(blog => blog with { AuthorName = displayNames.GetValueOrDefault(blog.AuthorId) })
+            .ToList();
+
+        return new PageResult<BlogDto>(items, blogs.TotalCount);
     }
 
     // The image must belong to this blog; otherwise a visible blog's ID would open the
@@ -69,5 +75,11 @@ public sealed class BlogReadingQueries
             throw new NotFoundException($"Image {imageId} does not exist.");
         }
         return content;
+    }
+
+    private async Task<Dictionary<Guid, string>> GetDisplayNamesAsync(IEnumerable<Guid> userIds)
+    {
+        var users = await _identityApi.GetUsersAsync(userIds.Distinct().ToList());
+        return users.ToDictionary(user => user.Id, user => user.DisplayName);
     }
 }

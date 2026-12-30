@@ -25,10 +25,11 @@
             <span class="badge">Archived</span>
           }
         </div>
-        <!-- Čeka backend: BlogDetailDto ima samo authorId, pa avatar i ime autora za sada ne mogu da se prikažu. -->
-        <p class="meta">
-          Created {{ formatDate(blog.createdAt) }} · Updated {{ formatDate(blog.lastModifiedAt) }}
-        </p>
+        <app-user-link
+          [userId]="blog.authorId"
+          [username]="blog.authorName"
+          [meta]="'Created ' + formatDate(blog.createdAt) + ' · Updated ' + formatDate(blog.lastModifiedAt)"
+        />
       </header>
 
       @if (blog.status === 'Archived') {

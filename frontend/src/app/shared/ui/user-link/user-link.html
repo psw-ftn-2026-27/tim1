@@ -1,0 +1,14 @@
+@if (username(); as name) {
+  <a [routerLink]="['/social/profiles', userId()]">
+    <app-user-avatar [userId]="userId()" />
+    <strong>{{ name }}</strong>
+  </a>
+} @else {
+  <span>
+    <app-user-avatar [userId]="userId()" />
+    <strong>Unknown user</strong>
+  </span>
+}
+@if (meta()) {
+  <span class="meta">{{ meta() }}</span>
+}

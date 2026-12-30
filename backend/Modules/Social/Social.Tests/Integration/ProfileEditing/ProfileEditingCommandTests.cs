@@ -1,8 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Identity.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 using Social.Application.ProfileEditing;
 using Social.Domain.Images;
+using Social.Domain.UserProfiles;
 using Social.Infrastructure.Persistence;
 using Social.Tests.Integration.Seeds;
 using Xunit;
@@ -17,7 +20,7 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
     public async Task First_save_creates_the_profile()
     {
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
-        var request = new EditProfileDto("Ana", "Anić", "Obilazim muzeje.", null);
+        var request = new EditProfileDto("explorer2", "Ana", "Anić", "Obilazim muzeje.", null);
         using var arrangeContext = Factory.CreateContext<SocialDbContext>();
         var profileCountBefore = arrangeContext.UserProfiles.Count();
 
@@ -38,7 +41,7 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
         var picture = ImageSeed.DemoExplorersProfilePicture;
-        var request = new EditProfileDto("Ana", "Anić", "Obilazim muzeje.", picture.Id);
+        var request = new EditProfileDto("explorer1", "Ana", "Anić", "Obilazim muzeje.", picture.Id);
 
         var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
 
@@ -60,7 +63,7 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
         var previousPicture = ImageSeed.DemoExplorersProfilePicture;
         var newPicture = ImageSeed.DemoExplorersUnattachedImage;
-        var request = new EditProfileDto("Mila", "Petrović", "", newPicture.Id);
+        var request = new EditProfileDto("explorer1", "Mila", "Petrović", "", newPicture.Id);
 
         var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
 
@@ -78,7 +81,7 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
         var picture = ImageSeed.DemoExplorersProfilePicture;
-        var request = new EditProfileDto(null, null, null, null);
+        var request = new EditProfileDto("explorer1", null, null, null, null);
 
         var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
 
@@ -97,7 +100,7 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
         var previousPicture = ImageSeed.DemoExplorersProfilePicture;
-        var request = new EditProfileDto("Ana", "Anić", "", ImageSeed.SecondExplorersUnattachedImage.Id);
+        var request = new EditProfileDto("tudja.slika", "Ana", "Anić", "", ImageSeed.SecondExplorersUnattachedImage.Id);
 
         var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
 
@@ -107,13 +110,14 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
         stored.Name.Should().Be(UserProfileSeed.DemoExplorerWithPicture.Name);
         stored.PictureId.Should().Be(previousPicture.Id);
         File.Exists(Factory.StoredImagePath(previousPicture.StoredFileName)).Should().BeTrue();
+        (await UsernameOfAsync(DemoUsers.Explorer)).Should().Be("explorer1");
     }
 
     [Fact]
     public async Task Profile_with_a_picture_that_does_not_exist_is_not_saved()
     {
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
-        var request = new EditProfileDto("Ana", "Anić", "", Guid.NewGuid());
+        var request = new EditProfileDto("explorer2", "Ana", "Anić", "", Guid.NewGuid());
 
         var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
 
@@ -123,10 +127,62 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Saving_changes_both_the_profile_and_the_username()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+        var request = new EditProfileDto("ana.putuje", "Ana", "Anić", "Obilazim muzeje.", null);
+
+        var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.UserProfiles.Single(profile => profile.UserId == DemoUsers.SecondExplorer)
+            .Biography.Should().Be("Obilazim muzeje.");
+        (await UsernameOfAsync(DemoUsers.SecondExplorer)).Should().Be("ana.putuje");
+    }
+
+    [Fact]
+    public async Task Profile_with_a_taken_username_is_not_saved()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+        var previousPicture = ImageSeed.DemoExplorersProfilePicture;
+        var newPicture = ImageSeed.DemoExplorersUnattachedImage;
+        var request = new EditProfileDto("explorer3", "Ana", "Anić", "Obilazim muzeje.", newPicture.Id);
+
+        var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.UserProfiles.Single(profile => profile.UserId == DemoUsers.Explorer);
+        stored.Name.Should().Be(UserProfileSeed.DemoExplorerWithPicture.Name);
+        stored.Biography.Should().Be(UserProfileSeed.DemoExplorerWithPicture.Biography);
+        stored.PictureId.Should().Be(previousPicture.Id);
+        assertContext.Images.Single(image => image.Id == newPicture.Id).Status.Should().Be(ImageStatus.Unattached);
+        File.Exists(Factory.StoredImagePath(previousPicture.StoredFileName)).Should().BeTrue();
+        (await UsernameOfAsync(DemoUsers.Explorer)).Should().Be("explorer1");
+    }
+
+    [Fact]
+    public async Task Username_stays_the_same_when_the_profile_data_is_invalid()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer, "explorer");
+        var tooLongBiography = new string('a', UserProfile.BiographyMaxLength + 1);
+        var request = new EditProfileDto("duga.biografija", "Ana", "Anić", tooLongBiography, null);
+
+        var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        assertContext.UserProfiles.Single(profile => profile.UserId == DemoUsers.Explorer)
+            .Biography.Should().Be(UserProfileSeed.DemoExplorerWithPicture.Biography);
+        (await UsernameOfAsync(DemoUsers.Explorer)).Should().Be("explorer1");
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_edit_a_profile()
     {
         var client = Factory.CreateClient();
-        var request = new EditProfileDto("Ana", "Anić", "", null);
+        var request = new EditProfileDto("explorer1", "Ana", "Anić", "", null);
 
         var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
 
@@ -137,7 +193,7 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
     public async Task Administrator_cannot_edit_a_profile()
     {
         var client = Factory.CreateClientFor(DemoUsers.Administrator, "administrator");
-        var request = new EditProfileDto("Ana", "Anić", "", null);
+        var request = new EditProfileDto("admin.putuje", "Ana", "Anić", "", null);
 
         var response = await client.PutAsJsonAsync("/api/social/profiles/mine", request);
 
@@ -201,6 +257,14 @@ public class ProfileEditingCommandTests : BaseIntegrationTest
         var response = await client.PostAsync("/api/social/profiles/mine/pictures", form);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    // Identity's DbContext is internal, so the username is read through its contract.
+    private async Task<string> UsernameOfAsync(Guid userId)
+    {
+        using var scope = Factory.Services.CreateScope();
+        var users = await scope.ServiceProvider.GetRequiredService<IIdentityApi>().GetUsersAsync([userId]);
+        return users.Single().DisplayName;
     }
 
     private static MultipartFormDataContent PictureForm(byte[] content)

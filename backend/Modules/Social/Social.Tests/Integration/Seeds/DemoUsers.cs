@@ -4,6 +4,8 @@ namespace Social.Tests.Integration.Seeds;
 /// Users that exist in the identity schema of the test database: the Identity module creates
 /// them at startup in Development and Reseed never touches that schema. Tests that need real
 /// Identity users (search, display names) use these instead of <c>WellKnownUsers</c>.
+/// A changed username therefore stays for the tests that run later: only SecondExplorer may be
+/// renamed, because tests expect "explorer1" and "explorer3".
 /// </summary>
 internal static class DemoUsers
 {

@@ -21,6 +21,25 @@
       />
 
       <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          autocomplete="username"
+          aria-describedby="username-hint"
+          [formField]="form.username"
+        />
+        <p id="username-hint" class="meta">
+          If you change it, you log in with the new username from now on, and others can take the old one.
+        </p>
+        @if (form.username().touched()) {
+          @for (message of form.username().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      <div class="field">
         <label for="first-name">First name</label>
         <input id="first-name" type="text" autocomplete="given-name" [formField]="form.firstName" />
       </div>
@@ -43,6 +62,11 @@
 
       @if (error()) {
         <p class="alert alert--danger" role="alert">{{ error() }}</p>
+      }
+      @if (loginNeeded()) {
+        <p class="alert alert--success" role="alert">
+          Your profile is saved. Log out and log in with your new username to see it in the header.
+        </p>
       }
 
       <div class="form-actions end">

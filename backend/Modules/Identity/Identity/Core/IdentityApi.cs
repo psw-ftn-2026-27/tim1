@@ -1,6 +1,7 @@
 using Identity.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Shared.Domain.Exceptions;
 
 namespace Identity.Core;
 
@@ -67,6 +68,29 @@ internal sealed class IdentityApi : IIdentityApi
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
         return user is not null && await _userManager.IsInRoleAsync(user, "explorer");
+    }
+
+    public async Task ChangeUsernameAsync(Guid userId, string username)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString())
+            ?? throw new NotFoundException($"User {userId} does not exist.");
+        if (user.UserName == username)
+        {
+            return;
+        }
+        if (!UsernameRules.IsValid(username))
+        {
+            throw new DomainException(UsernameRules.Description);
+        }
+
+        user.UserName = username;
+        // Unlike SetUserNameAsync, UpdateAsync keeps the security stamp, so the links already
+        // mailed to the user stay valid. It also refuses a name that another account has.
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            throw new DomainException(string.Join(" ", result.Errors.Select(error => error.Description)));
+        }
     }
 
     public Task CreateVenueAccountAsync(Guid userId, string username, string email)

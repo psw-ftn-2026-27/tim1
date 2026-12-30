@@ -41,7 +41,7 @@ frontend/src/
                              mirror the server, no client-only fields          [platform]
       ui/                    shared components any module may use: image-upload,
                              avatar-upload, protected-image, map, user-avatar,
-                             notification-type-icon
+                             user-link, notification-type-icon
                              (also used by the core/notifications toasts); additions
                              need a decision                                    [platform]
     modules/
@@ -223,6 +223,9 @@ assigned to the platform team, and misalignment is an accepted learning experien
   `UserPictures`, a service next to it whose signal makes the avatars on the screen read the
   picture again; the page that saves a profile calls `changed()` after its command. The colours
   of the generated icon are computed from the user ID, so they are not tokens.
+- `user-link` shows a user as `user-avatar` and the username, together one link to the profile. Use it
+  wherever a user's name is shown; where a click on the row picks the person, use only
+  `user-avatar`. An empty name means the account no longer exists: "Unknown user", no link.
 - `avatar-upload` lets a user choose or remove their own picture and shows it at once. It takes
   the page's upload command as a function input, like `image-upload`, and reports the picture ID
   (null after removal); the page sends that ID when it saves.

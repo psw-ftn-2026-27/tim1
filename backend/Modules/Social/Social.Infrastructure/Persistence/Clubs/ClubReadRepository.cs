@@ -111,7 +111,7 @@ internal sealed class ClubReadRepository : IClubReadRepository
                     && (member.Role == ClubRole.Owner || member.Role == ClubRole.Moderator)))
             .Select(club => club.MembershipRequests
                 .OrderBy(request => request.CreatedAt)
-                .Select(request => new MembershipRequestDto(request.UserId, request.CreatedAt))
+                .Select(request => new MembershipRequestDto(request.UserId, null, request.CreatedAt))
                 .ToList())
             .FirstOrDefaultAsync();
     }
