@@ -8,9 +8,6 @@ namespace Payment.Application.ProductCatalog;
 
 public sealed class ProductCatalogQueries
 {
-    /// <summary>Stands in for the name of an owner that Identity no longer knows.</summary>
-    public const string UnknownOwnerName = "Unknown owner";
-
     private readonly IProductReadRepository _productReadRepository;
     private readonly PromotionPricing _promotionPricing;
     private readonly IIdentityApi _identityApi;
@@ -62,6 +59,7 @@ public sealed class ProductCatalogQueries
         return await WithOwnerNamesAsync(products);
     }
 
+    // The name stays empty when Identity no longer knows the owner.
     private async Task<List<ProductDto>> WithOwnerNamesAsync(List<ProductDto> products)
     {
         var owners = await _identityApi.GetUsersAsync(
@@ -71,7 +69,7 @@ public sealed class ProductCatalogQueries
         return products
             .Select(product => product with
             {
-                OwnerName = ownerNames.GetValueOrDefault(product.OwnerId, UnknownOwnerName)
+                OwnerName = ownerNames.GetValueOrDefault(product.OwnerId, "")
             })
             .ToList();
     }

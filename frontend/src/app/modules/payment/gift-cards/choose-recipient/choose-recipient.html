@@ -34,7 +34,7 @@
       <ul class="list">
         @for (user of recipients.value()?.items ?? []; track user.id) {
           <li class="person">
-            <span class="avatar" aria-hidden="true">{{ user.displayName.charAt(0) }}</span>
+            <app-user-avatar [userId]="user.id" />
             <span class="person-name">{{ user.displayName }}</span>
             <a
               class="button button--small"

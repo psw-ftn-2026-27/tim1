@@ -48,6 +48,22 @@ public class WalletRequestReviewQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Request_of_an_account_that_does_not_exist_has_an_empty_name_instead_of_the_id()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var pending = await client.GetFromJsonAsync<List<PendingRequestDto>>(
+            "/api/payment/wallet/requests/pending", JsonOptions);
+        var decided = await client.GetFromJsonAsync<PageResult<DecidedRequestDto>>(
+            "/api/payment/wallet/requests/decided?page=1&pageSize=100", JsonOptions);
+
+        pending!.Single(request => request.Id == TopUpRequestSeed.ExplorersPendingTopUp.Id)
+            .SubmitterName.Should().BeEmpty();
+        decided!.Items.Single(request => request.Id == TopUpRequestSeed.ExplorersRejectedTopUp.Id)
+            .SubmitterName.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Decided_request_shows_the_stored_level_whatever_the_history_of_the_user_is_now()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");

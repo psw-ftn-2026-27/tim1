@@ -4,21 +4,13 @@
   <ul class="comments">
     @for (comment of comments(); track comment.id) {
       <li class="comment" [class.is-editing]="editingCommentId() === comment.id">
-        <span class="list-card__avatar" aria-hidden="true">{{ initial(comment.authorName) }}</span>
-
         <div class="comment-main">
           <div class="comment-head">
-            <div>
-              @if (comment.authorName) {
-                <strong>{{ comment.authorName }}</strong>
-              } @else {
-                <strong><em>Unknown user</em></strong>
-              }
-              <p class="meta">
-                Created {{ formatDate(comment.createdAt) }} · Last edited
-                {{ formatDate(comment.lastModifiedAt) }}
-              </p>
-            </div>
+            <app-user-link
+              [userId]="comment.userId"
+              [username]="comment.authorName"
+              [meta]="'Created ' + formatDate(comment.createdAt) + ' · Last edited ' + formatDate(comment.lastModifiedAt)"
+            />
 
             <!-- The server decides whether the edit window is still open; the client only reads the flag. -->
             @if (comment.canEditOrDelete && !archived() && editingCommentId() !== comment.id) {
@@ -44,7 +36,7 @@
           </div>
 
           @if (editingCommentId() === comment.id) {
-            <form class="stack" (submit)="saveEdit($event, comment.id)">
+            <form class="stack comment-body" (submit)="saveEdit($event, comment.id)">
               <div class="field">
                 <label [for]="'edit-' + comment.id">Edit comment</label>
                 <textarea [id]="'edit-' + comment.id" rows="3" [formField]="editForm.text"></textarea>
@@ -63,7 +55,7 @@
               </div>
             </form>
           } @else {
-            <p class="comment-text">{{ comment.text }}</p>
+            <p class="comment-text comment-body">{{ comment.text }}</p>
           }
         </div>
       </li>

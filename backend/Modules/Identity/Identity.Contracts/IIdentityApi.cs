@@ -2,7 +2,7 @@ namespace Identity.Contracts;
 
 /// <summary>
 /// Platform users for other modules: reading them, and opening an account for a venue. DisplayName
-/// is the username; accounts made before usernames existed have their e-mail as their username.
+/// is the username, never the e-mail.
 /// </summary>
 public interface IIdentityApi
 {

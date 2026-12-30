@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using Payment.Application;
 using Payment.Application.ProductCatalog;
 using Payment.Contracts;
 using Payment.Tests.Integration.Seeds;
@@ -32,7 +33,6 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
         tour.Name.Should().Be(ProductSeed.DemoExplorersTour.Name);
         tour.Price.Should().Be(ProductSeed.DemoExplorersTour.Price);
         tour.OwnerName.Should().NotBeNullOrWhiteSpace();
-        tour.OwnerName.Should().NotBe(ProductCatalogQueries.UnknownOwnerName);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
         var offer = await client.GetFromJsonAsync<PageResult<ProductDto>>("/api/payment/products", JsonOptions);
 
         offer!.Items.Single(product => product.Id == ProductSeed.TourOfAForgottenOwner.Id)
-            .OwnerName.Should().Be(ProductCatalogQueries.UnknownOwnerName);
+            .OwnerName.Should().BeEmpty();
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public class ProductCatalogQueryTests : BaseIntegrationTest
         tour.Name.Should().Be(ProductSeed.DemoExplorersTour.Name);
         tour.Price.Should().Be(ProductSeed.DemoExplorersTour.Price);
         tour.OwnerId.Should().Be(ProductSeed.DemoExplorersTour.OwnerId);
-        tour.OwnerName.Should().NotBe(ProductCatalogQueries.UnknownOwnerName);
+        tour.OwnerName.Should().NotBe(PaymentApi.UnknownOwnerName);
     }
 
     [Fact]

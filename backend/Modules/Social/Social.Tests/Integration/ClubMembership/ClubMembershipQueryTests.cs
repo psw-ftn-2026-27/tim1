@@ -35,4 +35,17 @@ public class ClubMembershipQueryTests : BaseIntegrationTest
         requests!.Select(request => request.UserId)
             .Should().BeEquivalentTo(club.MembershipRequests.Select(request => request.UserId));
     }
+
+    [Fact]
+    public async Task Pending_requests_show_the_usernames_of_the_people_who_sent_them()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var club = ClubSeed.ReadersClubWithSecondExplorerAsModeratorAndThirdExplorersPendingRequest;
+
+        var requests = await client.GetFromJsonAsync<List<MembershipRequestDto>>(
+            $"/api/social/clubs/{club.Id}/membership-requests", JsonOptions);
+
+        requests.Should().ContainSingle(request => request.UserId == DemoUsers.ThirdExplorer)
+            .Which.DisplayName.Should().Be("explorer3");
+    }
 }
