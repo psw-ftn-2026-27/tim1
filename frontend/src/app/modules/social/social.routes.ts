@@ -18,6 +18,7 @@ import { CreateClub } from './club-management/create-club/create-club';
 import { MyClubs } from './club-management/my-clubs/my-clubs';
 import { EditProfile } from './profile-editing/edit-profile/edit-profile';
 import { Profile } from './profile-viewing/profile/profile';
+import { MyTravels } from './travel-viewing/my-travels/my-travels';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
@@ -37,6 +38,7 @@ export const socialRoutes: Routes = [
   { path: 'invitations', component: MyInvitations },
   { path: 'clubs/:id', component: ClubDetail },
   { path: 'profiles/edit', component: EditProfile },
+  { path: 'profiles/travels', component: MyTravels },
   { path: 'profiles/:userId', component: Profile },
   { path: ':id', component: BlogDetail },
 ];
