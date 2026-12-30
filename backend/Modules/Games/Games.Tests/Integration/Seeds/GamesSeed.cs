@@ -12,6 +12,7 @@ internal static class GamesSeed
         .. ChallengeCompletionSeed.All,
         .. LocationChallengeAttemptSeed.All,
         .. ExplorationAreaSeed.All,
-        .. PlayerExplorationSeed.All
+        .. PlayerExplorationSeed.All,
+        .. GastroChallengeSeed.All
     ];
 }
