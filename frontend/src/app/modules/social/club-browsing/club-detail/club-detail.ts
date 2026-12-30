@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { serverMessage } from '../../../../shared/util/server-message';
 import {
   ClubDto,
@@ -13,7 +14,7 @@ import {
 import { ClubBrowsing } from '../club-browsing';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, UserLink],
   selector: 'app-club-detail',
   styleUrl: './club-detail.scss',
   templateUrl: './club-detail.html',

@@ -88,6 +88,28 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Listed_blogs_show_the_username_of_their_author()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/published", JsonOptions);
+
+        blogs!.Items.Should().ContainSingle(blog => blog.Id == BlogSeed.PublishedDemoExplorersMarket.Id)
+            .Which.AuthorName.Should().Be("explorer1");
+    }
+
+    [Fact]
+    public async Task Blog_page_shows_the_username_of_the_author()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blog = await client.GetFromJsonAsync<BlogDetailDto>(
+            $"/api/social/blogs/{BlogSeed.PublishedDemoExplorersMarket.Id}", JsonOptions);
+
+        blog!.AuthorName.Should().Be("explorer1");
+    }
+
+    [Fact]
     public async Task Published_blog_is_shown_with_its_comments()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");

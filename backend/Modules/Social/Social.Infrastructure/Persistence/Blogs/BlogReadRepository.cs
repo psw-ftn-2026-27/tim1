@@ -49,8 +49,9 @@ internal sealed class BlogReadRepository : IBlogReadRepository
     }
 
     // Comments that existed before Comment.LastModifiedAt was added carry 0001-01-01; they
-    // show their creation date as the last modification date. The author name comes from
-    // the Identity module, so the projection leaves it empty for the queries class to fill.
+    // show their creation date as the last modification date. The author names of the blog and
+    // its comments come from the Identity module, so the projection leaves them empty for the
+    // queries class to fill.
     public Task<BlogDetailDto?> GetDetailByIdAsync(Guid id, Guid userId, DateTime now)
     {
         var editableSince = now - Comment.EditWindow;
@@ -60,6 +61,7 @@ internal sealed class BlogReadRepository : IBlogReadRepository
             .Select(blog => new BlogDetailDto(
                 blog.Id,
                 blog.AuthorId,
+                null,
                 blog.Title,
                 blog.Description,
                 blog.CreatedAt,
@@ -118,13 +120,14 @@ internal sealed class BlogReadRepository : IBlogReadRepository
     // Blogs that existed before LastModifiedAt was added carry 0001-01-01; they show their
     // creation date as the last modification date, without changing the stored data.
     // The score is the number of upvotes minus the number of downvotes, so a blog without
-    // votes scores 0 (P6).
+    // votes scores 0 (P6). The author name is left empty for the queries classes to fill.
     private static IQueryable<BlogDto> ProjectToDtos(IQueryable<Blog> blogs)
     {
         return blogs
             .Select(blog => new BlogDto(
                 blog.Id,
                 blog.AuthorId,
+                null,
                 blog.Title,
                 blog.Description,
                 blog.CreatedAt,

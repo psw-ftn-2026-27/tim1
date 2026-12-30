@@ -110,8 +110,8 @@ that students use but never modify or reference, plus `Identity.Contracts`. It h
 ASP.NET Core Identity on the `identity` schema, register/login endpoints issuing JWTs,
 and role seeding at startup (`administrator`, `explorer`, `venue`); the details live in the
 project itself. `Identity.Contracts` declares `IIdentityApi` (user search and lookup by
-IDs, `DisplayName` is the username, the e-mail for accounts made before usernames;
-administrator IDs; whether an account is an explorer; opening an invited account for a venue), which other modules may reference; the
+IDs, `DisplayName` is the username, never the e-mail;
+administrator IDs; whether an account is an explorer; changing a username; opening an invited account for a venue), which other modules may reference; the
 single `Identity` project implements it, since Identity has no Application layer.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are

@@ -41,9 +41,8 @@
             </span>
           }
         </a>
-        <span class="avatar" aria-hidden="true">{{ user.username.charAt(0) }}</span>
-        <span class="email">{{ user.username }}</span>
         <button class="button button--small" type="button" (click)="auth.logout()">Logout</button>
+        <app-user-link [userId]="user.id" [username]="user.username" [small]="true" />
       } @else {
         <a routerLink="/login">Login</a>
         <a routerLink="/register">Register</a>

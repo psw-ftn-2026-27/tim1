@@ -1,16 +1,29 @@
 <div class="page-narrow">
-  <a class="back" routerLink="/social">
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
-    <span>Blogs</span>
-  </a>
+  <div class="top">
+    <a class="back" routerLink="/social">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+      <span>Blogs</span>
+    </a>
+    @if (isOwn()) {
+      <div class="actions">
+        <a class="icon-btn" routerLink="/social/follow-requests" aria-label="Sent requests" title="Sent requests">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14" /><path d="M21 3l-7 18-4-7-7-4z" /></svg>
+        </a>
+        <a class="icon-btn" routerLink="/social/people" aria-label="Find people" title="Find people">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        </a>
+        <a class="icon-btn" routerLink="/social/profiles/edit" aria-label="Edit profile" title="Edit profile">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></svg>
+        </a>
+      </div>
+    }
+  </div>
 
   <!-- The value is checked first, so the profile stays on the screen while it is read again. -->
   @if (profile.hasValue()) {
     <section class="card profile">
-      <app-user-avatar class="picture" [userId]="profile.value().userId" />
-
-      <div class="details">
-        <h1>{{ profile.value().displayName }}</h1>
+      <div class="summary">
+        <app-user-avatar class="picture" [userId]="profile.value().userId" />
 
         <div class="counts">
           @if (isOwn()) {
@@ -33,10 +46,17 @@
             </div>
           }
           <div class="count">
-            <strong>{{ profile.value().experiencePoints }}</strong>
+            <strong class="xp">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+              {{ profile.value().experiencePoints }}
+            </strong>
             <span>XP</span>
           </div>
         </div>
+      </div>
+
+      <div class="details">
+        <h1>{{ profile.value().displayName }}</h1>
 
         @if (profile.value().firstName) {
           <p class="name">{{ profile.value().firstName }} {{ profile.value().lastName }}</p>
@@ -45,9 +65,7 @@
           <p class="biography">{{ profile.value().biography }}</p>
         }
 
-        @if (isOwn()) {
-          <a class="button" routerLink="/social/profiles/edit">Edit profile</a>
-        } @else if (canFollow()) {
+        @if (canFollow()) {
           @switch (profile.value().relation) {
             @case ('None') {
               <button
@@ -120,13 +138,6 @@
         }
       </div>
     </section>
-
-    @if (isOwn()) {
-      <div class="links">
-        <a class="button" routerLink="/social/follow-requests">Sent requests</a>
-        <a class="button" routerLink="/social/people">Find people</a>
-      </div>
-    }
   } @else if (missing()) {
     <p class="empty empty--boxed">This user has no profile.</p>
   } @else if (profile.error()) {

@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { UserLink } from '../../../../shared/ui/user-link/user-link';
 import { UserToFollowDto } from '../../api/social-api-types';
 
 @Component({
-  imports: [RouterLink],
+  imports: [UserLink],
   selector: 'app-user-card',
   styleUrl: './user-card.scss',
   templateUrl: './user-card.html',
