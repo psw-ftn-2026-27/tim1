@@ -14,7 +14,7 @@ import { CollectedStories } from '../collected-stories/collected-stories';
 export class StoryCollection {
   protected readonly signedIn = inject(Auth).isLoggedIn;
 
-  // The id of the session: this page shows only what was found in it.
+  // The id of the session: this page shows what was found by the time it ended.
   readonly id = input.required<string>();
 
   protected readonly collection = httpResource<StoryCollectionDto>(

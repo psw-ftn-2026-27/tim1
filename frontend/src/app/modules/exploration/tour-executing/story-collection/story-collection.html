@@ -28,6 +28,7 @@
           } @else {
             <span class="badge badge--warning">Napuštena</span>
           }
+          <p>Do kraja ovog obilaska</p>
           @if (details.storypointCount > 0) {
             <p>Otkriveno {{ details.discoveredStorypointCount }} od {{ details.storypointCount }}</p>
           }
@@ -39,7 +40,7 @@
     </div>
 
     @if (details.keypoints.length === 0) {
-      <p class="empty empty--boxed">U ovom obilasku nisi otkrio nijednu priču.</p>
+      <p class="empty empty--boxed">Do kraja ovog obilaska nisi otkrio nijednu priču.</p>
     } @else {
       <app-collected-stories [keypoints]="details.keypoints" />
     }

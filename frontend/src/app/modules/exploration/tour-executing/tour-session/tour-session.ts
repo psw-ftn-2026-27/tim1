@@ -159,6 +159,7 @@ export class TourSession {
   });
 
   // The tourist's position, the next keypoint and, while the session is active, its storypoints.
+  // Those found only on an earlier walk are pale until the tourist reaches them again.
   protected readonly pins = computed<MapPin[]>(() => {
     const pins: MapPin[] = [];
     const position = this.currentPosition();
@@ -169,7 +170,17 @@ export class TourSession {
     if (session) {
       pins.push(
         ...session.undiscoveredStorypointLocations.map((l): MapPin => ({ ...l, kind: 'storypoint' })),
-        ...session.discoveredStorypoints.map((s): MapPin => ({ ...s.location, kind: 'discovered-storypoint' })),
+        ...session.earlierStorypoints.map(
+          (s): MapPin => ({
+            ...s.location,
+            kind: 'discovered-storypoint',
+            label: `${s.name} · Otkriveno ranije`,
+            emphasis: 'faded',
+          }),
+        ),
+        ...session.discoveredStorypoints.map(
+          (s): MapPin => ({ ...s.location, kind: 'discovered-storypoint', label: s.name }),
+        ),
       );
     }
     return pins;

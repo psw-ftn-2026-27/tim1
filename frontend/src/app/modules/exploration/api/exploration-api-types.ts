@@ -254,6 +254,7 @@ export interface TourExecutionDto {
   nextKeypointId: string | null;
   keypoints: ExecutionKeypointDto[];
   discoveredStorypoints: DiscoveredStorypointDto[];
+  earlierStorypoints: DiscoveredStorypointDto[];
   undiscoveredStorypointLocations: CoordinateDto[];
 }
 

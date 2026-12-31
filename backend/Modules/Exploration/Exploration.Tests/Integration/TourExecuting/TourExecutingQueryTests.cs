@@ -5,6 +5,7 @@ using Exploration.Application.TourExecuting;
 using Exploration.Application.Tours;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.Tours;
+using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
 using Payment.Infrastructure.Persistence;
@@ -23,6 +24,9 @@ public class TourExecutingQueryTests : BaseIntegrationTest
 
     private static string TourCollectionUrl(Tour tour) =>
         $"/api/exploration/tour-executions/tours/{tour.Id}/collection";
+
+    private void SeedWithout(TourExecution execution) =>
+        Factory.Reseed<ExplorationDbContext>(ExplorationSeed.All.Where(entity => !ReferenceEquals(entity, execution)));
 
     private static DiscoveredStorypointDto Discovered(Storypoint storypoint) =>
         new(storypoint.Id, storypoint.Name, storypoint.Story, new CoordinateDto(storypoint.Location.Latitude, storypoint.Location.Longitude));
@@ -45,7 +49,8 @@ public class TourExecutingQueryTests : BaseIntegrationTest
     }
 
     // TrailActiveAtFirst stands at the first keypoint: it discovered the storypoint there, sees the
-    // one on the way to the second keypoint, and must not learn of the two further ones.
+    // one on the way to the second keypoint, and must not learn of the two further ones. The seed has
+    // no ended sessions here, because a tourist also sees what they found in those.
     [Fact]
     public async Task Session_view_shows_the_recorded_stories_and_gives_only_the_location_of_a_visible_undiscovered_storypoint()
     {
@@ -55,6 +60,8 @@ public class TourExecutingQueryTests : BaseIntegrationTest
         var onTheWayToThird = tour.Storypoints[1];
         var discovered = tour.Storypoints[2];
         var visible = tour.Storypoints[3];
+        Factory.Reseed<ExplorationDbContext>(ExplorationSeed.All
+            .Where(entity => entity is not TourExecution { Status: not TourExecutionStatus.Active }));
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
         var body = await client.GetStringAsync($"/api/exploration/tour-executions/{execution.Id}");
@@ -70,6 +77,34 @@ public class TourExecutingQueryTests : BaseIntegrationTest
         body.Should().NotContain(atSecond.Id.ToString()).And.NotContain(atSecond.Name).And.NotContain(atSecond.Story);
         body.Should().NotContain(onTheWayToThird.Id.ToString());
         body.Should().NotContain(tour.Keypoints[2].LegStory);
+    }
+
+    // This session found the storypoints with indexes 3 and 1; the two ended ones also found 4 and 2.
+    [Fact]
+    public async Task New_session_shows_the_storypoints_found_in_the_tourists_ended_sessions_but_not_as_its_own()
+    {
+        var storypoints = TourSeed.PublishedSoldTrail.Storypoints;
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var session = await client.GetFromJsonAsync<TourExecutionDto>(
+            $"/api/exploration/tour-executions/{TourExecutionSeed.SecondExplorersTwoThirdsSoldTrail.Id}", JsonOptions);
+
+        session!.DiscoveredStorypoints.Should().Equal(Discovered(storypoints[3]), Discovered(storypoints[1]));
+        session.EarlierStorypoints.Should().Equal(Discovered(storypoints[4]), Discovered(storypoints[2]));
+        session.UndiscoveredStorypointLocations.Should().Equal(
+            new CoordinateDto(storypoints[0].Location.Latitude, storypoints[0].Location.Longitude));
+    }
+
+    // The ended sessions of this tour belong to the other tourist.
+    [Fact]
+    public async Task Session_does_not_show_what_another_tourist_found()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var session = await client.GetFromJsonAsync<TourExecutionDto>(
+            $"/api/exploration/tour-executions/{TourExecutionSeed.ExplorersTwoThirdsSoldTrail.Id}", JsonOptions);
+
+        session!.EarlierStorypoints.Should().BeEmpty();
     }
 
     [Fact]
@@ -135,6 +170,7 @@ public class TourExecutingQueryTests : BaseIntegrationTest
     {
         var execution = TourExecutionSeed.SoldTrailAbandonedAtFirst;
         var tour = TourSeed.PublishedSoldTrail;
+        SeedWithout(TourExecutionSeed.SoldTrailCompleted);
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
         var collection = await client.GetFromJsonAsync<StoryCollectionDto>(CollectionUrl(execution), JsonOptions);
@@ -160,6 +196,7 @@ public class TourExecutingQueryTests : BaseIntegrationTest
         var execution = TourExecutionSeed.SoldTrailAbandonedAtFirst;
         var tour = TourSeed.PublishedSoldTrail;
         var undiscovered = tour.Storypoints.Where(storypoint => !execution.HasDiscovered(storypoint.Id)).ToList();
+        SeedWithout(TourExecutionSeed.SoldTrailCompleted);
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
 
         var body = await client.GetStringAsync(CollectionUrl(execution));
@@ -169,6 +206,38 @@ public class TourExecutingQueryTests : BaseIntegrationTest
         body.Should().NotContainAny(undiscovered.Select(storypoint => storypoint.Name));
         body.Should().NotContainAny(undiscovered.Select(storypoint => storypoint.Story));
         body.Should().NotContain(tour.Keypoints[2].LegStory);
+    }
+
+    // The completed session ended before the abandoned one, and both found the storypoint with index 3.
+    [Fact]
+    public async Task Collection_of_a_session_also_holds_what_was_found_in_the_sessions_that_ended_before_it()
+    {
+        var storypoints = TourSeed.PublishedSoldTrail.Storypoints;
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var collection = await client.GetFromJsonAsync<StoryCollectionDto>(
+            CollectionUrl(TourExecutionSeed.SoldTrailAbandonedAtFirst), JsonOptions);
+
+        collection!.Status.Should().Be(TourExecutionStatus.Abandoned);
+        collection.DiscoveredStorypointCount.Should().Be(4);
+        collection.Keypoints.Should().HaveCount(3);
+        collection.Keypoints[0].OnTheWayStorypoints.Should().Equal(Discovered(storypoints[4]));
+        collection.Keypoints[0].AtKeypointStorypoints.Should().Equal(Discovered(storypoints[3]), Discovered(storypoints[2]));
+        collection.Keypoints[1].AtKeypointStorypoints.Should().Equal(Discovered(storypoints[1]));
+    }
+
+    [Fact]
+    public async Task Collection_of_a_session_holds_nothing_found_only_after_it_ended()
+    {
+        var storypoints = TourSeed.PublishedSoldTrail.Storypoints;
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var collection = await client.GetFromJsonAsync<StoryCollectionDto>(
+            CollectionUrl(TourExecutionSeed.SoldTrailCompleted), JsonOptions);
+
+        collection!.DiscoveredStorypointCount.Should().Be(2);
+        collection.Keypoints[0].OnTheWayStorypoints.Should().BeEmpty();
+        collection.Keypoints[0].AtKeypointStorypoints.Should().Equal(Discovered(storypoints[3]));
     }
 
     [Fact]

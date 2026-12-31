@@ -62,8 +62,11 @@ public sealed class TourExecutingQueries
                 storypoint => storypoint.Id,
                 (_, storypoint) => ToDiscoveredDto(storypoint))
             .ToList();
+        var earlierStorypoints = await GetEarlierStorypointsAsync(execution, tour);
         var undiscoveredStorypointLocations = tour.Storypoints
-            .Where(storypoint => !execution.HasDiscovered(storypoint.Id) && execution.CanSeeStorypoint(storypoint, tour.Keypoints))
+            .Where(storypoint => !execution.HasDiscovered(storypoint.Id)
+                && execution.CanSeeStorypoint(storypoint, tour.Keypoints)
+                && earlierStorypoints.All(earlier => earlier.Id != storypoint.Id))
             .Select(storypoint => new CoordinateDto(storypoint.Location.Latitude, storypoint.Location.Longitude))
             .ToList();
 
@@ -78,11 +81,29 @@ public sealed class TourExecutingQueries
             execution.NextKeypoint(tour.Keypoints)?.Id,
             keypoints,
             discoveredStorypoints,
+            earlierStorypoints,
             undiscoveredStorypointLocations);
     }
 
-    // Which stories belong to the collection is decided by the session, and their current names and
-    // texts are on the tour, so this read loads the aggregates too.
+    // The tourist already knows these places, so a new walk may show them. An ended session is only
+    // read, so it has none.
+    private async Task<List<DiscoveredStorypointDto>> GetEarlierStorypointsAsync(TourExecution execution, Tour tour)
+    {
+        if (execution.Status != TourExecutionStatus.Active)
+        {
+            return [];
+        }
+
+        var endedExecutions = await GetEndedExecutionsAsync(execution.TouristId, execution.TourId);
+        return DiscoveredIds(endedExecutions)
+            .Where(id => !execution.HasDiscovered(id))
+            .Join(tour.Storypoints, id => id, storypoint => storypoint.Id, (_, storypoint) => ToDiscoveredDto(storypoint))
+            .ToList();
+    }
+
+    // Everything the tourist had found on the tour by the end of the session: in it and in those that
+    // ended before it. The sessions decide which stories belong to the collection, and their current
+    // names and texts are on the tour, so this read loads the aggregates too.
     public async Task<StoryCollectionDto> GetStoryCollectionAsync(Guid touristId, Guid executionId)
     {
         var execution = await _executionRepository.GetByIdAsync(executionId);
@@ -96,21 +117,22 @@ public sealed class TourExecutingQueries
             throw new NotFoundException($"Tour {execution.TourId} does not exist.");
         }
 
+        var executions = (await GetEndedExecutionsAsync(touristId, execution.TourId))
+            .Where(ended => ended.EndedAt <= execution.EndedAt)
+            .ToList();
+
         return new StoryCollectionDto(
             tour.Name,
             execution.Status,
-            execution.DiscoveredStorypoints.Count,
+            DiscoveredIds(executions).Count,
             tour.Storypoints.Count,
-            CollectKeypoints(tour, [execution]));
+            CollectKeypoints(tour, executions));
     }
 
     // Everything the tourist found on the tour in all their ended sessions, each story once.
     public async Task<TourStoryCollectionDto> GetTourStoryCollectionAsync(Guid touristId, Guid tourId)
     {
-        var executions = (await _executionRepository.GetByTouristAndTourAsync(touristId, tourId))
-            .Where(execution => execution.HasStoryCollection())
-            .OrderBy(execution => execution.EndedAt)
-            .ToList();
+        var executions = await GetEndedExecutionsAsync(touristId, tourId);
         var tour = await _tourRepository.GetByIdAsync(tourId);
         if (tour is null || executions.Count == 0)
         {
@@ -133,6 +155,14 @@ public sealed class TourExecutingQueries
     {
         var purchasedIds = await _paymentApi.GetPurchasedEntityIdsAsync(touristId, ProductType.Tour);
         return await _executionReadRepository.GetPurchasedToursAsync(touristId, purchasedIds);
+    }
+
+    private async Task<List<TourExecution>> GetEndedExecutionsAsync(Guid touristId, Guid tourId)
+    {
+        return (await _executionRepository.GetByTouristAndTourAsync(touristId, tourId))
+            .Where(execution => execution.HasStoryCollection())
+            .OrderBy(execution => execution.EndedAt)
+            .ToList();
     }
 
     // The keypoints in the author's order, without those that have no recorded story.
