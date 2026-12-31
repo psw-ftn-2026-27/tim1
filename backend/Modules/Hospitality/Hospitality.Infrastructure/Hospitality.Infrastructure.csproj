@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Hospitality.Tests" />
+    <InternalsVisibleTo Include="Exploration.Tests" />
   </ItemGroup>
 
   <ItemGroup>
