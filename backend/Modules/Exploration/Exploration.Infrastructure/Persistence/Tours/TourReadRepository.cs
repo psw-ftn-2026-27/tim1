@@ -55,7 +55,9 @@ internal sealed class TourReadRepository : ITourReadRepository
 
         // The area is checked in memory, after the SQL filters, so the distance is measured
         // by the same Coordinate.DistanceTo the domain uses.
+        // Tours published before keypoints were required have none, so they have no place on the map.
         return tours
+            .Where(tour => tour.KeypointLocations.Count > 0)
             .Where(tour => area is null || tour.KeypointLocations.Any(location => IsInside(area, location)))
             .Select(tour => new LocatedTourDto(tour.Tour, tour.KeypointLocations[0]))
             .ToList();
