@@ -21,9 +21,10 @@ public sealed class Transaction : Entity
 
     private Transaction() { }
 
-    public Transaction(TransactionType type, decimal amount, decimal balanceAfter) : base(Guid.NewGuid())
+    public Transaction(TransactionType type, decimal amount, decimal balanceAfter, DateTime? occurredAt = null)
+        : base(Guid.NewGuid())
     {
-        OccurredAt = DateTime.UtcNow;
+        OccurredAt = occurredAt ?? DateTime.UtcNow;
         Type = type;
         Amount = amount;
         BalanceAfter = balanceAfter;

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
+using Notifications.Infrastructure.Persistence;
 using Payment.Application.WalletFunding;
 using Payment.Domain.Requests;
 using Payment.Domain.TopUpRequests;
@@ -57,6 +58,41 @@ public class WalletFundingCommandTests : BaseIntegrationTest
         storedWallet.AvailableBalance.Should().Be(WalletSeed.ExplorersWallet.AvailableBalance);
         storedWallet.ReservedBalance.Should().Be(WalletSeed.ExplorersWallet.ReservedBalance);
         storedWallet.Transactions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Top_up_that_meets_every_condition_is_approved_by_the_system_and_paid_into_the_wallet()
+    {
+        var wallet = WalletSeed.AutoApprovalWallet;
+        var client = Factory.CreateClientFor(wallet.OwnerId, "explorer");
+        var request = new RequestTopUpDto(50m);
+        var expectedAvailableBalance = wallet.AvailableBalance + 50m;
+        using var arrangeNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        var notificationCountBefore = arrangeNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == wallet.OwnerId);
+
+        var response = await client.PostAsJsonAsync("/api/payment/wallet/top-up-requests", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<TopUpOutcomeDto>(JsonOptions))!.Status.Should().Be(WalletRequestStatus.Approved);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var storedRequest = assertContext.TopUpRequests.Single(topUpRequest =>
+            topUpRequest.WalletId == wallet.Id && topUpRequest.Amount == 50m);
+        storedRequest.Status.Should().Be(WalletRequestStatus.Approved);
+        storedRequest.Decision!.DecidedBy.Should().Be(DecisionMaker.System);
+        storedRequest.Decision.Assessment.Level.Should().Be(RiskLevel.Low);
+        var storedWallet = assertContext.Wallets.Single(stored => stored.Id == wallet.Id);
+        storedWallet.AvailableBalance.Should().Be(expectedAvailableBalance);
+        storedWallet.ReservedBalance.Should().Be(wallet.ReservedBalance);
+        storedWallet.Transactions.Should().HaveCount(wallet.Transactions.Count + 1);
+        storedWallet.Transactions.Should().ContainSingle(transaction =>
+            transaction.Type == TransactionType.TopUp
+            && transaction.Amount == 50m
+            && transaction.BalanceAfter == expectedAvailableBalance);
+        using var assertNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
+        assertNotificationsContext.Notifications
+            .Count(notification => notification.RecipientId == wallet.OwnerId)
+            .Should().Be(notificationCountBefore + 1);
     }
 
     [Fact]

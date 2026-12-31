@@ -24,6 +24,9 @@ internal static class TopUpRequestSeed
     public static readonly TopUpRequest DissimilarApprovedTopUp;
     public static readonly TopUpRequest SimilarForWithdrawalApprovedTopUp;
 
+    /// <summary>The three top-ups an administrator approved for <see cref="WalletSeed.AutoApprovalWallet"/>.</summary>
+    public static readonly TopUpRequest[] AutoApprovalHistory;
+
     static TopUpRequestSeed()
     {
         // Each request gets its own record: EF gives an owned instance to one owner only, so a record
@@ -85,6 +88,17 @@ internal static class TopUpRequestSeed
         SimilarForWithdrawalApprovedTopUp = new TopUpRequest(WalletSeed.ResolvedExamplesWallet.Id, 100m);
         SimilarForWithdrawalApprovedTopUp.Approve(
             RequestDecision.ByAdministrator(withdrawalLikeAssessment.Level, withdrawalLikeAssessment));
+
+        AutoApprovalHistory =
+        [
+            new TopUpRequest(WalletSeed.AutoApprovalWallet.Id, 100m),
+            new TopUpRequest(WalletSeed.AutoApprovalWallet.Id, 100m),
+            new TopUpRequest(WalletSeed.AutoApprovalWallet.Id, 100m)
+        ];
+        foreach (var topUp in AutoApprovalHistory)
+        {
+            topUp.Approve(StoredDecision());
+        }
     }
 
     public static TopUpRequest[] All =>
@@ -93,6 +107,7 @@ internal static class TopUpRequestSeed
         UnknownLargePendingTopUp, UnknownSmallPendingTopUp, MediumRiskPendingTopUp, MediumRiskApprovedTopUp,
         LowRiskPendingTopUp, LowRiskApprovedTopUp,
         SimilarityPendingTopUp, SimilarityApprovedTopUp, SimilarityRejectedTopUp, DissimilarApprovedTopUp,
-        SimilarForWithdrawalApprovedTopUp
+        SimilarForWithdrawalApprovedTopUp,
+        .. AutoApprovalHistory
     ];
 }

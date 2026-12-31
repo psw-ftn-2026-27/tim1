@@ -22,7 +22,8 @@ public sealed class Wallet : AggregateRoot
         ReservedBalance = 0;
     }
 
-    public void Deposit(decimal amount)
+    /// <summary>Takes the moment optionally, so test seeds can describe a deposit made in the past.</summary>
+    public void Deposit(decimal amount, DateTime? occurredAt = null)
     {
         if (amount <= 0)
         {
@@ -30,7 +31,7 @@ public sealed class Wallet : AggregateRoot
         }
 
         AvailableBalance += amount;
-        _transactions.Add(new Transaction(TransactionType.TopUp, amount, AvailableBalance));
+        _transactions.Add(new Transaction(TransactionType.TopUp, amount, AvailableBalance, occurredAt));
     }
 
     public void ReserveForWithdrawal(decimal amount)

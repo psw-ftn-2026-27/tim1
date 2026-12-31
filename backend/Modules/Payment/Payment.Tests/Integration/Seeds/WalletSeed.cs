@@ -46,8 +46,17 @@ internal static class WalletSeed
     public static readonly Wallet UsedCouponCartWallet;
     public static readonly Wallet RemovedTourCartWallet;
 
+    /// <summary>
+    /// A wallet topped up more than a week ago, whose owner meets every condition for the system
+    /// to approve a small top-up by itself.
+    /// </summary>
+    public static readonly Wallet AutoApprovalWallet;
+
     static WalletSeed()
     {
+        AutoApprovalWallet = new Wallet(Guid.Parse("b0000000-0000-0000-0000-000000000001"));
+        AutoApprovalWallet.Deposit(200m, DateTime.UtcNow.AddDays(-8));
+
         SimilarityWallet = new Wallet(Guid.Parse("30000000-0000-0000-0000-000000000006"));
         SimilarityWallet.Deposit(1000m);
 
@@ -87,5 +96,5 @@ internal static class WalletSeed
     public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
         UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet,
         TrialOwnersWallet, PaidMonthOwnersWallet, NewSubscribersWallet, WalletBelowMonthlyPrice,
-        CouponCartWallet, ExpiredCouponCartWallet, UsedCouponCartWallet, RemovedTourCartWallet];
+        CouponCartWallet, ExpiredCouponCartWallet, UsedCouponCartWallet, RemovedTourCartWallet, AutoApprovalWallet];
 }
