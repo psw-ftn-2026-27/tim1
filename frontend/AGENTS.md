@@ -40,7 +40,7 @@ frontend/src/
       api/                   shared types (PageResult, ProblemDetails),
                              mirror the server, no client-only fields          [platform]
       ui/                    shared components any module may use: image-upload,
-                             avatar-upload, protected-image, map, user-avatar,
+                             avatar-upload, protected-image, map, user-avatar, weather,
                              notification-type-icon
                              (also used by the core/notifications toasts); additions
                              need a decision                                    [platform]
@@ -150,6 +150,9 @@ construct means adding a lesson, so treat it as a platform decision.
   The adjacent address lookup asks Nominatim for the address of a selected location the same
   way; never use `HttpClient` for an outside service, because the interceptor adds the user's
   token. Consumers use the Angular component's inputs and outputs.
+- In `shared/ui/weather/`, one `effect()` asks the adjacent `WeatherForecast` service for the
+  forecast when the location changes. The service reads Open-Meteo with browser `fetch`, for the
+  same reason as the map's services, and keeps the forecast of a place for half an hour.
 - Platform decision, only for `core/analytics/`: one `effect()` in the analytics service sends
   `page_view` when the consent choice or `Router.lastSuccessfulNavigation` (a signal) changes,
   and a second one sets the user role in GA when the signed-in user or the consent choice
@@ -223,6 +226,11 @@ assigned to the platform team, and misalignment is an accepted learning experien
   `UserPictures`, a service next to it whose signal makes the avatars on the screen read the
   picture again; the page that saves a profile calls `changed()` after its command. The colours
   of the generated icon are computed from the user ID, so they are not tokens.
+- `weather` shows the forecast for a location: the next five days, or one day when the page passes
+  a `visit` (the day and the minutes the user is there), with a warning for rain and heat in those
+  hours. The page owns the card and its title, and never passes the location of a keypoint the
+  user may not see. The link to Open-Meteo is a condition of its licence and must stay; the free
+  service is only for non-commercial use.
 - `avatar-upload` lets a user choose or remove their own picture and shows it at once. It takes
   the page's upload command as a function input, like `image-upload`, and reports the picture ID
   (null after removal); the page sends that ID when it saves.
