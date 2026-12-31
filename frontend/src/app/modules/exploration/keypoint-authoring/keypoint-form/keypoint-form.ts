@@ -85,9 +85,9 @@ export class KeypointForm {
       return this.pins();
     }
     if (index === null) {
-      return [...this.pins(), location];
+      return [...this.pins(), { ...location, kind: 'keypoint', number: this.pins().length + 1 }];
     }
-    return this.pins().map((pin, position) => (position === index ? location : pin));
+    return this.pins().map((pin, position) => (position === index ? { ...pin, ...location } : pin));
   });
 
   protected readonly routeRequest = computed(() => ({

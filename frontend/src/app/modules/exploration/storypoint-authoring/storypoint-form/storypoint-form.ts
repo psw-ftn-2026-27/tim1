@@ -82,8 +82,11 @@ export class StorypointForm {
   readonly fields = input.required<ReturnType<typeof createStorypointForm>>();
   // The tour's keypoints: the choice in the form, and pins with a walking route on the map.
   readonly keypoints = input.required<KeypointDto[]>();
-  // The tour's storypoints without the edited one, shown on the map with their circles.
+  // The tour's storypoints without the edited one, shown pale and without circles, so the
+  // edited one stands out.
   readonly otherStorypoints = input.required<StorypointDto[]>();
+  // Edit only: the location the storypoint has on the server, which Reset location brings back.
+  readonly savedLocation = input<CoordinateDto | null>(null);
   readonly pending = input(false);
   // Where Cancel goes, as a routerLink value.
   readonly cancelLink = input.required<string[]>();
@@ -99,11 +102,16 @@ export class StorypointForm {
   // no circle.
   protected readonly mapPins = computed<MapPin[]>(() => {
     const pins: MapPin[] = [
-      ...this.keypoints().map((keypoint) => keypoint.location),
+      ...this.keypoints().map((keypoint, index) => ({
+        ...keypoint.location,
+        kind: 'keypoint' as const,
+        number: index + 1,
+      })),
       ...this.otherStorypoints().map((storypoint) => ({
         ...storypoint.location,
         kind: 'storypoint' as const,
-        radiusMeters: storypoint.radiusMeters,
+        number: this.keypointNumber(storypoint.keypointId),
+        emphasis: 'faded' as const,
       })),
     ];
     const location = this.fields().location().value();
@@ -112,9 +120,30 @@ export class StorypointForm {
     }
     const radius = this.fields().radiusMeters();
     const radiusMeters = radius.valid() ? radius.value() : null;
-    const chosen: MapPin = { ...location, kind: 'storypoint' };
+    const chosen: MapPin = {
+      ...location,
+      kind: 'storypoint',
+      emphasis: 'highlighted',
+      number: this.keypointNumber(this.fields().keypointId().value()),
+    };
     return [...pins, radiusMeters === null ? chosen : { ...chosen, radiusMeters }];
   });
+
+  // The number of the keypoint in the list and on the map; a storypoint pin shows it too.
+  private keypointNumber(keypointId: string): number {
+    return this.keypoints().findIndex((keypoint) => keypoint.id === keypointId) + 1;
+  }
+
+  protected readonly locationChanged = computed(() => {
+    const saved = this.savedLocation();
+    const chosen = this.fields().location().value();
+    return saved?.latitude !== chosen?.latitude || saved?.longitude !== chosen?.longitude;
+  });
+
+  // Only the location goes back; the other fields keep what the author typed.
+  protected resetLocation(): void {
+    this.fields().location().value.set(this.savedLocation());
+  }
 
   protected pickLocation({ latitude, longitude }: MapPin): void {
     this.fields().location().value.set({ latitude, longitude });

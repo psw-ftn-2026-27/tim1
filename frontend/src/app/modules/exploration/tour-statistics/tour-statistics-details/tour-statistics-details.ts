@@ -29,9 +29,11 @@ export class TourStatisticsDetails {
     return failure instanceof HttpErrorResponse && failure.status === 404;
   });
 
-  // The shared map shows plain pins, so the colour level is shown in the list next to it.
+  // The shared map shows only the numbers of the keypoints, so the colour level is shown in the list next to it.
   protected readonly pins = computed<MapPin[]>(() =>
-    this.statistics.hasValue() ? this.statistics.value().keypoints.map((k) => k.location) : [],
+    this.statistics.hasValue()
+      ? this.statistics.value().keypoints.map((k, index) => ({ ...k.location, kind: 'keypoint' as const, number: index + 1 }))
+      : [],
   );
 
   protected reachLevel(percentage: number): ReachLevel {

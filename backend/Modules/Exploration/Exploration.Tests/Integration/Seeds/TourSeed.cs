@@ -49,6 +49,7 @@ internal static class TourSeed
         PublishedMonasteries = new(WellKnownUsers.Explorer, "Fruškogorski manastiri", "Tura obilazi tri fruškogorska manastira: Krušedol, Grgeteg i Novo Hopovo, sa pauzom za ručak u podnožju nacionalnog parka.", TourDifficulty.Hard, ["istorija"], new GroupSize(4, 16));
         PublishedMonasteries.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.MonasteriesStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
         PublishedMonasteries.AddKeypoint("Kraj staze", "Završna tačka ture.", ImageSeed.MonasteriesEndPhoto.Id, null, false, new Coordinate(45.2671, 19.8335));
+        PublishedMonasteries.SetLegStory(PublishedMonasteries.Keypoints[0].Id, "Put ka manastirima prati stari trag putnika.");
         PublishedMonasteries.SetTransportTimes([new TransportTime(TransportMode.Car, [2700])]);
         PublishedMonasteries.SetLength(3.2);
         PublishedMonasteries.Publish(0);
@@ -85,6 +86,8 @@ internal static class TourSeed
         PublishedBelgradeFortress = new(WellKnownUsers.Explorer, "Kalemegdan", "Šetnja Beogradskom tvrđavom od Stambol kapije do Pobednika, sa pogledom na ušće Save u Dunav i obilaskom Rimskog bunara.", TourDifficulty.Easy, ["istorija"], new GroupSize(1, 20));
         PublishedBelgradeFortress.AddKeypoint("Stambol kapija", "Ulaz u tvrđavu.", ImageSeed.BelgradeFortressStartPhoto.Id, null, true, new Coordinate(44.8205, 20.4527));
         PublishedBelgradeFortress.AddKeypoint("Pobednik", "Spomenik iznad ušća.", ImageSeed.BelgradeFortressEndPhoto.Id, null, true, new Coordinate(44.8233, 20.4497));
+        PublishedBelgradeFortress.SetLegStory(PublishedBelgradeFortress.Keypoints[1].Id, "Staza ka Pobedniku vodi preko starog bedema.");
+        PublishedBelgradeFortress.AddStorypoint(PublishedBelgradeFortress.Keypoints[0].Id, StorypointKind.AtKeypoint, "Stari fenjer", "Fenjer je nekada goreo celu zimu.", new Coordinate(44.8206, 20.4528), 50);
         PublishedBelgradeFortress.SetTransportTimes([new TransportTime(TransportMode.Walking, [5400])]);
         PublishedBelgradeFortress.SetLength(2.5);
         PublishedBelgradeFortress.Publish(0);
@@ -96,6 +99,9 @@ internal static class TourSeed
         PublishedThreePointTrail.SetLegStory(PublishedThreePointTrail.Keypoints[1].Id, "Ulica od trga prati staro korito potoka.");
         PublishedThreePointTrail.AddStorypoint(PublishedThreePointTrail.Keypoints[1].Id, StorypointKind.AtKeypoint, "Stara lipa", "Pod ovom lipom su se nekada sklapali poslovi.", new Coordinate(45.2602, 19.8353), 50);
         PublishedThreePointTrail.AddStorypoint(PublishedThreePointTrail.Keypoints[2].Id, StorypointKind.OnTheWay, "Kovačnica", "Ovde je radila poslednja kovačnica u gradu.", new Coordinate(45.2640, 19.8341), 80);
+        PublishedThreePointTrail.SetLegStory(PublishedThreePointTrail.Keypoints[2].Id, "Uspon ka vidikovcu vodi kroz borovu dolinu.");
+        PublishedThreePointTrail.AddStorypoint(PublishedThreePointTrail.Keypoints[0].Id, StorypointKind.AtKeypoint, "Stari sat", "Sat na trgu kasni od jedne davne poplave.", new Coordinate(45.2518, 19.8370), 50);
+        PublishedThreePointTrail.AddStorypoint(PublishedThreePointTrail.Keypoints[1].Id, StorypointKind.OnTheWay, "Mali most", "Most su zidari sagradili bez ijednog eksera.", new Coordinate(45.2560, 19.8360), 60);
         PublishedThreePointTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedThreePointTrail.SetLength(2.0);
         PublishedThreePointTrail.Publish(0);

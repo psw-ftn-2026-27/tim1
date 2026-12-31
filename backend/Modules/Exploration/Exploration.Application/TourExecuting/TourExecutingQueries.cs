@@ -28,8 +28,8 @@ public sealed class TourExecutingQueries
         _paymentApi = paymentApi;
     }
 
-    // The next keypoint (P7) and the visibility of a secret (P8) are derived by the session,
-    // so this read loads the aggregates instead of projecting.
+    // The next keypoint and what the tourist may see (secrets, leg stories, storypoints) are derived
+    // by the session, so this read loads the aggregates instead of projecting.
     public async Task<TourExecutionDto> GetSessionAsync(Guid touristId, Guid executionId)
     {
         var execution = await _executionRepository.GetByIdAsync(executionId);
@@ -51,7 +51,25 @@ public sealed class TourExecutingQueries
                 keypoint.ImageId,
                 new CoordinateDto(keypoint.Location.Latitude, keypoint.Location.Longitude),
                 execution.CanSeeSecret(keypoint.Id),
-                execution.CanSeeSecret(keypoint.Id) ? keypoint.Secret : null))
+                execution.CanSeeSecret(keypoint.Id) ? keypoint.Secret : null,
+                execution.CanReadLegStory(keypoint.Id) ? keypoint.LegStory : null))
+            .ToList();
+
+        // Join keeps the order of discovery.
+        var discoveredStorypoints = execution.DiscoveredStorypoints
+            .Join(
+                tour.Storypoints,
+                discovered => discovered.StorypointId,
+                storypoint => storypoint.Id,
+                (_, storypoint) => new DiscoveredStorypointDto(
+                    storypoint.Id,
+                    storypoint.Name,
+                    storypoint.Story,
+                    new CoordinateDto(storypoint.Location.Latitude, storypoint.Location.Longitude)))
+            .ToList();
+        var undiscoveredStorypointLocations = tour.Storypoints
+            .Where(storypoint => !execution.HasDiscovered(storypoint.Id) && execution.CanSeeStorypoint(storypoint, tour.Keypoints))
+            .Select(storypoint => new CoordinateDto(storypoint.Location.Latitude, storypoint.Location.Longitude))
             .ToList();
 
         return new TourExecutionDto(
@@ -63,7 +81,9 @@ public sealed class TourExecutingQueries
             execution.RequiredKeypointCountAtCompletion,
             new CoordinateDto(execution.StartPosition.Latitude, execution.StartPosition.Longitude),
             execution.NextKeypoint(tour.Keypoints)?.Id,
-            keypoints);
+            keypoints,
+            discoveredStorypoints,
+            undiscoveredStorypointLocations);
     }
 
     public Task<PageResult<CompletedTourExecutionDto>> GetCompletedSessionsAsync(Guid touristId, int page, int pageSize)

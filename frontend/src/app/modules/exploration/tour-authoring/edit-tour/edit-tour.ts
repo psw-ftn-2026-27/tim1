@@ -60,7 +60,14 @@ export class EditTour {
 
   // Only the keypoints: the route, the number of keypoints and the measuring depend on these pins.
   protected readonly pins = computed<MapPin[]>(() =>
-    this.keypoints.hasValue() ? this.keypoints.value().map((k) => k.location) : [],
+    this.keypoints.hasValue()
+      ? this.keypoints.value().map((k, index) => ({
+          ...k.location,
+          kind: 'keypoint' as const,
+          number: index + 1,
+          label: k.name,
+        }))
+      : [],
   );
 
   protected readonly routeRequest = computed(() => ({
@@ -68,20 +75,24 @@ export class EditTour {
     mode: this.routeForm.mode().value(),
   }));
 
-  // What the map shows: the keypoints and the storypoints with their circles. The map fits its view
-  // to the first pins it gets, so it gets none until both lists have loaded for the first time.
+  // What the map shows: the keypoints and the storypoints with their circles; a storypoint has the
+  // number of its keypoint. The map fits its view to the first pins it gets, so it gets none until
+  // both lists have loaded for the first time.
   // A later reload keeps the old values, and so the old pins, until the new ones arrive.
   protected readonly mapPins = computed<MapPin[]>(() => {
     if (this.storypoints.status() === 'loading') {
       return [];
     }
     const storypoints = this.storypoints.hasValue() ? this.storypoints.value() : [];
+    const keypointIds = this.keypoints.hasValue() ? this.keypoints.value().map((k) => k.id) : [];
     return this.keypoints.hasValue()
       ? [
           ...this.pins(),
           ...storypoints.map((storypoint) => ({
             ...storypoint.location,
             kind: 'storypoint' as const,
+            number: keypointIds.indexOf(storypoint.keypointId) + 1,
+            label: `${storypoint.name} · ${storypoint.kind === 'AtKeypoint' ? 'At the keypoint' : 'On the way to the keypoint'}`,
             radiusMeters: storypoint.radiusMeters,
           })),
         ]

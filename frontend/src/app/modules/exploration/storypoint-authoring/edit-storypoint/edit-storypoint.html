@@ -22,11 +22,12 @@
   }
 
   @if (keypoints.hasValue() && storypoints.hasValue()) {
-    @if (storypoint() !== null) {
+    @if (storypoint(); as edited) {
       <app-storypoint-form
         [fields]="fields"
         [keypoints]="keypoints.value()"
         [otherStorypoints]="otherStorypoints()"
+        [savedLocation]="edited.location"
         [pending]="pending()"
         [cancelLink]="['/exploration/tour', id(), 'edit']"
         (save)="update($event)"

@@ -32,15 +32,24 @@ import type {
 import { AddressLookup } from './address-lookup';
 import { MapRouting } from './map-routing';
 
-// What a pin marks: an ordinary place, the tourist's position, or a storypoint before and after
-// it is discovered. Every kind has its own shape, not only its own color.
-export type MapPinKind = 'default' | 'position' | 'storypoint' | 'discovered-storypoint';
+// What a pin marks: an ordinary place, a tour's keypoint, the tourist's position, or a storypoint
+// before and after it is discovered. Every kind has its own shape, not only its own color.
+export type MapPinKind = 'default' | 'keypoint' | 'position' | 'storypoint' | 'discovered-storypoint';
 
 export interface MapPin {
   latitude: number;
   longitude: number;
   // Without a kind the pin is 'default'.
   kind?: MapPinKind;
+  // The number written on a 'keypoint' pin, or on a 'storypoint' pin instead of its dot; the other
+  // kinds do not show it.
+  number?: number;
+  // Text shown when the pin is hovered, tapped or focused. A click on a pin with a label does not
+  // go through to the map.
+  label?: string;
+  // Makes one pin stand out: a highlighted pin is above the others, and a faded one is pale. A
+  // highlighted 'storypoint' pin is also larger.
+  emphasis?: 'highlighted' | 'faded';
   // Draws a circle of this radius around the pin; without it there is no circle.
   radiusMeters?: number;
 }
@@ -63,25 +72,52 @@ const pinIcon = icon({
 
 // Leaflet creates these elements, so the component's styles do not reach them; the colors are
 // tokens written in the drawing itself.
-function drawnIcon(shape: string): DivIcon {
+function drawnIcon(shape: string, size = 28): DivIcon {
   return divIcon({
-    html: `<svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28">${shape}</svg>`,
+    html: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 28 28">${shape}</svg>`,
     className: '',
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 }
 
-const pinIcons: Record<MapPinKind, Icon | DivIcon> = {
+// A red circle with the keypoint's number
+function keypointIcon(number: number | undefined): DivIcon {
+  return drawnIcon(
+    '<circle cx="14" cy="14" r="12" style="fill: var(--color-danger-solid); stroke: var(--color-danger-solid-text); stroke-width: 2" />' +
+      `<text x="14" y="18.5" text-anchor="middle" style="fill: var(--color-danger-solid-text); font-size: 13px; font-weight: 700">${number ?? ''}</text>`,
+  );
+}
+
+// A diamond with a dot, or with the number of the keypoint it belongs to
+function storypointIcon(number: number | undefined, highlighted: boolean): DivIcon {
+  return drawnIcon(
+    '<path d="M14 2 26 14 14 26 2 14z" style="fill: var(--color-accent); stroke: var(--color-accent-text); stroke-width: 2" />' +
+      (number === undefined
+        ? '<circle cx="14" cy="14" r="3.5" style="fill: var(--color-accent-text)" />'
+        : `<text x="14" y="18" text-anchor="middle" style="fill: var(--color-accent-text); font-size: 12px; font-weight: 700">${number}</text>`),
+    highlighted ? 40 : 28,
+  );
+}
+
+// Leaflet reads a string as HTML, so the label goes in as plain text: people write these names.
+function labelContent(label: string): HTMLElement {
+  const content = document.createElement('span');
+  content.textContent = label;
+  return content;
+}
+
+function iconOf(kind: MapPinKind, number: number | undefined, highlighted: boolean): Icon | DivIcon {
+  if (kind === 'keypoint') return keypointIcon(number);
+  if (kind === 'storypoint') return storypointIcon(number, highlighted);
+  return pinIcons[kind];
+}
+
+const pinIcons: Record<Exclude<MapPinKind, 'keypoint' | 'storypoint'>, Icon | DivIcon> = {
   default: pinIcon,
   // A round dot with a ring
   position: drawnIcon(
     '<circle cx="14" cy="14" r="9" style="fill: var(--color-alert-info-border); stroke: var(--color-text-strong); stroke-width: 3" />',
-  ),
-  // A diamond with a dot
-  storypoint: drawnIcon(
-    '<path d="M14 2 26 14 14 26 2 14z" style="fill: var(--color-accent); stroke: var(--color-accent-text); stroke-width: 2" />' +
-      '<circle cx="14" cy="14" r="3.5" style="fill: var(--color-accent-text)" />',
   ),
   // A square with a check mark
   'discovered-storypoint': drawnIcon(
@@ -192,15 +228,21 @@ export class Map {
       view.markers.clearLayers();
       // Built from the places and radii: a drawn circle has no bounds until the map has a view.
       const bounds = latLngBounds([]);
-      for (const { latitude, longitude, kind = 'default', radiusMeters } of this.pins()) {
+      for (const { latitude, longitude, kind = 'default', number, label, emphasis, radiusMeters } of this.pins()) {
         const location = latLng(latitude, longitude);
-        // A click on a drawn icon or a circle goes through to the map, so it can choose a place there.
-        const clickable = kind === 'default';
-        marker(location, {
-          icon: pinIcons[kind],
+        // A click on a circle, or on a storypoint or position without a label, goes through to the
+        // map, so it can choose a place there.
+        const clickable = kind === 'default' || kind === 'keypoint' || label !== undefined;
+        const pin = marker(location, {
+          icon: iconOf(kind, number, emphasis === 'highlighted'),
+          opacity: emphasis === 'faded' ? 0.45 : 1,
+          zIndexOffset: emphasis === 'highlighted' ? 1000 : 0,
           interactive: clickable,
           keyboard: clickable,
         }).addTo(view.markers);
+        if (label !== undefined) {
+          pin.bindTooltip(labelContent(label), { direction: 'top', offset: [0, -14] });
+        }
         if (radiusMeters === undefined) {
           bounds.extend(location);
         } else {
