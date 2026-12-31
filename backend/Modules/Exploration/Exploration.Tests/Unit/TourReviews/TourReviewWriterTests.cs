@@ -32,10 +32,10 @@ public class TourReviewWriterTests
     private static TourExecution CreateExecution(int reachedKeypoints)
     {
         var keypoints = CreateKeypoints();
-        var execution = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourId, FarAway, true, []);
+        var execution = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourId, FarAway, true, [], keypoints);
         foreach (var keypoint in keypoints.Take(reachedKeypoints))
         {
-            execution.CheckPosition(keypoint.Location, keypoints);
+            execution.CheckPosition(keypoint.Location, keypoints, []);
         }
         return execution;
     }

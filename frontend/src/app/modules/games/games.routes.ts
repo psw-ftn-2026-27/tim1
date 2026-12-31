@@ -14,6 +14,10 @@ import { FoodPlaces } from './food-place-management/food-places/food-places';
 import { GamesHome } from './games-home/games-home';
 import { GastroChallengeDetails } from './gastro-challenge-browsing/gastro-challenge-details/gastro-challenge-details';
 import { GastroChallenges } from './gastro-challenge-browsing/gastro-challenges/gastro-challenges';
+import { EditChallengeEntry } from './gastro-challenge-entries/edit-challenge-entry/edit-challenge-entry';
+import { EnterGastroChallenge } from './gastro-challenge-entries/enter-gastro-challenge/enter-gastro-challenge';
+import { GastroChallengeRanking } from './gastro-challenge-ranking/gastro-challenge-ranking/gastro-challenge-ranking';
+import { CompareDishes } from './gastro-challenge-tasting/compare-dishes/compare-dishes';
 import { CreateGastroChallenge } from './gastro-challenge-management/create-gastro-challenge/create-gastro-challenge';
 import { PostcardAlbum } from './postcards/postcard-album/postcard-album';
 import { PostcardPage } from './postcards/postcard-page/postcard-page';
@@ -53,6 +57,13 @@ const requireAdministrator: CanActivateFn = () => {
 const requireExplorer: CanActivateFn = () => {
   const auth = inject(Auth);
   return auth.user()?.roles.includes('explorer') === true
+    ? true
+    : inject(Router).createUrlTree(['/games']);
+};
+
+const requireVenue: CanActivateFn = () => {
+  const auth = inject(Auth);
+  return auth.user()?.roles.includes('venue') === true
     ? true
     : inject(Router).createUrlTree(['/games']);
 };
@@ -154,6 +165,26 @@ export const gamesRoutes: Routes = [
     path: 'gastro-challenges/:id',
     component: GastroChallengeDetails,
     canActivate: [requireGastroChallengeViewer],
+  },
+  {
+    path: 'gastro-challenges/:id/ranking',
+    component: GastroChallengeRanking,
+    canActivate: [requireGastroChallengeViewer],
+  },
+  {
+    path: 'gastro-challenges/:id/entry/new',
+    component: EnterGastroChallenge,
+    canActivate: [requireVenue],
+  },
+  {
+    path: 'gastro-challenges/:id/entry/edit',
+    component: EditChallengeEntry,
+    canActivate: [requireVenue],
+  },
+  {
+    path: 'gastro-challenges/:id/comparison',
+    component: CompareDishes,
+    canActivate: [requireExplorer],
   },
   { path: 'explore', component: Explore, canActivate: [requireExplorer] },
   { path: 'explore/areas', component: AreaProgress, canActivate: [requireExplorer] },

@@ -15,4 +15,10 @@ public interface IHospitalityApi
     /// venue is left out, so the result may be shorter than the list of IDs.
     /// </summary>
     Task<List<VenueInfoDto>> GetVenuesAsync(IReadOnlyCollection<Guid> venueIds);
+
+    /// <summary>
+    /// Returns every venue the platform cooperates with, ordered by name. The platform has few
+    /// venues, so the list is not paged.
+    /// </summary>
+    Task<List<VenueInfoDto>> GetAllVenuesAsync();
 }

@@ -68,4 +68,10 @@ public sealed class TourAuthoringController : ControllerBase
     {
         return await _authoringQueries.GetByIdAsync(id, User.GetUserId());
     }
+
+    [HttpGet("mine/{id:guid}/removal-allowed")]
+    public async Task<ActionResult<bool>> GetRemovalAllowed(Guid id)
+    {
+        return await _authoringQueries.AllowsRemovalAsync(id, User.GetUserId());
+    }
 }

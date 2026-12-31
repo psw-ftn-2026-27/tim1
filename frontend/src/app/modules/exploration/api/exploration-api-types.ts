@@ -127,6 +127,7 @@ export interface KeypointDto {
   secret: string | null;
   location: CoordinateDto;
   publiclyVisible: boolean;
+  legStory: string | null;
 }
 
 export interface KeypointPreviewDto {
@@ -167,6 +168,40 @@ export interface UpdateKeypointDto {
   lengthKm: number;
 }
 
+export interface SetLegStoryDto {
+  story: string;
+}
+
+export type StorypointKind = 'AtKeypoint' | 'OnTheWay';
+
+export interface StorypointDto {
+  id: string;
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface AddStorypointDto {
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
+export interface UpdateStorypointDto {
+  keypointId: string;
+  kind: StorypointKind;
+  name: string;
+  story: string;
+  location: CoordinateDto;
+  radiusMeters: number;
+}
+
 export interface SetTourLengthDto {
   lengthKm: number;
 }
@@ -198,6 +233,14 @@ export interface ExecutionKeypointDto {
   location: CoordinateDto;
   reached: boolean;
   secret: string | null;
+  legStory: string | null;
+}
+
+export interface DiscoveredStorypointDto {
+  id: string;
+  name: string;
+  story: string;
+  location: CoordinateDto;
 }
 
 export interface TourExecutionDto {
@@ -210,6 +253,33 @@ export interface TourExecutionDto {
   startPosition: CoordinateDto;
   nextKeypointId: string | null;
   keypoints: ExecutionKeypointDto[];
+  discoveredStorypoints: DiscoveredStorypointDto[];
+  earlierStorypoints: DiscoveredStorypointDto[];
+  undiscoveredStorypointLocations: CoordinateDto[];
+}
+
+export interface CollectionKeypointDto {
+  id: string;
+  name: string;
+  legStory: string | null;
+  onTheWayStorypoints: DiscoveredStorypointDto[];
+  atKeypointStorypoints: DiscoveredStorypointDto[];
+}
+
+export interface StoryCollectionDto {
+  tourName: string;
+  status: TourExecutionStatus;
+  discoveredStorypointCount: number;
+  storypointCount: number;
+  keypoints: CollectionKeypointDto[];
+}
+
+export interface TourStoryCollectionDto {
+  tourName: string;
+  lastCompletedExecutionId: string | null;
+  discoveredStorypointCount: number;
+  storypointCount: number;
+  keypoints: CollectionKeypointDto[];
 }
 
 export interface CreateTourReviewDto {
@@ -275,7 +345,9 @@ export interface PurchasedTourDto {
   name: string;
   description: string;
   difficulty: TourDifficulty;
+  status: TourStatus;
   activeExecutionId: string | null;
+  hasStoryCollection: boolean;
 }
 
 export interface CompletedTourExecutionDto {
@@ -476,4 +548,21 @@ export interface TourSuggestionDto {
 export interface CreateTourFromSurveyDto {
   tour: CreateTourDto;
   keypoint: AddKeypointDto;
+}
+
+export interface PremiumVenueDto {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+}
+
+export interface LinkedVenueDto {
+  name: string;
+  type: string;
+  address: string;
+}
+
+export interface LinkKeypointToVenueDto {
+  venueId: string;
 }

@@ -25,8 +25,9 @@ export class Cart {
   // The typed code and the chosen card; an empty value means none.
   protected readonly discounts = form(signal({ couponCode: '', giftCardId: '' }));
 
-  // The code counts only after the buyer clicks "Apply coupon".
-  protected readonly appliedCode = signal('');
+  // The coupon the cart remembers; a typed code counts only after "Apply coupon".
+  protected readonly appliedCode = computed(() => this.cart.value()?.couponCode ?? '');
+  protected readonly couponError = signal<string | null>(null);
 
   protected readonly usableGiftCards = httpResource<UsableGiftCardDto[]>(() =>
     this.hasItems() ? '/api/payment/cart/usable-gift-cards' : undefined,
@@ -47,6 +48,12 @@ export class Cart {
     }
     return `/api/payment/cart/price?${params.toString()}`;
   });
+
+  // The price, or nothing while there is none. Reading value() of a failed request throws, so
+  // everything outside the summary, which checks hasValue() itself, reads the price from here.
+  protected readonly shownPrice = computed(() =>
+    this.price.hasValue() ? this.price.value() : undefined,
+  );
 
   protected readonly priceError = computed(() =>
     serverMessage(this.price.error(), 'Could not calculate the price. Try again later.'),
@@ -69,7 +76,7 @@ export class Cart {
   // korpa računa. Server vraća naziv proizvoda i iznos popusta, pa se stavka prepoznaje
   // po nazivu; za ostale stavke null.
   protected couponPercent(item: CartItemDto): number | null {
-    const price = this.price.value();
+    const price = this.shownPrice();
     const itemPrice = this.cartPrice(item);
     if (!price?.couponProductName || price.couponProductName !== item.name || itemPrice === 0) {
       return null;
@@ -81,8 +88,35 @@ export class Cart {
     return new Date(iso).toLocaleDateString('sr-Latn-RS', { timeZone: 'UTC' });
   }
 
-  protected applyCoupon(): void {
-    this.appliedCode.set(this.discounts.couponCode().value().trim());
+  protected async applyCoupon(): Promise<void> {
+    const code = this.discounts.couponCode().value().trim();
+    if (code === '') {
+      return;
+    }
+    this.pending.set(true);
+    this.clearMessages();
+    try {
+      await this.shoppingCart.applyCoupon({ code });
+      this.discounts.couponCode().value.set('');
+      this.cart.reload();
+    } catch (failure) {
+      this.couponError.set(serverMessage(failure, 'Could not apply the coupon.'));
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
+  protected async removeCoupon(): Promise<void> {
+    this.pending.set(true);
+    this.clearMessages();
+    try {
+      await this.shoppingCart.removeCoupon();
+    } catch (failure) {
+      this.couponError.set(serverMessage(failure, 'Could not remove the coupon.'));
+    } finally {
+      this.cart.reload();
+      this.pending.set(false);
+    }
   }
 
   protected async buyProducts(): Promise<void> {
@@ -90,7 +124,7 @@ export class Cart {
     this.clearMessages();
     // The cart is emptied by the purchase, so what the event needs is remembered first.
     const items = this.cart.value()?.items ?? [];
-    const paid = this.price.value()?.finalPrice ?? this.cart.value()?.total ?? 0;
+    const paid = this.shownPrice()?.finalPrice ?? this.cart.value()?.total ?? 0;
     try {
       await this.shoppingCart.checkout(
         this.appliedCode() || undefined,
@@ -106,9 +140,7 @@ export class Cart {
       });
       this.bought.set('Your products are paid for from your wallet.');
       this.discounts().reset({ couponCode: '', giftCardId: '' });
-      this.appliedCode.set('');
       this.cart.reload();
-      this.price.reload();
       this.usableGiftCards.reload();
     } catch (failure) {
       this.buyError.set(serverMessage(failure, 'Could not buy the products in your cart.'));
@@ -135,5 +167,6 @@ export class Cart {
     this.error.set(null);
     this.bought.set(null);
     this.buyError.set(null);
+    this.couponError.set(null);
   }
 }

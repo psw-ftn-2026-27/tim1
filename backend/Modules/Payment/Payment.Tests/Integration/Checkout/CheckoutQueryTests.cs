@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Payment.Application.Checkout;
@@ -44,5 +45,38 @@ public class CheckoutQueryTests : BaseIntegrationTest
             && giftCard.Amount == GiftCardSeed.SecondExplorersGiftCardForExplorer.Amount);
         giftCards.Should().NotContain(giftCard => giftCard.Id == GiftCardSeed.ThirdExplorersUsedGiftCardForExplorer.Id);
         giftCards.Should().NotContain(giftCard => giftCard.Id == GiftCardSeed.ExplorersGiftCardForSecondExplorer.Id);
+    }
+
+    [Fact]
+    public async Task Expired_coupon_the_cart_remembers_gives_no_price()
+    {
+        var cart = ShoppingCartSeed.CartWithAnExpiredCoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+
+        var response = await client.GetAsync($"/api/payment/cart/price?couponCode={cart.CouponCode}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Used_coupon_the_cart_remembers_gives_no_price()
+    {
+        var cart = ShoppingCartSeed.CartWithAUsedCoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+
+        var response = await client.GetAsync($"/api/payment/cart/price?couponCode={cart.CouponCode}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Coupon_whose_tour_left_the_cart_gives_no_price()
+    {
+        var cart = ShoppingCartSeed.CartWithoutTheTourOfItsCoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+
+        var response = await client.GetAsync($"/api/payment/cart/price?couponCode={cart.CouponCode}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 }

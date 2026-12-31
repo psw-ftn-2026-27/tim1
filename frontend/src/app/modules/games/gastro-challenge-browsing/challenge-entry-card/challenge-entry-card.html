@@ -1,0 +1,32 @@
+<article class="card stack">
+  <app-protected-image
+    class="thumb thumb--wide"
+    [src]="'/api/games/gastro-challenges/' + challengeId() + '/entries/images/' + entry().imageId"
+  />
+  <h3>{{ entry().dishName }}</h3>
+  <p class="description">{{ entry().description }}</p>
+  <p class="amount">{{ formatAmount(entry().price) }} RSD</p>
+  <div>
+    <strong>{{ entry().venueName }}</strong>
+    <p class="meta">{{ entry().venueAddress }}</p>
+  </div>
+  @if (tasted()) {
+    <p><span class="badge badge--success">Probano</span></p>
+  } @else {
+    @if (tastingError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    @if (canTaste()) {
+      <div>
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="tastingDisabled()"
+          (click)="taste.emit()"
+        >
+          {{ recording() ? 'Beleženje…' : 'Probao/la sam' }}
+        </button>
+      </div>
+    }
+  }
+</article>

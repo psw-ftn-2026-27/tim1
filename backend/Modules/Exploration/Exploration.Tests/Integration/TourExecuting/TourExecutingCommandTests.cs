@@ -19,10 +19,12 @@ public class TourExecutingCommandTests : BaseIntegrationTest
     public TourExecutingCommandTests(ExplorationApiFactory factory) : base(factory) { }
 
     [Fact]
-    public async Task Position_check_near_a_keypoint_records_it_as_reached()
+    public async Task Position_check_near_a_keypoint_records_it_with_the_story_of_the_next_leg_and_the_storypoint_next_to_it()
     {
         var execution = TourExecutionSeed.ExplorersFreshBelgradeFortress;
         var keypoint = TourSeed.PublishedBelgradeFortress.Keypoints[0];
+        var nextKeypoint = TourSeed.PublishedBelgradeFortress.Keypoints[1];
+        var storypoint = TourSeed.PublishedBelgradeFortress.Storypoints[0];
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
         var response = await client.PostAsync($"{ExecutionsUrl}/{execution.Id}/position-checks", null);
@@ -31,7 +33,63 @@ public class TourExecutingCommandTests : BaseIntegrationTest
         using var context = Factory.CreateContext<ExplorationDbContext>();
         var stored = context.TourExecutions.Single(candidate => candidate.Id == execution.Id);
         stored.ReachedKeypoints.Should().ContainSingle(reached => reached.KeypointId == keypoint.Id);
+        stored.RecordedLegStories.Should().ContainSingle(recorded => recorded.KeypointId == nextKeypoint.Id);
+        stored.DiscoveredStorypoints.Should().ContainSingle(discovered => discovered.StorypointId == storypoint.Id);
         stored.LastActivityAt.Should().BeAfter(execution.LastActivityAt);
+    }
+
+    [Fact]
+    public async Task Position_check_of_an_abandoned_session_is_rejected_and_nothing_is_recorded()
+    {
+        var execution = TourExecutionSeed.ExplorersAbandonedBelgradeFortress;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"{ExecutionsUrl}/{execution.Id}/position-checks", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var context = Factory.CreateContext<ExplorationDbContext>();
+        var stored = context.TourExecutions.Single(candidate => candidate.Id == execution.Id);
+        stored.ReachedKeypoints.Should().BeEmpty();
+        stored.RecordedLegStories.Should().BeEmpty();
+        stored.DiscoveredStorypoints.Should().BeEmpty();
+        stored.LastActivityAt.Should().BeCloseTo(execution.LastActivityAt, TimeSpan.FromMicroseconds(1));
+    }
+
+    [Fact]
+    public async Task Position_check_without_a_saved_position_is_rejected_and_nothing_is_recorded()
+    {
+        var execution = TourExecutionSeed.TrailActiveAtFirst;
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.PostAsync($"{ExecutionsUrl}/{execution.Id}/position-checks", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var context = Factory.CreateContext<ExplorationDbContext>();
+        var stored = context.TourExecutions.Single(candidate => candidate.Id == execution.Id);
+        stored.ReachedKeypoints.Should().HaveCount(execution.ReachedKeypoints.Count);
+        stored.RecordedLegStories.Should().HaveCount(execution.RecordedLegStories.Count);
+        stored.DiscoveredStorypoints.Should().HaveCount(execution.DiscoveredStorypoints.Count);
+        stored.LastActivityAt.Should().BeCloseTo(execution.LastActivityAt, TimeSpan.FromMicroseconds(1));
+    }
+
+    [Fact]
+    public async Task Starting_a_purchased_tour_stores_a_session_with_the_story_of_the_way_to_the_first_keypoint()
+    {
+        Factory.Reseed<PaymentDbContext>([.. PurchaseSeed.All, PurchaseSeed.MonasteriesBoughtWithoutSession]);
+        var tour = TourSeed.PublishedMonasteries;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new StartTourExecutionDto(tour.Id);
+
+        var response = await client.PostAsJsonAsync(ExecutionsUrl, request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var executionId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var context = Factory.CreateContext<ExplorationDbContext>();
+        var stored = context.TourExecutions.Single(candidate => candidate.Id == executionId);
+        stored.TouristId.Should().Be(WellKnownUsers.Explorer);
+        stored.TourId.Should().Be(tour.Id);
+        stored.Status.Should().Be(TourExecutionStatus.Active);
+        stored.RecordedLegStories.Should().ContainSingle(recorded => recorded.KeypointId == tour.Keypoints[0].Id);
     }
 
     [Fact]

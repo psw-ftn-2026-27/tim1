@@ -55,6 +55,20 @@ public sealed class TourExecutingController : ControllerBase
         return await _executingQueries.GetSessionAsync(User.GetUserId(), id);
     }
 
+    [HttpGet("{id:guid}/collection")]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<ActionResult<StoryCollectionDto>> GetStoryCollection(Guid id)
+    {
+        return await _executingQueries.GetStoryCollectionAsync(User.GetUserId(), id);
+    }
+
+    [HttpGet("tours/{tourId:guid}/collection")]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<ActionResult<TourStoryCollectionDto>> GetTourStoryCollection(Guid tourId)
+    {
+        return await _executingQueries.GetTourStoryCollectionAsync(User.GetUserId(), tourId);
+    }
+
     [HttpGet("purchased-tours")]
     public async Task<ActionResult<List<PurchasedTourDto>>> GetMyPurchasedTours()
     {

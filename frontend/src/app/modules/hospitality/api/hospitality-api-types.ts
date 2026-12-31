@@ -51,10 +51,16 @@ export interface RejectApplicationDto {
 
 export interface VenueDto {
   id: string;
+  ownerId: string;
   name: string;
   type: VenueType;
   address: string;
   latitude: number;
   longitude: number;
   phone: string;
+  hourlyCapacity: number | null;
+}
+
+export interface ChangeHourlyCapacityDto {
+  hourlyCapacity: number;
 }

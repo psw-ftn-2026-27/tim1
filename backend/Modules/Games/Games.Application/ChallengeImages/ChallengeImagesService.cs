@@ -24,10 +24,10 @@ public sealed class ChallengeImagesService
 
     // The record is saved before the file is written, so a failure can leave a record
     // without a file, but never a file without a record.
-    public async Task<Guid> UploadImageAsync(Stream content)
+    public async Task<Guid> UploadImageAsync(Guid userId, Stream content)
     {
         var processed = _imageProcessor.Process(content);
-        var image = new Image(processed.Width, processed.Height, processed.Content.Length);
+        var image = Image.ForChallenge(userId, processed.Width, processed.Height, processed.Content.Length);
 
         _imageRepository.Add(image);
         await _unitOfWork.SaveChangesAsync();

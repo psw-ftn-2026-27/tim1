@@ -89,6 +89,22 @@
           <app-map [pins]="pins()" [routeRequest]="routeRequest()" />
         </div>
       </section>
+
+      @if (linkedVenue.hasValue()) {
+        <app-keypoint-venue
+          [linkedVenue]="linkedVenue.value()"
+          [venues]="premiumVenues.hasValue() ? premiumVenues.value() : null"
+          [error]="venueError()"
+          [pending]="venuePending()"
+          (venueSelected)="linkVenue($event)"
+          (unlink)="unlinkVenue()"
+        />
+      } @else if (linkedVenue.isLoading()) {
+        <p class="meta" role="status">Loading the venue…</p>
+      } @else {
+        <p class="meta" role="alert">Couldn’t load the venue.</p>
+      }
+
       <p class="meta">Click <strong>Edit</strong> to fill the form with these values and change them.</p>
     }
   } @else if (keypoint.isLoading() || keypoints.isLoading()) {

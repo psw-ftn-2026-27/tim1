@@ -1,0 +1,116 @@
+@let form = fields();
+<div class="split columns">
+  <form class="card card--flush" (submit)="submit($event)" novalidate>
+    <div class="card-body">
+      <div class="field">
+        <label for="storypoint-keypoint">Keypoint</label>
+        <select id="storypoint-keypoint" [formField]="form.keypointId">
+          @for (keypoint of keypoints(); track keypoint.id) {
+            <option [value]="keypoint.id">{{ $index + 1 }}. {{ keypoint.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <span id="storypoint-kind-label" class="label">Where it is</span>
+        <div class="radio-row" role="radiogroup" aria-labelledby="storypoint-kind-label">
+          <label><input type="radio" value="AtKeypoint" [formField]="form.kind" /> At the keypoint</label>
+          <label><input type="radio" value="OnTheWay" [formField]="form.kind" /> On the way to the keypoint</label>
+        </div>
+      </div>
+
+      @let nameError = form.name().touched() && form.name().invalid();
+      <div class="field" [class.field--error]="nameError">
+        <label for="storypoint-name">Name</label>
+        <input
+          id="storypoint-name"
+          type="text"
+          placeholder="e.g. The old linden tree"
+          [attr.aria-describedby]="nameError ? 'storypoint-name-error' : null"
+          [formField]="form.name"
+        />
+        @if (nameError) {
+          @for (problem of form.name().errors(); track problem.kind) {
+            <p class="error" id="storypoint-name-error">{{ problem.message }}</p>
+          }
+        }
+      </div>
+
+      @let storyError = form.story().touched() && form.story().invalid();
+      <div class="field" [class.field--error]="storyError">
+        <label for="storypoint-story">Story</label>
+        <textarea
+          id="storypoint-story"
+          rows="5"
+          placeholder="What should people hear when they pass here?"
+          [attr.aria-describedby]="storyError ? 'storypoint-story-error' : null"
+          [formField]="form.story"
+        ></textarea>
+        @if (storyError) {
+          @for (problem of form.story().errors(); track problem.kind) {
+            <p class="error" id="storypoint-story-error">{{ problem.message }}</p>
+          }
+        }
+      </div>
+
+      @let radiusError = form.radiusMeters().touched() && form.radiusMeters().invalid();
+      <div class="field" [class.field--error]="radiusError">
+        <label for="storypoint-radius">Radius <span class="label-hint">· meters</span></label>
+        <input
+          id="storypoint-radius"
+          type="number"
+          [attr.aria-describedby]="radiusError ? 'storypoint-radius-error storypoint-radius-hint' : 'storypoint-radius-hint'"
+          [formField]="form.radiusMeters"
+        />
+        @if (radiusError) {
+          @for (problem of form.radiusMeters().errors(); track problem.kind) {
+            <p class="error" id="storypoint-radius-error">{{ problem.message }}</p>
+          }
+        }
+        <p class="help" id="storypoint-radius-hint">
+          The position is checked every 10 seconds, so choose a larger radius for a tour by bicycle or car.
+        </p>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <span class="meta location" role="status">
+        @if (form.location().value(); as location) {
+          Location: <b>{{ location.latitude.toFixed(5) }}, {{ location.longitude.toFixed(5) }}</b>
+        } @else if (form.location().touched()) {
+          <span class="error">Click the map to choose the place.</span>
+        } @else {
+          Location: not chosen yet
+        }
+      </span>
+      <div class="form-actions">
+        <a class="button" [routerLink]="cancelLink()">Cancel</a>
+        <button class="button button--primary" type="submit" [disabled]="pending()">Save</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="card map-card" aria-labelledby="storypoint-location-label">
+    <p class="map-label" id="storypoint-location-label">
+      <b>Location</b> <span class="label-hint">· click the map to choose the place</span>
+    </p>
+    <app-map
+      [pins]="mapPins()"
+      [fitOnce]="true"
+      [routeRequest]="routeRequest()"
+      [selectionEnabled]="!pending()"
+      [showSelectionPin]="false"
+      (locationSelected)="pickLocation($event)"
+    />
+    @if (savedLocation() !== null) {
+      <button
+        class="button button--small reset-location"
+        type="button"
+        [disabled]="pending() || !locationChanged()"
+        (click)="resetLocation()"
+      >
+        Reset location
+      </button>
+    }
+  </section>
+</div>

@@ -21,6 +21,7 @@ using Games.Infrastructure.Persistence.QuestLocationChallenges;
 using Games.Infrastructure.Persistence.Quests;
 using Games.Domain.SocialChallengeExecutions;
 using Games.Domain.SocialChallenges;
+using Games.Domain.TastingLogs;
 using Games.Infrastructure.Persistence.Images;
 using Games.Infrastructure.Persistence.LocationChallengeAttempts;
 using Games.Infrastructure.Persistence.LocationChallenges;
@@ -37,6 +38,7 @@ using Games.Infrastructure.Persistence.QuizAttempts;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.SocialChallengeExecutions;
 using Games.Infrastructure.Persistence.SocialChallenges;
+using Games.Infrastructure.Persistence.TastingLogs;
 using Microsoft.EntityFrameworkCore;
 using Shared.Infrastructure.Search;
 
@@ -62,6 +64,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<FoodPlace> FoodPlaces => Set<FoodPlace>();
     public DbSet<GuessingRound> GuessingRounds => Set<GuessingRound>();
     public DbSet<GastroChallenge> GastroChallenges => Set<GastroChallenge>();
+    public DbSet<TastingLog> TastingLogs => Set<TastingLog>();
     public DbSet<PlayerProgress> PlayerProgresses => Set<PlayerProgress>();
     public DbSet<FrameCollection> FrameCollections => Set<FrameCollection>();
     public DbSet<Postcard> Postcards => Set<Postcard>();
@@ -86,6 +89,7 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureFoodPlaces();
         builder.ConfigureGuessingRounds();
         builder.ConfigureGastroChallenges();
+        builder.ConfigureTastingLogs();
         builder.ConfigurePlayerProgresses();
         builder.ConfigureFrameCollections();
         builder.ConfigurePostcards();

@@ -1,0 +1,125 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>My rewards</h1>
+      <p>Offer discounted pieces of your tour as a scratch card reward and reach buyers who would not find it on their own.</p>
+    </div>
+
+    <nav class="tabs" aria-label="Payment">
+      <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Wallet</a>
+      <a routerLink="/payment/products" routerLinkActive="active" ariaCurrentWhenActive="page">Products</a>
+      <a routerLink="/payment/cart" routerLinkActive="active" ariaCurrentWhenActive="page">Cart</a>
+      <a routerLink="/payment/gift-cards" routerLinkActive="active" ariaCurrentWhenActive="page">Gift cards</a>
+      <a routerLink="/payment/coupons" routerLinkActive="active" ariaCurrentWhenActive="page">My coupons</a>
+      <a routerLink="/payment/scratch-card" routerLinkActive="active" ariaCurrentWhenActive="page">Scratch card</a>
+      <a routerLink="/payment/promotions" routerLinkActive="active" ariaCurrentWhenActive="page">My promotions</a>
+      <a routerLink="/payment/scratch-rewards" routerLinkActive="active" ariaCurrentWhenActive="page">My rewards</a>
+      <a routerLink="/payment/analytics" routerLinkActive="active" ariaCurrentWhenActive="page">Analytics</a>
+      <a routerLink="/payment/wishlist" routerLinkActive="active" ariaCurrentWhenActive="page">Wishlist</a>
+    </nav>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--danger" role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6M12 16.5v.5" />
+      </svg>
+      <span>{{ error() }}</span>
+    </p>
+  }
+
+  @if (rewardPage.isLoading()) {
+    <p class="empty empty--boxed" role="status">Loading rewards...</p>
+  } @else if (rewardPage.error()) {
+    <p class="alert alert--danger" role="alert">Could not load the rewards. Try again later.</p>
+  } @else if (rewardPage.value(); as result) {
+    @if (result.totalCount === 0) {
+      <div class="empty empty--boxed">
+        <h2>No rewards yet</h2>
+        <p>Create a reward for one of your tours and it will be listed here.</p>
+      </div>
+    } @else {
+      <section class="table-card" aria-label="Rewards">
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Tour</th>
+                <th scope="col">Discount</th>
+                <th scope="col">Date</th>
+                <th scope="col">Given</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reward of result.items; track reward.id) {
+                <tr [class.inactive]="reward.status === 'Finished' || reward.status === 'Withdrawn'">
+                  <td>{{ reward.productName }}</td>
+                  <td class="percent">−{{ reward.percent }}%</td>
+                  <td class="muted">{{ formatDate(reward.scratchDate) }}</td>
+                  <td>{{ reward.givenCount }} of {{ reward.quantity }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge--success]="reward.status === 'Running'"
+                      [class.badge--info]="reward.status === 'Scheduled'"
+                      [class.badge--danger]="reward.status === 'Withdrawn'"
+                    >{{ reward.status }}</span>
+                  </td>
+                  <td>
+                    @if (reward.status === 'Scheduled') {
+                      <button
+                        class="button button--small"
+                        type="button"
+                        [class.button--danger]="confirmingId() === reward.id"
+                        [disabled]="pending()"
+                        (click)="withdraw(reward)"
+                      >
+                        {{ confirmingId() === reward.id ? 'Confirm withdraw' : 'Withdraw' }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <nav class="pages" aria-label="Reward pages">
+            <button
+              type="button"
+              class="button button--small"
+              aria-label="Previous page"
+              [disabled]="page() === 1"
+              (click)="page.set(page() - 1)"
+            >
+              ←
+            </button>
+            <span class="meta">Page {{ page() }} of {{ pageCount(result.totalCount) }}</span>
+            <button
+              type="button"
+              class="button button--small"
+              aria-label="Next page"
+              [disabled]="page() * pageSize >= result.totalCount"
+              (click)="page.set(page() + 1)"
+            >
+              →
+            </button>
+          </nav>
+        </div>
+      </section>
+    }
+  }
+
+  <div class="below-table">
+    <a class="button button--primary" routerLink="/payment/scratch-rewards/create">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Create reward
+    </a>
+  </div>
+</div>

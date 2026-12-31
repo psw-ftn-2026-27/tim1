@@ -1,4 +1,6 @@
 using Exploration.Application.KeypointAuthoring;
+using Exploration.Application.KeypointVenueLinking;
+using Exploration.Application.StorypointAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourSearching;
 using Exploration.Application.Tours;
@@ -64,14 +66,6 @@ internal sealed class TourReadRepository : ITourReadRepository
     {
         var point = new Coordinate(location.Latitude, location.Longitude);
         return area.Center.DistanceTo(point) <= area.RadiusKm * 1000;
-    }
-
-    public Task<List<Guid>> GetPublishedIdsAsync()
-    {
-        return _dbContext.Tours
-            .Where(tour => tour.Status == TourStatus.Published)
-            .Select(tour => tour.Id)
-            .ToListAsync();
     }
 
     public Task<List<string>> GetPublishedTagsAsync()
@@ -140,7 +134,8 @@ internal sealed class TourReadRepository : ITourReadRepository
                     keypoint.ImageId,
                     keypoint.Secret,
                     new CoordinateDto(keypoint.Location.Latitude, keypoint.Location.Longitude),
-                    keypoint.PubliclyVisible))
+                    keypoint.PubliclyVisible,
+                    keypoint.LegStory))
                 .ToList())
             .FirstOrDefaultAsync();
     }
@@ -149,6 +144,38 @@ internal sealed class TourReadRepository : ITourReadRepository
     {
         var keypoints = await GetKeypointsAsync(tourId, authorId);
         return keypoints?.FirstOrDefault(keypoint => keypoint.Id == keypointId);
+    }
+
+    public async Task<KeypointVenueDto?> GetKeypointVenueAsync(Guid tourId, Guid authorId, Guid keypointId)
+    {
+        var keypoints = await _dbContext.Tours
+            .Where(tour => tour.Id == tourId && tour.AuthorId == authorId)
+            .Select(tour => tour.Keypoints
+                .Select(keypoint => new { keypoint.Id, keypoint.VenueId })
+                .ToList())
+            .FirstOrDefaultAsync();
+        return keypoints?
+            .Where(keypoint => keypoint.Id == keypointId)
+            .Select(keypoint => new KeypointVenueDto(keypoint.VenueId))
+            .FirstOrDefault();
+    }
+
+    // Null when the tour does not exist or belongs to another author, as for the keypoints.
+    public Task<List<StorypointDto>?> GetStorypointsAsync(Guid tourId, Guid authorId)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.Id == tourId && tour.AuthorId == authorId)
+            .Select(tour => (List<StorypointDto>?)tour.Storypoints
+                .Select(storypoint => new StorypointDto(
+                    storypoint.Id,
+                    storypoint.KeypointId,
+                    storypoint.Kind,
+                    storypoint.Name,
+                    storypoint.Story,
+                    new CoordinateDto(storypoint.Location.Latitude, storypoint.Location.Longitude),
+                    storypoint.RadiusMeters))
+                .ToList())
+            .FirstOrDefaultAsync();
     }
 
     // The same fields as the global search (name, description, tags, public keypoint names),

@@ -70,6 +70,22 @@ public class CheckoutCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Coupon_made_for_another_user_is_refused_and_no_money_moves()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
+        var dto = new CheckoutDto(ScratchCardSeed.AnotherUsersCoupon.Code, null);
+
+        var response = await client.PostAsJsonAsync("/api/payment/cart/checkout", dto);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.BuyersWallet.Id)
+            .AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance);
+        assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.ProductOwnersWallet.Id)
+            .AvailableBalance.Should().Be(WalletSeed.ProductOwnersWallet.AvailableBalance);
+    }
+
+    [Fact]
     public async Task Bought_tour_leaves_the_wishlist_of_the_buyer()
     {
         var client = Factory.CreateClientFor(DemoUsers.SecondExplorer, "explorer");
@@ -280,5 +296,48 @@ public class CheckoutCommandTests : BaseIntegrationTest
         assertContext.Purchases.Should().NotContain(purchase => purchase.BuyerId == DemoUsers.SecondExplorer);
         var buyersWallet = assertContext.Wallets.Single(wallet => wallet.Id == WalletSeed.BuyersWallet.Id);
         buyersWallet.AvailableBalance.Should().Be(WalletSeed.BuyersWallet.AvailableBalance);
+    }
+
+    [Fact]
+    public async Task Bought_cart_forgets_its_coupon()
+    {
+        var cart = ShoppingCartSeed.CartWithACoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+        var dto = new CheckoutDto(cart.CouponCode, null);
+
+        var response = await client.PostAsJsonAsync("/api/payment/cart/checkout", dto);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.ShoppingCarts.Single(stored => stored.Id == cart.Id).CouponCode.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Cart_remembering_an_expired_coupon_is_paid_without_it()
+    {
+        var cart = ShoppingCartSeed.CartWithAnExpiredCoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+
+        var response = await client.PostAsync("/api/payment/cart/checkout", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.ShoppingCarts.Single(stored => stored.Id == cart.Id).CouponCode.Should().BeNull();
+        assertContext.Purchases.Single(purchase => purchase.BuyerId == cart.OwnerId).CouponId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Cart_without_the_tour_of_its_coupon_is_paid_without_the_coupon()
+    {
+        var cart = ShoppingCartSeed.CartWithoutTheTourOfItsCoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+
+        var response = await client.PostAsync("/api/payment/cart/checkout", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        assertContext.Purchases.Single(purchase => purchase.BuyerId == cart.OwnerId).CouponId.Should().BeNull();
+        assertContext.Coupons.Single(coupon => coupon.Id == CouponSeed.DemoExplorersTourCoupon.Id)
+            .UsedAt.Should().BeNull();
     }
 }

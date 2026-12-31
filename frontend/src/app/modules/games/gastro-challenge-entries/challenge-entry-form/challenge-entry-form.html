@@ -1,0 +1,75 @@
+@let form = fields();
+<form class="card card--flush" (submit)="submit($event)" novalidate>
+  <div class="card-body">
+    <div class="field">
+      <label for="dish-name">Naziv jela</label>
+      <input id="dish-name" type="text" [formField]="form.dishName" />
+      @if (form.dishName().touched()) {
+        @for (message of form.dishName().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="description">Kratak opis</label>
+      <textarea id="description" rows="3" [formField]="form.description"></textarea>
+      @if (form.description().touched()) {
+        @for (message of form.description().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="price">Cena (RSD)</label>
+      <input id="price" type="number" step="0.01" aria-describedby="price-hint" [formField]="form.price" />
+      <p id="price-hint" class="help">Cena je samo informacija za turiste i ne plaća se preko platforme.</p>
+      @if (form.price().touched()) {
+        @for (message of form.price().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field" role="group" aria-labelledby="image-label">
+      <span id="image-label" class="label">Slika jela <span class="label-hint">· jedna slika</span></span>
+      @if (form.uploadedImageIds().value().length === 0) {
+        @if (form.savedImageId().value(); as imageId) {
+          <app-protected-image
+            class="thumb saved-image"
+            [src]="'/api/games/gastro-challenges/' + challengeId() + '/entries/images/' + imageId"
+          />
+          <p class="help">Sadašnja slika. Dodaj novu ako želiš da je zameniš.</p>
+        }
+      }
+      <!-- The upload is not an input of the form, so leaving it is what marks the photo as touched. -->
+      <div (focusout)="form.uploadedImageIds().markAsTouched()">
+        <app-image-upload
+          [upload]="upload()"
+          (imageIds)="form.uploadedImageIds().value.set($event)"
+          (sending)="imageSending.set($event)"
+        />
+      </div>
+      @if (form.uploadedImageIds().touched() && !imageSending()) {
+        @for (message of form.uploadedImageIds().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="card-footer">
+    <span class="meta">Sva polja su obavezna.</span>
+    <div class="form-actions">
+      <a class="button" [routerLink]="['/games/gastro-challenges', challengeId()]">Otkaži</a>
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="pending() || imageSending() || !form().valid()"
+      >
+        {{ pending() ? pendingLabel() : saveLabel() }}
+      </button>
+    </div>
+  </div>
+</form>

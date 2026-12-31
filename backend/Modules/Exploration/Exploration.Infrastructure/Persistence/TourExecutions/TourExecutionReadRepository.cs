@@ -77,12 +77,16 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                 tour.Name,
                 tour.Description,
                 tour.Difficulty,
+                tour.Status,
                 _dbContext.TourExecutions
                     .Where(execution => execution.TouristId == touristId
                         && execution.TourId == tour.Id
                         && execution.Status == TourExecutionStatus.Active)
                     .Select(execution => (Guid?)execution.Id)
-                    .FirstOrDefault()))
+                    .FirstOrDefault(),
+                _dbContext.TourExecutions.Any(execution => execution.TouristId == touristId
+                    && execution.TourId == tour.Id
+                    && execution.Status != TourExecutionStatus.Active)))
             .ToListAsync();
     }
 

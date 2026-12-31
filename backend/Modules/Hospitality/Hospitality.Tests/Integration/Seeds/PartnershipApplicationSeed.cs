@@ -29,7 +29,16 @@ internal static class PartnershipApplicationSeed
 
     public static readonly PartnershipApplication AcceptedVidikovac = Accepted();
 
-    public static object[] All => [DunavRestaurant, MlinCafe, TakenAddress, RejectedBar, AcceptedVidikovac];
+    public static readonly PartnershipApplication AcceptedPodrum = new(
+        "Vinski podrum Fruška", VenueType.Other, "Vinogradska 3, Sremski Karlovci", new GeoLocation(45.2001, 19.9350),
+        "Nikola Đurić", "podrum@test.com", "+381 21 222 333", null);
+
+    public static object[] All => [DunavRestaurant, MlinCafe, TakenAddress, RejectedBar, AcceptedVidikovac, AcceptedPodrum];
+
+    static PartnershipApplicationSeed()
+    {
+        AcceptedPodrum.Accept(WellKnownUsers.Administrator, DateTime.UtcNow);
+    }
 
     private static PartnershipApplication Rejected()
     {

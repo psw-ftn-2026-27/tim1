@@ -27,7 +27,7 @@ public class TourExecutionTests
 
     private static TourExecution StartExecution()
     {
-        return new TourExecutionStarter().Start(WellKnownUsers.Explorer, Guid.NewGuid(), FarAway, true, []);
+        return new TourExecutionStarter().Start(WellKnownUsers.Explorer, Guid.NewGuid(), FarAway, true, [], []);
     }
 
     private static TourExecution CreateEndedExecution(TourExecutionStatus status, IReadOnlyList<Keypoint> keypoints)
@@ -35,9 +35,9 @@ public class TourExecutionTests
         var execution = StartExecution();
         if (status == TourExecutionStatus.Completed)
         {
-            execution.CheckPosition(First, keypoints);
-            execution.CheckPosition(Second, keypoints);
-            execution.CheckPosition(Third, keypoints);
+            execution.CheckPosition(First, keypoints, []);
+            execution.CheckPosition(Second, keypoints, []);
+            execution.CheckPosition(Third, keypoints, []);
             execution.Complete(keypoints);
         }
         else
@@ -60,7 +60,7 @@ public class TourExecutionTests
         var keypoints = CreateKeypoints();
         var execution = StartExecution();
 
-        execution.CheckPosition(NorthOfFirst(meters), keypoints);
+        execution.CheckPosition(NorthOfFirst(meters), keypoints, []);
 
         execution.ReachedKeypoints.Any(point => point.KeypointId == keypoints[0].Id).Should().Be(reached);
     }
@@ -70,9 +70,9 @@ public class TourExecutionTests
     {
         var keypoints = CreateKeypoints();
         var execution = StartExecution();
-        execution.CheckPosition(First, keypoints);
+        execution.CheckPosition(First, keypoints, []);
 
-        execution.CheckPosition(First, keypoints);
+        execution.CheckPosition(First, keypoints, []);
 
         execution.ReachedKeypoints.Should().ContainSingle(point => point.KeypointId == keypoints[0].Id);
     }
@@ -82,9 +82,9 @@ public class TourExecutionTests
     {
         var keypoints = CreateKeypoints();
         var execution = StartExecution();
-        execution.CheckPosition(First, keypoints);
+        execution.CheckPosition(First, keypoints, []);
 
-        execution.CheckPosition(Second, keypoints);
+        execution.CheckPosition(Second, keypoints, []);
 
         execution.CompletionPercentage.Should().BeApproximately(100.0 * 2 / 3, 0.001);
     }
@@ -97,7 +97,7 @@ public class TourExecutionTests
         var startedActivity = execution.LastActivityAt;
         Thread.Sleep(TimeSpan.FromMilliseconds(10));
 
-        execution.CheckPosition(FarAway, keypoints);
+        execution.CheckPosition(FarAway, keypoints, []);
 
         execution.LastActivityAt.Should().BeAfter(startedActivity);
         execution.ReachedKeypoints.Should().BeEmpty();
@@ -111,22 +111,70 @@ public class TourExecutionTests
         var keypoints = CreateKeypoints();
         var execution = CreateEndedExecution(status, keypoints);
 
-        var checking = () => execution.CheckPosition(First, keypoints);
+        var checking = () => execution.CheckPosition(First, keypoints, []);
 
         checking.Should().Throw<DomainException>();
     }
 
     [Fact]
-    public void Next_keypoint_is_the_first_unreached_one_in_the_authors_order_even_when_a_later_one_was_reached_out_of_order()
+    public void Active_session_has_no_story_collection()
+    {
+        var execution = StartExecution();
+
+        var hasCollection = execution.HasStoryCollection();
+
+        hasCollection.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(TourExecutionStatus.Completed)]
+    [InlineData(TourExecutionStatus.Abandoned)]
+    public void Ended_session_has_a_story_collection(TourExecutionStatus status)
+    {
+        var execution = CreateEndedExecution(status, CreateKeypoints());
+
+        var hasCollection = execution.HasStoryCollection();
+
+        hasCollection.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Keypoint_is_not_reached_before_the_ones_ahead_of_it_in_the_authors_order()
     {
         var keypoints = CreateKeypoints();
         var execution = StartExecution();
-        execution.CheckPosition(First, keypoints);
-        execution.CheckPosition(Third, keypoints);
+        execution.CheckPosition(First, keypoints, []);
 
-        var next = execution.NextKeypoint(keypoints);
+        execution.CheckPosition(Third, keypoints, []);
 
-        next!.Id.Should().Be(keypoints[1].Id);
+        execution.ReachedKeypoints.Select(point => point.KeypointId).Should().Equal(keypoints[0].Id);
+        execution.NextKeypoint(keypoints)!.Id.Should().Be(keypoints[1].Id);
+    }
+
+    [Fact]
+    public void Keypoint_passed_too_early_is_reached_when_the_tourist_returns_to_it_in_order()
+    {
+        var keypoints = CreateKeypoints();
+        var execution = StartExecution();
+        execution.CheckPosition(Second, keypoints, []);
+        execution.CheckPosition(First, keypoints, []);
+
+        execution.CheckPosition(Second, keypoints, []);
+
+        execution.ReachedKeypoints.Select(point => point.KeypointId).Should().Equal(keypoints[0].Id, keypoints[1].Id);
+    }
+
+    [Fact]
+    public void Neighbouring_keypoints_within_reach_are_reached_in_the_same_check()
+    {
+        var tour = new Tour(WellKnownUsers.Explorer, "Šetnja trgom", "Opis ture.", TourDifficulty.Easy, ["istorija"], new GroupSize(1, 10));
+        tour.AddKeypoint("Fontana", "Opis fontane.", Guid.NewGuid(), null, true, First);
+        tour.AddKeypoint("Spomenik", "Opis spomenika.", Guid.NewGuid(), null, true, NorthOfFirst(40));
+        var execution = StartExecution();
+
+        execution.CheckPosition(NorthOfFirst(20), tour.Keypoints, []);
+
+        execution.ReachedKeypoints.Select(point => point.KeypointId).Should().Equal(tour.Keypoints[0].Id, tour.Keypoints[1].Id);
     }
 
     [Fact]
@@ -134,8 +182,8 @@ public class TourExecutionTests
     {
         var keypoints = CreateKeypoints();
         var execution = StartExecution();
-        execution.CheckPosition(First, keypoints);
-        execution.CheckPosition(Second, keypoints);
+        execution.CheckPosition(First, keypoints, []);
+        execution.CheckPosition(Second, keypoints, []);
 
         var completing = () => execution.Complete(keypoints);
 
@@ -149,9 +197,9 @@ public class TourExecutionTests
     {
         var keypoints = CreateKeypoints();
         var execution = StartExecution();
-        execution.CheckPosition(First, keypoints);
-        execution.CheckPosition(Second, keypoints);
-        execution.CheckPosition(Third, keypoints);
+        execution.CheckPosition(First, keypoints, []);
+        execution.CheckPosition(Second, keypoints, []);
+        execution.CheckPosition(Third, keypoints, []);
 
         execution.Complete([keypoints[0], keypoints[1]]);
 

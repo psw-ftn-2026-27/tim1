@@ -26,10 +26,17 @@ public sealed class HospitalityApi : IHospitalityApi
         return venues.Select(ToContract).ToList();
     }
 
+    public async Task<List<VenueInfoDto>> GetAllVenuesAsync()
+    {
+        var venues = await _venueReadRepository.GetAllAsync();
+        return venues.Select(ToContract).ToList();
+    }
+
     private static VenueInfoDto ToContract(VenueDto venue)
     {
         return new VenueInfoDto(
-            venue.Id, venue.Name, ToContractType(venue.Type), venue.Address, venue.Latitude, venue.Longitude);
+            venue.Id, venue.OwnerId, venue.Name, ToContractType(venue.Type), venue.Address, venue.Latitude, venue.Longitude,
+            venue.HourlyCapacity);
     }
 
     private static ContractVenueType ToContractType(DomainVenueType type)

@@ -60,7 +60,7 @@ public sealed class CartPricing
         ProductReference? couponReference = null;
         if (coupon is not null)
         {
-            coupon.EnsureValidAt(now);
+            coupon.EnsureUsableBy(cart.OwnerId, now);
 
             var discountedItem = FindDiscountedItem(cart, products, promotions, coupon, now);
             couponReference = discountedItem.Reference;

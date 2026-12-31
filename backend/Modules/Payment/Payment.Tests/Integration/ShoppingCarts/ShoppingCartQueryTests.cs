@@ -124,4 +124,16 @@ public class ShoppingCartQueryTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    [Fact]
+    public async Task Cart_remembering_an_expired_coupon_still_opens_with_it()
+    {
+        var cart = ShoppingCartSeed.CartWithAnExpiredCoupon;
+        var client = Factory.CreateClientFor(cart.OwnerId, "explorer");
+
+        var shown = await client.GetFromJsonAsync<CartDto>("/api/payment/cart", JsonOptions);
+
+        shown!.Items.Should().ContainSingle();
+        shown.CouponCode.Should().Be(cart.CouponCode);
+    }
 }

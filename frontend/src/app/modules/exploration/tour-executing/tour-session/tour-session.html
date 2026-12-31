@@ -6,15 +6,14 @@
 
   @if (!signedIn()) {
     <a class="button" routerLink="/login">Prijavi se da vidiš detalje sesije</a>
-  } @else if (session.isLoading() && !session.hasValue()) {
+  } @else if (!shownSession() && session.isLoading()) {
     <p class="empty empty--boxed" role="status">Učitavanje sesije…</p>
-  } @else if (session.error()) {
+  } @else if (!shownSession() && session.error()) {
     <div class="alert alert--danger" role="alert">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
       <p>Sesiju nije moguće učitati. <a routerLink="/exploration/purchased">Nazad na kupljene ture</a></p>
     </div>
-  } @else if (session.hasValue()) {
-    @let details = session.value();
+  } @else if (shownSession(); as details) {
     @let active = details.status === 'Active';
 
     <div class="page-header">
@@ -29,11 +28,11 @@
       </a>
     </div>
 
-    @if (error(); as message) {
+    @if (commandError(); as message) {
       <div class="alert alert--danger" role="alert">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
         <p>{{ message }}</p>
-        <button class="alert__dismiss" type="button" aria-label="Zatvori poruku" (click)="error.set(null)">
+        <button class="alert__dismiss" type="button" aria-label="Zatvori poruku" (click)="dismissCommandError()">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
         </button>
       </div>
@@ -50,30 +49,59 @@
             <p>Broj obaveznih tačaka: {{ details.requiredKeypointCountAtCompletion }}</p>
           }
         </div>
-        <a class="button button--primary" [routerLink]="['/games/tour-rewards', details.id]">
-          Nagrada i razglednica
-        </a>
+        <div class="form-actions">
+          <a class="button" [routerLink]="['/exploration/execution', details.id, 'collection']">Pogledaj zbirku</a>
+          <a class="button button--primary" [routerLink]="['/games/tour-rewards', details.id]">
+            Nagrada i razglednica
+          </a>
+        </div>
       </div>
     } @else if (!active) {
       <div class="alert alert--warning" role="alert">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
         <p>
           Ova sesija je napuštena.
+          <a [routerLink]="['/exploration/execution', details.id, 'collection']">Pogledaj zbirku</a> ·
           <a routerLink="/exploration/purchased">Nazad na kupljene ture</a>
         </p>
       </div>
     } @else {
       <div class="form-actions">
-        <button class="button button--primary" type="button" [disabled]="pending()" (click)="checkPosition()">
-          {{ pending() ? 'Provera…' : 'Proveri poziciju' }}
-        </button>
-        <button class="button" type="button" [disabled]="pending() || session.isLoading() || !allReached()" (click)="complete()">
+        <button class="button" type="button" [disabled]="pending() || !allReached()" (click)="complete()">
           Završi turu
         </button>
         <button class="button button--danger" type="button" [disabled]="pending()" (click)="abandon()">
           Napusti turu
         </button>
       </div>
+
+      @switch (checkProblem()) {
+        @case ('no-position') {
+          <div class="alert alert--info" role="status">
+            <p>
+              Još nemaš sačuvanu poziciju. Postavi je u
+              <a href="/exploration/position-test" target="_blank" rel="noopener">simulatoru pozicije</a>.
+            </p>
+          </div>
+        }
+        @case ('failed') {
+          <div class="alert alert--warning" role="status">
+            <p>Poziciju trenutno nije moguće proveriti. Pokušavamo ponovo.</p>
+          </div>
+        }
+      }
+
+      @if (story(); as shown) {
+        <section id="story" class="card stack" aria-live="polite">
+          <h2>{{ shown.title }}</h2>
+          <p class="story-text">{{ shown.text }}</p>
+          @if (shown.closable) {
+            <div class="form-actions">
+              <button class="button" type="button" (click)="closeStory(shown)">Zatvori</button>
+            </div>
+          }
+        </section>
+      }
     }
 
     <section class="card stack">
@@ -82,11 +110,38 @@
       } @else {
         <h2>Sve tačke su dostignute</h2>
       }
-      @if (position.hasValue() && !position.value()) {
-        <p class="meta">Još nemaš sačuvanu poziciju. Postavi je u simulatoru pozicije.</p>
+      @for (key of mapKeys(); track key) {
+        <app-map [pins]="pins()" [routeRequest]="routeRequest()" [fitOnce]="true" />
       }
-      <app-map [pins]="pins()" [routeRequest]="routeRequest()" />
     </section>
+
+    @if (readableStorypoints().length > 0) {
+      <section class="stack">
+        <h2>Otkrivena mesta</h2>
+        <ul class="discovered">
+          @for (storypoint of readableStorypoints(); track storypoint.id) {
+            <li class="list-card">
+              <div class="list-card__main">
+                <strong>{{ storypoint.name }}</strong>
+                @if (storypoint.foundEarlier) {
+                  <p class="meta">Otkriveno ranije</p>
+                }
+              </div>
+              <div class="list-card__end">
+                <button
+                  class="button button--small"
+                  type="button"
+                  [attr.aria-label]="'Pročitaj priču: ' + storypoint.name"
+                  (click)="openStorypoint(storypoint.id)"
+                >
+                  Pročitaj priču
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
     <section class="stack">
       <h2>Ključne tačke</h2>
@@ -94,7 +149,7 @@
         @for (keypoint of details.keypoints; track keypoint.id) {
           <li class="card stack">
             <div class="keypoint-head">
-              <strong>{{ keypoint.name }}</strong>
+              <strong>{{ $index + 1 }}. {{ keypoint.name }}</strong>
               @if (keypoint.reached) {
                 <span class="badge badge--success">Dostignuta</span>
               } @else if (keypoint.id === details.nextKeypointId) {
@@ -104,6 +159,18 @@
             <p class="meta">{{ keypoint.description }}</p>
             @if (keypoint.secret; as secret) {
               <p class="secret"><span class="badge badge--gold">Tajna</span> {{ secret }}</p>
+            }
+            @if (active && keypoint.legStory) {
+              <div class="form-actions">
+                <button
+                  class="button button--small"
+                  type="button"
+                  [attr.aria-label]="'Pročitaj priču puta do tačke ' + keypoint.name"
+                  (click)="openLegStory(keypoint.id)"
+                >
+                  Pročitaj priču puta
+                </button>
+              </div>
             }
           </li>
         }
