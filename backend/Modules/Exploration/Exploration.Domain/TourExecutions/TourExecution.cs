@@ -65,14 +65,7 @@ public sealed class TourExecution : AggregateRoot
         var now = DateTime.UtcNow;
         LastActivityAt = now;
 
-        foreach (var keypoint in keypoints)
-        {
-            if (!IsReached(keypoint.Id) && position.DistanceTo(keypoint.Location) <= ReachDistanceMeters)
-            {
-                _reachedKeypoints.Add(new ReachedKeypoint(keypoint.Id, now));
-            }
-        }
-
+        ReachNextKeypoints(position, keypoints, now);
         RecordOpenLegStories(keypoints, now);
         DiscoverStorypoints(position, keypoints, storypoints, now);
         UpdateCompletionPercentage(keypoints);
@@ -137,6 +130,18 @@ public sealed class TourExecution : AggregateRoot
         EndedAt = DateTime.UtcNow;
     }
 
+    // Keypoints count only in the author's order, because the tourist is led to one at a time and
+    // must not pass a later one unknowingly. Neighbours that are close together can count in the same check.
+    private void ReachNextKeypoints(Coordinate position, IReadOnlyList<Keypoint> keypoints, DateTime now)
+    {
+        var next = NextKeypoint(keypoints);
+        while (next is not null && position.DistanceTo(next.Location) <= ReachDistanceMeters)
+        {
+            _reachedKeypoints.Add(new ReachedKeypoint(next.Id, now));
+            next = NextKeypoint(keypoints);
+        }
+    }
+
     private void RecordOpenLegStories(IReadOnlyList<Keypoint> keypoints, DateTime now)
     {
         foreach (var keypoint in keypoints)
@@ -165,7 +170,7 @@ public sealed class TourExecution : AggregateRoot
     }
 
     // The leg to the first keypoint is open from the start, every other one once the keypoint
-    // before it is reached, even when the keypoints are reached out of order.
+    // before it is reached.
     private bool IsLegOpen(Guid keypointId, IReadOnlyList<Keypoint> keypoints)
     {
         for (var index = 0; index < keypoints.Count; index++)

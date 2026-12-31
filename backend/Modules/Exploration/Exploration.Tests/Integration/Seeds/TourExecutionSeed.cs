@@ -78,7 +78,9 @@ internal static class TourExecutionSeed
 
         TrailAbandonedAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
         TrailAbandonedAgainAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
-        TrailAbandonedAtThirdOnly.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        // Sessions from before keypoints counted in order can lack an earlier one. Giving only the
+        // third keypoint makes such a session, so statistics are still tested with a gap.
+        TrailAbandonedAtThirdOnly.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, [TourSeed.PublishedThreePointTrail.Keypoints[2]], TourSeed.PublishedThreePointTrail.Storypoints);
 
         TrailAbandonedWithoutKeypoints.Abandon();
         TrailAbandonedAfterFirst.Abandon();
