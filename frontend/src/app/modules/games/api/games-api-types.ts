@@ -346,7 +346,7 @@ export interface ReturnQuestForRevisionDto {
   reason: string | null;
 }
 
-export type ChallengeType = 'Quiz' | 'Social' | 'Location' | 'Quest';
+export type ChallengeType = 'Quiz' | 'Social' | 'Location' | 'Quest' | 'SecretRestaurant';
 
 export type CompassDirection =
   | 'North'
@@ -563,6 +563,114 @@ export interface QuestStepAverageDto {
   position: number;
   stepLabel: string;
   averageDurationSeconds: number | null;
+}
+
+export type KitchenKind = 'Bakery' | 'Cafe' | 'PastryShop' | 'Grill' | 'HomeCooking' | 'Fish';
+
+export type DishLabel =
+  | 'Hot'
+  | 'Cold'
+  | 'Sweet'
+  | 'EatenByHand'
+  | 'EatenWithSpoon'
+  | 'FromTheOven'
+  | 'Grilled'
+  | 'Fried'
+  | 'ForSharing';
+
+export type DistanceRing = 'Within300Meters' | 'Within1Kilometer' | 'Within3Kilometers' | 'Farther';
+
+export interface CreateFoodPlaceDto {
+  name: string;
+  location: LocationDto;
+  kind: KitchenKind;
+  dishName: string;
+  dishDescription: string;
+  labels: DishLabel[];
+  photoId: string;
+}
+
+export interface PlaceInterestDto {
+  foodPlaceId: string;
+  name: string;
+  kind: KitchenKind;
+  dishName: string;
+  seenCount: number;
+  discoveredCount: number;
+  averageGuesses: number | null;
+  directionsCount: number;
+  arrivalCount: number;
+  arrivalRatePercent: number | null;
+}
+
+export interface SecretRestaurantDto {
+  isAvailable: boolean;
+  places: GuessablePlaceDto[];
+  round: GuessingRoundDto | null;
+}
+
+export interface GuessablePlaceDto {
+  id: string;
+  name: string;
+  location: LocationDto;
+  kind: KitchenKind;
+  dishName: string;
+  labels: DishLabel[];
+}
+
+export interface GuessingRoundDto {
+  id: string;
+  guesses: GuessDto[];
+  remainingGuesses: number;
+  photoStep: number;
+  isFinished: boolean;
+  isSolved: boolean;
+  points: number;
+  secret: SecretPlaceDto | null;
+  statistics: DayStatisticsDto | null;
+}
+
+export interface GuessDto {
+  number: number;
+  foodPlaceId: string;
+  isCorrect: boolean;
+  sharedLabelCount: number;
+  ring: DistanceRing | null;
+}
+
+export interface SecretPlaceDto {
+  id: string;
+  name: string;
+  location: LocationDto;
+  kind: KitchenKind;
+  dishName: string;
+  dishDescription: string;
+}
+
+export interface DayStatisticsDto {
+  playerCount: number;
+  solvedCount: number;
+  averageGuesses: number | null;
+}
+
+export interface GuessPlaceDto {
+  foodPlaceId: string;
+}
+
+export interface DiscoveredPlacesDto {
+  position: LocationDto | null;
+  places: DiscoveredPlaceDto[];
+}
+
+export interface DiscoveredPlaceDto {
+  roundId: string;
+  name: string;
+  location: LocationDto;
+  dishName: string;
+  dishDescription: string;
+  discoveredAt: string;
+  visitUntil: string;
+  arrivedAt: string | null;
 }
 
 export interface PublishGastroChallengeDto {

@@ -13,6 +13,7 @@ internal static class ImageSeed
     public static readonly Image TheatrePhoto = new(800, 600, 1000);
     public static readonly Image LookoutPhotoNotYetOnAChallenge = new(800, 600, 1000);
     public static readonly Image UniversityPhotoNotYetOnAChallenge = new(800, 600, 1000);
+    public static readonly Image DishPhoto = new(800, 600, 1000);
     public static readonly Image SkadarskaKucaDishPhoto =
         Image.ForChallenge(DemoVenueOwners.SkadarskaKuca, 800, 600, 1000);
     public static readonly Image KonakSirmijumDishPhoto =
@@ -33,6 +34,7 @@ internal static class ImageSeed
         TheatrePhoto,
         LookoutPhotoNotYetOnAChallenge,
         UniversityPhotoNotYetOnAChallenge,
+        DishPhoto,
         SkadarskaKucaDishPhoto,
         KonakSirmijumDishPhoto,
         KafeterijaDishPhoto,

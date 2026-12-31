@@ -79,6 +79,17 @@
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
           </span>
         </a>
+        <a class="tile" routerLink="/games/food-places">
+          <span class="tile-icon">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v7a3 3 0 0 0 6 0V2M7 2v20M17 2c-2 0-3 3-3 6s1 5 3 5v9" /></svg>
+          </span>
+          <h3 class="tile-title">Gastro mesta</h3>
+          <p class="tile-text">Mesta za igru Tajni restoran i koliko su zanimala igrače svakog meseca.</p>
+          <span class="tile-cta">
+            Otvori mesta
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          </span>
+        </a>
         <a class="tile" routerLink="/games/gastro-challenges">
           <span class="tile-icon">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a3 3 0 0 0 6 0V2M6 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7" /></svg>
@@ -97,6 +108,19 @@
     <section aria-labelledby="play-title">
       <h2 id="play-title" class="section-title">Play</h2>
       <div class="tile-grid">
+        @if (showSecretRestaurant()) {
+          <a class="tile" routerLink="/games/secret-restaurant">
+            <span class="tile-icon">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v7a3 3 0 0 0 6 0V2M7 2v20M17 2c-2 0-3 3-3 6s1 5 3 5v9" /></svg>
+            </span>
+            <h3 class="tile-title">Tajni restoran</h3>
+            <p class="tile-text">Svakog dana jedno skriveno mesto. Pogodi ga po jelu, pa idi po pečat.</p>
+            <span class="tile-cta">
+              Pogodi današnje
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+            </span>
+          </a>
+        }
         <a class="tile" routerLink="/games/quests/play">
           <h3 class="tile-title">Igraj potrage</h3>
           <p class="tile-text">Reši početni kviz i prati tragove do skrivenih tačaka.</p>

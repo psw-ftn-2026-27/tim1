@@ -1,0 +1,10 @@
+.label {
+  margin: 0 0 var(--space-2);
+}
+
+// The same size as the preview of a freshly chosen photo.
+.photo {
+  display: block;
+  height: 6rem;
+  margin-bottom: var(--space-2);
+}

@@ -1,0 +1,41 @@
+// An Angular component is an inline element, which ignores the space .stack puts above it.
+app-map {
+  display: block;
+}
+
+.places {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+.photo {
+  aspect-ratio: 4 / 3;
+  background: var(--color-bg);
+  border-radius: var(--radius-control);
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+h2 {
+  margin: 0;
+}
+
+.dish {
+  color: var(--color-link);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}
+
+.visit {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+// The Games badge style sets a light text, which cannot be read on gold.
+.badge.stamp {
+  color: var(--color-bg);
+}

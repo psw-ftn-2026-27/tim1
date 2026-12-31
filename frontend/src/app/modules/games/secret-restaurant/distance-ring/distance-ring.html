@@ -1,0 +1,34 @@
+<div class="ring">
+  <svg
+    viewBox="-100 -100 200 200"
+    role="img"
+    [attr.aria-label]="'Tajno mesto je ' + ringName() + ' od mesta ' + center().name"
+  >
+    <circle class="ground" r="99" />
+    <circle class="band" [attr.r]="bandRadius()" [attr.stroke-width]="bandWidth()" />
+    @for (dot of dots(); track dot.place.id) {
+      <circle
+        class="spot"
+        r="3.5"
+        [class.spot--possible]="dot.possible"
+        [attr.cx]="dot.x"
+        [attr.cy]="dot.y"
+      />
+    }
+    <path class="center" d="M0 0 L-5 -10 A5.6 5.6 0 1 1 5 -10 Z" />
+  </svg>
+
+  <div class="legend">
+    <p>
+      Tajno mesto je <strong>{{ ringName() }}</strong> od mesta {{ center().name }}. U tom prstenu
+      ostaju:
+    </p>
+    <div class="possible">
+      @for (dot of possible(); track dot.place.id) {
+        <button class="button button--small" type="button" (click)="picked.emit(dot.place.id)">
+          {{ dot.place.dishName }}
+        </button>
+      }
+    </div>
+  </div>
+</div>

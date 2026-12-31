@@ -1,0 +1,77 @@
+<div class="games">
+  <a class="back" routerLink="/games/secret-restaurant">← Tajni restoran</a>
+
+  <div class="page-header">
+    <div>
+      <h1>Otkrivena mesta</h1>
+      <p>Idi do mesta u roku od sedam dana i pokupi pečat i 50 XP.</p>
+    </div>
+  </div>
+
+  @if (collected(); as name) {
+    <p class="alert alert--success" role="status">Pečat mesta {{ name }} je tvoj. Dobijaš 50 XP.</p>
+  }
+
+  @if (target(); as place) {
+    <section class="card stack">
+      <h2>Put do mesta {{ place.name }}</h2>
+      <p class="meta">Klikni na mapu da postaviš svoju poziciju.</p>
+      <app-map
+        [pins]="pins()"
+        [routeRequest]="route()"
+        [selectionEnabled]="!pending()"
+        [showSelectionPin]="false"
+        (locationSelected)="setPosition($event)"
+      />
+      @if (error(); as message) {
+        <p class="alert alert--danger" role="alert">{{ message }}</p>
+      }
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="pending() || position() === null"
+        (click)="arrive(place)"
+      >
+        Stigao sam
+      </button>
+    </section>
+  }
+
+  @if (discovered.hasValue()) {
+    <div class="places">
+      @for (place of places(); track place.roundId) {
+        <article class="card stack">
+          <app-protected-image class="photo" [src]="photoUrl(place)" />
+          <div>
+            <h2>{{ place.name }}</h2>
+            <p class="dish">{{ place.dishName }}</p>
+            <p class="meta">{{ place.dishDescription }}</p>
+          </div>
+          @if (place.arrivedAt; as arrivedAt) {
+            <span class="badge badge--gold stamp">Pečat · {{ formatDate(arrivedAt) }}</span>
+          } @else if (canVisit(place)) {
+            <div class="visit">
+              <button
+                class="button"
+                type="button"
+                [disabled]="pending()"
+                (click)="showDirections(place)"
+              >
+                Vodi me
+              </button>
+              <span class="meta">do {{ formatDate(place.visitUntil) }}</span>
+            </div>
+          } @else {
+            <span class="badge">Rok za pečat je prošao</span>
+          }
+        </article>
+      } @empty {
+        <p class="empty empty--boxed">Još nema otkrivenih mesta. Počni od današnjeg.</p>
+      }
+    </div>
+  } @else if (discovered.error()) {
+    <p class="alert alert--danger" role="alert">Otkrivena mesta nije moguće učitati.</p>
+  } @else {
+    <p class="empty empty--boxed" role="status">Učitavanje…</p>
+  }
+</div>

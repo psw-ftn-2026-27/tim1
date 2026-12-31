@@ -1,0 +1,127 @@
+<div class="games games--narrow">
+  <a class="back" routerLink="/games/food-places">← Gastro mesta</a>
+
+  <div class="page-header">
+    <div>
+      <h1>Novo gastro mesto</h1>
+      <p>Mesto se unosi jednom, preko jela po kome je poznato.</p>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="alert alert--danger" role="alert">{{ message }}</p>
+  }
+
+  <form class="card stack" (submit)="create($event)" novalidate>
+    <div class="cols-2">
+      <div class="field">
+        <label for="name">Naziv mesta</label>
+        <input id="name" type="text" [formField]="fields.name" />
+        @if (fields.name().touched()) {
+          @for (message of fields.name().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+      <div class="field">
+        <label for="kind">Vrsta kuhinje</label>
+        <select id="kind" [formField]="fields.kind">
+          <option value="" disabled>Izaberi</option>
+          @for (kind of kinds; track kind[0]) {
+            <option [value]="kind[0]">{{ kind[1] }}</option>
+          }
+        </select>
+        @if (fields.kind().touched()) {
+          @for (message of fields.kind().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="dish-name">Jelo po kome je poznato</label>
+      <input id="dish-name" type="text" [formField]="fields.dishName" />
+      @if (fields.dishName().touched()) {
+        @for (message of fields.dishName().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="dish-description">Rečenica o jelu</label>
+      <input id="dish-description" type="text" [formField]="fields.dishDescription" />
+      @if (fields.dishDescription().touched()) {
+        @for (message of fields.dishDescription().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div>
+      <p class="label">Oznake jela <span class="label-hint">· dve ili tri</span></p>
+      <div class="form-actions">
+        @for (label of labels; track label) {
+          <button
+            class="button button--small"
+            type="button"
+            [class.is-selected]="fields.labels().value().includes(label)"
+            [attr.aria-pressed]="fields.labels().value().includes(label)"
+            (click)="toggle(label)"
+          >
+            {{ labelNames[label] }}
+          </button>
+        }
+      </div>
+      @if (fields.labels().touched()) {
+        @for (message of fields.labels().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div>
+      <p class="label">Fotografija jela</p>
+      @if (fields.photoId().value(); as photoId) {
+        <app-protected-image class="photo" [src]="'/api/games/images/' + photoId" />
+        <button
+          class="button button--small"
+          type="button"
+          (click)="fields.photoId().value.set(null)"
+        >
+          Promeni fotografiju
+        </button>
+      } @else {
+        <app-image-upload
+          [upload]="uploadImage"
+          (imageIds)="fields.photoId().value.set($event[0] ?? null)"
+        />
+      }
+      @if (fields.photoId().touched()) {
+        @for (message of fields.photoId().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <div>
+      <p class="label">Lokacija <span class="label-hint">· klikni na mapu</span></p>
+      <app-map
+        [pins]="pins()"
+        [selectionEnabled]="!pending()"
+        [showSelectionPin]="false"
+        (locationSelected)="fields.location().value.set($event)"
+      />
+      @if (fields.location().touched()) {
+        @for (message of fields.location().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <button class="button button--primary" type="submit" [disabled]="pending()">
+      {{ pending() ? 'Čuvanje…' : 'Sačuvaj mesto' }}
+    </button>
+  </form>
+</div>

@@ -1,0 +1,54 @@
+// About four rows are visible; the rest is reached by scrolling inside the list.
+.places {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  list-style: none;
+  margin: 0;
+  max-height: 28rem;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.place {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-3);
+  text-align: left;
+  width: 100%;
+}
+
+.place:hover {
+  border-color: var(--color-accent);
+}
+
+.place--selected {
+  background: var(--color-accent-bg);
+  border-color: var(--color-accent);
+}
+
+// A place already tried stays in the list, so the player sees what is left.
+.place:disabled {
+  border-color: var(--color-border);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.dish {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-bold);
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}

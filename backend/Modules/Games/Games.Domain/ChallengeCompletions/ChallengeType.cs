@@ -5,5 +5,6 @@ public enum ChallengeType
     Quiz,
     Social,
     Location,
-    Quest
+    Quest,
+    SecretRestaurant
 }

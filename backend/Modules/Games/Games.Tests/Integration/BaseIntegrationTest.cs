@@ -7,6 +7,7 @@ using Games.Tests.Integration.Seeds;
 using Microsoft.AspNetCore.Hosting;
 using Shared.Infrastructure.Images;
 using Shared.Tests;
+using SkiaSharp;
 using Xunit;
 
 namespace Games.Tests.Integration;
@@ -18,8 +19,9 @@ namespace Games.Tests.Integration;
 /// </summary>
 public sealed class GamesApiFactory : ExplorerApiFactory
 {
-    // Storage returns the stored bytes unchanged, so the seeded files need not be real images.
-    public static readonly byte[] SeededImageContent = "seeded image content"u8.ToArray();
+    // A real image, because the secret restaurant cuts its photo; other photos are returned unchanged.
+    // Only its edge is white, so a test can tell a part of it from the whole.
+    public static readonly byte[] SeededImageContent = CreateImage(400, 300);
 
     private static readonly string ImagesRootFolder = Path.Combine(Path.GetTempPath(), "explorer-test-images-games");
     private static readonly string ImagesFolder = Path.Combine(ImagesRootFolder, ImageStorageAdapter.ModuleFolder);
@@ -42,6 +44,15 @@ public sealed class GamesApiFactory : ExplorerApiFactory
         {
             File.WriteAllBytes(Path.Combine(ImagesFolder, image.StoredFileName), SeededImageContent);
         }
+    }
+
+    private static byte[] CreateImage(int width, int height)
+    {
+        using var bitmap = new SKBitmap(width, height);
+        bitmap.Erase(SKColors.White);
+        bitmap.Erase(SKColors.SteelBlue, new SKRectI(20, 20, width - 20, height - 20));
+        using var encoded = bitmap.Encode(SKEncodedImageFormat.Webp, 85);
+        return encoded.ToArray();
     }
 }
 
