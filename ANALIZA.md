@@ -3,7 +3,7 @@
 Stanje: grana `payment/nagrade-autora`, commit `591effa`, 30.12.2026.
 Polazno pokretanje: **498/498 testova prolazi** (59 s). Brojevi linija u nalazima odnose se na ovaj commit.
 
-**Posle analize zatvorena je rupa M1** (vidi „Rešenje za M1“); izmene nisu komitovane.
+**Posle analize zatvorena je rupa M1** (vidi „Rešenje za M1“); izmene su komitovane na grani `payment/test-automatskog-odobravanja`.
 
 Kriterijumi 2–7 provereni su čitanjem. Kriterijum 1 proveren je sa pet ručnih mutacija (M1–M5): **3 uhvaćene, 2 preživele**.
 
