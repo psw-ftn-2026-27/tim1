@@ -1,0 +1,164 @@
+diff --git a/backend/Modules/Payment/Payment.Domain/Wallets/Transaction.cs b/backend/Modules/Payment/Payment.Domain/Wallets/Transaction.cs
+index 04b4cfb..c94a2bf 100644
+--- a/backend/Modules/Payment/Payment.Domain/Wallets/Transaction.cs
++++ b/backend/Modules/Payment/Payment.Domain/Wallets/Transaction.cs
+@@ -21,9 +21,10 @@ public sealed class Transaction : Entity
+ 
+     private Transaction() { }
+ 
+-    public Transaction(TransactionType type, decimal amount, decimal balanceAfter) : base(Guid.NewGuid())
++    public Transaction(TransactionType type, decimal amount, decimal balanceAfter, DateTime? occurredAt = null)
++        : base(Guid.NewGuid())
+     {
+-        OccurredAt = DateTime.UtcNow;
++        OccurredAt = occurredAt ?? DateTime.UtcNow;
+         Type = type;
+         Amount = amount;
+         BalanceAfter = balanceAfter;
+diff --git a/backend/Modules/Payment/Payment.Domain/Wallets/Wallet.cs b/backend/Modules/Payment/Payment.Domain/Wallets/Wallet.cs
+index c484cc6..f356cb9 100644
+--- a/backend/Modules/Payment/Payment.Domain/Wallets/Wallet.cs
++++ b/backend/Modules/Payment/Payment.Domain/Wallets/Wallet.cs
+@@ -22,7 +22,8 @@ public sealed class Wallet : AggregateRoot
+         ReservedBalance = 0;
+     }
+ 
+-    public void Deposit(decimal amount)
++    /// <summary>Takes the moment optionally, so test seeds can describe a deposit made in the past.</summary>
++    public void Deposit(decimal amount, DateTime? occurredAt = null)
+     {
+         if (amount <= 0)
+         {
+@@ -30,7 +31,7 @@ public sealed class Wallet : AggregateRoot
+         }
+ 
+         AvailableBalance += amount;
+-        _transactions.Add(new Transaction(TransactionType.TopUp, amount, AvailableBalance));
++        _transactions.Add(new Transaction(TransactionType.TopUp, amount, AvailableBalance, occurredAt));
+     }
+ 
+     public void ReserveForWithdrawal(decimal amount)
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/TopUpRequestSeed.cs b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/TopUpRequestSeed.cs
+index 228c5b1..98b91a8 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/TopUpRequestSeed.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/TopUpRequestSeed.cs
+@@ -24,6 +24,9 @@ internal static class TopUpRequestSeed
+     public static readonly TopUpRequest DissimilarApprovedTopUp;
+     public static readonly TopUpRequest SimilarForWithdrawalApprovedTopUp;
+ 
++    /// <summary>The three top-ups an administrator approved for <see cref="WalletSeed.AutoApprovalWallet"/>.</summary>
++    public static readonly TopUpRequest[] AutoApprovalHistory;
++
+     static TopUpRequestSeed()
+     {
+         // Each request gets its own record: EF gives an owned instance to one owner only, so a record
+@@ -85,6 +88,17 @@ internal static class TopUpRequestSeed
+         SimilarForWithdrawalApprovedTopUp = new TopUpRequest(WalletSeed.ResolvedExamplesWallet.Id, 100m);
+         SimilarForWithdrawalApprovedTopUp.Approve(
+             RequestDecision.ByAdministrator(withdrawalLikeAssessment.Level, withdrawalLikeAssessment));
++
++        AutoApprovalHistory =
++        [
++            new TopUpRequest(WalletSeed.AutoApprovalWallet.Id, 100m),
++            new TopUpRequest(WalletSeed.AutoApprovalWallet.Id, 100m),
++            new TopUpRequest(WalletSeed.AutoApprovalWallet.Id, 100m)
++        ];
++        foreach (var topUp in AutoApprovalHistory)
++        {
++            topUp.Approve(StoredDecision());
++        }
+     }
+ 
+     public static TopUpRequest[] All =>
+@@ -93,6 +107,7 @@ internal static class TopUpRequestSeed
+         UnknownLargePendingTopUp, UnknownSmallPendingTopUp, MediumRiskPendingTopUp, MediumRiskApprovedTopUp,
+         LowRiskPendingTopUp, LowRiskApprovedTopUp,
+         SimilarityPendingTopUp, SimilarityApprovedTopUp, SimilarityRejectedTopUp, DissimilarApprovedTopUp,
+-        SimilarForWithdrawalApprovedTopUp
++        SimilarForWithdrawalApprovedTopUp,
++        .. AutoApprovalHistory
+     ];
+ }
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
+index 8273028..740b973 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/Seeds/WalletSeed.cs
+@@ -46,8 +46,17 @@ internal static class WalletSeed
+     public static readonly Wallet UsedCouponCartWallet;
+     public static readonly Wallet RemovedTourCartWallet;
+ 
++    /// <summary>
++    /// A wallet topped up more than a week ago, whose owner meets every condition for the system
++    /// to approve a small top-up by itself.
++    /// </summary>
++    public static readonly Wallet AutoApprovalWallet;
++
+     static WalletSeed()
+     {
++        AutoApprovalWallet = new Wallet(Guid.Parse("b0000000-0000-0000-0000-000000000001"));
++        AutoApprovalWallet.Deposit(200m, DateTime.UtcNow.AddDays(-8));
++
+         SimilarityWallet = new Wallet(Guid.Parse("30000000-0000-0000-0000-000000000006"));
+         SimilarityWallet.Deposit(1000m);
+ 
+@@ -87,5 +96,5 @@ internal static class WalletSeed
+     public static Wallet[] All => [ExplorersWallet, SecondExplorersWallet, ProductOwnersWallet, BuyersWallet,
+         UnknownLargeWallet, UnknownSmallWallet, MediumRiskWallet, LowRiskWallet, SimilarityWallet, ResolvedExamplesWallet,
+         TrialOwnersWallet, PaidMonthOwnersWallet, NewSubscribersWallet, WalletBelowMonthlyPrice,
+-        CouponCartWallet, ExpiredCouponCartWallet, UsedCouponCartWallet, RemovedTourCartWallet];
++        CouponCartWallet, ExpiredCouponCartWallet, UsedCouponCartWallet, RemovedTourCartWallet, AutoApprovalWallet];
+ }
+diff --git a/backend/Modules/Payment/Payment.Tests/Integration/WalletFunding/WalletFundingCommandTests.cs b/backend/Modules/Payment/Payment.Tests/Integration/WalletFunding/WalletFundingCommandTests.cs
+index 3c83aec..d5a2062 100644
+--- a/backend/Modules/Payment/Payment.Tests/Integration/WalletFunding/WalletFundingCommandTests.cs
++++ b/backend/Modules/Payment/Payment.Tests/Integration/WalletFunding/WalletFundingCommandTests.cs
+@@ -1,6 +1,7 @@
+ using System.Net;
+ using System.Net.Http.Json;
+ using FluentAssertions;
++using Notifications.Infrastructure.Persistence;
+ using Payment.Application.WalletFunding;
+ using Payment.Domain.Requests;
+ using Payment.Domain.TopUpRequests;
+@@ -59,6 +60,41 @@ public class WalletFundingCommandTests : BaseIntegrationTest
+         storedWallet.Transactions.Should().BeEmpty();
+     }
+ 
++    [Fact]
++    public async Task Top_up_that_meets_every_condition_is_approved_by_the_system_and_paid_into_the_wallet()
++    {
++        var wallet = WalletSeed.AutoApprovalWallet;
++        var client = Factory.CreateClientFor(wallet.OwnerId, "explorer");
++        var request = new RequestTopUpDto(50m);
++        var expectedAvailableBalance = wallet.AvailableBalance + 50m;
++        using var arrangeNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
++        var notificationCountBefore = arrangeNotificationsContext.Notifications
++            .Count(notification => notification.RecipientId == wallet.OwnerId);
++
++        var response = await client.PostAsJsonAsync("/api/payment/wallet/top-up-requests", request);
++
++        response.StatusCode.Should().Be(HttpStatusCode.OK);
++        (await response.Content.ReadFromJsonAsync<TopUpOutcomeDto>(JsonOptions))!.Status.Should().Be(WalletRequestStatus.Approved);
++        using var assertContext = Factory.CreateContext<PaymentDbContext>();
++        var storedRequest = assertContext.TopUpRequests.Single(topUpRequest =>
++            topUpRequest.WalletId == wallet.Id && topUpRequest.Amount == 50m);
++        storedRequest.Status.Should().Be(WalletRequestStatus.Approved);
++        storedRequest.Decision!.DecidedBy.Should().Be(DecisionMaker.System);
++        storedRequest.Decision.Assessment.Level.Should().Be(RiskLevel.Low);
++        var storedWallet = assertContext.Wallets.Single(stored => stored.Id == wallet.Id);
++        storedWallet.AvailableBalance.Should().Be(expectedAvailableBalance);
++        storedWallet.ReservedBalance.Should().Be(wallet.ReservedBalance);
++        storedWallet.Transactions.Should().HaveCount(wallet.Transactions.Count + 1);
++        storedWallet.Transactions.Should().ContainSingle(transaction =>
++            transaction.Type == TransactionType.TopUp
++            && transaction.Amount == 50m
++            && transaction.BalanceAfter == expectedAvailableBalance);
++        using var assertNotificationsContext = Factory.CreateContext<NotificationsDbContext>();
++        assertNotificationsContext.Notifications
++            .Count(notification => notification.RecipientId == wallet.OwnerId)
++            .Should().Be(notificationCountBefore + 1);
++    }
++
+     [Fact]
+     public async Task Venue_owner_requests_a_top_up()
+     {
