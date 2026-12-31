@@ -18,6 +18,13 @@ internal sealed class GastroChallengeRepository : IGastroChallengeRepository
         return _dbContext.GastroChallenges.SingleOrDefaultAsync(challenge => challenge.Id == id);
     }
 
+    public async Task<IReadOnlyList<GastroChallenge>> GetEnteredByAsync(Guid venueId)
+    {
+        return await _dbContext.GastroChallenges
+            .Where(challenge => challenge.Entries.Any(entry => entry.VenueId == venueId))
+            .ToListAsync();
+    }
+
     public async Task<IReadOnlyList<GastroChallenge>> GetOthersEnteredByAsync(Guid venueId, Guid challengeId)
     {
         return await _dbContext.GastroChallenges

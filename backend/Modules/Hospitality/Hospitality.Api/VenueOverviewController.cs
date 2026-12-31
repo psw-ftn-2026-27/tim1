@@ -23,4 +23,10 @@ public sealed class VenueOverviewController : ControllerBase
     {
         return await _overviewQueries.GetVenueOfOwnerAsync(User.GetUserId());
     }
+
+    [HttpGet("mine/awards")]
+    public async Task<ActionResult<List<VenueAwardDto>>> GetMyAwards()
+    {
+        return await _overviewQueries.GetAwardsOfOwnerAsync(User.GetUserId());
+    }
 }
