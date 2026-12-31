@@ -119,6 +119,12 @@ public sealed class Tour : AggregateRoot
         return previousImageId == imageId ? null : previousImageId;
     }
 
+    // Whether the author may take away a keypoint, a leg story or a storypoint. Buyers keep all they paid for.
+    public bool AllowsRemoval(bool hasBuyers)
+    {
+        return Status == TourStatus.Draft || (Status == TourStatus.Published && !hasBuyers);
+    }
+
     // Returns the id of the image the removed keypoint used. The story of the leg to the removed
     // keypoint goes with it; the next keypoint gets a new, merged leg, which has no story yet.
     // The storypoints of the removed keypoint go with it too; those of the other keypoints stay as they are.
@@ -127,7 +133,7 @@ public sealed class Tour : AggregateRoot
         EnsureNotArchived();
 
         var keypoint = FindKeypoint(keypointId);
-        if (Status == TourStatus.Published && hasBuyers)
+        if (!AllowsRemoval(hasBuyers))
         {
             throw new DomainException("A keypoint of a tour that has buyers cannot be removed.");
         }
@@ -202,7 +208,7 @@ public sealed class Tour : AggregateRoot
         EnsureNotArchived();
 
         var keypoint = FindKeypoint(keypointId);
-        if (Status == TourStatus.Published && hasBuyers)
+        if (!AllowsRemoval(hasBuyers))
         {
             throw new DomainException("A leg story of a tour that has buyers cannot be removed.");
         }
@@ -233,7 +239,7 @@ public sealed class Tour : AggregateRoot
         EnsureNotArchived();
 
         var storypoint = FindStorypoint(storypointId);
-        if (Status == TourStatus.Published && hasBuyers)
+        if (!AllowsRemoval(hasBuyers))
         {
             throw new DomainException("A storypoint of a tour that has buyers cannot be removed.");
         }

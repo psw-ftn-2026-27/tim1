@@ -17,6 +17,8 @@ import { TourList } from './tour-browsing/tour-list/tour-list';
 import { TourPreview } from './tour-browsing/tour-preview/tour-preview';
 import { TourMap } from './tour-browsing/tour-map/tour-map';
 import { PurchasedTours } from './tour-executing/purchased-tours/purchased-tours';
+import { StoryCollection } from './tour-executing/story-collection/story-collection';
+import { TourStoryCollection } from './tour-executing/tour-story-collection/tour-story-collection';
 import { TourSession } from './tour-executing/tour-session/tour-session';
 import { TourPreferences } from './tour-preference-editing/tour-preferences/tour-preferences';
 import { StatisticsOverview } from './tour-statistics/statistics-overview/statistics-overview';
@@ -50,11 +52,13 @@ export const explorationRoutes: Routes = [
   { path: 'tour/:id/keypoint/:keypointId/add-storypoint', component: AddStorypoint },
   { path: 'tour/:id/storypoint/:storypointId/edit', component: EditStorypoint },
   { path: 'tour/:id/availability', component: TourAvailability },
+  { path: 'tour/:id/collection', component: TourStoryCollection },
   { path: 'tour/:id/plan', component: DeparturePlan },
   { path: 'preferences', component: TourPreferences },
   { path: 'purchased', component: PurchasedTours },
   { path: 'map', component: TourMap },
   { path: 'execution/:id', component: TourSession },
+  { path: 'execution/:id/collection', component: StoryCollection },
   { path: 'stats', component: StatisticsOverview },
   { path: 'stats/:tourId', component: TourStatisticsDetails },
   { path: 'tour/:id/review', component: ReviewTour },

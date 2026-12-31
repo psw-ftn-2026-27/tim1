@@ -8,6 +8,9 @@ namespace Exploration.Tests.Integration.Seeds;
 /// The Trail* sessions all walk <see cref="TourSeed.PublishedThreePointTrail"/> for the tour
 /// statistics. The sessions that statistics must leave out of an average are started first and
 /// ended last, so their times span the others and an average that wrongly includes them differs.
+/// The two ended sessions on <see cref="TourSeed.PublishedSoldTrail"/> cross each other: the
+/// abandoned one starts first and ends last. The two active sessions of that tour are made between
+/// their ends, because the database keeps microseconds and closer ends could be stored as equal.
 /// </summary>
 internal static class TourExecutionSeed
 {
@@ -27,6 +30,8 @@ internal static class TourExecutionSeed
     public static readonly TourExecution OrchardsCompletedAtSameTime;
     public static readonly TourExecution SecondExplorersTwoThirdsSoldTrail;
     public static readonly TourExecution ExplorersTwoThirdsSoldTrail;
+    public static readonly TourExecution SoldTrailAbandonedAtFirst;
+    public static readonly TourExecution SoldTrailCompleted;
 
     static TourExecutionSeed()
     {
@@ -78,13 +83,22 @@ internal static class TourExecutionSeed
 
         TrailAbandonedAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
         TrailAbandonedAgainAfterSecond.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[1].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
-        TrailAbandonedAtThirdOnly.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, TourSeed.PublishedThreePointTrail.Keypoints, TourSeed.PublishedThreePointTrail.Storypoints);
+        // Sessions from before keypoints counted in order can lack an earlier one. Giving only the
+        // third keypoint makes such a session, so statistics are still tested with a gap.
+        TrailAbandonedAtThirdOnly.CheckPosition(TourSeed.PublishedThreePointTrail.Keypoints[2].Location, [TourSeed.PublishedThreePointTrail.Keypoints[2]], TourSeed.PublishedThreePointTrail.Storypoints);
 
         TrailAbandonedWithoutKeypoints.Abandon();
         TrailAbandonedAfterFirst.Abandon();
         TrailAbandonedAfterSecond.Abandon();
         TrailAbandonedAgainAfterSecond.Abandon();
         TrailAbandonedAtThirdOnly.Abandon();
+
+        SoldTrailAbandonedAtFirst = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2490, 19.8300), true, [], TourSeed.PublishedSoldTrail.Keypoints);
+        SoldTrailCompleted = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2490, 19.8300), true, [], TourSeed.PublishedSoldTrail.Keypoints);
+        SoldTrailCompleted.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        SoldTrailCompleted.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        SoldTrailCompleted.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[2].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        SoldTrailCompleted.Complete(TourSeed.PublishedSoldTrail.Keypoints);
 
         SecondExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.SecondExplorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, [], TourSeed.PublishedSoldTrail.Keypoints);
         SecondExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
@@ -93,6 +107,12 @@ internal static class TourExecutionSeed
         ExplorersTwoThirdsSoldTrail = new TourExecutionStarter().Start(WellKnownUsers.Explorer, TourSeed.PublishedSoldTrail.Id, new Coordinate(45.2500, 19.8300), true, [], TourSeed.PublishedSoldTrail.Keypoints);
         ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[0].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
         ExplorersTwoThirdsSoldTrail.CheckPosition(TourSeed.PublishedSoldTrail.Keypoints[1].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+
+        // On the way to the first keypoint, then the two storypoints at it in the opposite of their order on the tour.
+        SoldTrailAbandonedAtFirst.CheckPosition(TourSeed.PublishedSoldTrail.Storypoints[4].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        SoldTrailAbandonedAtFirst.CheckPosition(TourSeed.PublishedSoldTrail.Storypoints[3].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        SoldTrailAbandonedAtFirst.CheckPosition(TourSeed.PublishedSoldTrail.Storypoints[2].Location, TourSeed.PublishedSoldTrail.Keypoints, TourSeed.PublishedSoldTrail.Storypoints);
+        SoldTrailAbandonedAtFirst.Abandon();
     }
 
     public static TourExecution[] All =>
@@ -112,6 +132,8 @@ internal static class TourExecutionSeed
         OrchardsCompleted,
         OrchardsCompletedAtSameTime,
         SecondExplorersTwoThirdsSoldTrail,
-        ExplorersTwoThirdsSoldTrail
+        ExplorersTwoThirdsSoldTrail,
+        SoldTrailAbandonedAtFirst,
+        SoldTrailCompleted
     ];
 }

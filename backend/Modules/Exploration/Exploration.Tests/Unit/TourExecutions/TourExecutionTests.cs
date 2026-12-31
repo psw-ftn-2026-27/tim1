@@ -117,16 +117,64 @@ public class TourExecutionTests
     }
 
     [Fact]
-    public void Next_keypoint_is_the_first_unreached_one_in_the_authors_order_even_when_a_later_one_was_reached_out_of_order()
+    public void Active_session_has_no_story_collection()
+    {
+        var execution = StartExecution();
+
+        var hasCollection = execution.HasStoryCollection();
+
+        hasCollection.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(TourExecutionStatus.Completed)]
+    [InlineData(TourExecutionStatus.Abandoned)]
+    public void Ended_session_has_a_story_collection(TourExecutionStatus status)
+    {
+        var execution = CreateEndedExecution(status, CreateKeypoints());
+
+        var hasCollection = execution.HasStoryCollection();
+
+        hasCollection.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Keypoint_is_not_reached_before_the_ones_ahead_of_it_in_the_authors_order()
     {
         var keypoints = CreateKeypoints();
         var execution = StartExecution();
         execution.CheckPosition(First, keypoints, []);
+
         execution.CheckPosition(Third, keypoints, []);
 
-        var next = execution.NextKeypoint(keypoints);
+        execution.ReachedKeypoints.Select(point => point.KeypointId).Should().Equal(keypoints[0].Id);
+        execution.NextKeypoint(keypoints)!.Id.Should().Be(keypoints[1].Id);
+    }
 
-        next!.Id.Should().Be(keypoints[1].Id);
+    [Fact]
+    public void Keypoint_passed_too_early_is_reached_when_the_tourist_returns_to_it_in_order()
+    {
+        var keypoints = CreateKeypoints();
+        var execution = StartExecution();
+        execution.CheckPosition(Second, keypoints, []);
+        execution.CheckPosition(First, keypoints, []);
+
+        execution.CheckPosition(Second, keypoints, []);
+
+        execution.ReachedKeypoints.Select(point => point.KeypointId).Should().Equal(keypoints[0].Id, keypoints[1].Id);
+    }
+
+    [Fact]
+    public void Neighbouring_keypoints_within_reach_are_reached_in_the_same_check()
+    {
+        var tour = new Tour(WellKnownUsers.Explorer, "Šetnja trgom", "Opis ture.", TourDifficulty.Easy, ["istorija"], new GroupSize(1, 10));
+        tour.AddKeypoint("Fontana", "Opis fontane.", Guid.NewGuid(), null, true, First);
+        tour.AddKeypoint("Spomenik", "Opis spomenika.", Guid.NewGuid(), null, true, NorthOfFirst(40));
+        var execution = StartExecution();
+
+        execution.CheckPosition(NorthOfFirst(20), tour.Keypoints, []);
+
+        execution.ReachedKeypoints.Select(point => point.KeypointId).Should().Equal(tour.Keypoints[0].Id, tour.Keypoints[1].Id);
     }
 
     [Fact]

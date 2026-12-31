@@ -52,6 +52,14 @@ export class EditTour {
     () => `/api/exploration/tours/${this.id()}/storypoints`,
   );
 
+  // The buyers of a published tour keep its keypoints and stories, so then nothing can be removed.
+  private readonly removalAllowed = httpResource<boolean>(
+    () => `/api/exploration/tours/mine/${this.id()}/removal-allowed`,
+  );
+  protected readonly removable = computed(
+    () => this.removalAllowed.hasValue() && this.removalAllowed.value(),
+  );
+
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -88,9 +96,9 @@ export class EditTour {
     return this.keypoints.hasValue()
       ? [
           ...this.pins(),
-          ...storypoints.map((storypoint) => ({
+          ...storypoints.map((storypoint): MapPin => ({
             ...storypoint.location,
-            kind: 'storypoint' as const,
+            kind: storypoint.kind === 'AtKeypoint' ? 'storypoint' : 'way-storypoint',
             number: keypointIds.indexOf(storypoint.keypointId) + 1,
             label: `${storypoint.name} · ${storypoint.kind === 'AtKeypoint' ? 'At the keypoint' : 'On the way to the keypoint'}`,
             radiusMeters: storypoint.radiusMeters,
@@ -99,11 +107,15 @@ export class EditTour {
       : [];
   });
 
-  // The storypoints of the keypoint, of both kinds. They disappear together with it.
+  // The storypoints of the keypoint: first those on the way to it, then those at it. They
+  // disappear together with it.
   protected storypointsOf(keypoint: KeypointDto): StorypointDto[] {
-    return this.storypoints.hasValue()
-      ? this.storypoints.value().filter((storypoint) => storypoint.keypointId === keypoint.id)
-      : [];
+    if (!this.storypoints.hasValue()) return [];
+    const own = this.storypoints.value().filter((s) => s.keypointId === keypoint.id);
+    return [
+      ...own.filter((s) => s.kind === 'OnTheWay'),
+      ...own.filter((s) => s.kind === 'AtKeypoint'),
+    ];
   }
 
   protected imageUrl(keypoint: KeypointDto): string {
@@ -347,5 +359,6 @@ export class EditTour {
     this.tour.reload();
     this.keypoints.reload();
     this.storypoints.reload();
+    this.removalAllowed.reload();
   }
 }

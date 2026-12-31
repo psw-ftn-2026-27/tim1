@@ -68,14 +68,6 @@ internal sealed class TourReadRepository : ITourReadRepository
         return area.Center.DistanceTo(point) <= area.RadiusKm * 1000;
     }
 
-    public Task<List<Guid>> GetPublishedIdsAsync()
-    {
-        return _dbContext.Tours
-            .Where(tour => tour.Status == TourStatus.Published)
-            .Select(tour => tour.Id)
-            .ToListAsync();
-    }
-
     public Task<List<string>> GetPublishedTagsAsync()
     {
         return _dbContext.Tours

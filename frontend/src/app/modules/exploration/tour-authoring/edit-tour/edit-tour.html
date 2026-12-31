@@ -189,6 +189,7 @@
                   [legName]="legName(list, keypoint)"
                   [story]="keypoint.legStory"
                   [editable]="details.status !== 'Archived'"
+                  [removable]="removable()"
                   [section]="legSection(keypoint)"
                   [pending]="pending()"
                   [error]="storyError()"
@@ -249,15 +250,17 @@
                     >
                       {{ keypoint.publiclyVisible ? 'Hide' : 'Show' }}
                     </button>
-                    <button
-                      class="button button--small button--danger"
-                      type="button"
-                      [disabled]="pending() || !storypoints.hasValue()"
-                      [attr.aria-label]="'Remove ' + keypoint.name"
-                      (click)="requestRemoval(list, keypoint)"
-                    >
-                      Remove
-                    </button>
+                    @if (removable()) {
+                      <button
+                        class="button button--small button--danger"
+                        type="button"
+                        [disabled]="pending() || !storypoints.hasValue()"
+                        [attr.aria-label]="'Remove ' + keypoint.name"
+                        (click)="requestRemoval(list, keypoint)"
+                      >
+                        Remove
+                      </button>
+                    }
                   </div>
                   @if (isOpen('keypoint-removal', keypoint)) {
                     @let lostLegs = legsLosingStory(list, keypoint);
@@ -301,6 +304,7 @@
                     [tourId]="id()"
                     [keypointName]="keypoint.name"
                     [editable]="details.status !== 'Archived'"
+                    [removable]="removable()"
                     [inRemoval]="storypointInRemoval(keypoint)"
                     [pending]="pending()"
                     (removalRequested)="open('storypoint-removal', $event)"

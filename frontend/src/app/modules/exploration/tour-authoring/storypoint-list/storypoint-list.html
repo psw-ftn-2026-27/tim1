@@ -19,15 +19,17 @@
             >
               Edit
             </a>
-            <button
-              class="button button--small button--danger"
-              type="button"
-              [disabled]="pending()"
-              [attr.aria-label]="'Remove storypoint: ' + storypoint.name"
-              (click)="removalRequested.emit(storypoint)"
-            >
-              Remove
-            </button>
+            @if (removable()) {
+              <button
+                class="button button--small button--danger"
+                type="button"
+                [disabled]="pending()"
+                [attr.aria-label]="'Remove storypoint: ' + storypoint.name"
+                (click)="removalRequested.emit(storypoint)"
+              >
+                Remove
+              </button>
+            }
           </div>
         }
       </div>

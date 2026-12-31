@@ -45,4 +45,33 @@ public class TourAuthoringQueryTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    public static TheoryData<Guid, bool> RemovalByTour => new()
+    {
+        { TourSeed.DraftWithKeypoints.Id, true },
+        { TourSeed.PublishedLakeside.Id, true },
+        { TourSeed.PublishedSoldTrail.Id, false },
+        { TourSeed.ArchivedOrchards.Id, false }
+    };
+
+    [Theory]
+    [MemberData(nameof(RemovalByTour))]
+    public async Task Author_learns_whether_parts_of_the_tour_can_be_removed(Guid tourId, bool expected)
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var allowed = await client.GetFromJsonAsync<bool>($"/api/exploration/tours/mine/{tourId}/removal-allowed", JsonOptions);
+
+        allowed.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Another_user_cannot_ask_whether_parts_of_the_tour_can_be_removed()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.GetAsync($"/api/exploration/tours/mine/{TourSeed.PublishedSoldTrail.Id}/removal-allowed");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
 }

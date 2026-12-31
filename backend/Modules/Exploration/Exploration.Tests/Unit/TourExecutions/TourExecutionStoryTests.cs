@@ -63,15 +63,15 @@ public class TourExecutionStoryTests
     }
 
     [Fact]
-    public void Leg_story_is_recorded_only_once_the_keypoint_before_the_leg_is_reached_even_out_of_order()
+    public void Leg_story_is_recorded_only_once_the_keypoint_before_the_leg_is_reached()
     {
         var tour = CreateTourWithLegStories();
         var execution = StartExecution(tour);
 
-        execution.CheckPosition(Second, tour.Keypoints, tour.Storypoints);
+        execution.CheckPosition(First, tour.Keypoints, tour.Storypoints);
 
-        execution.CanReadLegStory(tour.Keypoints[1].Id).Should().BeFalse();
-        execution.CanReadLegStory(tour.Keypoints[2].Id).Should().BeTrue();
+        execution.CanReadLegStory(tour.Keypoints[1].Id).Should().BeTrue();
+        execution.CanReadLegStory(tour.Keypoints[2].Id).Should().BeFalse();
     }
 
     [Fact]

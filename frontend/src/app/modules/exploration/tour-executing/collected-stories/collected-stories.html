@@ -1,0 +1,25 @@
+<div class="stack">
+  @for (keypoint of keypoints(); track keypoint.id) {
+    <section class="card stack">
+      <h2 class="keypoint-name">{{ keypoint.name }}</h2>
+      @if (keypoint.legStory; as legStory) {
+        <div class="leg-story">
+          <h3>Put do ove tačke</h3>
+          <p class="story-text">{{ legStory }}</p>
+        </div>
+      }
+      @for (storypoint of keypoint.onTheWayStorypoints; track storypoint.id) {
+        <div class="storypoint">
+          <h3>{{ storypoint.name }}</h3>
+          <p class="story-text">{{ storypoint.story }}</p>
+        </div>
+      }
+      @for (storypoint of keypoint.atKeypointStorypoints; track storypoint.id) {
+        <div class="storypoint">
+          <h3>{{ storypoint.name }}</h3>
+          <p class="story-text">{{ storypoint.story }}</p>
+        </div>
+      }
+    </section>
+  }
+</div>

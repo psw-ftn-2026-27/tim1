@@ -112,6 +112,9 @@
                 <tr>
                   <td class="name">
                     <strong>{{ tour.name }}</strong>
+                    @if (tour.status === 'Archived') {
+                      <span class="badge">Arhivirana</span>
+                    }
                     <p class="meta">{{ tour.description }}</p>
                   </td>
                   <td>{{ tour.difficulty }}</td>
@@ -123,11 +126,16 @@
                       <a class="button button--small" [routerLink]="['/exploration/tour', tour.id, 'review']">
                         Oceni
                       </a>
+                      @if (tour.hasStoryCollection) {
+                        <a class="button button--small" [routerLink]="['/exploration/tour', tour.id, 'collection']">
+                          Zbirka
+                        </a>
+                      }
                       @if (tour.activeExecutionId; as executionId) {
                         <a class="button button--small button--primary" [routerLink]="['/exploration/execution', executionId]">
                           Nastavi
                         </a>
-                      } @else {
+                      } @else if (tour.status === 'Published') {
                         <button class="button button--small button--primary" type="button" [disabled]="pending()" (click)="start(tour.id)">
                           Pokreni
                         </button>

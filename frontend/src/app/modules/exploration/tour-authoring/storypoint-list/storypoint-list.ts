@@ -16,6 +16,8 @@ export class StorypointList {
   readonly keypointName = input.required<string>();
   // The storypoints of an archived tour are shown without buttons.
   readonly editable = input.required<boolean>();
+  // Nothing is removed from a published tour that has buyers.
+  readonly removable = input.required<boolean>();
   // The storypoint whose removal waits for a confirmation.
   readonly inRemoval = input.required<string | null>();
   readonly pending = input(false);

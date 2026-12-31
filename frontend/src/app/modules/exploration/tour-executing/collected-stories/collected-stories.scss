@@ -1,0 +1,40 @@
+// Keeps the paragraphs the author wrote
+.story-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+// The three kinds of content differ by the marks they have on the map: a red circle for a keypoint
+// and an orange diamond for a storypoint. A leg is a line, so its story has one along the text.
+.keypoint-name,
+.storypoint h3 {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.keypoint-name::before,
+.storypoint h3::before {
+  content: '';
+  flex: none;
+}
+
+.keypoint-name::before {
+  background: var(--color-danger-solid);
+  border-radius: var(--radius-pill);
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.storypoint h3::before {
+  background: var(--color-accent);
+  height: 0.5rem;
+  margin-inline: 0.125rem;
+  transform: rotate(45deg);
+  width: 0.5rem;
+}
+
+.leg-story {
+  border-inline-start: 2px solid var(--color-border-field);
+  padding-inline-start: var(--space-3);
+}

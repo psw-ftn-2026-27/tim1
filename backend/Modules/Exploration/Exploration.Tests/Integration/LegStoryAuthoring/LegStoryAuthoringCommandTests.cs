@@ -32,7 +32,7 @@ public class LegStoryAuthoringCommandTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var assertContext = Factory.CreateContext<ExplorationDbContext>();
         assertContext.Tours.Single(tour => tour.Id == SoldId).Keypoints.Select(keypoint => keypoint.LegStory)
-            .Should().Equal(null, request.Story, null);
+            .Should().Equal(TourSeed.PublishedSoldTrail.Keypoints[0].LegStory, request.Story, TourSeed.PublishedSoldTrail.Keypoints[2].LegStory);
     }
 
     [Fact]

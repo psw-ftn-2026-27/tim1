@@ -13,12 +13,12 @@
         class="button button--small"
         type="button"
         [disabled]="pending() || section() === 'form'"
-        [attr.aria-label]="(story() ? 'Edit story: ' : 'Add story: ') + legName()"
+        [attr.aria-label]="(story() ? 'Edit story: ' : 'Add legstory: ') + legName()"
         (click)="openForm()"
       >
-        {{ story() ? 'Edit story' : 'Add story' }}
+        {{ story() ? 'Edit story' : 'Add legstory' }}
       </button>
-      @if (story()) {
+      @if (story() && removable()) {
         <button
           class="button button--small button--danger"
           type="button"
