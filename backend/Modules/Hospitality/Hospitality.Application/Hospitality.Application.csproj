@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Hospitality.Domain\Hospitality.Domain.csproj" />
     <ProjectReference Include="..\Hospitality.Contracts\Hospitality.Contracts.csproj" />
+    <ProjectReference Include="..\..\Exploration\Exploration.Contracts\Exploration.Contracts.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.Contracts\Identity.Contracts.csproj" />
     <ProjectReference Include="..\..\Notifications\Notifications.Contracts\Notifications.Contracts.csproj" />
   </ItemGroup>

@@ -64,3 +64,26 @@ export interface VenueDto {
 export interface ChangeHourlyCapacityDto {
   hourlyCapacity: number;
 }
+
+export type NoticeStatus = 'Pending' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Expired';
+
+export interface VenueNoticeDto {
+  id: string;
+  tourName: string;
+  entryAt: string;
+  people: number;
+  status: NoticeStatus;
+  canBeDecided: boolean;
+}
+
+export interface VenueNoticeHourDto {
+  hour: number;
+  occupied: number;
+  notices: VenueNoticeDto[];
+}
+
+export interface VenueNoticesDayDto {
+  day: string;
+  capacity: number | null;
+  hours: VenueNoticeHourDto[];
+}

@@ -1,0 +1,24 @@
+.hour {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.hour__header {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.hour__header h2,
+.hour__header p {
+  margin: 0;
+}
+
+.notices {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

@@ -23,4 +23,23 @@ public interface IExplorationApi
     /// Its required keypoint count is null when it was not recorded.
     /// </summary>
     Task<CompletedTourSessionDto?> GetCompletedTourSessionAsync(Guid userId, Guid sessionId);
+
+    /// <summary>
+    /// The notices of a venue for a day ("najave lokala za dan"): every notice whose entry falls on
+    /// the given local day in Serbia (Europe/Belgrade), in any state, ordered by entry time.
+    /// </summary>
+    Task<List<VenueDayNoticeDto>> GetVenueNoticesAsync(Guid venueId, DateOnly localDay);
+
+    /// <summary>
+    /// The venue confirms a notice ("potvrda najave u lokalu"). Throws NotFoundException when the
+    /// notice does not exist or belongs to another venue, and DomainException when it is not pending
+    /// or its departure has come.
+    /// </summary>
+    Task ConfirmVenueNoticeAsync(Guid noticeId, Guid venueId);
+
+    /// <summary>
+    /// The venue rejects a notice ("odbijanje najave u lokalu"); every other notice of the booking is
+    /// cancelled. Throws like <see cref="ConfirmVenueNoticeAsync"/>.
+    /// </summary>
+    Task RejectVenueNoticeAsync(Guid noticeId, Guid venueId);
 }

@@ -18,6 +18,11 @@ internal sealed class TourBookingRepository : ITourBookingRepository
         return _dbContext.TourBookings.FirstOrDefaultAsync(booking => booking.Id == id);
     }
 
+    public Task<TourBooking?> GetByNoticeIdAsync(Guid noticeId)
+    {
+        return _dbContext.TourBookings.FirstOrDefaultAsync(booking => booking.Notices.Any(notice => notice.Id == noticeId));
+    }
+
     public Task<List<TourBooking>> GetDepartingBetweenAsync(DateTime from, DateTime to)
     {
         return _dbContext.TourBookings
