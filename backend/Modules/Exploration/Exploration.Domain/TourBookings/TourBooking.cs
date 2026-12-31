@@ -48,22 +48,28 @@ public sealed class TourBooking : AggregateRoot
         CancelOpenNotices(_notices);
     }
 
-    // P9: the venue rejects its notice and every other notice of the booking is cancelled.
-    public void RejectByVenue(Guid venueId, DateTime now)
+    // "Lokal potvrđuje najavu" (P1, P2).
+    public void ConfirmNotice(Guid noticeId, Guid venueId, DateTime now)
     {
-        var notice = _notices.FirstOrDefault(candidate => candidate.VenueId == venueId)
-            ?? throw new NotFoundException($"The booking has no notice for venue {venueId}.");
-        if (now >= Departure)
-        {
-            throw new DomainException("A notice can be rejected only before the departure.");
-        }
-        if (notice.Status != NoticeStatus.Pending)
-        {
-            throw new DomainException("Only a pending notice can be rejected.");
-        }
+        var notice = FindDecidableNotice(noticeId, venueId, now);
+
+        notice.Confirm();
+    }
+
+    // "Lokal odbija najavu" (P1, P2); every other notice of the booking is cancelled (P9).
+    public void RejectNotice(Guid noticeId, Guid venueId, DateTime now)
+    {
+        var notice = FindDecidableNotice(noticeId, venueId, now);
 
         notice.Reject();
         CancelOpenNotices(_notices);
+    }
+
+    // "Vlasnik još može da odluči": the notice is pending and the departure has not come yet. Before
+    // the departure a notice cannot have expired, so the stored status is enough.
+    public bool CanBeDecided(VenueNotice notice, DateTime now)
+    {
+        return notice.Status == NoticeStatus.Pending && now < Departure;
     }
 
     public void StartSession()
@@ -99,6 +105,11 @@ public sealed class TourBooking : AggregateRoot
         return notice.StatusAt(now, SessionStarted, Departure);
     }
 
+    public bool NoticeOccupiesAt(VenueNotice notice, DateTime now)
+    {
+        return notice.OccupiesAt(now, SessionStarted, Departure);
+    }
+
     // The people this booking brings into the venue in the hour of the given entry (P2, P3).
     internal int PeopleEnteringInHourOf(Guid venueId, DateTime entryAt, DateTime now)
     {
@@ -106,6 +117,18 @@ public sealed class TourBooking : AggregateRoot
             && IsSameHour(notice.EntryAt, entryAt)
             && notice.OccupiesAt(now, SessionStarted, Departure));
         return occupies ? People : 0;
+    }
+
+    // A notice of another venue is not found, so a venue cannot tell it exists (P1).
+    private VenueNotice FindDecidableNotice(Guid noticeId, Guid venueId, DateTime now)
+    {
+        var notice = _notices.FirstOrDefault(candidate => candidate.Id == noticeId && candidate.VenueId == venueId)
+            ?? throw new NotFoundException($"Venue {venueId} has no notice {noticeId} in this booking.");
+        if (!CanBeDecided(notice, now))
+        {
+            throw new DomainException("Only a pending notice can be decided, and only before the departure.");
+        }
+        return notice;
     }
 
     private bool IsRejectedByVenue()

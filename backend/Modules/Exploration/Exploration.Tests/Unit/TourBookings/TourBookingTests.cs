@@ -18,16 +18,22 @@ public class TourBookingTests
 
     private static (Tour Tour, TourBooking Booking) CreateBooking()
     {
+        return CreateBooking(Tavern);
+    }
+
+    // The third keypoint is linked to the given venue, which may also be the restaurant.
+    private static (Tour Tour, TourBooking Booking) CreateBooking(Guid thirdVenue)
+    {
         var tour = new Tour(WellKnownUsers.Explorer, "Gastro šetnja", new string('o', 100), TourDifficulty.Easy, ["gastronomija"], new GroupSize(1, 10));
         tour.AddKeypoint("Trg", "Prva stanica.", Guid.NewGuid(), null, true, new Coordinate(45.25, 19.83));
         tour.AddKeypoint("Restoran", "Druga stanica.", Guid.NewGuid(), null, false, new Coordinate(45.26, 19.83));
         tour.AddKeypoint("Kafana", "Treća stanica.", Guid.NewGuid(), null, false, new Coordinate(45.27, 19.83));
         tour.SetTransportTimes([new TransportTime(TransportMode.Walking, [600, 600])]);
         tour.LinkKeypointToVenue(tour.Keypoints[1].Id, Restaurant, true);
-        tour.LinkKeypointToVenue(tour.Keypoints[2].Id, Tavern, true);
+        tour.LinkKeypointToVenue(tour.Keypoints[2].Id, thirdVenue, true);
 
         var booking = new TourBookingPlanner(new DeparturePlanner()).Book(WellKnownUsers.Explorer, tour, null, TransportMode.Walking,
-            Monday, new TimeOnly(10, 0), 2, [new VenueFacts(Restaurant, 10, true), new VenueFacts(Tavern, 10, true)], [], SundayNoon, true);
+            Monday, new TimeOnly(10, 0), 2, [new VenueFacts(Restaurant, 10, true), new VenueFacts(thirdVenue, 10, true)], [], SundayNoon, true);
         return (tour, booking);
     }
 
@@ -52,7 +58,7 @@ public class TourBookingTests
     {
         var (_, booking) = CreateBooking();
 
-        booking.RejectByVenue(Restaurant, SundayNoon);
+        booking.RejectNotice(booking.Notices[0].Id, Restaurant, SundayNoon);
 
         booking.Notices.Select(notice => notice.Status).Should().Equal(NoticeStatus.Rejected, NoticeStatus.Cancelled);
     }
@@ -81,11 +87,70 @@ public class TourBookingTests
     public void Booking_whose_suggestion_the_tourist_declined_offers_no_new_suggestion()
     {
         var (_, booking) = CreateBooking();
-        booking.RejectByVenue(Restaurant, SundayNoon);
+        booking.RejectNotice(booking.Notices[0].Id, Restaurant, SundayNoon);
         booking.DeclineSuggestion();
 
         var offers = booking.OffersSuggestion(SundayNoon);
 
         offers.Should().BeFalse();
+    }
+
+    [Fact]
+    public void When_a_booking_has_two_notices_for_the_same_venue_confirming_one_leaves_the_other_pending()
+    {
+        var (_, booking) = CreateBooking(Restaurant);
+
+        booking.ConfirmNotice(booking.Notices[1].Id, Restaurant, SundayNoon);
+
+        booking.Notices.Select(notice => notice.Status).Should().Equal(NoticeStatus.Pending, NoticeStatus.Confirmed);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Venue_can_neither_confirm_nor_reject_a_notice_of_another_venue(bool confirming)
+    {
+        var (_, booking) = CreateBooking();
+        var tavernNotice = booking.Notices[1].Id;
+        Action<Guid, Guid, DateTime> decide = confirming ? booking.ConfirmNotice : booking.RejectNotice;
+
+        var deciding = () => decide(tavernNotice, Restaurant, SundayNoon);
+
+        deciding.Should().Throw<NotFoundException>();
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Notice_that_is_not_pending_or_whose_departure_has_come_is_not_confirmed(bool cancelled, bool atDeparture)
+    {
+        var (_, booking) = CreateBooking();
+        if (cancelled)
+        {
+            booking.Cancel(SundayNoon);
+        }
+        var now = atDeparture ? booking.Departure : SundayNoon;
+
+        var confirming = () => booking.ConfirmNotice(booking.Notices[0].Id, Restaurant, now);
+
+        confirming.Should().Throw<DomainException>();
+    }
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    public void Owner_can_still_decide_only_about_a_pending_notice_before_the_departure(bool confirmed, bool atDeparture, bool expected)
+    {
+        var (_, booking) = CreateBooking();
+        if (confirmed)
+        {
+            booking.ConfirmNotice(booking.Notices[0].Id, Restaurant, SundayNoon);
+        }
+        var now = atDeparture ? booking.Departure : SundayNoon;
+
+        var canBeDecided = booking.CanBeDecided(booking.Notices[0], now);
+
+        canBeDecided.Should().Be(expected);
     }
 }

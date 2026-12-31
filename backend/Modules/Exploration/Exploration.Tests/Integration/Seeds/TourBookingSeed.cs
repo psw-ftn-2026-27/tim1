@@ -46,7 +46,7 @@ internal static class TourBookingSeed
 
         ExplorersRejectedInFourDays = Planner.Book(WellKnownUsers.Explorer, Trail, null, TransportMode.Walking,
             Today.AddDays(4), new TimeOnly(10, 0), 2, Venues, [], DateTime.UtcNow, true);
-        ExplorersRejectedInFourDays.RejectByVenue(VenueSeed.SkadarskaKucaForFour.Id, DateTime.UtcNow);
+        ExplorersRejectedInFourDays.RejectNotice(ExplorersRejectedInFourDays.Notices[0].Id, VenueSeed.SkadarskaKucaForFour.Id, DateTime.UtcNow);
     }
 
     public static TourBooking[] All => [ExplorersToday, SecondExplorersToday, FullAtTenInTwoDays, ExplorersInThreeDays, ExplorersRejectedInFourDays];

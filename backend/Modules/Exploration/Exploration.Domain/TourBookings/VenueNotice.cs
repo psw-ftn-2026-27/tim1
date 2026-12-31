@@ -50,6 +50,11 @@ public sealed class VenueNotice : Entity
         return Status is NoticeStatus.Pending or NoticeStatus.Confirmed;
     }
 
+    internal void Confirm()
+    {
+        Status = NoticeStatus.Confirmed;
+    }
+
     internal void Reject()
     {
         Status = NoticeStatus.Rejected;
