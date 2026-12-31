@@ -17,6 +17,7 @@ internal static class TourSeed
     public static readonly Tour PublishedIronGate;
     public static readonly Tour PublishedBelgradeFortress;
     public static readonly Tour DraftWithKeypoints;
+    public static readonly Tour DraftWithLinkedVenue;
     public static readonly Tour PublishedThreePointTrail;
     public static readonly Tour PublishedSoldTrail;
 
@@ -26,6 +27,11 @@ internal static class TourSeed
         DraftWithKeypoints.AddKeypoint("Prva tačka", "Opis prve tačke.", ImageSeed.DraftFirstKeypointPhoto.Id, null, false, new Coordinate(45.2517, 19.8369));
         DraftWithKeypoints.AddKeypoint("Druga tačka", "Opis druge tačke.", ImageSeed.DraftSecondKeypointPhoto.Id, "Tajna druge tačke", true, new Coordinate(45.2671, 19.8335));
         DraftWithKeypoints.SetLength(4.1);
+
+        // Unlinking never asks Hospitality, so the venue id need not belong to a demo venue.
+        DraftWithLinkedVenue = new(WellKnownUsers.Explorer, "Nacrt sa lokalom", "Kratak opis nacrta ture čija je tačka povezana sa lokalom.", TourDifficulty.Easy, ["hrana"], new GroupSize(1, 10));
+        DraftWithLinkedVenue.AddKeypoint("Ručak", "Tačka u lokalu.", ImageSeed.LinkedVenueKeypointPhoto.Id, null, false, new Coordinate(44.8176, 20.4645));
+        DraftWithLinkedVenue.LinkKeypointToVenue(DraftWithLinkedVenue.Keypoints[0].Id, Guid.Parse("90000000-0000-0000-0000-000000000001"), true);
 
         PublishableRiverside = new(WellKnownUsers.Explorer, "Staza uz Dunav", "Staza kreće od Ribarskog ostrva, prati obalu Dunava pored gradske plaže Štrand i završava se kod Mosta slobode, uz više mesta za predah.", TourDifficulty.Easy, ["priroda"], new GroupSize(1, 12));
         PublishableRiverside.AddKeypoint("Početak staze", "Polazna tačka ture.", ImageSeed.RiversideStartPhoto.Id, null, true, new Coordinate(45.2517, 19.8369));
@@ -112,5 +118,5 @@ internal static class TourSeed
         PublishedSoldTrail.Publish(0);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints,PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail, PublishedSoldTrail];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints, DraftWithLinkedVenue, PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail, PublishedSoldTrail];
 }

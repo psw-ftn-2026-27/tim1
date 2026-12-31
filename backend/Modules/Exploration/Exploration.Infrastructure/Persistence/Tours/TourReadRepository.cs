@@ -1,4 +1,5 @@
 using Exploration.Application.KeypointAuthoring;
+using Exploration.Application.KeypointVenueLinking;
 using Exploration.Application.StorypointAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourSearching;
@@ -151,6 +152,20 @@ internal sealed class TourReadRepository : ITourReadRepository
     {
         var keypoints = await GetKeypointsAsync(tourId, authorId);
         return keypoints?.FirstOrDefault(keypoint => keypoint.Id == keypointId);
+    }
+
+    public async Task<KeypointVenueDto?> GetKeypointVenueAsync(Guid tourId, Guid authorId, Guid keypointId)
+    {
+        var keypoints = await _dbContext.Tours
+            .Where(tour => tour.Id == tourId && tour.AuthorId == authorId)
+            .Select(tour => tour.Keypoints
+                .Select(keypoint => new { keypoint.Id, keypoint.VenueId })
+                .ToList())
+            .FirstOrDefaultAsync();
+        return keypoints?
+            .Where(keypoint => keypoint.Id == keypointId)
+            .Select(keypoint => new KeypointVenueDto(keypoint.VenueId))
+            .FirstOrDefault();
     }
 
     // Null when the tour does not exist or belongs to another author, as for the keypoints.

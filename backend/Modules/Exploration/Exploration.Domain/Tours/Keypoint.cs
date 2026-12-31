@@ -11,6 +11,7 @@ public sealed class Keypoint : Entity
     public string? Secret { get; private set; }
     public Coordinate Location { get; private set; }
     public bool PubliclyVisible { get; private set; }
+    public Guid? VenueId { get; private set; }
     // The story of the leg that leads to this keypoint. For the first keypoint that is the way to it.
     public string? LegStory { get; private set; }
 
@@ -48,6 +49,16 @@ public sealed class Keypoint : Entity
     internal void SetPubliclyVisible(bool publiclyVisible)
     {
         PubliclyVisible = publiclyVisible;
+    }
+
+    internal void LinkVenue(Guid venueId)
+    {
+        VenueId = venueId;
+    }
+
+    internal void UnlinkVenue()
+    {
+        VenueId = null;
     }
 
     internal void SetLegStory(string story)

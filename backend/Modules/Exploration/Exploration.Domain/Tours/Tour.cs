@@ -167,6 +167,28 @@ public sealed class Tour : AggregateRoot
         FindKeypoint(keypointId).SetPubliclyVisible(publiclyVisible);
     }
 
+    // The venue belongs to Hospitality, so the keypoint keeps only its id. A new link replaces
+    // the previous one, because a keypoint has at most one venue.
+    public void LinkKeypointToVenue(Guid keypointId, Guid venueId, bool venueIsPremium)
+    {
+        EnsureNotArchived();
+
+        var keypoint = FindKeypoint(keypointId);
+        if (!venueIsPremium)
+        {
+            throw new DomainException("A keypoint can be linked only to a venue whose owner has a premium account.");
+        }
+
+        keypoint.LinkVenue(venueId);
+    }
+
+    public void UnlinkKeypointFromVenue(Guid keypointId)
+    {
+        EnsureNotArchived();
+
+        FindKeypoint(keypointId).UnlinkVenue();
+    }
+
     // Adds or replaces the story of the leg that leads to the keypoint. Buyers do not prevent it.
     public void SetLegStory(Guid keypointId, string story)
     {

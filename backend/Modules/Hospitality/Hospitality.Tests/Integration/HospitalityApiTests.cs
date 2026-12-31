@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Hospitality.Contracts;
+using Hospitality.Domain.Venues;
 using Hospitality.Tests.Integration.Seeds;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -10,6 +11,7 @@ public class HospitalityApiTests : BaseIntegrationTest
 {
     private static readonly VenueInfoDto Vidikovac = new(
         VenueSeed.Vidikovac.Id,
+        VenueSeed.VidikovacOwner,
         VenueSeed.Vidikovac.Name,
         VenueType.Restaurant,
         VenueSeed.Vidikovac.Address,
@@ -60,5 +62,17 @@ public class HospitalityApiTests : BaseIntegrationTest
         var venues = await api.GetVenuesAsync([Guid.NewGuid()]);
 
         venues.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task All_venues_are_returned_with_their_owners()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var api = scope.ServiceProvider.GetRequiredService<IHospitalityApi>();
+
+        var venues = await api.GetAllVenuesAsync();
+
+        venues.Select(venue => venue.Id).Should().BeEquivalentTo(VenueSeed.All.Cast<Venue>().Select(venue => venue.Id));
+        venues.Should().Contain(Vidikovac);
     }
 }

@@ -4,8 +4,9 @@ import { Router, RouterLink } from '@angular/router';
 import { Map, type MapPin } from '../../../../shared/ui/map/map';
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { KeypointDto, TourDto } from '../../api/exploration-api-types';
+import { KeypointDto, LinkedVenueDto, PremiumVenueDto, TourDto } from '../../api/exploration-api-types';
 import { KeypointAuthoring } from '../keypoint-authoring';
+import { KeypointVenue } from '../keypoint-venue/keypoint-venue';
 import {
   KeypointForm,
   KeypointFormModel,
@@ -15,7 +16,7 @@ import {
 } from '../keypoint-form/keypoint-form';
 
 @Component({
-  imports: [KeypointForm, Map, ProtectedImage, RouterLink],
+  imports: [KeypointForm, KeypointVenue, Map, ProtectedImage, RouterLink],
   selector: 'app-edit-keypoint',
   styleUrl: './edit-keypoint.scss',
   templateUrl: './edit-keypoint.html',
@@ -80,6 +81,45 @@ export class EditKeypoint {
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  // The linked venue; the server answers with no body when the keypoint is not linked.
+  protected readonly linkedVenue = httpResource<LinkedVenueDto | null>(
+    () => `/api/exploration/tours/${this.id()}/keypoints/${this.keypointId()}/venue`,
+  );
+
+  // The premium venues the Venue section offers when the author opens its list.
+  protected readonly premiumVenues = httpResource<PremiumVenueDto[]>(
+    () => `/api/exploration/tours/${this.id()}/premium-venues`,
+  );
+
+  protected readonly venuePending = signal(false);
+  protected readonly venueError = signal<string | null>(null);
+
+  protected async linkVenue(venueId: string): Promise<void> {
+    this.venuePending.set(true);
+    this.venueError.set(null);
+    try {
+      await this.keypointAuthoring.linkVenue(this.id(), this.keypointId(), { venueId });
+      this.linkedVenue.reload();
+    } catch (failure) {
+      this.venueError.set(serverMessage(failure, 'Could not link the venue.'));
+    } finally {
+      this.venuePending.set(false);
+    }
+  }
+
+  protected async unlinkVenue(): Promise<void> {
+    this.venuePending.set(true);
+    this.venueError.set(null);
+    try {
+      await this.keypointAuthoring.unlinkVenue(this.id(), this.keypointId());
+      this.linkedVenue.reload();
+    } catch (failure) {
+      this.venueError.set(serverMessage(failure, 'Could not remove the venue link.'));
+    } finally {
+      this.venuePending.set(false);
+    }
+  }
 
   protected async update(value: KeypointFormValue): Promise<void> {
     this.pending.set(true);

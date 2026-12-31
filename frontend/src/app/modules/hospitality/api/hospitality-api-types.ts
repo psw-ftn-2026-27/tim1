@@ -51,6 +51,7 @@ export interface RejectApplicationDto {
 
 export interface VenueDto {
   id: string;
+  ownerId: string;
   name: string;
   type: VenueType;
   address: string;

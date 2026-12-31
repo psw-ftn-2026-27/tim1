@@ -1,0 +1,92 @@
+<section class="card card--flush" aria-labelledby="venue-title">
+  <div class="card-head">
+    <h2 id="venue-title" class="card-title">Venue</h2>
+  </div>
+
+  <div class="card-body venue-body">
+    @if (error(); as message) {
+      <div class="alert alert--danger" role="alert">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <p>{{ message }}</p>
+      </div>
+    }
+
+    @if (linkedVenue(); as venue) {
+      <dl class="data-list">
+        <div>
+          <dt>Name</dt>
+          <dd>{{ venue.name }}</dd>
+        </div>
+        <div>
+          <dt>Type</dt>
+          <dd>{{ venue.type }}</dd>
+        </div>
+        <div class="data-list__wide">
+          <dt>Address</dt>
+          <dd>{{ venue.address }}</dd>
+        </div>
+      </dl>
+      @if (!choosing()) {
+        <div class="venue-actions">
+          <button class="button" type="button" [disabled]="pending()" (click)="choosing.set(true)">Change</button>
+          <button class="button button--danger" type="button" [disabled]="pending()" (click)="unlink.emit()">
+            Remove link
+          </button>
+        </div>
+      }
+    } @else {
+      <p class="meta">This keypoint is not linked to a venue.</p>
+      @if (!choosing()) {
+        <div class="venue-actions">
+          <button class="button button--primary" type="button" [disabled]="pending()" (click)="choosing.set(true)">
+            Link venue
+          </button>
+        </div>
+      }
+    }
+
+    @if (choosing()) {
+      @if (venues(); as list) {
+        @if (list.length === 0) {
+          <p class="empty empty--boxed">No premium venues available.</p>
+        } @else {
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Type</th>
+                <th scope="col">Address</th>
+                <th scope="col" aria-label="Action"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (option of list; track option.id) {
+                <tr>
+                  <td>{{ option.name }}</td>
+                  <td>{{ option.type }}</td>
+                  <td>{{ option.address }}</td>
+                  <td>
+                    <button
+                      class="button button--small"
+                      type="button"
+                      [disabled]="pending()"
+                      [attr.aria-label]="'Select ' + option.name"
+                      (click)="select(option)"
+                    >
+                      Select
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      } @else {
+        <p class="meta" role="status">Loading the premium venues…</p>
+      }
+      <div class="venue-actions">
+        <button class="button" type="button" (click)="choosing.set(false)">Cancel</button>
+      </div>
+    }
+  </div>
+</section>

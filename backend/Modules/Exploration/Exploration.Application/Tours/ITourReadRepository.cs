@@ -1,4 +1,5 @@
 using Exploration.Application.KeypointAuthoring;
+using Exploration.Application.KeypointVenueLinking;
 using Exploration.Application.StorypointAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourSearching;
@@ -17,5 +18,6 @@ public interface ITourReadRepository
     Task<TourDto?> GetByIdAsync(Guid tourId, Guid authorId);
     Task<List<KeypointDto>?> GetKeypointsAsync(Guid tourId, Guid authorId);
     Task<KeypointDto?> GetKeypointAsync(Guid tourId, Guid authorId, Guid keypointId);
+    Task<KeypointVenueDto?> GetKeypointVenueAsync(Guid tourId, Guid authorId, Guid keypointId);
     Task<List<StorypointDto>?> GetStorypointsAsync(Guid tourId, Guid authorId);
 }

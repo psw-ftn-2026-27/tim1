@@ -4,6 +4,7 @@ namespace Hospitality.Application.Venues;
 
 public sealed record VenueDto(
     Guid Id,
+    Guid OwnerId,
     string Name,
     VenueType Type,
     string Address,

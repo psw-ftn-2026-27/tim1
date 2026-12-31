@@ -522,3 +522,20 @@ export interface CreateTourFromSurveyDto {
   tour: CreateTourDto;
   keypoint: AddKeypointDto;
 }
+
+export interface PremiumVenueDto {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+}
+
+export interface LinkedVenueDto {
+  name: string;
+  type: string;
+  address: string;
+}
+
+export interface LinkKeypointToVenueDto {
+  venueId: string;
+}

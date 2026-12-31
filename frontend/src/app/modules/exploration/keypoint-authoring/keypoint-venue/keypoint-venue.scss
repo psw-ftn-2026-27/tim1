@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  margin-top: var(--space-5);
+}
+
+.venue-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.venue-actions {
+  display: flex;
+  gap: var(--space-3);
+}

@@ -70,7 +70,7 @@ public abstract class BaseIntegrationTest
         Factory = factory;
         Factory.Reseed<ExplorationDbContext>(ExplorationSeed.All);
         Factory.ReseedImageFiles(ImageSeed.All);
-        Factory.Reseed<PaymentDbContext>(PurchaseSeed.All);
+        Factory.Reseed<PaymentDbContext>([.. PurchaseSeed.All, .. PremiumSubscriptionSeed.All]);
         RegisterTourPrices();
     }
 
