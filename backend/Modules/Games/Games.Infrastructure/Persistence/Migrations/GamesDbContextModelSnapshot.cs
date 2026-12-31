@@ -110,6 +110,52 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("ExplorationAreas", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.FoodPlaces.FoodPlace", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DishDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DishName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.PrimitiveCollection<string[]>("Labels")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PhotoId")
+                        .HasColumnType("uuid");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Location", "Games.Domain.FoodPlaces.FoodPlace.Location#Location", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FoodPlaces", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.FrameCollections.FrameCollection", b =>
                 {
                     b.Property<Guid>("Id")
@@ -219,6 +265,92 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("GastroChallenges", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.GuessingRounds.Guess", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FoodPlaceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GuessingRoundId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Hint", "Games.Domain.GuessingRounds.Guess.Hint#RevealedHint", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Ring")
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<int>("SharedLabelCount")
+                                .HasColumnType("integer");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuessingRoundId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("Guesses", "games");
+                });
+
+            modelBuilder.Entity("Games.Domain.GuessingRounds.GuessingRound", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DirectionsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Arrival", "Games.Domain.GuessingRounds.GuessingRound.Arrival#Arrival", b1 =>
+                        {
+                            b1.Property<DateTime>("ArrivedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<double>("DistanceMeters")
+                                .HasColumnType("double precision");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Secret", "Games.Domain.GuessingRounds.GuessingRound.Secret#SecretPlace", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<Guid>("FoodPlaceId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Frame")
+                                .HasColumnType("integer");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("GuessingRounds", "games");
                 });
 
             modelBuilder.Entity("Games.Domain.Images.Image", b =>
@@ -853,6 +985,15 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Games.Domain.GuessingRounds.Guess", b =>
+                {
+                    b.HasOne("Games.Domain.GuessingRounds.GuessingRound", null)
+                        .WithMany("Guesses")
+                        .HasForeignKey("GuessingRoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallenges.HiddenPoint", b =>
                 {
                     b.HasOne("Games.Domain.LocationChallenges.LocationChallenge", null)
@@ -1174,6 +1315,11 @@ namespace Games.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Games.Domain.GastroChallenges.GastroChallenge", b =>
                 {
                     b.Navigation("Entries");
+                });
+
+            modelBuilder.Entity("Games.Domain.GuessingRounds.GuessingRound", b =>
+                {
+                    b.Navigation("Guesses");
                 });
 
             modelBuilder.Entity("Games.Domain.LocationChallenges.LocationChallenge", b =>
