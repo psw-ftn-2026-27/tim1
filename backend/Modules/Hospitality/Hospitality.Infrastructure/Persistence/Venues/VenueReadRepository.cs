@@ -24,7 +24,8 @@ internal sealed class VenueReadRepository : IVenueReadRepository
                 venue.Address,
                 venue.Location.Latitude,
                 venue.Location.Longitude,
-                venue.Phone))
+                venue.Phone,
+                venue.HourlyCapacity))
             .FirstOrDefaultAsync();
     }
 
@@ -40,7 +41,8 @@ internal sealed class VenueReadRepository : IVenueReadRepository
                 venue.Address,
                 venue.Location.Latitude,
                 venue.Location.Longitude,
-                venue.Phone))
+                venue.Phone,
+                venue.HourlyCapacity))
             .ToListAsync();
     }
 
@@ -56,7 +58,8 @@ internal sealed class VenueReadRepository : IVenueReadRepository
                 venue.Address,
                 venue.Location.Latitude,
                 venue.Location.Longitude,
-                venue.Phone))
+                venue.Phone,
+                venue.HourlyCapacity))
             .ToListAsync();
     }
 }

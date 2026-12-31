@@ -1,0 +1,48 @@
+<section class="card stack" aria-labelledby="capacity-title">
+  <h2 id="capacity-title">Kapacitet</h2>
+
+  @if (capacity() === null) {
+    <p>Kapacitet nije unet, lokal ne prima najave</p>
+  } @else if (capacity() === 0) {
+    <p>0 – lokal trenutno ne prima najave</p>
+  } @else {
+    <p>{{ capacity() }} gostiju po satu</p>
+  }
+
+  @if (error(); as message) {
+    <p class="alert alert--danger" role="alert">{{ message }}</p>
+  }
+
+  @if (editing()) {
+    <form class="stack" (submit)="submit($event)" novalidate>
+      <div class="field">
+        <label for="hourly-capacity">Gostiju po satu</label>
+        <input
+          id="hourly-capacity"
+          type="number"
+          step="1"
+          aria-describedby="hourly-capacity-hint"
+          [formField]="capacityForm.hourlyCapacity"
+        />
+        <p id="hourly-capacity-hint" class="help">
+          Nova vrednost važi samo za nova zakazivanja; postojeće najave ostaju.
+        </p>
+        @for (problem of capacityForm.hourlyCapacity().errors(); track problem.kind) {
+          <p class="error">{{ problem.message }}</p>
+        }
+      </div>
+      <div class="actions">
+        <button class="button button--primary" type="submit" [disabled]="!capacityForm().valid() || pending()">
+          Sačuvaj
+        </button>
+        <button class="button" type="button" [disabled]="pending()" (click)="editingChange.emit(false)">
+          Otkaži
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="actions">
+      <button class="button" type="button" (click)="open()">Izmeni kapacitet</button>
+    </div>
+  }
+</section>

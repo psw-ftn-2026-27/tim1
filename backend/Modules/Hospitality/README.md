@@ -42,4 +42,6 @@ Nalozi demo ugostitelja nemaju lozinku. Da biste se prijavili kao neki od njih, 
 
 ## Kontrakt
 
-`IHospitalityApi` daje drugim modulima podatke o objektima: `GetVenueByOwnerAsync` vraća objekat jednog vlasnika, a `GetVenuesAsync` više objekata po njihovim ID-jevima. Ne sadrži telefon ni vlasnika, jer ih nijedan modul nije tražio.
+`IHospitalityApi` daje drugim modulima podatke o objektima: `GetVenueByOwnerAsync` vraća objekat jednog vlasnika, `GetVenuesAsync` više objekata po njihovim ID-jevima, a `GetAllVenuesAsync` sve objekte, poređane po nazivu.
+
+Svaki objekat (`VenueInfoDto`) nosi ID, vlasnika, naziv, vrstu, adresu, koordinate i kapacitet po satu, odnosno koliko turista sa tura objekat prima po satu. Kapacitet je `null` kada ga vlasnik nije uneo, a 0 kada objekat trenutno ne prima turiste sa tura. Kontrakt ne sadrži telefon, jer ga nijedan modul nije tražio.
