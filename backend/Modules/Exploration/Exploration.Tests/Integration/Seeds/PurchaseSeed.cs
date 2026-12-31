@@ -31,5 +31,15 @@ internal static class PurchaseSeed
         new ProductReference(ProductType.Tour, TourSeed.ArchivedOrchards.Id),
         0m);
 
-    public static Purchase[] All => [SoldTrailBought, IronGateBoughtByExplorer];
+    public static readonly Purchase VenueTrailBoughtByExplorer = new(
+        WellKnownUsers.Explorer,
+        new ProductReference(ProductType.Tour, TourSeed.PublishedVenueTrail.Id),
+        0m);
+
+    public static readonly Purchase VenueTrailBoughtBySecondExplorer = new(
+        WellKnownUsers.SecondExplorer,
+        new ProductReference(ProductType.Tour, TourSeed.PublishedVenueTrail.Id),
+        0m);
+
+    public static Purchase[] All => [SoldTrailBought, IronGateBoughtByExplorer, VenueTrailBoughtByExplorer, VenueTrailBoughtBySecondExplorer];
 }

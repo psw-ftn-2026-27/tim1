@@ -537,6 +537,50 @@ export interface DeparturePlanDto {
   window: DepartureWindowDto | null;
   nextFullDay: string | null;
   area: TourAreaDto;
+  venueStops: VenueStopDto[];
+  suggestion: SuggestedDepartureDto | null;
+  isBuyer: boolean;
+}
+
+export interface VenueStopDto {
+  position: number;
+  venueName: string;
+  entryMinute: number;
+  hasRoom: boolean | null;
+}
+
+export interface SuggestedDepartureDto {
+  date: string;
+  departure: string;
+}
+
+export interface BookTourDto {
+  tourId: string;
+  date: string;
+  departure: string;
+  transport: TransportMode | null;
+  people: number;
+}
+
+export type NoticeStatus = 'Pending' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Expired';
+
+export interface VenueNoticeDto {
+  venueId: string;
+  venueName: string | null;
+  entryAt: string;
+  status: NoticeStatus;
+}
+
+export interface TourBookingDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  departure: string;
+  transport: TransportMode;
+  people: number;
+  notices: VenueNoticeDto[];
+  offersSuggestion: boolean;
+  suggestion: SuggestedDepartureDto | null;
 }
 
 export interface TourSuggestionDto {

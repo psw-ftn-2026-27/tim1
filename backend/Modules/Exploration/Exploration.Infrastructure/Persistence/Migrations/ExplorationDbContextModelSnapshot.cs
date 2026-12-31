@@ -101,6 +101,44 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.ToTable("LocationSearches", "exploration");
                 });
 
+            modelBuilder.Entity("Exploration.Domain.TourBookings.TourBooking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Departure")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("People")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("SessionStarted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("SuggestionDeclined")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Transport")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Departure");
+
+                    b.HasIndex("TouristId", "TourId");
+
+                    b.ToTable("TourBookings", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
                     b.Property<Guid>("Id")
@@ -496,6 +534,41 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Criteria")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Exploration.Domain.TourBookings.TourBooking", b =>
+                {
+                    b.OwnsMany("Exploration.Domain.TourBookings.VenueNotice", "Notices", b1 =>
+                        {
+                            b1.Property<Guid>("TourBookingId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateTime>("EntryAt");
+
+                            b1.Property<Guid>("Id");
+
+                            b1.Property<Guid>("KeypointId");
+
+                            b1.Property<string>("Status")
+                                .IsRequired();
+
+                            b1.Property<Guid>("VenueId");
+
+                            b1.HasKey("TourBookingId", "__synthesizedOrdinal");
+
+                            b1.ToTable("TourBookings", "exploration");
+
+                            b1
+                                .ToJson("Notices")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourBookingId");
+                        });
+
+                    b.Navigation("Notices");
                 });
 
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>

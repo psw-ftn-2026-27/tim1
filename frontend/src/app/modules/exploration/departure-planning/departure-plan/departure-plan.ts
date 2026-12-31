@@ -1,8 +1,17 @@
+import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, input, signal } from '@angular/core';
-import { FormField, form, max, min } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
-import { DeparturePlanDto, PlannedStopDto, TransportMode } from '../../api/exploration-api-types';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { FormField, form, max, min, required } from '@angular/forms/signals';
+import { Router, RouterLink } from '@angular/router';
+import { serverMessage } from '../../../../shared/util/server-message';
+import {
+  DeparturePlanDto,
+  PlannedStopDto,
+  SuggestedDepartureDto,
+  TransportMode,
+  VenueStopDto,
+} from '../../api/exploration-api-types';
+import { DeparturePlanning } from '../departure-planning';
 
 // The timeline shows the day from 06:00 to midnight, in minutes after midnight.
 const TIMELINE_START = 6 * 60;
@@ -26,34 +35,54 @@ function localToday(): string {
 }
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [DatePipe, FormField, RouterLink],
   selector: 'app-departure-plan',
   styleUrl: './departure-plan.scss',
   templateUrl: './departure-plan.html',
 })
 export class DeparturePlan {
+  private readonly departurePlanning = inject(DeparturePlanning);
+  private readonly router = inject(Router);
+
   protected readonly axisHours = AXIS_HOURS;
 
   readonly id = input.required<string>();
 
   // The departure is minutes after midnight, moved by the slider in 15-minute steps.
-  protected readonly form = form(signal({ date: localToday(), departure: 9 * 60 + 30 }), (path) => {
-    min(path.departure, TIMELINE_START);
-    max(path.departure, TIMELINE_END - 15);
-  });
+  // The number of people is empty until the buyer enters it; the server checks the group size.
+  protected readonly form = form(
+    signal({ date: localToday(), departure: 9 * 60 + 30, people: null as number | null }),
+    (path) => {
+      min(path.departure, TIMELINE_START);
+      max(path.departure, TIMELINE_END - 15);
+      required(path.people, { message: 'Unesite broj ljudi.' });
+    },
+  );
 
   // Null until the tourist picks one; the server then uses walking or the first measured transport.
   private readonly pickedTransport = signal<TransportMode | null>(null);
 
   protected readonly plan = httpResource<DeparturePlanDto>(() => {
-    const { date, departure } = this.form().value();
+    const { date, departure, people } = this.form().value();
     if (date === '') {
       return undefined;
     }
     const transport = this.pickedTransport();
     const query = `date=${date}&departure=${this.formatMinute(departure)}`;
-    return `/api/exploration/tours/${this.id()}/departure-plan?${query}${transport === null ? '' : `&transport=${transport}`}`;
+    return `/api/exploration/tours/${this.id()}/departure-plan?${query}${transport === null ? '' : `&transport=${transport}`}${people === null ? '' : `&people=${people}`}`;
   });
+
+  // The venues without room at the chosen departure; empty while the number of people is missing.
+  protected readonly fullVenues = computed(() =>
+    this.plan.hasValue() ? this.plan.value().venueStops.filter((stop) => stop.hasRoom === false) : [],
+  );
+
+  protected readonly bookingPending = signal(false);
+  protected readonly bookingError = signal<string | null>(null);
+
+  protected readonly canBook = computed(
+    () => this.fullVenues().length === 0 && this.form().valid() && !this.bookingPending(),
+  );
 
   // The window of the day on the axis, or null when the tour cannot be done in full that day.
   protected readonly windowBand = computed(() => {
@@ -63,6 +92,43 @@ export class DeparturePlan {
 
   protected pickTransport(transport: TransportMode): void {
     this.pickedTransport.set(transport);
+  }
+
+  // The premium venue at a stop of the timeline, if it has one.
+  protected venueStop(stop: PlannedStopDto): VenueStopDto | undefined {
+    return this.plan.hasValue()
+      ? this.plan.value().venueStops.find((venue) => venue.position === stop.position)
+      : undefined;
+  }
+
+  // Sets the day and the slider to the suggested departure; the plan follows, nothing is saved.
+  protected pickSuggestion(suggestion: SuggestedDepartureDto): void {
+    this.form.date().value.set(suggestion.date);
+    this.form.departure().value.set(toMinutes(suggestion.departure));
+  }
+
+  protected async book(): Promise<void> {
+    const { date, departure, people } = this.form().value();
+    if (!this.plan.hasValue() || people === null) {
+      return;
+    }
+    this.bookingPending.set(true);
+    this.bookingError.set(null);
+    try {
+      await this.departurePlanning.book({
+        tourId: this.id(),
+        date,
+        departure: `${this.formatMinute(departure)}:00`,
+        transport: this.plan.value().transport,
+        people,
+      });
+      await this.router.navigate(['/exploration/bookings']);
+    } catch (failure) {
+      this.bookingError.set(serverMessage(failure, 'Zakazivanje nije uspelo.'));
+      this.plan.reload();
+    } finally {
+      this.bookingPending.set(false);
+    }
   }
 
   protected stopName(stop: PlannedStopDto): string {

@@ -1,0 +1,57 @@
+<div class="exploration">
+  <div class="page-header">
+    <div class="title-block">
+      <h1>Tours</h1>
+      <nav class="tabs" aria-label="Tours">
+        <a routerLink="/exploration">All tours</a>
+        <a routerLink="/exploration/mine">My tours</a>
+        <a routerLink="/exploration/purchased">Kupljene ture</a>
+        <a routerLink="/exploration/bookings" class="active" aria-current="page">Moja zakazivanja</a>
+        <a routerLink="/exploration/map">Mapa</a>
+        <a routerLink="/exploration/surveys">My surveys</a>
+        <a routerLink="/exploration/surveys/published">Surveys</a>
+      </nav>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <div class="alert alert--danger" role="alert">
+      <p>{{ message }}</p>
+      <button class="alert__dismiss" type="button" aria-label="Zatvori poruku" (click)="error.set(null)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+  }
+
+  @if (bookings.isLoading() && !bookings.hasValue()) {
+    <p class="empty empty--boxed" role="status">Učitavanje zakazivanja…</p>
+  } @else if (bookings.error()) {
+    <div class="alert alert--danger" role="alert">
+      <p>Zakazivanja nije moguće učitati. Prijavi se i pokušaj ponovo.</p>
+    </div>
+  } @else if (bookings.hasValue()) {
+    @if (bookings.value().length === 0) {
+      <div class="empty empty--boxed">
+        <h2>Još nemaš nijedno zakazivanje</h2>
+        <a class="button button--primary" routerLink="/exploration/purchased">Kupljene ture</a>
+      </div>
+    } @else {
+      <ul class="bookings" aria-label="Moja zakazivanja">
+        @for (booking of bookings.value(); track booking.id) {
+          <li>
+            <app-booking-card
+              [booking]="booking"
+              [confirmingCancel]="confirmingId() === booking.id"
+              [pending]="pending()"
+              (bookSuggestion)="bookSuggestion($event)"
+              (declineSuggestion)="declineSuggestion($event)"
+              (cancelRequested)="confirmingId.set($event.id)"
+              (cancelConfirmed)="cancel($event)"
+              (cancelDismissed)="confirmingId.set(null)"
+            />
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

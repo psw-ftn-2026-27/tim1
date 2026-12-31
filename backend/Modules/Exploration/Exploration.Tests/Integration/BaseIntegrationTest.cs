@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Exploration.Domain.Images;
 using Exploration.Domain.Tours;
+using Hospitality.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Payment.Contracts;
 using Payment.Infrastructure.Persistence;
@@ -71,6 +72,7 @@ public abstract class BaseIntegrationTest
         Factory.Reseed<ExplorationDbContext>(ExplorationSeed.All);
         Factory.ReseedImageFiles(ImageSeed.All);
         Factory.Reseed<PaymentDbContext>([.. PurchaseSeed.All, .. PremiumSubscriptionSeed.All]);
+        Factory.Reseed<HospitalityDbContext>(VenueSeed.All);
         RegisterTourPrices();
     }
 

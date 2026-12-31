@@ -352,7 +352,8 @@ public class TourExecutingQueryTests : BaseIntegrationTest
         var tours = await client.GetFromJsonAsync<List<PurchasedTourDto>>(
             "/api/exploration/tour-executions/purchased-tours", JsonOptions);
 
-        tours!.Select(tour => tour.Id).Should().BeEquivalentTo([TourSeed.PublishedSoldTrail.Id, TourSeed.ArchivedOrchards.Id]);
+        tours!.Select(tour => tour.Id).Should().BeEquivalentTo(
+            [TourSeed.PublishedSoldTrail.Id, TourSeed.ArchivedOrchards.Id, TourSeed.PublishedVenueTrail.Id]);
         var archived = tours!.Single(tour => tour.Id == TourSeed.ArchivedOrchards.Id);
         archived.Status.Should().Be(TourStatus.Archived);
         archived.HasStoryCollection.Should().BeTrue();

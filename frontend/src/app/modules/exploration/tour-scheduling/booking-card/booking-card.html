@@ -1,0 +1,77 @@
+@let item = booking();
+<article class="card booking">
+  <div class="booking__header">
+    <div>
+      <h2>{{ item.tourName }}</h2>
+      <p class="meta">
+        <time [attr.datetime]="item.departure">
+          {{ item.departure | date: 'dd.MM.yyyy.' }} u {{ item.departure | date: 'HH:mm' }}
+        </time>
+        · broj ljudi: {{ item.people }}
+      </p>
+    </div>
+    @if (cancellable() && !confirmingCancel()) {
+      <button
+        class="button button--small button--danger"
+        type="button"
+        [disabled]="pending()"
+        (click)="cancelRequested.emit(item)"
+      >
+        Otkaži
+      </button>
+    }
+  </div>
+
+  @if (confirmingCancel()) {
+    <div class="confirm">
+      <p>Otkazati ovo zakazivanje?</p>
+      <div class="form-actions">
+        <button class="button button--small button--danger" type="button" [disabled]="pending()" (click)="cancelConfirmed.emit(item)">
+          Da, otkaži
+        </button>
+        <button class="button button--small" type="button" [disabled]="pending()" (click)="cancelDismissed.emit()">
+          Ne
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (item.notices.length > 0) {
+    <ul class="notices" [attr.aria-label]="'Najave za turu ' + item.tourName">
+      @for (notice of item.notices; track notice.venueId) {
+        <li class="notice">
+          <span class="notice__venue">{{ notice.venueName ?? 'Nepoznat lokal' }}</span>
+          <span class="meta">ulazak u {{ notice.entryAt | date: 'HH:mm' }}</span>
+          <span
+            class="badge"
+            [class.badge--success]="notice.status === 'Confirmed'"
+            [class.badge--danger]="notice.status === 'Rejected'"
+          >
+            {{ statusLabel(notice.status) }}
+          </span>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (item.offersSuggestion) {
+    <div class="alert alert--warning" role="status">
+      @if (item.suggestion; as suggestion) {
+        <p>
+          Najbliži slobodan polazak: {{ suggestion.date | date: 'dd.MM.yyyy.' }} u
+          {{ suggestion.departure.slice(0, 5) }}
+        </p>
+        <div class="form-actions">
+          <button class="button button--small button--primary" type="button" [disabled]="pending()" (click)="bookSuggestion.emit(item)">
+            Zakaži u ovom terminu
+          </button>
+          <button class="button button--small" type="button" [disabled]="pending()" (click)="declineSuggestion.emit(item)">
+            Ne, hvala
+          </button>
+        </div>
+      } @else {
+        <p>Nema slobodnog termina, izaberite drugi dan</p>
+      }
+    </div>
+  }
+</article>
