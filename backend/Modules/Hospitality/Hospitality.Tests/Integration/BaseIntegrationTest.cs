@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Exploration.Infrastructure.Persistence;
 using Hospitality.Infrastructure.Persistence;
 using Hospitality.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -26,5 +27,6 @@ public abstract class BaseIntegrationTest
     {
         Factory = factory;
         Factory.Reseed<HospitalityDbContext>(HospitalitySeed.All);
+        Factory.Reseed<ExplorationDbContext>(ExplorationSeed.All);
     }
 }

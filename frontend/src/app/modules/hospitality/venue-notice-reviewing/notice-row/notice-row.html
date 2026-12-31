@@ -1,0 +1,37 @@
+@let item = notice();
+<div class="notice">
+  <span class="notice__tour">{{ item.tourName }}</span>
+  <span class="meta">ulazak u {{ item.entryAt.slice(0, 5) }} · broj ljudi: {{ item.people }}</span>
+  <span [class]="statusBadges[item.status]">{{ statusLabels[item.status] }}</span>
+
+  @if (item.canBeDecided) {
+    <div class="actions">
+      @if (confirmingReject()) {
+        <span>Odbiti ovu najavu?</span>
+        <button
+          class="button button--small button--danger"
+          type="button"
+          [disabled]="pending()"
+          (click)="rejectConfirmed.emit(item)"
+        >
+          Da, odbij
+        </button>
+        <button class="button button--small" type="button" [disabled]="pending()" (click)="rejectDismissed.emit()">
+          Ne
+        </button>
+      } @else {
+        <button
+          class="button button--small button--primary"
+          type="button"
+          [disabled]="pending()"
+          (click)="confirmed.emit(item)"
+        >
+          Potvrdi
+        </button>
+        <button class="button button--small" type="button" [disabled]="pending()" (click)="rejectRequested.emit(item)">
+          Odbij
+        </button>
+      }
+    </div>
+  }
+</div>

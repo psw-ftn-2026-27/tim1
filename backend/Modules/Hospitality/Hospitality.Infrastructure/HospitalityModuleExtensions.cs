@@ -3,6 +3,7 @@ using Hospitality.Application.PartnershipApplications;
 using Hospitality.Application.PartnershipApplying;
 using Hospitality.Application.PartnershipReview;
 using Hospitality.Application.VenueCapacityEditing;
+using Hospitality.Application.VenueNoticeReviewing;
 using Hospitality.Application.VenueOverview;
 using Hospitality.Application.Venues;
 using Hospitality.Contracts;
@@ -48,5 +49,7 @@ public static class HospitalityModuleExtensions
         services.AddScoped<PartnershipReviewQueries>();
         services.AddScoped<VenueOverviewQueries>();
         services.AddScoped<VenueCapacityEditingService>();
+        services.AddScoped<VenueNoticeReviewingService>();
+        services.AddScoped<VenueNoticeReviewingQueries>();
     }
 }

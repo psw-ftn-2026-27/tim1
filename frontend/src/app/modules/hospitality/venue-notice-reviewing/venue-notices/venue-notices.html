@@ -1,0 +1,60 @@
+<div class="page-narrow">
+  <div class="page-header">
+    <div>
+      <h1>Najave</h1>
+      <p>Grupe sa tura koje dolaze u vaš objekat, po satima.</p>
+    </div>
+  </div>
+
+  <section class="card" aria-label="Dan">
+    <div class="field">
+      <label for="notices-day">Dan</label>
+      <input id="notices-day" type="date" [formField]="dayForm.day" />
+    </div>
+  </section>
+
+  @if (error(); as message) {
+    <p class="alert alert--danger" role="alert">{{ message }}</p>
+  }
+
+  @if (notices.error()) {
+    <p class="alert alert--danger" role="alert">
+      Objekat nije učitan. Prijavite se nalogom ugostitelja i pokušajte ponovo.
+    </p>
+  } @else if (notices.hasValue()) {
+    @let details = notices.value();
+    @if (details.hours.length === 0) {
+      <p class="empty empty--boxed">Nema najava za ovaj dan</p>
+    } @else {
+      @for (hour of details.hours; track hour.hour) {
+        <section class="card hour" [attr.aria-label]="'Najave u ' + formatHour(hour.hour)">
+          <div class="hour__header">
+            <h2>{{ formatHour(hour.hour) }}</h2>
+            @if (details.capacity === null) {
+              <p>{{ hour.occupied }} najavljeno, kapacitet nije unet</p>
+            } @else {
+              <p>{{ hour.occupied }} od {{ details.capacity }}</p>
+            }
+          </div>
+          <ul class="notices">
+            @for (notice of hour.notices; track notice.id) {
+              <li>
+                <app-notice-row
+                  [notice]="notice"
+                  [confirmingReject]="confirmingId() === notice.id"
+                  [pending]="pending()"
+                  (confirmed)="confirm($event)"
+                  (rejectRequested)="confirmingId.set($event.id)"
+                  (rejectConfirmed)="reject($event)"
+                  (rejectDismissed)="confirmingId.set(null)"
+                />
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  } @else if (notices.isLoading()) {
+    <p class="empty empty--boxed" role="status">Učitavamo najave…</p>
+  }
+</div>
