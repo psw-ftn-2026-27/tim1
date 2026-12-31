@@ -1,0 +1,207 @@
+@use '../segment';
+@include segment.base;
+
+section {
+  background: var(--color-bg);
+  padding: clamp(3rem, 5vw, 4.5rem) var(--space-5) calc(clamp(4.5rem, 7vw, 6.25rem) + 190px);
+  position: relative;
+}
+
+.columns {
+  align-items: start;
+  display: grid;
+  gap: 1.75rem 4.5rem;
+  grid-template: 'game text' auto 'game details' auto / 1.35fr 1fr;
+}
+
+.text,
+.details {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.text {
+  align-self: end;
+  grid-area: text;
+}
+
+.details {
+  grid-area: details;
+}
+
+.game {
+  align-self: center;
+  grid-area: game;
+  min-width: 0;
+  position: relative;
+}
+
+dl {
+  display: grid;
+  font-size: 1.125rem;
+  gap: 10px 20px;
+  grid-template-columns: auto 1fr;
+  line-height: 1.45;
+  margin: 0;
+}
+
+dt {
+  font-weight: 800;
+}
+
+dd {
+  margin: 0;
+}
+
+.score {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 0;
+  min-height: 28px;
+}
+
+.postcard {
+  background: var(--color-surface);
+  border-radius: 10px;
+  box-shadow:
+    0 2px 0 var(--color-border),
+    0 24px 50px rgb(10 32 22 / 0.16);
+  padding: clamp(10px, 1.4vw, 18px);
+  position: relative;
+  transform: rotate(-1.6deg);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pieces {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  transition: gap 0.45s cubic-bezier(0.3, 0, 0.2, 1);
+
+  button {
+    aspect-ratio: 1;
+    background-image: url('/images/home/redesign/postcard.jpg');
+    background-size: 300% 200%;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    min-width: 0;
+    padding: 0;
+    transition:
+      transform 0.34s cubic-bezier(0.3, 1.3, 0.5, 1),
+      border-radius 0.4s,
+      box-shadow 0.2s;
+  }
+
+  button:hover {
+    box-shadow: 0 0 0 4px var(--color-accent);
+    z-index: 1;
+  }
+
+  button:focus-visible {
+    outline: 4px solid var(--color-primary);
+    z-index: 2;
+  }
+}
+
+.stamp {
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 5%;
+  top: 7%;
+  transform: rotate(12deg) scale(2.1);
+  width: clamp(92px, 21%, 132px);
+
+  circle,
+  path {
+    fill: none;
+    stroke: #a9532f; // stamp ink
+  }
+
+  .paper {
+    fill: rgb(255 255 255 / 0.9);
+    stroke-width: 5;
+  }
+
+  .inner {
+    stroke-width: 2;
+  }
+
+  path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 10;
+  }
+}
+
+.done {
+  transform: none;
+
+  .pieces {
+    gap: 0;
+  }
+
+  button {
+    border-radius: 0;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .stamp {
+    opacity: 1;
+    transform: rotate(12deg);
+    transition:
+      transform 0.28s cubic-bezier(0.5, 0, 0.9, 0.6) 0.6s,
+      opacity 0.1s 0.6s;
+  }
+}
+
+.hand {
+  height: 50px;
+  left: 18%;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 29%;
+  transform: translate(120px, 150px);
+  transition:
+    transform 0.8s var(--ease-out),
+    opacity 0.25s;
+  width: 44px;
+
+  path {
+    fill: var(--color-surface);
+    stroke: var(--color-text);
+    stroke-linejoin: round;
+    stroke-width: 2.4;
+  }
+
+  &.pointing {
+    opacity: 1;
+    transform: none;
+  }
+
+  &.pressing {
+    opacity: 1;
+    transform: scale(0.84);
+  }
+}
+
+@media (max-width: 860px) {
+  .columns {
+    gap: 2.25rem;
+    grid-template: 'text' auto 'game' auto 'details' auto / minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard,
+  .postcard * {
+    transition: none !important;
+  }
+}

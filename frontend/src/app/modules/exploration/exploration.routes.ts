@@ -1,5 +1,5 @@
 import { inject, isDevMode } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterStateSnapshot } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
 import { PositionTest } from './user-positioning/position-test/position-test';
 import { Routes } from '@angular/router';
@@ -30,7 +30,21 @@ import { RespondSurvey } from './tour-survey-responding/respond-survey/respond-s
 import { SurveyResults } from './tour-survey-results/survey-results/survey-results';
 
 export const explorationRoutes: Routes = [
-  { path: '', component: TourList },
+  {
+    // An opened tour is a child of the list, so the list keeps its filters, scroll and map under it.
+    path: '',
+    component: TourList,
+    children: [
+      {
+        path: 'tour/:id',
+        component: TourPreview,
+        canDeactivate: [
+          (tour: TourPreview, _route: unknown, _state: unknown, next: RouterStateSnapshot) =>
+            next.url.split('?')[0] === '/exploration' ? tour.returnToList() : true,
+        ],
+      },
+    ],
+  },
   {
     path: 'position-test',
     component: PositionTest,
@@ -43,7 +57,6 @@ export const explorationRoutes: Routes = [
   { path: 'mine', component: MyTours },
   { path: 'create', component: CreateTour },
   { path: 'create/from-survey/:surveyId', component: CreateTourFromSurvey },
-  { path: 'tour/:id', component: TourPreview },
   { path: 'tour/:id/edit', component: EditTour },
   { path: 'tour/:id/add-keypoint', component: AddKeypoint },
   { path: 'tour/:id/keypoint/:keypointId/edit', component: EditKeypoint },

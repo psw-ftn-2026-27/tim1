@@ -1,0 +1,330 @@
+@use '../segment';
+@include segment.base;
+@include segment.sticky-scene(4);
+
+.scene {
+  background: linear-gradient(180deg, var(--color-primary) 12%, #14392a 100%);
+  color: var(--color-primary-text);
+}
+
+h2 {
+  color: inherit;
+}
+
+.columns {
+  align-items: center;
+  display: grid;
+  gap: 4.5rem;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  margin-inline: auto;
+  max-width: 75rem;
+  padding-inline: var(--space-5);
+}
+
+.texts {
+  display: grid;
+  grid-area: 1 / 1 / 2 / 3;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(46px);
+  transition:
+    opacity 0.22s,
+    transform 0.5s var(--ease-out),
+    visibility 0s 0.22s;
+  visibility: hidden;
+  width: calc(50% - 36px);
+
+  &:nth-child(2) {
+    justify-self: end;
+  }
+
+  &:nth-child(odd) {
+    padding-left: clamp(24px, 5vw, 72px);
+  }
+}
+
+// data-text: the step that is shown, or two digits while one step gives way to the next
+.texts:not([data-text='0']) .step:nth-child(1),
+.texts[data-text='12'] .step:nth-child(2),
+.texts[data-text='2'] .step:nth-child(2) {
+  transform: translateY(-46px);
+}
+
+.texts[data-text='0'] .step:nth-child(1),
+.texts[data-text='1'] .step:nth-child(2),
+.texts[data-text='2'] .step:nth-child(3) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s,
+    transform 0.7s var(--ease-out),
+    visibility 0s;
+  visibility: visible;
+}
+
+.phone-place {
+  display: grid;
+  grid-area: 1 / 2 / 2 / 3;
+  height: 100%;
+  perspective: 1300px;
+  place-items: center;
+  position: relative;
+}
+
+.phone {
+  height: 562px;
+  position: relative;
+  transform-style: preserve-3d;
+  width: 272px;
+  will-change: transform;
+
+  > b {
+    background: #1c3a2b;
+    border-radius: 46px;
+    inset: 0;
+    position: absolute;
+  }
+}
+
+.face {
+  background: #050f0a;
+  border-radius: 46px;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.34);
+  inset: 0;
+  padding: 9px;
+  position: absolute;
+}
+
+.shadow {
+  background: radial-gradient(
+    closest-side,
+    rgb(2 10 6 / 0.6),
+    rgb(2 10 6 / 0.3) 50%,
+    rgb(2 10 6 / 0)
+  );
+  bottom: -62px;
+  height: 120px;
+  left: -6%;
+  position: absolute;
+  right: -20%;
+  transform: translateZ(-60px);
+}
+
+.screen {
+  background: url('/images/home/redesign/phone-map.jpg') center / cover;
+  border-radius: 37px;
+  color: var(--color-text);
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+
+  > svg {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+  }
+}
+
+.walker {
+  offset-distance: 30%;
+  offset-path: path(
+    'M838 452C800 470 772 420 748 398S712 372 690 352C640 318 612 366 584 398S520 446 478 424C430 398 410 330 362 322S268 420 196 372'
+  );
+  offset-rotate: 0deg;
+}
+
+.glow {
+  fill: var(--color-primary);
+  fill-opacity: 0.18;
+}
+
+.ring {
+  fill: var(--color-surface);
+}
+
+.dot {
+  fill: var(--color-primary);
+}
+
+.no-signal {
+  align-items: center;
+  background: var(--color-text);
+  border-radius: 99px;
+  color: var(--color-primary-text);
+  display: flex;
+  font-size: 0.875rem;
+  font-weight: 700;
+  gap: 6px;
+  left: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  padding: 5px 12px;
+  position: absolute;
+  top: 14px;
+  transform: translateY(-14px);
+  transition:
+    opacity 0.25s,
+    transform 0.4s var(--ease-spring);
+
+  svg {
+    height: 15px;
+    width: 20px;
+  }
+
+  rect {
+    fill: rgb(255 255 255 / 0.45);
+  }
+
+  path {
+    stroke: var(--color-accent-hover);
+    stroke-linecap: round;
+    stroke-width: 2.4;
+  }
+}
+
+.face:not([data-step='0']) .no-signal {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet {
+  background: var(--color-surface);
+  border-radius: 26px;
+  bottom: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  left: 10px;
+  line-height: 1.3;
+  padding: 14px 16px 16px;
+  position: absolute;
+  right: 10px;
+  transform: translateY(125%);
+  transition: transform 0.6s var(--ease-out);
+
+  img {
+    border-radius: 14px;
+    display: block;
+    height: 104px;
+    object-fit: cover;
+    object-position: 50% 32%;
+    width: 100%;
+  }
+
+  p {
+    font-size: 1.0625rem;
+    margin: 12px 0 0;
+  }
+}
+
+.face[data-step='0'] .sheet--download,
+.face[data-step='2'] .sheet--quiz {
+  transform: none;
+}
+
+.face:not([data-step='2']) .sheet--quiz {
+  visibility: hidden;
+}
+
+.bar {
+  background: var(--color-map);
+  border-radius: 4px;
+  height: 7px;
+  margin-top: 10px;
+  overflow: hidden;
+
+  i {
+    background: var(--color-accent);
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+}
+
+.answers {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+
+  button {
+    background: var(--color-surface);
+    border: 2px solid var(--color-primary);
+    border-radius: 13px;
+    color: var(--color-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 800;
+    min-height: 46px;
+    padding: 0;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  button:hover {
+    border-color: var(--color-accent);
+  }
+
+  .wrong {
+    background: var(--color-accent-bg);
+  }
+
+  .right {
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+}
+
+@media (max-width: 860px) {
+  .columns {
+    display: block;
+    padding: 64px 24px 44px;
+    position: relative;
+  }
+
+  .texts {
+    height: 100%;
+  }
+
+  .step {
+    align-self: start;
+    gap: 12px;
+    width: auto;
+
+    &:nth-child(odd) {
+      padding-left: 0;
+    }
+
+    &:nth-child(2) {
+      align-self: end;
+      justify-self: start;
+    }
+  }
+
+  .phone-place {
+    height: auto;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 206px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .sheet,
+  .no-signal {
+    transition: none !important;
+  }
+}

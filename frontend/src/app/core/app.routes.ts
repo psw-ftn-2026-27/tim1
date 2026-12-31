@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { Home } from './home/home';
 import { Login } from './auth/login/login';
 import { Register } from './auth/register/register';
 import { ConfirmEmail } from './auth/confirm-email/confirm-email';
@@ -8,7 +7,7 @@ import { ResetPassword } from './auth/reset-password/reset-password';
 import { AcceptInvitation } from './auth/accept-invitation/accept-invitation';
 
 export const routes: Routes = [
-  { path: '', component: Home },
+  { path: '', loadComponent: () => import('./home/home').then((m) => m.Home) },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'confirm-email', component: ConfirmEmail },

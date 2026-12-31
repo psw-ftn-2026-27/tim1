@@ -12,9 +12,20 @@ header {
   padding-block: var(--space-3);
 }
 
+// Meni, korisnik i pretraga su u istom omotaču, koji ovde ne pravi svoj okvir
+.header-panel {
+  display: contents;
+}
+
 // Pretraga u svom redu ispod menija, poravnata sa logom
 .header-search {
-  padding-block-end: var(--space-3);
+  flex: 1 0 100%;
+}
+
+.logo-pin,
+.menu-toggle,
+.header-progress {
+  display: none;
 }
 
 // Logo levo: narandžasti krug sa planinom i naziv; vodi na početnu stranicu

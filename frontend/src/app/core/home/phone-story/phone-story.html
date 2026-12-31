@@ -1,0 +1,75 @@
+<section class="scene" data-scene="phone">
+  <app-scenery name="phoneHills" />
+  <div class="pinned">
+    <app-scenery name="forestFar" kind="forest" data-forest="far" />
+    <app-scenery name="forestNear" kind="forest" data-forest="near" />
+
+    <div class="front columns">
+      <div class="texts" [attr.data-text]="state().phoneText">
+        <div class="step">
+          <h2>Skini turu pre polaska</h2>
+          <p class="lead">Mapa, tačke i zadaci stanu u telefon dok si još kod kuće.</p>
+        </div>
+        <div class="step">
+          <h2>Signal nestane, ti nastaviš</h2>
+          <p class="lead">Mapa i dalje pokazuje gde si i kuda vodi put.</p>
+        </div>
+        <div class="step">
+          <h2>Stigneš, a tamo te čeka zadatak</h2>
+          <p class="lead">Probaj odmah: odgovori na telefonu.</p>
+        </div>
+      </div>
+
+      <div class="phone-place">
+        <div class="phone" data-phone>
+          <span class="shadow"></span>
+          @for (depth of [18, 15, 12, 9, 6, 3]; track depth) {
+            <b [style.transform]="'translateZ(-' + depth + 'px)'"></b>
+          }
+          <div class="face" [attr.data-step]="state().phoneStep">
+            <div class="screen">
+              <svg viewBox="345 0 338 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g class="walker" data-walker>
+                  <circle class="glow" r="26" />
+                  <circle class="ring" r="14" />
+                  <circle class="dot" r="9" />
+                </g>
+              </svg>
+              <div class="no-signal">
+                <svg viewBox="0 0 20 15" aria-hidden="true">
+                  <rect x="0" y="9" width="3.4" height="5" rx="1" />
+                  <rect x="5" y="6" width="3.4" height="8" rx="1" />
+                  <rect x="10" y="3" width="3.4" height="11" rx="1" />
+                  <rect x="15" y="0" width="3.4" height="14" rx="1" />
+                  <path d="M1 1L18 14" />
+                </svg>
+                Nema signala
+              </div>
+              <div class="sheet sheet--download">
+                {{ state().downloaded ? 'Tura je na telefonu' : 'Preuzimam turu' }}
+                <div class="bar"><i data-download></i></div>
+              </div>
+              <div class="sheet sheet--quiz">
+                <img src="/images/home/redesign/postcard.jpg" alt="Manastir sa kupolama" />
+                <p aria-live="polite">{{ question() }}</p>
+                <div class="answers">
+                  @for (value of answers; track value) {
+                    <button
+                      type="button"
+                      [class.right]="isRight(value)"
+                      [class.wrong]="isWrong(value)"
+                      [attr.aria-pressed]="answer() === value"
+                      (click)="answer.set(value)"
+                    >
+                      {{ value }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

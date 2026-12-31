@@ -1,0 +1,62 @@
+// Shared by the sections of the home page; every section includes it in its own styles.
+@mixin base {
+  :host {
+    display: block;
+  }
+
+  h2 {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .lead {
+    font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+    line-height: 1.5;
+    margin: 0;
+    max-width: 36ch;
+    text-wrap: balance;
+  }
+
+  // Content stands above the hills and above the path
+  .front {
+    position: relative;
+    z-index: 2;
+  }
+
+  .row {
+    margin-inline: auto;
+    max-width: 75rem;
+  }
+
+  .action--big {
+    font-size: 1.1875rem;
+    font-weight: 800;
+    min-height: 3.75rem;
+  }
+
+  @media (max-width: 47.5rem) {
+    .action--big {
+      width: 100%;
+    }
+  }
+}
+
+// A section longer than the screen, with a part that stays in place while it scrolls by
+@mixin sticky-scene($length) {
+  .scene {
+    height: calc(var(--vh, 100vh) * #{$length});
+    position: relative;
+  }
+
+  .pinned {
+    height: var(--vh, 100vh);
+    overflow: clip;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}

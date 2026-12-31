@@ -1,0 +1,55 @@
+@use '../segment';
+@include segment.base;
+
+section {
+  background: var(--color-bg);
+  padding: clamp(3rem, 6vw, 5rem) var(--space-5) calc(clamp(4.5rem, 7vw, 6.25rem) + 170px);
+  position: relative;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4rem 6rem;
+}
+
+.part {
+  align-items: flex-start;
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+
+  p {
+    font-size: 1.1875rem;
+    margin: 0 0 var(--space-2);
+    max-width: 42ch;
+  }
+}
+
+h2 {
+  font-size: clamp(1.875rem, 3.6vw, 2.625rem);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  max-width: 16ch;
+}
+
+.reached {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+footer {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  padding: var(--space-6) var(--space-5);
+  position: relative;
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+}

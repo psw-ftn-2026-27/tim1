@@ -1,0 +1,299 @@
+// Zaglavlje je u src/app/app.html; njegov osnovni izgled je u app.scss, a ovde je samo ono što
+// se menja na stranama redizajna. Dvostruko :has() nadjačava hover pravila iz app.scss.
+
+// Zaglavlje strana sa svetlom temom (redizajn): zelena traka, isti tabovi
+:root:has(.theme-light) app-root:has(.theme-light) {
+  > header {
+    background: var(--color-primary);
+    border: 0;
+    color: var(--color-primary-text);
+    position: relative;
+    z-index: 40;
+  }
+
+  .header-bar {
+    flex-wrap: nowrap;
+    gap: 0 var(--space-5);
+    height: var(--header-height);
+    max-width: 90rem;
+    padding-block: 0;
+  }
+
+  .logo {
+    color: inherit;
+    flex: none;
+    gap: 0.6875rem;
+    min-height: 2.75rem;
+    position: relative;
+  }
+
+  .logo-mark {
+    display: none;
+  }
+
+  .logo-pin {
+    display: block;
+    height: 2.125rem;
+    transform-origin: 50% 95%;
+    transition: transform 0.3s var(--ease-spring);
+    width: 1.6875rem;
+  }
+
+  .logo-pin path:first-child {
+    fill: var(--color-accent);
+  }
+
+  .logo-pin path:last-child {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-linecap: round;
+    stroke-width: 3.2;
+  }
+
+  .logo:hover .logo-pin {
+    transform: translateY(-4px) rotate(-7deg);
+  }
+
+  .logo:focus-visible,
+  .header-panel a:focus-visible {
+    outline-color: var(--color-primary-text);
+  }
+
+  .header-panel > nav {
+    flex-wrap: nowrap;
+    gap: var(--space-5);
+  }
+
+  // Veza: isprekidana mesingana linija se iscrta ispod, a za trenutni deo ostaje
+  .header-panel > nav a,
+  .sign-up {
+    background: none;
+    color: inherit;
+    font-size: var(--font-size-md);
+    padding: 0.625rem 0;
+    position: relative;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .header-panel > nav a::after,
+  .sign-up::after {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-accent-hover) 0 10px,
+      transparent 10px 16px
+    );
+    bottom: 6px;
+    content: '';
+    height: 3px;
+    left: 0;
+    position: absolute;
+    right: 0;
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  .header-panel > nav a:hover::after,
+  .header-panel > nav a.active::after,
+  .sign-up:hover::after {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+
+  .nav-user {
+    flex: none;
+    flex-wrap: nowrap;
+    order: 2;
+  }
+
+  .nav-user .button,
+  .icon-btn {
+    background: transparent;
+    border-color: rgb(255 255 255 / 0.4);
+    color: inherit;
+  }
+
+  .nav-user .button--ghost {
+    border-color: transparent;
+  }
+
+  .nav-user .button:hover,
+  .icon-btn:hover {
+    background: var(--color-primary-light);
+    color: inherit;
+  }
+
+  .email {
+    color: inherit;
+  }
+
+  .avatar {
+    background: var(--color-primary-light);
+  }
+
+  .sign-up {
+    font-weight: 600;
+  }
+
+  .sign-in {
+    align-items: center;
+    border: 2px solid currentcolor;
+    border-radius: 1rem;
+    color: inherit;
+    display: inline-flex;
+    font-weight: 700;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    text-decoration: none;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  .sign-in:hover {
+    background: var(--color-primary-text);
+    color: var(--color-primary);
+  }
+
+  .header-search {
+    color: var(--color-text);
+    flex: 0 1 15rem;
+    min-width: 10rem;
+  }
+}
+
+// Početna: zaglavlje leži preko planete, a kasnije klizi odozgo
+:root:has(app-home.theme-light) app-root:has(app-home.theme-light) {
+  > header {
+    background: transparent;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  > header.hidden,
+  > header.shown {
+    background: var(--color-primary);
+    box-shadow: 0 10px 26px rgb(10 32 22 / 0.2);
+    position: fixed;
+    transform: translateY(-120%);
+    transition: transform 0.42s var(--ease-out);
+  }
+
+  > header.shown,
+  > header:focus-within {
+    transform: none;
+  }
+
+  .shown .header-progress {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-accent-hover) 0 16px,
+      transparent 16px 29px
+    );
+    bottom: 0;
+    display: block;
+    height: 4px;
+    left: 0;
+    position: absolute;
+    right: 0;
+    transform-origin: 0 50%;
+  }
+}
+
+// Uzak ekran: „Meni" otvara iste veze preko celog ekrana, krugom iz samog dugmeta
+@media (max-width: 75rem) {
+  :root:has(.theme-light) app-root:has(.theme-light) {
+    .header-bar {
+      justify-content: space-between;
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+      z-index: 2;
+    }
+
+    .logo {
+      z-index: 2;
+    }
+
+    .header-panel {
+      align-items: flex-start;
+      background: linear-gradient(
+        165deg,
+        var(--color-primary-light),
+        var(--color-primary) 45%,
+        var(--color-primary-dark)
+      );
+      clip-path: circle(0 at calc(100% - 3.6rem) 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      height: 100dvh;
+      left: 0;
+      overflow: auto;
+      padding: 5.5rem var(--space-5) var(--space-6);
+      position: fixed;
+      top: 0;
+      transition:
+        clip-path 0.5s cubic-bezier(0.5, 0, 0.1, 1),
+        visibility 0s 0.5s;
+      visibility: hidden;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .menu-open .header-panel {
+      clip-path: circle(150vmax at calc(100% - 3.6rem) 2rem);
+      transition: clip-path 0.62s cubic-bezier(0.5, 0, 0.1, 1);
+      visibility: visible;
+    }
+
+    .header-panel > nav {
+      align-items: flex-start;
+      flex: none;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .header-panel > nav a {
+      font-size: 2.125rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .nav-user {
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .header-search {
+      flex: none;
+      order: -1;
+      width: 100%;
+    }
+  }
+
+  // Dok je meni otvoren, zaglavlje ne sme da ima transform: on bi zarobio meni preko celog ekrana
+  :root:has(app-home.theme-light) app-root:has(app-home) > header.menu-open {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.theme-light) app-root:has(.theme-light) {
+    > header,
+    .header-panel,
+    .logo-pin,
+    .header-panel > nav a::after {
+      transition: none !important;
+    }
+  }
+}
+
+:root:has(app-root > header.menu-open) {
+  overflow: hidden;
+}

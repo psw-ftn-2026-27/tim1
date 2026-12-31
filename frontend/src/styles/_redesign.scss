@@ -1,0 +1,211 @@
+// Zajedničko za tri strane redizajna: okvir strane i dugme. Koristi tokene svetle teme,
+// pa van strane sa klasom .theme-light ništa odavde ne važi.
+
+// Strana sama određuje širinu i razmake, od ivice do ivice ekrana
+:root:has(.theme-light) main.container {
+  max-width: none;
+  padding: 0;
+}
+
+:root:has(.theme-light) main.stack > * + * {
+  margin-top: 0;
+}
+
+// Podsetnik za potvrdu adrese lebdi u uglu, da ne gura naslovnu sliku i mapu
+:root:has(.theme-light) app-email-confirmation-banner {
+  bottom: var(--space-4);
+  max-width: 24rem;
+  position: fixed;
+  right: var(--space-4);
+  z-index: 9;
+}
+
+// Dugme redizajna: <button class="action action--accent">Krenimo!</button>, ili isti <a>.
+// Pritisak (klasa .pressed i prstenovi od mesta klika) dodaje core/press-effect.ts.
+.action {
+  --edge: var(--color-primary-dark);
+  -webkit-tap-highlight-color: transparent;
+  align-items: center;
+  background: linear-gradient(160deg, var(--color-primary-light), var(--color-primary));
+  border: 0;
+  border-radius: 1rem;
+  box-shadow:
+    0 4px 0 var(--edge),
+    0 8px 16px rgb(10 32 22 / 0.16);
+  color: var(--color-primary-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  gap: var(--space-2);
+  isolation: isolate;
+  justify-content: center;
+  line-height: 1.2;
+  min-height: 3.5rem;
+  padding: 0 2rem;
+  position: relative;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    transform 0.22s var(--ease-spring),
+    box-shadow 0.22s var(--ease-spring),
+    filter 0.2s,
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.2s;
+  user-select: none;
+}
+
+.action--accent {
+  --edge: var(--color-accent-edge);
+  background: linear-gradient(160deg, var(--color-accent-hover), var(--color-accent));
+  color: var(--color-accent-text);
+}
+
+// Okvir koji se na prelazak miša popuni sleva nadesno
+.action--outline {
+  --fill: var(--color-primary);
+  --on-fill: var(--color-primary-text);
+  background: transparent;
+  border: 2px solid var(--color-primary);
+  box-shadow: none;
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.action--outline::before {
+  background: var(--fill);
+  content: '';
+  inset: -1px;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.34s var(--ease-out);
+  z-index: -1;
+}
+
+// Na tamnoj podlozi: beli okvir
+.action--on-dark {
+  --fill: var(--color-primary-text);
+  --on-fill: var(--color-primary);
+  border-color: var(--color-primary-text);
+  color: var(--color-primary-text);
+}
+
+.action--small {
+  font-size: 1rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+}
+
+.action:hover {
+  color: var(--color-primary-text);
+}
+
+.action--accent:hover {
+  color: var(--color-accent-text);
+}
+
+@media (hover: hover) {
+  .action:hover {
+    box-shadow:
+      0 6px 0 var(--edge),
+      0 14px 24px rgb(10 32 22 / 0.24);
+    filter: brightness(1.07);
+    transform: translateY(-2px) scale(1.025);
+  }
+
+  .action--outline:hover {
+    box-shadow: none;
+    color: var(--on-fill);
+    filter: none;
+  }
+
+  .action--outline:hover::before {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+}
+
+.action.pressed,
+.action:active {
+  box-shadow:
+    0 0 0 var(--edge),
+    0 2px 5px rgb(10 32 22 / 0.22);
+  filter: brightness(0.95);
+  transform: translateY(4px);
+  transition-duration: 0.07s;
+}
+
+.action--outline.pressed,
+.action--outline:active {
+  box-shadow: none;
+  transform: scale(0.96);
+}
+
+.action:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.action--on-dark:focus-visible,
+.on-dark .action:focus-visible {
+  outline-color: var(--color-primary-text);
+}
+
+.action-rings {
+  border-radius: 0.875rem;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.action-rings i {
+  animation: action-ring 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  border: 2.5px solid currentcolor;
+  border-radius: 50%;
+  height: 8px;
+  opacity: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 8px;
+}
+
+.action-rings i + i {
+  animation-delay: 0.09s;
+}
+
+.action-rings i + i + i {
+  animation-delay: 0.18s;
+}
+
+@keyframes action-ring {
+  0% {
+    height: 8px;
+    opacity: 0.75;
+    width: 8px;
+  }
+
+  100% {
+    height: 300px;
+    opacity: 0;
+    width: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .action::before {
+    transition: none;
+  }
+
+  .action:hover,
+  .action:active,
+  .action.pressed {
+    transform: none;
+  }
+}

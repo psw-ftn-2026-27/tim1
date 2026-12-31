@@ -1,61 +1,129 @@
-<header>
+<header [class]="headerPlace()" [class.menu-open]="menuOpen()">
   <div class="container header-bar">
     <a class="logo" routerLink="/" aria-label="Explorer, početna stranica">
       <span class="logo-mark">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M3 19 10 7l4 6 2-3 5 9z" />
         </svg>
       </span>
+      <svg class="logo-pin" viewBox="0 0 30 38" aria-hidden="true">
+        <path
+          d="M15 37C12.4 29.4 1.5 25 1.5 14.6A13.5 13.5 0 0 1 28.5 14.6C28.5 25 17.6 29.4 15 37Z"
+        />
+        <path d="M10 24.5C20.5 21.5 8.6 17.2 14.6 14.2C18 12.5 18.6 11 18 8.4" />
+      </svg>
       <span class="logo-text">Explorer</span>
     </a>
 
-    <nav aria-label="Glavni meni">
-      <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-      <a routerLink="/exploration" routerLinkActive="active" ariaCurrentWhenActive="page">Exploration</a>
-      <!-- Server ugostitelju odbija igre i plaćanja, pa mu se te veze ne nude -->
-      @if (!auth.user()?.roles?.includes('venue')) {
-        <a routerLink="/games" routerLinkActive="active" ariaCurrentWhenActive="page">Games</a>
-      }
-      <a routerLink="/social" routerLinkActive="active" ariaCurrentWhenActive="page">Social</a>
-      @if (!auth.user()?.roles?.includes('venue')) {
-        <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page">Payment</a>
-      }
-      @if (auth.user()?.roles?.includes('administrator')) {
-        <a routerLink="/hospitality/admin/applications" routerLinkActive="active" ariaCurrentWhenActive="page">Saradnja</a>
-      }
-      @if (auth.user()?.roles?.includes('venue')) {
-        <a routerLink="/hospitality" routerLinkActive="active" ariaCurrentWhenActive="page">Moj objekat</a>
-      }
-    </nav>
+    <!-- Postoji samo na uskom ekranu strana sa svetlom temom; tada je .header-panel meni preko celog ekrana -->
+    <button
+      class="action action--outline action--on-dark action--small menu-toggle"
+      type="button"
+      aria-controls="header-panel"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      {{ menuOpen() ? 'Zatvori' : 'Meni' }}
+    </button>
 
-    <div class="nav-user">
-      <button class="button button--ghost button--small" type="button" (click)="consent.openBanner()">
-        Kolačići
-      </button>
-      @if (auth.user(); as user) {
-        <a class="icon-btn" routerLink="/notifications" [attr.aria-label]="bellLabel()">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
-          @if (bellCount() !== '') {
-            <span class="bell-count" [class.bell-count--high]="notifications.hasUnreadHigh()" aria-hidden="true">
-              {{ bellCount() }}
-            </span>
-          }
-        </a>
-        <span class="avatar" aria-hidden="true">{{ user.username.charAt(0) }}</span>
-        <span class="email">{{ user.username }}</span>
-        <button class="button button--small" type="button" (click)="auth.logout()">Logout</button>
-      } @else {
-        <a routerLink="/login">Login</a>
-        <a routerLink="/register">Register</a>
+    <div class="header-panel" id="header-panel">
+      <nav aria-label="Glavni meni">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          >Početna</a
+        >
+        <a routerLink="/exploration" routerLinkActive="active" ariaCurrentWhenActive="page">Ture</a>
+        <!-- Server ugostitelju odbija igre i plaćanja, pa mu se te veze ne nude -->
+        @if (!auth.user()?.roles?.includes('venue')) {
+          <a routerLink="/games" routerLinkActive="active" ariaCurrentWhenActive="page">Igre</a>
+        }
+        <a routerLink="/social" routerLinkActive="active" ariaCurrentWhenActive="page">Zajednica</a>
+        @if (!auth.user()?.roles?.includes('venue')) {
+          <a routerLink="/payment" routerLinkActive="active" ariaCurrentWhenActive="page"
+            >Plaćanja</a
+          >
+        }
+        @if (auth.user()?.roles?.includes('administrator')) {
+          <a
+            routerLink="/hospitality/admin/applications"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >Saradnja</a
+          >
+        }
+        @if (auth.user()?.roles?.includes('venue')) {
+          <a routerLink="/hospitality" routerLinkActive="active" ariaCurrentWhenActive="page"
+            >Moj objekat</a
+          >
+        }
+      </nav>
+
+      <div class="nav-user">
+        <button
+          class="button button--ghost button--small"
+          type="button"
+          (click)="consent.openBanner()"
+        >
+          Kolačići
+        </button>
+        @if (auth.user(); as user) {
+          <a class="icon-btn" routerLink="/notifications" [attr.aria-label]="bellLabel()">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2z" />
+              <path d="M10 20a2 2 0 0 0 4 0" />
+            </svg>
+            @if (bellCount() !== '') {
+              <span
+                class="bell-count"
+                [class.bell-count--high]="notifications.hasUnreadHigh()"
+                aria-hidden="true"
+              >
+                {{ bellCount() }}
+              </span>
+            }
+          </a>
+          <span class="avatar" aria-hidden="true">{{ user.username.charAt(0) }}</span>
+          <span class="email">{{ user.username }}</span>
+          <button class="button button--small" type="button" (click)="auth.logout()">
+            Odjavi se
+          </button>
+        } @else {
+          <a class="sign-in" routerLink="/login">Prijavi se</a>
+          <a class="sign-up" routerLink="/register">Registruj se</a>
+        }
+      </div>
+
+      @if (auth.isLoggedIn()) {
+        <div class="header-search">
+          <app-global-search />
+        </div>
       }
     </div>
   </div>
-
-  @if (auth.isLoggedIn()) {
-    <div class="container header-search">
-      <app-global-search />
-    </div>
-  }
+  <div class="header-progress" aria-hidden="true"></div>
 </header>
 
 <main class="container stack">

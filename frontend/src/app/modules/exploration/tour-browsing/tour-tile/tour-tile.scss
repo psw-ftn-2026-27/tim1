@@ -1,0 +1,138 @@
+:host {
+  display: block;
+}
+
+.tile {
+  background: var(--color-primary);
+  border-radius: 20px;
+  box-shadow:
+    0 4px 0 var(--color-primary-dark),
+    0 8px 18px rgb(10 32 22 / 0.18);
+  color: var(--color-primary-text);
+  display: block;
+  height: 150px;
+  overflow: hidden;
+  position: relative;
+  text-decoration: none;
+  transition:
+    transform 0.22s var(--ease-spring),
+    box-shadow 0.22s;
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    box-shadow:
+      0 6px 0 var(--color-primary-dark),
+      0 16px 26px rgb(10 32 22 / 0.26);
+    color: var(--color-primary-text);
+    transform: translateY(-2px) scale(1.012);
+  }
+}
+
+.tile:active {
+  box-shadow: 0 0 0 var(--color-primary-dark);
+  transform: translateY(4px);
+  transition-duration: 0.07s;
+}
+
+.picture,
+.shade {
+  inset: 0;
+  position: absolute;
+}
+
+.picture {
+  background-position: center;
+  background-size: cover;
+}
+
+.shade {
+  background: linear-gradient(
+    90deg,
+    rgb(10 32 22 / 0.86),
+    rgb(10 32 22 / 0.6) 48%,
+    rgb(10 32 22 / 0.34) 74%,
+    rgb(10 32 22 / 0.66)
+  );
+}
+
+.name,
+.nearby,
+.bottom,
+.facts {
+  position: absolute;
+}
+
+.name {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  display: -webkit-box;
+  font-size: 1.4375rem;
+  font-weight: 800;
+  left: 18px;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  max-width: 68%;
+  overflow: hidden;
+  top: 15px;
+}
+
+.nearby {
+  bottom: 38px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  left: 18px;
+  line-height: 1.2;
+}
+
+.bottom {
+  bottom: 14px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  left: 18px;
+  line-height: 1.2;
+}
+
+.facts {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  gap: 7px;
+  right: 16px;
+  top: 14px;
+
+  svg {
+    fill: none;
+    height: 27px;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.9;
+    width: 27px;
+  }
+}
+
+.fact {
+  align-items: baseline;
+  display: flex;
+  gap: 4px;
+  line-height: 1;
+
+  b {
+    font-size: 1.375rem;
+    font-weight: 800;
+  }
+
+  span {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    width: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+}

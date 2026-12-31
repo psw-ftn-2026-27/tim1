@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Exploration.Application.TourBrowsing;
 using Exploration.Domain.Tours;
+using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
 using Shared.Tests;
 using Xunit;
@@ -27,6 +29,21 @@ public class TourBrowsingQueryTests : BaseIntegrationTest
         tours.Items.Should().Contain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
         tours.Items.Should().NotContain(tour => tour.Id == TourSeed.FortressWalk.Id);
         tours.TotalCount.Should().Be(ListedTours.Length);
+    }
+
+    // The domain no longer allows such a tour, so the row is changed past it, as old data has it.
+    [Fact]
+    public async Task A_published_tour_without_keypoints_is_left_out_of_the_list()
+    {
+        using var arrangeContext = Factory.CreateContext<ExplorationDbContext>();
+        await arrangeContext.Database.ExecuteSqlAsync(
+            $"""UPDATE exploration."Tours" SET "Keypoints" = NULL WHERE "Id" = {TourSeed.PublishedVineyards.Id}""");
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var tours = await client.GetFromJsonAsync<PageResult<PricedTourDto>>("/api/exploration/tours/published", JsonOptions);
+
+        tours!.Items.Should().NotContain(tour => tour.Id == TourSeed.PublishedVineyards.Id);
+        tours.TotalCount.Should().Be(ListedTours.Length - 1);
     }
 
     [Fact]

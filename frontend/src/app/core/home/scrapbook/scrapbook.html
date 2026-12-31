@@ -1,0 +1,46 @@
+<section data-scene="book">
+  <svg class="river" viewBox="0 0 1600 230" aria-hidden="true">
+    <path
+      class="land"
+      d="M-60 70C180 10 330 170 620 150S1010 30 1230 80S1500 190 1680 110V520H-60Z"
+    />
+    <path class="shore" d="M-60 70C180 10 330 170 620 150S1010 30 1230 80S1500 190 1680 110" />
+    <path class="water" d="M-60 70C180 10 330 170 620 150S1010 30 1230 80S1500 190 1680 110" />
+    <path class="middle" d="M-60 70C180 10 330 170 620 150S1010 30 1230 80S1500 190 1680 110" />
+    <path
+      class="wavelet"
+      data-wavelet
+      d="M-60 70C180 10 330 170 620 150S1010 30 1230 80S1500 190 1680 110"
+      transform="translate(0 -18)"
+      stroke-dasharray="46 120"
+    />
+    <path
+      class="wavelet"
+      data-wavelet
+      d="M-60 70C180 10 330 170 620 150S1010 30 1230 80S1500 190 1680 110"
+      transform="translate(0 4)"
+      stroke-dasharray="70 190"
+    />
+    <path
+      class="wavelet"
+      data-wavelet
+      d="M-60 70C180 10 330 170 620 150S1010 30 1230 80S1500 190 1680 110"
+      transform="translate(0 22)"
+      stroke-dasharray="34 150"
+    />
+  </svg>
+
+  <div class="front row intro">
+    <h2>Kad se vratiš, ostane spomenar</h2>
+    <p class="lead">
+      Fotografije, beleške i pečati sa mape na jednom mestu. Stoji na tvom profilu, pa svi vide gde
+      ste bili zajedno.
+    </p>
+  </div>
+
+  <app-memory-book class="front" />
+
+  <div class="front more">
+    <a class="action action--accent action--big" [routerLink]="target()">Započni svoj</a>
+  </div>
+</section>

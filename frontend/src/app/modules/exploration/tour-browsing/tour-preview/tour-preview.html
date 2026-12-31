@@ -1,119 +1,191 @@
-<div class="exploration">
-  <a class="back" routerLink="/exploration">
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
-    All tours
+<div class="brass" aria-hidden="true"></div>
+
+<div class="bar">
+  <a
+    class="action action--accent action--small back"
+    [class.away]="scrollingDown()"
+    routerLink="/exploration"
+  >
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5L6 10L12.5 16.5" /></svg>
+    Nazad
   </a>
-
-  @if (preview.isLoading() && !preview.hasValue()) {
-    <p class="empty empty--boxed" role="status">Učitavanje ture…</p>
-  } @else if (preview.error()) {
-    <div class="alert alert--danger" role="alert">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
-      <p>{{ errorMessage() }} <a routerLink="/exploration">Nazad na ture</a></p>
-    </div>
-  } @else if (preview.hasValue()) {
-    @let details = preview.value();
-    @let tour = details.tour;
-
-    <div class="page-header">
-      <h1>{{ tour.name }}</h1>
-      <div class="header-actions">
-        <a class="button" [routerLink]="['/exploration/tour', tour.id, 'plan']">When to go?</a>
-        @if (details.isAuthor) {
-          <a class="button" [routerLink]="['/exploration/tour', tour.id, 'edit']">Uredi turu</a>
-        } @else if (details.hasPurchased) {
-          <a class="button button--primary" routerLink="/exploration/purchased">Kupljene ture</a>
-        }
-      </div>
-    </div>
-
-    <div class="preview">
-      <section class="stack" aria-label="Podaci o turi">
-        <dl class="facts">
-          <div>
-            <dt>Difficulty</dt>
-            <dd>{{ tour.difficulty === 'Moderate' ? 'Medium' : tour.difficulty }}</dd>
-          </div>
-          @if (details.price !== null) {
-            <div>
-              <dt>Price</dt>
-              <dd>{{ details.price === 0 ? 'Free' : details.price + ' EC' }}</dd>
-            </div>
-          }
-          @if (tour.length > 0) {
-            <div>
-              <dt>Length</dt>
-              <dd>{{ formatLength(tour.length) }} km</dd>
-            </div>
-          }
-          <div>
-            <dt>Group size</dt>
-            <dd>{{ tour.groupSize.min }}–{{ tour.groupSize.max }}</dd>
-          </div>
-        </dl>
-
-        <p class="description">{{ tour.description }}</p>
-
-        @if (tour.transportTimes.length > 0) {
-          <ul class="chips" aria-label="Travel times">
-            @for (time of tour.transportTimes; track time.transport) {
-              <li class="chip chip--outline">{{ time.transport }} · {{ time.minutes }} min</li>
-            }
-          </ul>
-        }
-
-        @if (tour.tags.length > 0) {
-          <ul class="chips" aria-label="Tags">
-            @for (tag of tour.tags; track tag) {
-              <li class="chip">#{{ tag }}</li>
-            }
-          </ul>
-        }
-
-        <h2>Ključne tačke ({{ details.keypointCount }})</h2>
-        @if (rows().length === 0) {
-          <p class="empty empty--boxed">Ova tura nema ključnih tačaka.</p>
-        } @else {
-          <ol class="keypoints">
-            @for (row of rows(); track row.position) {
-              <li>
-                @if (row.keypoint; as keypoint) {
-                  <button
-                    class="button keypoint-row"
-                    type="button"
-                    [class.button--primary]="keypoint.id === selectedId()"
-                    (click)="selectedId.set(keypoint.id)"
-                  >
-                    <span class="keypoint-badge">{{ row.position }}</span>
-                    <span>{{ keypoint.name }}</span>
-                  </button>
-                } @else {
-                  <div class="keypoint-row keypoint-row--locked">
-                    <span class="keypoint-badge">
-                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-                    </span>
-                    <span>Ova ključna tačka je dostupna samo kupcima ture</span>
-                  </div>
-                }
-              </li>
-            }
-          </ol>
-        }
-      </section>
-
-      <section class="stack" aria-label="Izabrana ključna tačka">
-        @if (selected(); as keypoint) {
-          <h2>{{ keypoint.position }}. {{ keypoint.name }}</h2>
-          <app-map [pins]="[keypoint.location]" />
-          <p>{{ keypoint.description }}</p>
-          <app-protected-image class="thumb thumb--wide" [src]="imageUrl(keypoint)" />
-          @if (keypoint.secret; as secret) {
-            <p class="secret"><span class="badge badge--gold">Tajna</span> {{ secret }}</p>
-          }
-        } @else {
-          <p class="empty empty--boxed">Izaberi ključnu tačku iz liste.</p>
-        }
-      </section>
-    </div>
-  }
 </div>
+
+<div class="picture">
+  <div class="photo" [style.background-image]="image()"></div>
+  <div class="card-shade"></div>
+  <div class="photo-shade"></div>
+  <div class="title">
+    <div class="row">
+      <h1 class="name">{{ name() }}</h1>
+      <p class="nearby">{{ nearby() }}</p>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1600 46" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 46V26C260 2 430 44 760 30S1240 6 1600 24V46Z" />
+  </svg>
+</div>
+
+<div class="body">
+  <div class="row">
+    @if (!auth.isLoggedIn()) {
+      <div class="message">
+        <h2>Prijavi se da vidiš turu</h2>
+        <p>Objavljene ture za sada vide samo prijavljeni korisnici.</p>
+        <a class="action action--accent" routerLink="/login">Prijavi se</a>
+      </div>
+    } @else if (preview.error()) {
+      <div class="message" role="alert">
+        <h2>Tura nije dostupna</h2>
+        <p>{{ errorMessage() }}</p>
+        <a class="action" routerLink="/exploration">Sve ture</a>
+      </div>
+    } @else if (preview.hasValue()) {
+      @let details = preview.value();
+      @let tour = details.tour;
+      <div class="facts appear">
+        @if (tour.length > 0) {
+          <div>
+            <b>{{ formatLength(tour.length) }} km</b><span>dužina</span>
+          </div>
+        }
+        @for (time of tour.transportTimes; track time.transport) {
+          <div>
+            <b>{{ formatHours(time.minutes) }} h</b>
+            <span>{{ transportLabels[time.transport].toLowerCase() }}</span>
+          </div>
+        }
+        <div>
+          <b>{{ difficultyLabels[tour.difficulty] }}</b
+          ><span>težina</span>
+        </div>
+        <div>
+          <b>{{ tour.groupSize.min }}–{{ tour.groupSize.max }}</b
+          ><span>ljudi u grupi</span>
+        </div>
+      </div>
+
+      <div class="columns appear">
+        <div>
+          <p class="description">{{ tour.description }}</p>
+          @if (tour.tags.length > 0) {
+            <ul class="tags" aria-label="Tagovi">
+              @for (tag of tour.tags; track tag) {
+                <li>{{ tag }}</li>
+              }
+            </ul>
+          }
+
+          <h2>Kuda ideš</h2>
+          @if (details.keypointCount === 0) {
+            <p>Ova tura još nema ključnih tačaka.</p>
+          } @else {
+            <ol>
+              @for (keypoint of details.keypoints; track keypoint.id) {
+                <li
+                  [class.active]="keypoint.id === hoveredId()"
+                  (mouseenter)="hoveredId.set(keypoint.id)"
+                  (mouseleave)="hoveredId.set(null)"
+                >
+                  <i>{{ keypoint.position }}</i>
+                  <h3>{{ keypoint.name }}</h3>
+                  <p>{{ keypoint.description }}</p>
+                  @if (keypoint.secret; as secret) {
+                    <p class="secret"><strong>Tajna:</strong> {{ secret }}</p>
+                  }
+                  <app-protected-image class="keypoint-photo" [src]="imageUrl(keypoint)" />
+                </li>
+              }
+              @if (hiddenCount() > 0) {
+                <li>
+                  <i>?</i>
+                  <h3>
+                    {{
+                      hiddenCount() === 1
+                        ? 'Još jedna tačka'
+                        : 'Broj skrivenih tačaka: ' + hiddenCount()
+                    }}
+                  </h3>
+                  <p>Vide je samo kupci ture.</p>
+                </li>
+              }
+            </ol>
+          }
+        </div>
+
+        <aside>
+          @if (details.keypoints.length > 0) {
+            <div>
+              <app-route-map [keypoints]="details.keypoints" [activeId]="hoveredId()" />
+              <p class="sketch">Putanja je skica kroz tačke koje vidiš.</p>
+            </div>
+          }
+          <div class="buy">
+            @if (details.price !== null) {
+              <p class="price">{{ formatPrice(details.price) }}</p>
+            }
+            @if (details.isAuthor) {
+              <a class="action action--accent" [routerLink]="['/exploration/tour', tour.id, 'edit']"
+                >Uredi turu</a
+              >
+            } @else if (details.hasPurchased) {
+              <a class="action action--accent" routerLink="/exploration/purchased">Kreni na turu</a>
+            } @else if (details.price !== null) {
+              <a class="action action--accent" routerLink="/payment/products">
+                {{ details.price === 0 ? 'Uzmi turu' : 'Kupi turu' }}
+              </a>
+            }
+          </div>
+          <div class="more">
+            <a [routerLink]="['/exploration/tour', tour.id, 'plan']">Kada krenuti?</a>
+            <a [routerLink]="['/exploration/tour', tour.id, 'reviews']">Recenzije</a>
+          </div>
+        </aside>
+      </div>
+    } @else {
+      <div role="status" aria-label="Učitavam turu">
+        <div class="facts">
+          <div class="bone bone--fact"></div>
+          <div class="bone bone--fact"></div>
+          <div class="bone bone--fact"></div>
+        </div>
+        <div class="columns">
+          <div>
+            <div class="bone bone--line"></div>
+            <div class="bone bone--line"></div>
+            <div class="bone bone--short"></div>
+            <div class="bone bone--place"></div>
+            <div class="bone bone--place"></div>
+            <div class="bone bone--place"></div>
+          </div>
+          <aside>
+            <div class="bone bone--map"></div>
+            <div class="bone bone--place"></div>
+          </aside>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- On a phone the price and the button stay at the bottom of the screen -->
+@if (preview.hasValue()) {
+  @let details = preview.value();
+  @let tour = details.tour;
+  <div class="buy-bar">
+    @if (details.price !== null) {
+      <p class="price">{{ formatPrice(details.price) }}</p>
+    }
+    @if (details.isAuthor) {
+      <a class="action action--accent" [routerLink]="['/exploration/tour', tour.id, 'edit']"
+        >Uredi turu</a
+      >
+    } @else if (details.hasPurchased) {
+      <a class="action action--accent" routerLink="/exploration/purchased">Kreni na turu</a>
+    } @else if (details.price !== null) {
+      <a class="action action--accent" routerLink="/payment/products">
+        {{ details.price === 0 ? 'Uzmi turu' : 'Kupi turu' }}
+      </a>
+    }
+  </div>
+}
