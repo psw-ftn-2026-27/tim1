@@ -609,8 +609,6 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
                             b1.Property<string>("Secret");
 
-                            b1.Property<Guid?>("VenueId");
-
                             b1.HasKey("TourId", "__synthesizedOrdinal");
 
                             b1.ToTable("Tours", "exploration");
