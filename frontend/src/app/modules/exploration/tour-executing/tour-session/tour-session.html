@@ -115,6 +115,34 @@
       }
     </section>
 
+    @if (readableStorypoints().length > 0) {
+      <section class="stack">
+        <h2>Otkrivena mesta</h2>
+        <ul class="discovered">
+          @for (storypoint of readableStorypoints(); track storypoint.id) {
+            <li class="list-card">
+              <div class="list-card__main">
+                <strong>{{ storypoint.name }}</strong>
+                @if (storypoint.foundEarlier) {
+                  <p class="meta">Otkriveno ranije</p>
+                }
+              </div>
+              <div class="list-card__end">
+                <button
+                  class="button button--small"
+                  type="button"
+                  [attr.aria-label]="'Pročitaj priču: ' + storypoint.name"
+                  (click)="openStorypoint(storypoint.id)"
+                >
+                  Pročitaj priču
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
     <section class="stack">
       <h2>Ključne tačke</h2>
       <ol class="keypoints">
@@ -148,30 +176,5 @@
         }
       </ol>
     </section>
-
-    @if (active && details.discoveredStorypoints.length > 0) {
-      <section class="stack">
-        <h2>Otkrivena mesta</h2>
-        <ul class="discovered">
-          @for (storypoint of details.discoveredStorypoints; track storypoint.id) {
-            <li class="list-card">
-              <div class="list-card__main">
-                <strong>{{ storypoint.name }}</strong>
-              </div>
-              <div class="list-card__end">
-                <button
-                  class="button button--small"
-                  type="button"
-                  [attr.aria-label]="'Pročitaj priču: ' + storypoint.name"
-                  (click)="openStorypoint(storypoint.id)"
-                >
-                  Pročitaj priču
-                </button>
-              </div>
-            </li>
-          }
-        </ul>
-      </section>
-    }
   }
 </div>

@@ -147,6 +147,15 @@ export class TourSession {
       if (keypoint?.legStory) return this.legStory(keypoint.name, keypoint.legStory, true);
     }
 
+    // One from an earlier walk has no id here: closing it must not keep it from opening by itself
+    // when the tourist reaches it on this walk.
+    const earlier = session.earlierStorypoints.find(
+      (s) => opened?.kind === 'storypoint' && s.id === opened.id,
+    );
+    if (earlier) {
+      return { title: earlier.name, text: earlier.story, storypointId: null, closable: true };
+    }
+
     const storypoint =
       session.discoveredStorypoints.find((s) => opened?.kind === 'storypoint' && s.id === opened.id) ??
       this.waitingStorypoints()[0];
@@ -156,6 +165,16 @@ export class TourSession {
 
     const next = this.nextKeypoint();
     return next?.legStory ? this.legStory(next.name, next.legStory, false) : null;
+  });
+
+  // The stories the tourist may read again: those found on this walk, then those from earlier ones.
+  protected readonly readableStorypoints = computed(() => {
+    const session = this.activeSession();
+    if (!session) return [];
+    return [
+      ...session.discoveredStorypoints.map((s) => ({ ...s, foundEarlier: false })),
+      ...session.earlierStorypoints.map((s) => ({ ...s, foundEarlier: true })),
+    ];
   });
 
   // The tourist's position, the next keypoint and, while the session is active, its storypoints.
