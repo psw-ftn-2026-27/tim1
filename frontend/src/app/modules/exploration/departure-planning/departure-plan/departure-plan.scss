@@ -4,26 +4,36 @@
   padding-bottom: var(--space-7);
 }
 
+// Every field is a label and a control of the same height. The day is as wide as the labels of the
+// timeline, so the slider begins where the timeline's axis does.
 .controls {
-  align-items: end;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-  padding: var(--space-4) var(--space-5);
-}
-
-.departure {
-  flex: 1 1 16rem;
+  align-items: start;
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: 12.5rem minmax(0, 1fr) auto;
 }
 
 .departure input {
+  accent-color: var(--color-accent);
+  margin: 0;
+  padding-inline: 0;
   width: 100%;
+}
+
+.transports__label {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
 }
 
 .transports {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.transports .button {
+  min-height: var(--control-height-field);
 }
 
 .timeline {
@@ -146,6 +156,10 @@
 }
 
 @media (max-width: 48rem) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .axis {
     margin-left: 0;
   }

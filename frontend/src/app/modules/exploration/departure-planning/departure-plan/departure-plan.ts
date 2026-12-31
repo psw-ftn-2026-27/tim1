@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, input, signal } from '@angular/core';
 import { FormField, form, max, min } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
+import { Weather, WeatherVisit } from '../../../../shared/ui/weather/weather';
 import { DeparturePlanDto, PlannedStopDto, TransportMode } from '../../api/exploration-api-types';
 
 // The timeline shows the day from 06:00 to midnight, in minutes after midnight.
@@ -26,7 +27,7 @@ function localToday(): string {
 }
 
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, Weather],
   selector: 'app-departure-plan',
   styleUrl: './departure-plan.scss',
   templateUrl: './departure-plan.html',
@@ -53,6 +54,22 @@ export class DeparturePlan {
     const transport = this.pickedTransport();
     const query = `date=${date}&departure=${this.formatMinute(departure)}`;
     return `/api/exploration/tours/${this.id()}/departure-plan?${query}${transport === null ? '' : `&transport=${transport}`}`;
+  });
+
+  // Null while a new plan is on the way; the weather then keeps the forecast it has.
+  protected readonly areaCenter = computed(() =>
+    this.plan.hasValue() ? this.plan.value().area.center : null,
+  );
+
+  // What the weather is shown for, or null when there is no day or the visit cannot be planned.
+  protected readonly visit = computed<WeatherVisit | null>(() => {
+    const { date, departure } = this.form().value();
+    if (date === '' || this.plan.error()) return null;
+    return {
+      date,
+      from: departure,
+      to: this.plan.hasValue() ? this.plan.value().finishMinute : null,
+    };
   });
 
   // The window of the day on the axis, or null when the tour cannot be done in full that day.
