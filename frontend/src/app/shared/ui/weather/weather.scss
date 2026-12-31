@@ -1,0 +1,102 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.days {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.day {
+  align-content: start;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  display: grid;
+  font-size: var(--font-size-sm);
+  gap: var(--space-1);
+  justify-items: center;
+  padding: var(--space-2-5) var(--space-1);
+}
+
+.day--today {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-field);
+}
+
+.day__name {
+  color: var(--color-text-muted);
+}
+
+.day__temperatures {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.day__chance {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.day__chance--wet {
+  color: var(--color-info);
+}
+
+.visit-day {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.alert p {
+  margin: 0;
+}
+
+// The source and the button stay at the bottom when the card is taller than the forecast.
+.foot {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.source {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  margin: 0;
+}
+
+.source a {
+  color: inherit;
+}
+
+// Five days stay in one row on a phone: the temperatures go one under the other.
+@media (max-width: 40rem) {
+  .days {
+    gap: var(--space-1);
+  }
+
+  .day {
+    padding-inline: 0;
+  }
+
+  .day__temperatures {
+    align-items: center;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .day__separator,
+  .day__chance-name {
+    display: none;
+  }
+}
