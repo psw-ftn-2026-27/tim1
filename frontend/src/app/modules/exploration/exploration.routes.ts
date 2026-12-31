@@ -30,6 +30,7 @@ import { CreateSurvey } from './tour-survey-authoring/create-survey/create-surve
 import { PublishedSurveys } from './tour-survey-responding/published-surveys/published-surveys';
 import { RespondSurvey } from './tour-survey-responding/respond-survey/respond-survey';
 import { SurveyResults } from './tour-survey-results/survey-results/survey-results';
+import { MyBookings } from './tour-scheduling/my-bookings/my-bookings';
 
 export const explorationRoutes: Routes = [
   { path: '', component: TourList },
@@ -56,6 +57,7 @@ export const explorationRoutes: Routes = [
   { path: 'tour/:id/plan', component: DeparturePlan },
   { path: 'preferences', component: TourPreferences },
   { path: 'purchased', component: PurchasedTours },
+  { path: 'bookings', component: MyBookings },
   { path: 'map', component: TourMap },
   { path: 'execution/:id', component: TourSession },
   { path: 'execution/:id/collection', component: StoryCollection },

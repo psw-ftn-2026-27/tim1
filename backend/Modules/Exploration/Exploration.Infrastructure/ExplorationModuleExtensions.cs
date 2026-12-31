@@ -10,11 +10,13 @@ using Exploration.Application.LegStoryAuthoring;
 using Exploration.Application.LocationSearches;
 using Exploration.Application.StorypointAuthoring;
 using Exploration.Application.TourAuthoring;
+using Exploration.Application.TourBookings;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourExecuting;
 using Exploration.Application.TourExecutions;
 using Exploration.Application.TourPreferenceEditing;
 using Exploration.Application.TourReviewing;
+using Exploration.Application.TourScheduling;
 using Exploration.Application.TourReviews;
 using Exploration.Application.TourSearching;
 using Exploration.Application.TourStatistics;
@@ -33,8 +35,10 @@ using Exploration.Infrastructure.Persistence.AvailabilitySchedules;
 using Exploration.Infrastructure.Persistence.Images;
 using Exploration.Infrastructure.Persistence.LocationSearches;
 using Exploration.Domain.AvailabilitySchedules;
+using Exploration.Domain.TourBookings;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourReviews;
+using Exploration.Infrastructure.Persistence.TourBookings;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourReviews;
 using Exploration.Infrastructure.Persistence.TourSurveys;
@@ -82,6 +86,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ITourSurveyReadRepository, TourSurveyReadRepository>();
         services.AddScoped<IAvailabilityScheduleRepository, AvailabilityScheduleRepository>();
         services.AddScoped<IAvailabilityScheduleReadRepository, AvailabilityScheduleReadRepository>();
+        services.AddScoped<ITourBookingRepository, TourBookingRepository>();
+        services.AddScoped<TourBookingPlanner>();
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();
@@ -112,6 +118,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<KeypointAvailabilityEditingService>();
         services.AddScoped<KeypointAvailabilityEditingQueries>();
         services.AddScoped<DeparturePlanningQueries>();
+        services.AddScoped<TourSchedulingService>();
+        services.AddScoped<TourSchedulingQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
         services.AddScoped<ISearchSource, TourSearchSource>();
 

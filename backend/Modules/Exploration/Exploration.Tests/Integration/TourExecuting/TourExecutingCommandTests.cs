@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Exploration.Application.TourExecuting;
 using Exploration.Application.Tours;
+using Exploration.Domain.TourBookings;
 using Exploration.Domain.TourExecutions;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Tests.Integration.Seeds;
@@ -248,5 +249,32 @@ public class TourExecutingCommandTests : BaseIntegrationTest
         var response = await client.PostAsync($"{ExecutionsUrl}/{TourExecutionSeed.ExplorersFreshBelgradeFortress.Id}/abandon", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Starting_a_session_of_a_booked_tour_records_that_the_session_started()
+    {
+        var booking = TourBookingSeed.ExplorersToday;
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsJsonAsync(ExecutionsUrl, new StartTourExecutionDto(TourSeed.PublishedVenueTrail.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var context = Factory.CreateContext<ExplorationDbContext>();
+        context.TourBookings.Single(stored => stored.Id == booking.Id).SessionStarted.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Abandoning_a_session_cancels_the_notices_of_the_venues_the_tourist_has_not_reached()
+    {
+        var booking = TourBookingSeed.SecondExplorersToday;
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+
+        var response = await client.PostAsync($"{ExecutionsUrl}/{TourExecutionSeed.SecondExplorersVenueTrailAtFirst.Id}/abandon", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var context = Factory.CreateContext<ExplorationDbContext>();
+        context.TourBookings.Single(stored => stored.Id == booking.Id).Notices.Select(notice => notice.Status)
+            .Should().Equal(NoticeStatus.Pending, NoticeStatus.Cancelled);
     }
 }

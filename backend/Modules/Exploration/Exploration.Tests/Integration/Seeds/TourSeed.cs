@@ -20,6 +20,7 @@ internal static class TourSeed
     public static readonly Tour DraftWithLinkedVenue;
     public static readonly Tour PublishedThreePointTrail;
     public static readonly Tour PublishedSoldTrail;
+    public static readonly Tour PublishedVenueTrail;
 
     static TourSeed()
     {
@@ -121,7 +122,20 @@ internal static class TourSeed
         PublishedSoldTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedSoldTrail.SetLength(2.0);
         PublishedSoldTrail.Publish(0);
+
+        // Ten minutes of walking between the keypoints, each at a venue of VenueSeed. Konak Sirmijum
+        // has no premium any more, as when its owner's premium ends after the link was made.
+        PublishedVenueTrail = new(WellKnownUsers.Explorer, "Gastro staza", "Staza od restorana u Skadarliji preko kafeterije na trgu do konaka, sa zakazanim ulaskom u svaki lokal na putu i kratkim predahom.", TourDifficulty.Easy, ["hrana"], new GroupSize(1, 10));
+        PublishedVenueTrail.AddKeypoint("Restoran", "Prva tačka u restoranu.", ImageSeed.VenueTrailFirstPhoto.Id, null, true, new Coordinate(44.8176, 20.4645));
+        PublishedVenueTrail.AddKeypoint("Kafeterija", "Druga tačka u kafeteriji.", ImageSeed.VenueTrailSecondPhoto.Id, null, false, new Coordinate(44.8190, 20.4630));
+        PublishedVenueTrail.AddKeypoint("Konak", "Treća tačka u konaku.", ImageSeed.VenueTrailThirdPhoto.Id, null, false, new Coordinate(44.8200, 20.4610));
+        PublishedVenueTrail.LinkKeypointToVenue(PublishedVenueTrail.Keypoints[0].Id, VenueSeed.SkadarskaKucaForFour.Id, true);
+        PublishedVenueTrail.LinkKeypointToVenue(PublishedVenueTrail.Keypoints[1].Id, VenueSeed.KafeterijaTrgForFour.Id, true);
+        PublishedVenueTrail.LinkKeypointToVenue(PublishedVenueTrail.Keypoints[2].Id, VenueSeed.KonakSirmijumForTen.Id, true);
+        PublishedVenueTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [600, 600])]);
+        PublishedVenueTrail.SetLength(1.0);
+        PublishedVenueTrail.Publish(0);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints, DraftWithLinkedVenue, PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail, PublishedSoldTrail];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedLakeside, PublishedUnregistered, ArchivedOrchards, DraftWithKeypoints, DraftWithLinkedVenue, PublishedIronGate, PublishedBelgradeFortress, PublishedThreePointTrail, PublishedSoldTrail, PublishedVenueTrail];
 }

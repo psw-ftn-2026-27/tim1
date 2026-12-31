@@ -1,6 +1,8 @@
+using Exploration.Application.TourBookings;
 using Exploration.Application.TourExecutions;
 using Exploration.Application.Tours;
 using Exploration.Application.UserPositions;
+using Exploration.Domain.TourBookings;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.Tours;
 using Payment.Contracts;
@@ -16,6 +18,8 @@ public sealed class TourExecutingService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPaymentApi _paymentApi;
     private readonly TourExecutionStarter _starter;
+    private readonly ITourBookingRepository _bookingRepository;
+    private readonly TourBookingPlanner _bookingPlanner;
 
     public TourExecutingService(
         ITourExecutionRepository executionRepository,
@@ -23,7 +27,9 @@ public sealed class TourExecutingService
         IUserPositionRepository userPositionRepository,
         IUnitOfWork unitOfWork,
         IPaymentApi paymentApi,
-        TourExecutionStarter starter)
+        TourExecutionStarter starter,
+        ITourBookingRepository bookingRepository,
+        TourBookingPlanner bookingPlanner)
     {
         _executionRepository = executionRepository;
         _tourRepository = tourRepository;
@@ -31,6 +37,8 @@ public sealed class TourExecutingService
         _unitOfWork = unitOfWork;
         _paymentApi = paymentApi;
         _starter = starter;
+        _bookingRepository = bookingRepository;
+        _bookingPlanner = bookingPlanner;
     }
 
     public async Task<Guid> StartAsync(Guid touristId, StartTourExecutionDto dto)
@@ -44,6 +52,10 @@ public sealed class TourExecutingService
             var existingExecutions = await _executionRepository.GetByTouristAndTourAsync(touristId, dto.TourId);
             var execution = _starter.Start(touristId, dto.TourId, startPosition, purchased, existingExecutions, tour.Keypoints);
             _executionRepository.Add(execution);
+            foreach (var booking in await GetTodaysBookingsAsync(touristId, dto.TourId))
+            {
+                booking.StartSession();
+            }
             await _unitOfWork.SaveChangesAsync();
             return execution.Id;
         });
@@ -65,10 +77,14 @@ public sealed class TourExecutingService
         });
 
     public Task AbandonAsync(Guid touristId, Guid executionId)
-        => ChangeExecutionAsync(touristId, executionId, execution =>
+        => ChangeExecutionAsync(touristId, executionId, async execution =>
         {
             execution.Abandon();
-            return Task.CompletedTask;
+            var reachedKeypointIds = execution.ReachedKeypoints.Select(reached => reached.KeypointId).ToList();
+            foreach (var booking in await GetTodaysBookingsAsync(touristId, execution.TourId))
+            {
+                booking.AbandonTour(reachedKeypointIds);
+            }
         });
 
     private async Task ChangeExecutionAsync(Guid touristId, Guid executionId, Func<TourExecution, Task> change)
@@ -83,6 +99,17 @@ public sealed class TourExecutingService
             await change(execution);
             return await _unitOfWork.SaveChangesAsync();
         });
+    }
+
+    // The tourist's bookings of the tour whose departure falls on today's date in Serbia (P7, P8).
+    private Task<List<TourBooking>> GetTodaysBookingsAsync(Guid touristId, Guid tourId)
+    {
+        var today = _bookingPlanner.DateOf(DateTime.UtcNow);
+        return _bookingRepository.GetByTouristAndTourDepartingBetweenAsync(
+            touristId,
+            tourId,
+            _bookingPlanner.ToUtc(today, TimeOnly.MinValue),
+            _bookingPlanner.ToUtc(today.AddDays(1), TimeOnly.MinValue));
     }
 
     // The position the tourist last saved in the position simulator is the only source of their position.

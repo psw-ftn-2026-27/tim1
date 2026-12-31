@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Exploration.Application.DeparturePlanning;
+using Exploration.Application.TourBookings;
 using Exploration.Domain.AvailabilitySchedules;
 using Exploration.Domain.Tours;
 using Exploration.Tests.Integration.Seeds;
@@ -93,5 +94,19 @@ public class DeparturePlanningQueryTests : BaseIntegrationTest
         var response = await client.GetAsync(PlanUrl(Trail.Id, "2027-01-04", "09:00"));
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Plan_with_a_number_of_people_shows_the_venue_without_room_and_a_suggestion()
+    {
+        var date = TourBookingSeed.Today.AddDays(2);
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var plan = (await client.GetFromJsonAsync<DeparturePlanDto>(
+            PlanUrl(TourSeed.PublishedVenueTrail.Id, date.ToString("yyyy-MM-dd"), "10:00") + "&people=1", JsonOptions))!;
+
+        plan.VenueStops.Should().Contain(new VenueStopDto(1, VenueSeed.SkadarskaKucaForFour.Name, 600, false));
+        plan.Suggestion.Should().Be(new SuggestedDepartureDto(date, new TimeOnly(11, 0)));
+        plan.IsBuyer.Should().BeTrue();
     }
 }

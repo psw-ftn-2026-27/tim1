@@ -30,6 +30,9 @@ internal static class ImageSeed
     public static readonly Image SoldTrailFirstPhoto;
     public static readonly Image SoldTrailSecondPhoto;
     public static readonly Image SoldTrailThirdPhoto;
+    public static readonly Image VenueTrailFirstPhoto;
+    public static readonly Image VenueTrailSecondPhoto;
+    public static readonly Image VenueTrailThirdPhoto;
     public static readonly Image SecondExplorersReviewPhoto;
     public static readonly Image ExplorersUnattachedImage = new(WellKnownUsers.Explorer, 800, 600, 1000);
     public static readonly Image SecondExplorersUnattachedImage = new(WellKnownUsers.SecondExplorer, 800, 600, 1000);
@@ -112,6 +115,15 @@ internal static class ImageSeed
         SoldTrailThirdPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
         SoldTrailThirdPhoto.Attach(WellKnownUsers.Explorer);
 
+        VenueTrailFirstPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        VenueTrailFirstPhoto.Attach(WellKnownUsers.Explorer);
+
+        VenueTrailSecondPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        VenueTrailSecondPhoto.Attach(WellKnownUsers.Explorer);
+
+        VenueTrailThirdPhoto = new(WellKnownUsers.Explorer, 800, 600, 1000);
+        VenueTrailThirdPhoto.Attach(WellKnownUsers.Explorer);
+
         SecondExplorersReviewPhoto = new(WellKnownUsers.SecondExplorer, 800, 600, 1000);
         SecondExplorersReviewPhoto.Attach(WellKnownUsers.SecondExplorer);
     }
@@ -143,6 +155,9 @@ internal static class ImageSeed
         SoldTrailFirstPhoto,
         SoldTrailSecondPhoto,
         SoldTrailThirdPhoto,
+        VenueTrailFirstPhoto,
+        VenueTrailSecondPhoto,
+        VenueTrailThirdPhoto,
         SecondExplorersReviewPhoto,
         ExplorersUnattachedImage,
         SecondExplorersUnattachedImage,

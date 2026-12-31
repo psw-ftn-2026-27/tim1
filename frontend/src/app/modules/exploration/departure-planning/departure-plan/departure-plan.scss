@@ -155,3 +155,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+.venue {
+  color: var(--color-text-strong);
+}
+
+.booking {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding: var(--space-5);
+}
+
+.booking h2 {
+  margin: 0;
+}
+
+.people {
+  max-width: 12rem;
+}

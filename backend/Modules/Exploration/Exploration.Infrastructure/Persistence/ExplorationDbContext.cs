@@ -2,6 +2,7 @@
 using Exploration.Domain.AvailabilitySchedules;
 using Exploration.Domain.Images;
 using Exploration.Domain.LocationSearches;
+using Exploration.Domain.TourBookings;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.TourPreferences;
 using Exploration.Domain.TourReviews;
@@ -11,6 +12,7 @@ using Exploration.Domain.UserPositions;
 using Exploration.Infrastructure.Persistence.AvailabilitySchedules;
 using Exploration.Infrastructure.Persistence.Images;
 using Exploration.Infrastructure.Persistence.LocationSearches;
+using Exploration.Infrastructure.Persistence.TourBookings;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.TourReviews;
@@ -35,6 +37,7 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
     public DbSet<TourReview> TourReviews => Set<TourReview>();
     public DbSet<TourSurvey> TourSurveys => Set<TourSurvey>();
     public DbSet<AvailabilitySchedule> AvailabilitySchedules => Set<AvailabilitySchedule>();
+    public DbSet<TourBooking> TourBookings => Set<TourBooking>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -49,5 +52,6 @@ internal sealed class ExplorationDbContext : DbContext, IUnitOfWork
         builder.ConfigureTourReviews();
         builder.ConfigureTourSurveys();
         builder.ConfigureAvailabilitySchedules();
+        builder.ConfigureTourBookings();
     }
 }

@@ -23,4 +23,9 @@ public sealed record GroupSize
         Min = min;
         Max = max;
     }
+
+    public bool Contains(int people)
+    {
+        return people >= Min && people <= Max;
+    }
 }

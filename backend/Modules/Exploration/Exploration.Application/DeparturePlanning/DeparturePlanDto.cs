@@ -1,7 +1,9 @@
+using Exploration.Application.TourBookings;
 using Exploration.Domain.Tours;
 
 namespace Exploration.Application.DeparturePlanning;
 
+// The suggestion is filled only when the number of people was given and a venue has no room.
 public sealed record DeparturePlanDto(
     Guid TourId,
     string TourName,
@@ -15,4 +17,7 @@ public sealed record DeparturePlanDto(
     int SkippedCount,
     DepartureWindowDto? Window,
     DateOnly? NextFullDay,
-    TourAreaDto Area);
+    TourAreaDto Area,
+    List<VenueStopDto> VenueStops,
+    SuggestedDepartureDto? Suggestion,
+    bool IsBuyer);

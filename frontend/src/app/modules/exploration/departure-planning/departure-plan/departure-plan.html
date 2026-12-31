@@ -87,6 +87,11 @@
                   }
                 }
               </span>
+              @if (venueStop(stop); as venue) {
+                <span class="meta venue">
+                  Lokal {{ venue.venueName }} · ulazak u {{ formatMinute(venue.entryMinute) }}
+                </span>
+              }
             </div>
             <div class="track">
               @for (period of stop.openPeriods; track period.from) {
@@ -149,6 +154,61 @@
         that are not public are shown only by their number until you buy the tour.
       </p>
     </section>
+
+    @if (details.isBuyer) {
+      <section class="card booking" aria-labelledby="booking-title">
+        <h2 id="booking-title">Zakaži</h2>
+
+        @let peopleError = form.people().touched() && form.people().invalid();
+        <div class="field people" [class.field--error]="peopleError">
+          <label for="booking-people">Broj ljudi</label>
+          <input
+            id="booking-people"
+            type="number"
+            [attr.aria-describedby]="peopleError ? 'booking-people-error' : null"
+            [formField]="form.people"
+          />
+          @if (peopleError) {
+            @for (problem of form.people().errors(); track problem.kind) {
+              <p class="error" id="booking-people-error">{{ problem.message }}</p>
+            }
+          }
+        </div>
+
+        @if (fullVenues().length > 0) {
+          <div class="alert alert--warning" role="status">
+            @for (venue of fullVenues(); track venue.position) {
+              <p>U lokalu {{ venue.venueName }} nema mesta u {{ formatMinute(venue.entryMinute) }}.</p>
+            }
+            @if (details.suggestion; as suggestion) {
+              <p>
+                Najbliži slobodan polazak: {{ suggestion.date | date: 'dd.MM.yyyy.' }} u
+                {{ suggestion.departure.slice(0, 5) }}
+              </p>
+              <button class="button button--small" type="button" (click)="pickSuggestion(suggestion)">
+                Izaberi ovaj polazak
+              </button>
+            } @else {
+              <p>Nema slobodnog termina, izaberite drugi dan</p>
+            }
+          </div>
+        } @else if (form.people().value() !== null) {
+          <p class="help">Ima mesta u svim lokalima.</p>
+        }
+
+        @if (bookingError(); as message) {
+          <div class="alert alert--danger" role="alert">
+            <p>{{ message }}</p>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button class="button button--primary" type="button" [disabled]="!canBook()" (click)="book()">
+            Zakaži turu
+          </button>
+        </div>
+      </section>
+    }
   } @else if (plan.isLoading()) {
     <p class="empty empty--boxed" role="status">Planning your visit…</p>
   } @else if (plan.error()) {
