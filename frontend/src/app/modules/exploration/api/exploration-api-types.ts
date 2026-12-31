@@ -257,6 +257,30 @@ export interface TourExecutionDto {
   undiscoveredStorypointLocations: CoordinateDto[];
 }
 
+export interface CollectionKeypointDto {
+  id: string;
+  name: string;
+  legStory: string | null;
+  onTheWayStorypoints: DiscoveredStorypointDto[];
+  atKeypointStorypoints: DiscoveredStorypointDto[];
+}
+
+export interface StoryCollectionDto {
+  tourName: string;
+  status: TourExecutionStatus;
+  discoveredStorypointCount: number;
+  storypointCount: number;
+  keypoints: CollectionKeypointDto[];
+}
+
+export interface TourStoryCollectionDto {
+  tourName: string;
+  lastCompletedExecutionId: string | null;
+  discoveredStorypointCount: number;
+  storypointCount: number;
+  keypoints: CollectionKeypointDto[];
+}
+
 export interface CreateTourReviewDto {
   tourId: string;
   rating: number;
@@ -320,7 +344,9 @@ export interface PurchasedTourDto {
   name: string;
   description: string;
   difficulty: TourDifficulty;
+  status: TourStatus;
   activeExecutionId: string | null;
+  hasStoryCollection: boolean;
 }
 
 export interface CompletedTourExecutionDto {

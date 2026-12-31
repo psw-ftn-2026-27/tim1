@@ -19,6 +19,8 @@ export class LegStory {
   readonly story = input.required<string | null>();
   // The legs of an archived tour are shown without buttons.
   readonly editable = input.required<boolean>();
+  // Nothing is removed from a published tour that has buyers.
+  readonly removable = input.required<boolean>();
   readonly section = input.required<LegStorySection | null>();
   readonly pending = input(false);
   // Why the server refused the last save.

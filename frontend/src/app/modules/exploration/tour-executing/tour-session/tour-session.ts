@@ -229,7 +229,11 @@ export class TourSession {
   }
 
   protected openLegStory(keypointId: string): void {
-    this.openStory({ kind: 'leg', id: keypointId });
+    // The story of the current leg is shown by itself when no storypoint waits. Opened as well, it
+    // would get a close button that changes nothing.
+    const shownByItself =
+      keypointId === this.nextKeypoint()?.id && this.waitingStorypoints().length === 0;
+    this.openStory(shownByItself ? null : { kind: 'leg', id: keypointId });
   }
 
   protected openStorypoint(storypointId: string): void {
@@ -238,7 +242,7 @@ export class TourSession {
 
   // The buttons are under the map and the story is above it, so the page scrolls up to the story
   // once it is on the screen.
-  private openStory(story: OpenedStory): void {
+  private openStory(story: OpenedStory | null): void {
     this.openedStory.set(story);
     afterNextRender(() => document.getElementById('story')?.scrollIntoView({ block: 'start' }), {
       injector: this.injector,
@@ -259,11 +263,11 @@ export class TourSession {
   }
 
   protected async complete(): Promise<void> {
-    await this.end((id) => this.tourExecuting.complete(id), 'Turu nije moguće završiti.', false);
+    await this.end((id) => this.tourExecuting.complete(id), 'Turu nije moguće završiti.');
   }
 
   protected async abandon(): Promise<void> {
-    await this.end((id) => this.tourExecuting.abandon(id), 'Turu nije moguće napustiti.', true);
+    await this.end((id) => this.tourExecuting.abandon(id), 'Turu nije moguće napustiti.');
   }
 
   private legStory(keypointName: string, text: string, closable: boolean): ShownStory {
@@ -322,12 +326,9 @@ export class TourSession {
   }
 
   // Waits for the running check and allows no new one until the command is answered.
-  private async end(
-    command: (sessionId: string) => Promise<void>,
-    fallback: string,
-    returnToPurchasedTours: boolean,
-  ): Promise<void> {
+  private async end(command: (sessionId: string) => Promise<void>, fallback: string): Promise<void> {
     const sessionId = this.id();
+    const tourId = this.shownSession()?.tourId;
     let succeeded = false;
     this.ending = true;
     this.pending.set(true);
@@ -336,17 +337,15 @@ export class TourSession {
       await this.runningCheck;
       await command(sessionId);
       succeeded = true;
-      if (!returnToPurchasedTours) {
-        this.refresh();
-      } else if (this.watchedSessionId === sessionId) {
-        await this.router.navigate(['/exploration/purchased']);
+      if (this.watchedSessionId === sessionId) {
+        await this.router.navigate(['/exploration/tour', tourId, 'collection']);
       }
     } catch (failure) {
       this.commandFailure.set({ sessionId, message: serverMessage(failure, fallback) });
       this.refresh();
     } finally {
       this.ending = false;
-      // After a success the buttons stay disabled until the ended session is on the screen.
+      // After a success the buttons stay disabled until the collection is on the screen.
       this.pending.set(succeeded && this.watchedSessionId === sessionId);
     }
   }

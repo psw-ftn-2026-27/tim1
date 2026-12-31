@@ -49,15 +49,19 @@
             <p>Broj obaveznih tačaka: {{ details.requiredKeypointCountAtCompletion }}</p>
           }
         </div>
-        <a class="button button--primary" [routerLink]="['/games/tour-rewards', details.id]">
-          Nagrada i razglednica
-        </a>
+        <div class="form-actions">
+          <a class="button" [routerLink]="['/exploration/execution', details.id, 'collection']">Pogledaj zbirku</a>
+          <a class="button button--primary" [routerLink]="['/games/tour-rewards', details.id]">
+            Nagrada i razglednica
+          </a>
+        </div>
       </div>
     } @else if (!active) {
       <div class="alert alert--warning" role="alert">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
         <p>
           Ova sesija je napuštena.
+          <a [routerLink]="['/exploration/execution', details.id, 'collection']">Pogledaj zbirku</a> ·
           <a routerLink="/exploration/purchased">Nazad na kupljene ture</a>
         </p>
       </div>

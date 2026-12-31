@@ -117,6 +117,28 @@ public class TourExecutionTests
     }
 
     [Fact]
+    public void Active_session_has_no_story_collection()
+    {
+        var execution = StartExecution();
+
+        var hasCollection = execution.HasStoryCollection();
+
+        hasCollection.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(TourExecutionStatus.Completed)]
+    [InlineData(TourExecutionStatus.Abandoned)]
+    public void Ended_session_has_a_story_collection(TourExecutionStatus status)
+    {
+        var execution = CreateEndedExecution(status, CreateKeypoints());
+
+        var hasCollection = execution.HasStoryCollection();
+
+        hasCollection.Should().BeTrue();
+    }
+
+    [Fact]
     public void Keypoint_is_not_reached_before_the_ones_ahead_of_it_in_the_authors_order()
     {
         var keypoints = CreateKeypoints();

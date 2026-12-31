@@ -109,6 +109,12 @@ public sealed class TourExecution : AggregateRoot
         return _recordedLegStories.Any(recorded => recorded.KeypointId == keypointId);
     }
 
+    // The stories of an active session are still being recorded, so it has no collection yet.
+    public bool HasStoryCollection()
+    {
+        return Status is TourExecutionStatus.Completed or TourExecutionStatus.Abandoned;
+    }
+
     public void Complete(IReadOnlyList<Keypoint> keypoints, DateTime? completedAt = null)
     {
         EnsureActive();

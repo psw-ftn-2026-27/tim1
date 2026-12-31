@@ -107,6 +107,11 @@ internal static class TourSeed
         PublishedSoldTrail.SetLegStory(PublishedSoldTrail.Keypoints[1].Id, "Ovuda su trgovci nekada nosili vodu do trga.");
         PublishedSoldTrail.AddStorypoint(PublishedSoldTrail.Keypoints[1].Id, StorypointKind.OnTheWay, "Pekara na uglu", "Miris hleba je budio celu ulicu pre zore.", new Coordinate(45.2560, 19.8360), 60);
         PublishedSoldTrail.AddStorypoint(PublishedSoldTrail.Keypoints[1].Id, StorypointKind.AtKeypoint, "Kameni lav", "Lav je donet iz starog dvorca.", new Coordinate(45.2601, 19.8352), 50);
+        PublishedSoldTrail.SetLegStory(PublishedSoldTrail.Keypoints[0].Id, "Do trga se nekada dolazilo kroz gradsku kapiju.");
+        PublishedSoldTrail.SetLegStory(PublishedSoldTrail.Keypoints[2].Id, "Uspon ka vidikovcu prolazi pored starog mlina.");
+        PublishedSoldTrail.AddStorypoint(PublishedSoldTrail.Keypoints[0].Id, StorypointKind.AtKeypoint, "Stari bunar", "Bunar je dugo bio jedina voda u kraju.", new Coordinate(45.2517, 19.8385), 50);
+        PublishedSoldTrail.AddStorypoint(PublishedSoldTrail.Keypoints[0].Id, StorypointKind.AtKeypoint, "Plava kapija", "Kapiju je ofarbao brodar po povratku sa reke.", new Coordinate(45.2518, 19.8370), 50);
+        PublishedSoldTrail.AddStorypoint(PublishedSoldTrail.Keypoints[0].Id, StorypointKind.OnTheWay, "Uska ulica", "Kroz ulicu su prolazila samo mala kola.", new Coordinate(45.2500, 19.8345), 50);
         PublishedSoldTrail.SetTransportTimes([new TransportTime(TransportMode.Walking, [1800, 1800])]);
         PublishedSoldTrail.SetLength(2.0);
         PublishedSoldTrail.Publish(0);
