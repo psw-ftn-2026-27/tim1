@@ -7,6 +7,13 @@ Prateće skripte (rade samo nad privremenim tabelama, pokreću se sa `psql -X -f
 - [merenje-n-plus-1.sql](merenje-n-plus-1.sql): 1.000 upita naspram jednog, sa indeksom i bez njega, i množenje redova
 - [merenje-cena-indeksa.sql](merenje-cena-indeksa.sql): koliko indeks usporava upis i ubrzava čitanje
 
+## Napomena o stanju koda
+
+Analiza je rađena nad granom `platform/redizajn` (`fcaaab7`), koja je kasnila za `development`. Nalazi su naknadno provereni na `development` (`1e0ac78`):
+
+- **Nalaz 1 (N+1 za kupljene ture) je tamo već rešen**, nezavisno od ove analize i na isti način koji je u njoj predložen: jedan poziv `GetPurchasedEntityIdsAsync`. Time su i kupljene arhivirane ture na listi.
+- **Nalazi 2–8 i dalje važe.** Za fokus analize je najvažniji nalaz 2: tabela `Purchases` još nema indeks `(BuyerId, EntityType, EntityId)`.
+
 ## Student
 
 > Cilj zadatka je da isprobaš rad sa agentskom tehnologijom van standardnog zahtevi/dizajn/implementacija ciklusa.
