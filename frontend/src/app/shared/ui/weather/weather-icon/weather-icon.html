@@ -1,0 +1,47 @@
+<svg
+  role="img"
+  [attr.aria-label]="condition()"
+  [class.sun]="condition() === 'Sunny'"
+  [class.wet]="condition() === 'Rain' || condition() === 'Snow' || condition() === 'Thunderstorm'"
+  width="28"
+  height="28"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  @switch (condition()) {
+    @case ('Sunny') {
+      <circle cx="12" cy="12" r="4" />
+      <path
+        d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+      />
+    }
+    @case ('Partly cloudy') {
+      <path d="M8 3v1.5M3.5 5.5l1 1M2 10h1.5M12.5 5.5l-1 1M5 11a3.5 3.5 0 0 1 6-3.5" />
+      <path d="M18 20h-8a3.8 3.8 0 1 1 .8-7.5A5 5 0 0 1 20 14a3.1 3.1 0 0 1-2 6z" />
+    }
+    @case ('Cloudy') {
+      <path d="M17.5 17H7a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 19.4 10 3.6 3.6 0 0 1 17.5 17z" />
+    }
+    @default {
+      <path d="M17.5 14H7a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 19.4 7 3.6 3.6 0 0 1 17.5 14z" />
+      @switch (condition()) {
+        @case ('Fog') {
+          <path d="M5 18h14M8 21.5h8" />
+        }
+        @case ('Rain') {
+          <path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3" />
+        }
+        @case ('Snow') {
+          <path d="M7.5 18.5h.01M12 18.5h.01M16.5 18.5h.01M9.75 21.5h.01M14.25 21.5h.01" />
+        }
+        @case ('Thunderstorm') {
+          <path d="M13 16l-3 3.5h4L11 23" />
+        }
+      }
+    }
+  }
+</svg>

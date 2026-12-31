@@ -38,21 +38,30 @@
       <input id="plan-departure" type="range" step="15" [formField]="form.departure" />
     </div>
     @if (plan.hasValue()) {
-      <div class="transports" role="group" aria-label="Transport">
-        @for (transport of plan.value().measuredTransports; track transport) {
-          <button
-            class="button button--small"
-            type="button"
-            [class.button--primary]="transport === plan.value().transport"
-            [attr.aria-pressed]="transport === plan.value().transport"
-            (click)="pickTransport(transport)"
-          >
-            {{ transport }}
-          </button>
-        }
+      <div class="field" role="group" aria-labelledby="plan-transport">
+        <span class="transports__label" id="plan-transport">Transport</span>
+        <div class="transports">
+          @for (transport of plan.value().measuredTransports; track transport) {
+            <button
+              class="button"
+              type="button"
+              [class.button--primary]="transport === plan.value().transport"
+              [attr.aria-pressed]="transport === plan.value().transport"
+              (click)="pickTransport(transport)"
+            >
+              {{ transport }}
+            </button>
+          }
+        </div>
       </div>
     }
   </section>
+
+  @if (visit(); as visit) {
+    <section class="card weather" aria-label="Weather">
+      <app-weather [location]="areaCenter()" [visit]="visit" />
+    </section>
+  }
 
   @if (plan.hasValue()) {
     @let details = plan.value();

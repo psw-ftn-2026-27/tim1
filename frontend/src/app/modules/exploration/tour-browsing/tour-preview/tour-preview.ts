@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { Map } from '../../../../shared/ui/map/map';
 import { ProtectedImage } from '../../../../shared/ui/protected-image/protected-image';
+import { Weather } from '../../../../shared/ui/weather/weather';
 import { formatLength } from '../../../../shared/util/format-length';
 import { KeypointPreviewDto, TourPreviewDto } from '../../api/exploration-api-types';
 
@@ -14,7 +15,7 @@ export interface KeypointRow {
 }
 
 @Component({
-  imports: [Map, ProtectedImage, RouterLink],
+  imports: [Map, ProtectedImage, RouterLink, Weather],
   selector: 'app-tour-preview',
   styleUrl: './tour-preview.scss',
   templateUrl: './tour-preview.html',
@@ -39,6 +40,16 @@ export class TourPreview {
     if (!this.preview.hasValue()) return null;
     return this.preview.value().keypoints.find((k) => k.id === this.selectedId()) ?? null;
   });
+
+  // The forecast is for the first keypoint this user may see, so no hidden location is revealed.
+  protected readonly firstKeypoint = computed<KeypointPreviewDto | null>(() =>
+    this.preview.hasValue() ? (this.preview.value().keypoints[0] ?? null) : null,
+  );
+
+  protected readonly planLink = computed(() => ({
+    text: 'When to go?',
+    path: `/exploration/tour/${this.id()}/plan`,
+  }));
 
   // Every place of the tour in order; the places the server did not send are the locked ones.
   protected readonly rows = computed<KeypointRow[]>(() => {

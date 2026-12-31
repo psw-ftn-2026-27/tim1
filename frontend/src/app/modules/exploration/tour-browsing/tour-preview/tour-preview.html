@@ -17,18 +17,15 @@
 
     <div class="page-header">
       <h1>{{ tour.name }}</h1>
-      <div class="header-actions">
-        <a class="button" [routerLink]="['/exploration/tour', tour.id, 'plan']">When to go?</a>
-        @if (details.isAuthor) {
-          <a class="button" [routerLink]="['/exploration/tour', tour.id, 'edit']">Uredi turu</a>
-        } @else if (details.hasPurchased) {
-          <a class="button button--primary" routerLink="/exploration/purchased">Kupljene ture</a>
-        }
-      </div>
+      @if (details.isAuthor) {
+        <a class="button" [routerLink]="['/exploration/tour', tour.id, 'edit']">Uredi turu</a>
+      } @else if (details.hasPurchased) {
+        <a class="button button--primary" routerLink="/exploration/purchased">Kupljene ture</a>
+      }
     </div>
 
     <div class="preview">
-      <section class="stack" aria-label="Podaci o turi">
+      <section class="card overview" aria-label="Podaci o turi">
         <dl class="facts">
           <div>
             <dt>Difficulty</dt>
@@ -54,22 +51,40 @@
 
         <p class="description">{{ tour.description }}</p>
 
-        @if (tour.transportTimes.length > 0) {
-          <ul class="chips" aria-label="Travel times">
-            @for (time of tour.transportTimes; track time.transport) {
-              <li class="chip chip--outline">{{ time.transport }} · {{ time.minutes }} min</li>
-            }
-          </ul>
-        }
+        <div class="labels">
+          @if (tour.transportTimes.length > 0) {
+            <ul class="chips" aria-label="Travel times">
+              @for (time of tour.transportTimes; track time.transport) {
+                <li class="chip chip--outline">{{ time.transport }} · {{ time.minutes }} min</li>
+              }
+            </ul>
+          }
+          @if (tour.tags.length > 0) {
+            <ul class="chips" aria-label="Tags">
+              @for (tag of tour.tags; track tag) {
+                <li class="chip">#{{ tag }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
 
-        @if (tour.tags.length > 0) {
-          <ul class="chips" aria-label="Tags">
-            @for (tag of tour.tags; track tag) {
-              <li class="chip">#{{ tag }}</li>
-            }
-          </ul>
+      <section class="card weather" aria-labelledby="weather-title">
+        <div class="weather__head">
+          <h2 id="weather-title">Weather on the tour</h2>
+          @if (firstKeypoint(); as keypoint) {
+            <span class="meta">Near {{ keypoint.name }}</span>
+          }
+        </div>
+        @if (firstKeypoint(); as keypoint) {
+          <app-weather [location]="keypoint.location" [link]="planLink()" />
+        } @else {
+          <p class="meta">The forecast is shown when the tour has a visible keypoint.</p>
+          <a class="button weather__plan" [routerLink]="planLink().path">{{ planLink().text }}</a>
         }
+      </section>
 
+      <section class="column" aria-label="Ključne tačke ture">
         <h2>Ključne tačke ({{ details.keypointCount }})</h2>
         @if (rows().length === 0) {
           <p class="empty empty--boxed">Ova tura nema ključnih tačaka.</p>
@@ -101,7 +116,7 @@
         }
       </section>
 
-      <section class="stack" aria-label="Izabrana ključna tačka">
+      <section class="column" aria-label="Izabrana ključna tačka">
         @if (selected(); as keypoint) {
           <h2>{{ keypoint.position }}. {{ keypoint.name }}</h2>
           <app-map [pins]="[keypoint.location]" />
