@@ -1,0 +1,54 @@
+<div class="book" [class.open]="open()">
+  <div class="covers">
+    <div class="back-cover"></div>
+    <div class="pages pages--right"></div>
+    <div class="ribbon"></div>
+    <div class="page page--right">
+      <div class="item photo photo--1">
+        <i class="friends"></i><span class="hand">Stigli na vreme</span>
+      </div>
+      <div class="item photo photo--2">
+        <i class="riders"></i><span class="hand">Vuk opet prvi</span>
+      </div>
+      <p class="item hand note">
+        Četiri manastira, jedna probušena guma i najbolja pita u Vrdniku.
+      </p>
+    </div>
+
+    <div class="leaf leaf--cover">
+      <div class="front-side cover">
+        <svg viewBox="0 0 520 610" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path class="trail" d="M-20 470C70 380 130 520 220 440S330 300 400 370S500 420 560 330" />
+          <path
+            class="pin"
+            d="M400 366C393 350 377 342 377 325A23 23 0 0 1 423 325C423 342 407 350 400 366Z"
+          />
+          <circle cx="400" cy="325" r="8" />
+        </svg>
+        <div class="cover-title">
+          <p>Spomenar</p>
+          <p class="hand">Jana, Mila i Vuk</p>
+        </div>
+      </div>
+      <div class="back-side cover-inside"></div>
+    </div>
+    <div class="leaf leaf--2">
+      <div class="front-side paper"></div>
+      <div class="back-side paper"></div>
+    </div>
+    <div class="leaf leaf--3">
+      <div class="front-side paper"></div>
+      <div class="back-side">
+        <div class="pages pages--left"></div>
+        <div class="page page--left">
+          <div class="item heading">
+            <p class="hand">Fruška gora</p>
+            <p class="hand">12. maj, 42 km biciklom</p>
+          </div>
+          <div class="item map"></div>
+        </div>
+        <app-book-stamp [open]="open()" />
+      </div>
+    </div>
+  </div>
+</div>

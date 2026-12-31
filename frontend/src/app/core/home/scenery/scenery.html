@@ -1,0 +1,7 @@
+<svg [attr.viewBox]="scenery().viewBox" aria-hidden="true">
+  @for (layer of scenery().layers; track $index) {
+    <g [attr.data-shift]="layer.shift || null">
+      <path [attr.d]="layer.path" [attr.fill]="layer.fill" />
+    </g>
+  }
+</svg>

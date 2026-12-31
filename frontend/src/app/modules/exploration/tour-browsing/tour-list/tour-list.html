@@ -1,112 +1,152 @@
-<div class="exploration">
-  <div class="page-header">
-    <div class="title-block">
-      <h1>Tours</h1>
-      @if (auth.isLoggedIn()) {
-        <nav class="tabs" aria-label="Tours">
-          <a routerLink="/exploration" class="active" aria-current="page">All tours</a>
-          <a routerLink="/exploration/mine">My tours</a>
-          <a routerLink="/exploration/purchased">Kupljene ture</a>
-          <a routerLink="/exploration/map">Mapa</a>
-          <a routerLink="/exploration/surveys">My surveys</a>
-          <a routerLink="/exploration/surveys/published">Surveys</a>
-        </nav>
-      }
-    </div>
+<app-serbia-map
+  [pins]="pins()"
+  [activeId]="hoveredId()"
+  [area]="area()"
+  [route]="route()"
+  [choosing]="openBox() === 'area'"
+  (pinEntered)="enter($event, true)"
+  (pinLeft)="leave()"
+  (pinOpened)="openFromPin($event)"
+  (placeChosen)="chooseOnMap($event)"
+/>
 
-    @if (auth.isLoggedIn()) {
-      <div class="header-actions">
-        <a class="button" routerLink="/exploration/preferences">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
-          My preferences
-        </a>
-        <a class="button button--primary" routerLink="/exploration/create">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg>
-          Create tour
-        </a>
+<div class="search">
+  <svg viewBox="0 0 22 22" aria-hidden="true">
+    <circle cx="9.5" cy="9.5" r="6.5" />
+    <path d="M14.5 14.5L20 20" />
+  </svg>
+  <input
+    type="search"
+    placeholder="Mesto, naziv ili tačka"
+    aria-label="Pretraži ture"
+    [formField]="searchForm.text"
+  />
+</div>
+
+<aside class="panel" aria-label="Spisak tura">
+  <svg class="edge" viewBox="0 0 26 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0H12C24 90 2 170 10 260S26 400 14 500S2 640 12 740S26 890 10 1000H0Z" />
+  </svg>
+  <button class="handle" type="button" aria-label="Prikaži više ili manje tura"></button>
+
+  @if (auth.isLoggedIn()) {
+    <nav class="mine" aria-label="Moje ture">
+      @if (isExplorer()) {
+        <a routerLink="/exploration/create">Napravi turu</a>
+        <a routerLink="/exploration/mine">Moje ture</a>
+        <a routerLink="/exploration/purchased">Kupljene</a>
+      }
+      <a routerLink="/exploration/preferences">Moj ukus</a>
+      @if (isExplorer()) {
+        <a routerLink="/exploration/surveys/published">Ankete</a>
+        <a routerLink="/exploration/surveys">Moje ankete</a>
+      }
+    </nav>
+  }
+
+  <div class="heading">
+    <h1 aria-live="polite">
+      @if (!auth.isLoggedIn()) {
+        Ture
+      } @else if (shown(); as result) {
+        {{ formatTourCount(result.totalCount) }}
+      } @else if (tours.error()) {
+        Ture
+      } @else {
+        Tražim ture…
+      }
+    </h1>
+    <select aria-label="Redosled" [value]="criteria().sort" (change)="changeSort($event)">
+      <option value="Newest">Najnovije</option>
+      <option value="DifficultyAscending">Prvo lakše</option>
+      <option value="DifficultyDescending">Prvo teže</option>
+      <option value="PriceAscending">Prvo jeftinije</option>
+      <option value="PriceDescending">Prvo skuplje</option>
+    </select>
+  </div>
+
+  <div class="tiles">
+    @if (!auth.isLoggedIn()) {
+      <div class="message">
+        <h2>Prijavi se da vidiš ture</h2>
+        <p>Objavljene ture za sada vide samo prijavljeni korisnici.</p>
+        <a class="action action--accent" routerLink="/login">Prijavi se</a>
+        <p>Nemaš nalog? <a routerLink="/register">Registruj se</a></p>
+      </div>
+    } @else if (tours.error()) {
+      <div class="message" role="alert">
+        <h2>Nešto nije u redu</h2>
+        <p>{{ errorMessage() }}</p>
+        <button class="action" type="button" (click)="tours.reload()">Pokušaj ponovo</button>
+      </div>
+    } @else if (shown(); as result) {
+      <ul>
+        @for (tour of result.items; track tour.id) {
+          <li
+            [class.current]="tour.id === hoveredId()"
+            [style.--order]="$index < 6 ? $index : 6"
+            (mouseenter)="enter(tour.id, false)"
+            (mouseleave)="leave()"
+            (focusin)="enter(tour.id, false)"
+            (focusout)="leave()"
+          >
+            <app-tour-tile [tour]="tour" (click)="remember(tour)" />
+          </li>
+        }
+      </ul>
+      @if (result.items.length === 0) {
+        <div class="message">
+          <h2>Ovuda još niko nije napravio turu</h2>
+          <p>Skini neki filter ili proširi oblast na mapi.</p>
+          <button class="action" type="button" (click)="clearFilters()">Prikaži sve ture</button>
+        </div>
+      }
+      @if (result.totalCount > pageSize) {
+        <div class="pages">
+          <button
+            class="action action--small"
+            type="button"
+            [disabled]="page() === 1"
+            (click)="page.set(page() - 1)"
+          >
+            Prethodne
+          </button>
+          <button
+            class="action action--small"
+            type="button"
+            [disabled]="page() * pageSize >= result.totalCount"
+            (click)="page.set(page() + 1)"
+          >
+            Sledeće
+          </button>
+        </div>
+      }
+    } @else {
+      <div role="status" aria-label="Tražim ture">
+        @for (row of [1, 2, 3, 4]; track row) {
+          <div class="bone"></div>
+        }
       </div>
     }
   </div>
+</aside>
 
-  <div class="layout">
-    <aside>
-      <app-tour-search [criteria]="criteria()" (criteriaChange)="applyCriteria($event)" />
-    </aside>
+@if (auth.isLoggedIn()) {
+  <app-tour-filters
+    class="filters"
+    [criteria]="criteria()"
+    [area]="area()"
+    [tags]="tags()"
+    [priceLimit]="priceLimit()"
+    [myTaste]="myTaste()"
+    [areaMessage]="areaMessage()"
+    (criteriaChange)="applyCriteria($event)"
+    (areaChange)="changeArea($event)"
+    (myTasteChange)="applyTaste($event)"
+    (cleared)="clearFilters()"
+    (boxChange)="openBox.set($event)"
+  />
+}
 
-    <section class="results" aria-label="Tours">
-      @if (!preferencesSettled() || (tours.isLoading() && !tours.hasValue())) {
-        <p class="empty empty--boxed" role="status">Loading tours…</p>
-      } @else if (tours.error()) {
-        <div class="alert alert--danger" role="alert">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
-          <p>Couldn’t load tours. Log in and try again.</p>
-        </div>
-      } @else if (tours.hasValue()) {
-        @let result = tours.value();
-        @if (result.items.length === 0) {
-          <div class="empty empty--boxed">
-            <span class="empty-icon">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-            </span>
-            <h2>No tours match your criteria</h2>
-            <p>Try fewer tags or another difficulty.</p>
-            <button type="button" class="button" (click)="resetCriteria()">Reset all</button>
-          </div>
-        } @else {
-          <div class="results-head">
-            <p class="meta" role="status">
-              Showing {{ (page() - 1) * pageSize + 1 }}–{{ (page() - 1) * pageSize + result.items.length }}
-              of {{ result.totalCount }} tours
-            </p>
-            <div class="sort">
-              <label for="sort">Sort by</label>
-              <select id="sort" (change)="changeSort($event)">
-                <option value="Newest" [selected]="criteria().sort === 'Newest'">Newest</option>
-                @if (criteria().difficulties.length !== 1) {
-                  <option
-                    value="DifficultyAscending"
-                    [selected]="criteria().sort === 'DifficultyAscending'"
-                  >
-                    Difficulty: easy to hard
-                  </option>
-                  <option
-                    value="DifficultyDescending"
-                    [selected]="criteria().sort === 'DifficultyDescending'"
-                  >
-                    Difficulty: hard to easy
-                  </option>
-                }
-                <option value="PriceAscending" [selected]="criteria().sort === 'PriceAscending'">
-                  Price: low to high
-                </option>
-                <option value="PriceDescending" [selected]="criteria().sort === 'PriceDescending'">
-                  Price: high to low
-                </option>
-              </select>
-            </div>
-          </div>
-
-          <div class="tour-grid">
-            @for (tour of result.items; track tour.id) {
-              <app-tour-card [tour]="tour" />
-            }
-          </div>
-
-          <app-tour-pagination
-            [page]="page()"
-            [pageSize]="pageSize"
-            [totalCount]="result.totalCount"
-            (pageChange)="goToPage($event)"
-          />
-        }
-      }
-    </section>
-  </div>
-
-  <p class="examples meta">
-    @if (development && auth.user()?.roles?.includes('explorer')) {
-      <a routerLink="/exploration/position-test">Probni primer mape — simulator pozicije</a>
-    }
-    <a routerLink="/examples/map-route">Probni primer mape — putanja</a>
-  </p>
-</div>
+<!-- The opened tour grows over the list, which stays as it was -->
+<router-outlet (activate)="tourOpened(true)" (deactivate)="tourOpened(false)" />

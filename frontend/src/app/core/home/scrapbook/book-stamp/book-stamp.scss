@@ -1,0 +1,85 @@
+:host {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.ink {
+  right: 6%;
+  top: 21%;
+  width: 25%;
+}
+
+.tool {
+  height: auto;
+  margin-top: -23.3%;
+  right: 6%;
+  top: 21%;
+  transform-origin: 50% 80%;
+  width: 25%;
+}
+
+.ink {
+  position: absolute;
+  opacity: 0;
+  transform: rotate(-14deg);
+}
+
+:host(.open) .ink {
+  opacity: 0.92;
+  transition: opacity 0.01s linear 4.62s;
+}
+
+.tool {
+  position: absolute;
+  opacity: 0;
+  transform: translate(90px, -300px) rotate(24deg);
+  pointer-events: none;
+}
+
+:host(.open) .tool {
+  animation: stamping 1.75s linear 3.85s both;
+}
+
+@keyframes stamping {
+  0% {
+    opacity: 0;
+    transform: translate(120px, -300px) rotate(26deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: translate(16px, -120px) rotate(9deg);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  44% {
+    opacity: 1;
+    transform: none;
+  }
+  49% {
+    transform: scale(1.05, 0.93);
+  }
+  58% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(150px, -320px) rotate(22deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink,
+  .tool {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,81 @@
+:host {
+  background: #070a12; // night sky around the planet
+  color: var(--color-primary-text);
+  display: block;
+  height: max(37.5rem, var(--vh, 100svh));
+  overflow: hidden;
+  position: relative;
+}
+
+canvas {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.title {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  left: 0;
+  margin-inline: auto;
+  max-width: 75rem;
+  padding-inline: var(--space-5);
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: 6.25rem;
+}
+
+h1 {
+  color: inherit;
+  font-size: clamp(2.625rem, 5.4vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.dance {
+  color: var(--color-accent-hover);
+  display: inline-block;
+  font-family: var(--font-family-hand);
+  font-variation-settings:
+    'BNCE' 0,
+    'INFM' 60;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.arrived .dance {
+  animation: dance 0.7s ease-in-out 0.35s 2;
+}
+
+@keyframes dance {
+  0%,
+  100% {
+    font-variation-settings:
+      'BNCE' 0,
+      'INFM' 60;
+  }
+
+  25% {
+    font-variation-settings:
+      'BNCE' 60,
+      'INFM' 100;
+  }
+
+  75% {
+    font-variation-settings:
+      'BNCE' -60,
+      'INFM' 100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrived .dance {
+    animation: none;
+  }
+}

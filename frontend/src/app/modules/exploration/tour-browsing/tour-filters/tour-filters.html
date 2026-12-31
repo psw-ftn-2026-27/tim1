@@ -1,0 +1,302 @@
+<div class="chips" role="group" aria-label="Filteri">
+  @for (chip of chips(); track chip.box) {
+    <button
+      class="chip"
+      type="button"
+      [class.on]="chip.on"
+      [attr.aria-expanded]="open() === chip.box"
+      (click)="toggleBox(chip.box, $event)"
+    >
+      {{ chip.label }}
+    </button>
+  }
+  @if (myTaste() !== null) {
+    <button
+      class="chip"
+      type="button"
+      [class.on]="myTaste()"
+      [attr.aria-pressed]="myTaste()"
+      (click)="myTasteChange.emit(!myTaste())"
+    >
+      Po mom ukusu
+    </button>
+  }
+  @if (anyFilter()) {
+    <button class="chip" type="button" (click)="cleared.emit()">Obriši filtere</button>
+  }
+</div>
+
+@if (open(); as box) {
+  <div class="box" role="dialog" aria-label="Filter" [style.left.px]="boxLeft()">
+    @switch (box) {
+      @case ('area') {
+        <header>
+          <h2>Odakle krećeš?</h2>
+          <button class="close" type="button" aria-label="Zatvori" (click)="close()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+          </button>
+        </header>
+        <p class="help">
+          {{
+            areaMessage() ??
+              locating() ??
+              'Izaberi mesto ili klikni na mapu. Bar jedna tačka ture je unutar kruga.'
+          }}
+        </p>
+        <div class="choices">
+          <button
+            class="choice"
+            type="button"
+            [attr.aria-pressed]="area()?.name === myLocation"
+            (click)="chooseMyLocation()"
+          >
+            Moja lokacija
+          </button>
+          @for (town of towns; track town.name) {
+            <button
+              class="choice"
+              type="button"
+              [attr.aria-pressed]="area()?.name === town.name"
+              (click)="chooseTown(town)"
+            >
+              {{ town.name }}
+            </button>
+          }
+        </div>
+        @if (area(); as chosen) {
+          <div class="values">
+            <span>Do koje daljine</span><span>{{ chosen.radiusKm }} km</span>
+          </div>
+          <div class="slider">
+            <i [style.left.%]="0" [style.right.%]="100 - (chosen.radiusKm - 10) / 1.9"></i>
+            <input
+              type="range"
+              aria-label="Do koje daljine"
+              min="10"
+              max="200"
+              step="5"
+              [value]="chosen.radiusKm"
+              (input)="setRadius($event, false)"
+              (change)="setRadius($event, true)"
+            />
+          </div>
+          <button class="clear" type="button" (click)="clearArea()">Prikaži celu Srbiju</button>
+        }
+      }
+      @case ('visit') {
+        <header>
+          <h2>Kada krećeš?</h2>
+          <button class="close" type="button" aria-label="Zatvori" (click)="close()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+          </button>
+        </header>
+        <p class="help">Ostaju ture koje tada možeš celu da obiđeš, sa svim otvorenim tačkama.</p>
+        <div class="inputs">
+          <label
+            >Datum<input type="date" [value]="criteria().visitDate" (change)="setVisitDate($event)"
+          /></label>
+          <label
+            >Polazak<input
+              type="time"
+              [value]="criteria().visitDeparture || '10:00'"
+              [disabled]="criteria().visitDate === ''"
+              (change)="setVisitDeparture($event)"
+          /></label>
+        </div>
+        @if (criteria().visitDate !== '') {
+          <div class="choices">
+            @for (mode of transports; track mode) {
+              <button
+                class="choice"
+                type="button"
+                [attr.aria-pressed]="criteria().visitTransport === mode"
+                (click)="setVisitTransport(mode)"
+              >
+                {{ transportLabels[mode] }}
+              </button>
+            }
+          </div>
+        }
+        @if (criteria().visitDate !== '') {
+          <button class="clear" type="button" (click)="clearVisit()">Obriši ovaj filter</button>
+        }
+      }
+      @case ('transport') {
+        <header>
+          <h2>Kako ideš?</h2>
+          <button class="close" type="button" aria-label="Zatvori" (click)="close()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+          </button>
+        </header>
+        <p class="help">Dovoljno je da tura može na jedan od izabranih načina.</p>
+        <div class="choices">
+          @for (mode of transports; track mode) {
+            <button
+              class="choice"
+              type="button"
+              [attr.aria-pressed]="criteria().transports.includes(mode)"
+              (click)="toggleTransport(mode)"
+            >
+              {{ transportLabels[mode] }}
+            </button>
+          }
+        </div>
+        @if (criteria().transports.length > 0) {
+          <button class="clear" type="button" (click)="change({ transports: [] })">
+            Obriši ovaj filter
+          </button>
+        }
+      }
+      @case ('difficulty') {
+        <header>
+          <h2>Koliko da bude teško?</h2>
+          <button class="close" type="button" aria-label="Zatvori" (click)="close()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+          </button>
+        </header>
+        <p class="help">Možeš da izabereš i više.</p>
+        <div class="choices">
+          @for (value of difficulties; track value) {
+            <button
+              class="choice"
+              type="button"
+              [attr.aria-pressed]="criteria().difficulties.includes(value)"
+              (click)="toggleDifficulty(value)"
+            >
+              {{ difficultyLabels[value] }}
+            </button>
+          }
+        </div>
+        @if (criteria().difficulties.length > 0) {
+          <button class="clear" type="button" (click)="change({ difficulties: [] })">
+            Obriši ovaj filter
+          </button>
+        }
+      }
+      @case ('length') {
+        <header>
+          <h2>Koliko daleko?</h2>
+          <button class="close" type="button" aria-label="Zatvori" (click)="close()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+          </button>
+        </header>
+        <p class="help">Dužina cele ture.</p>
+        <div class="values">
+          <span>{{ criteria().minLength ?? 0 }} km</span
+          ><span>{{
+            criteria().maxLength === null
+              ? lengthLimit + ' km i više'
+              : criteria().maxLength + ' km'
+          }}</span>
+        </div>
+        <div class="slider">
+          <i
+            [style.left.%]="((criteria().minLength ?? 0) / lengthLimit) * 100"
+            [style.right.%]="100 - ((criteria().maxLength ?? lengthLimit) / lengthLimit) * 100"
+          ></i>
+          <input
+            type="range"
+            aria-label="Dužina od"
+            min="0"
+            step="1"
+            [max]="lengthLimit"
+            [value]="criteria().minLength ?? 0"
+            (input)="setMinLength($event)"
+          />
+          <input
+            type="range"
+            aria-label="Dužina do"
+            min="0"
+            step="1"
+            [max]="lengthLimit"
+            [value]="criteria().maxLength ?? lengthLimit"
+            (input)="setMaxLength($event)"
+          />
+        </div>
+        @if (criteria().minLength !== null || criteria().maxLength !== null) {
+          <button
+            class="clear"
+            type="button"
+            (click)="change({ minLength: null, maxLength: null })"
+          >
+            Obriši ovaj filter
+          </button>
+        }
+      }
+      @case ('price') {
+        <header>
+          <h2>Koliko da košta?</h2>
+          <button class="close" type="button" aria-label="Zatvori" (click)="close()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+          </button>
+        </header>
+        <p class="help">Cena po osobi. Ima i besplatnih.</p>
+        <div class="values">
+          <span>{{ criteria().minPrice ?? 0 }} EC</span
+          ><span>{{
+            criteria().maxPrice === null
+              ? priceLimit() + ' EC i više'
+              : formatPrice(criteria().maxPrice ?? 0)
+          }}</span>
+        </div>
+        <div class="slider">
+          <i
+            [style.left.%]="((criteria().minPrice ?? 0) / priceLimit()) * 100"
+            [style.right.%]="100 - ((criteria().maxPrice ?? priceLimit()) / priceLimit()) * 100"
+          ></i>
+          <input
+            type="range"
+            aria-label="Cena od"
+            min="0"
+            step="10"
+            [max]="priceLimit()"
+            [value]="criteria().minPrice ?? 0"
+            (input)="setMinPrice($event)"
+          />
+          <input
+            type="range"
+            aria-label="Cena do"
+            min="0"
+            step="10"
+            [max]="priceLimit()"
+            [value]="criteria().maxPrice ?? priceLimit()"
+            (input)="setMaxPrice($event)"
+          />
+        </div>
+        @if (criteria().minPrice !== null || criteria().maxPrice !== null) {
+          <button class="clear" type="button" (click)="change({ minPrice: null, maxPrice: null })">
+            Obriši ovaj filter
+          </button>
+        }
+      }
+      @case ('tags') {
+        <header>
+          <h2>Šta te zanima?</h2>
+          <button class="close" type="button" aria-label="Zatvori" (click)="close()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" /></svg>
+          </button>
+        </header>
+        <p class="help">Ostaju ture koje imaju sve što izabereš.</p>
+        <div class="choices">
+          @for (tag of tags(); track tag) {
+            <button
+              class="choice"
+              type="button"
+              [attr.aria-pressed]="criteria().tags.includes(tag)"
+              (click)="toggleTag(tag)"
+            >
+              {{ tag }}
+            </button>
+          } @empty {
+            <p class="help">Nijedna objavljena tura još nema tagove.</p>
+          }
+        </div>
+        @if (criteria().tags.length > 0) {
+          <button class="clear" type="button" (click)="change({ tags: [] })">
+            Obriši ovaj filter
+          </button>
+        }
+      }
+    }
+  </div>
+}

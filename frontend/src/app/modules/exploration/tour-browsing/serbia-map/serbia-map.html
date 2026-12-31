@@ -1,0 +1,41 @@
+<div
+  class="surface"
+  [class.dragging]="dragging()"
+  [class.choosing]="choosing()"
+  (pointerdown)="pointerDown($event)"
+  (pointermove)="pointerMove($event)"
+  (pointerup)="pointerUp($event)"
+  (pointercancel)="pointerUp($event)"
+>
+  <canvas role="img" aria-label="Mapa Srbije sa turama"></canvas>
+  @for (pin of pins(); track pin.id) {
+    <div class="pin" [class.active]="pin.id === activeId()" [class.ready]="ready()">
+      <span class="label" aria-hidden="true">{{ pin.name }}</span>
+      <button
+        type="button"
+        [attr.data-tour-pin]="pin.id"
+        [attr.aria-label]="'Otvori turu ' + pin.name"
+        [style.--delay]="0.3 + ($index < 20 ? $index : 20) * 0.045 + 's'"
+        (click)="pinOpened.emit(pin.id)"
+        (mouseenter)="pinEntered.emit(pin.id)"
+        (mouseleave)="pinLeft.emit()"
+        (focus)="pinEntered.emit(pin.id)"
+        (blur)="pinLeft.emit()"
+      >
+        <svg viewBox="0 0 34 44" aria-hidden="true">
+          <path d="M17 42C14 33 3 27 3 16.5A14 14 0 0 1 31 16.5C31 27 20 33 17 42Z" />
+          <circle cx="17" cy="16.5" r="5.5" />
+        </svg>
+      </button>
+    </div>
+  }
+</div>
+
+@if (failed()) {
+  <p class="failed" role="alert">Mapa nije mogla da se učita. Osveži stranu.</p>
+}
+
+<div class="zoom">
+  <button type="button" aria-label="Približi" (click)="zoomIn()">+</button>
+  <button type="button" aria-label="Udalji" (click)="zoomOut()">−</button>
+</div>

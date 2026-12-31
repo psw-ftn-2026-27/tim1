@@ -1,0 +1,28 @@
+:host {
+  pointer-events: none;
+}
+
+svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  width: 100%;
+}
+
+// Hills stand on the upper edge of their section
+:host(.hills) {
+  bottom: calc(100% - 2px);
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  width: max(100%, 1150px);
+  z-index: 0;
+}
+
+:host(.forest) {
+  bottom: 0;
+  left: 0;
+  min-width: 1500px;
+  position: absolute;
+  width: 130%;
+}

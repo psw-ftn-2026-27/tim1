@@ -728,13 +728,13 @@
 
 .games .back,
 .exploration .back {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   gap: var(--space-1-5);
 }
 
 .games .back:hover,
 .exploration .back:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 // Dugmad: tamnija podloga, 10px zaobljenje, tekst 15px (malo dugme 13px, 8px)
@@ -1664,7 +1664,7 @@
 .exploration .button.is-selected:hover {
   background: var(--color-accent-soft);
   border-color: var(--color-accent);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 // Dugmad u redu tabele ostaju u jednom redu

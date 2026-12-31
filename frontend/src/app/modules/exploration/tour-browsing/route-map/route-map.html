@@ -1,0 +1,6 @@
+<canvas role="img" aria-label="Skica putanje kroz tačke ture"></canvas>
+@for (keypoint of keypoints(); track keypoint.id) {
+  <div class="place" [class.active]="keypoint.id === activeId()" aria-hidden="true">
+    <i [style.--delay]="delay($index)">{{ keypoint.position }}</i>
+  </div>
+}

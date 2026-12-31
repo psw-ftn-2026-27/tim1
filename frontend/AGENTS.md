@@ -189,6 +189,20 @@ Where a style goes, in order:
 3. Everything else: the component's own `.scss`, under default (emulated) encapsulation.
    Never `::ng-deep`.
 
+The home page, the tour list and the tour preview use a second, light set of token values.
+The page turns it on with `host: { class: 'theme-light' }`; `:root:has(.theme-light)` in
+`_tokens.scss` then applies to the whole screen, header included. Look and motion of these
+three pages follow `DESIGN.md` in the repository root. No other page uses the class without
+a platform decision.
+
+Platform decision, only for these three pages: `core/home/`, `tour-list`, `tour-preview` and the
+map components next to them (`serbia-map`, `route-map`) may use canvas, `requestAnimationFrame`,
+observers, `element.animate` and `ElementRef`, always released through `DestroyRef`. The path
+`tour/:id` is a child of the tour list, and its `canDeactivate` waits for the closing animation.
+`Router.navigate` may follow an animation or a pin. The tour
+list writes its filters into the address with `Location.replaceState`, which is not a navigation. Buttons of these pages use the global class
+`.action`; the shell shows their press through `core/press-effect.ts`.
+
 Do not hand-roll a design system, do not add utility-class frameworks, do not add styling
 wrappers to `shared/ui/` unprompted. Visual consistency across modules is an open problem
 assigned to the platform team, and misalignment is an accepted learning experience.

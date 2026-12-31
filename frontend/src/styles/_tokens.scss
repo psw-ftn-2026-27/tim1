@@ -21,6 +21,8 @@
   --color-accent: #f08a3c;
   --color-accent-hover: #f59b55;
   --color-accent-text: #1e1206; // tekst na narandžastoj: tamni, ne beli (kontrast)
+  --color-accent-ink: #f08a3c; // akcenat kao boja teksta na pozadini stranice (u svetloj temi zelena)
+  --color-accent-ink-hover: #f59b55;
   --color-accent-bg: rgb(240 138 60 / 0.14); // blaga narandžasta podloga (aktivni meni, bedž)
   --color-link: #f5a262; // narandžasta kao tekst ili link
   --color-link-hover: #ffc08e;
@@ -148,4 +150,111 @@
   --control-height-field: 2.875rem; // polje za unos u Games referenci (46px)
 
   --container-width: 77.5rem; // 1240px
+}
+
+// Svetla tema redizajna (DESIGN.md u korenu repoa). Važi za celu stranicu, zajedno sa zaglavljem,
+// samo dok je na ekranu komponenta sa klasom .theme-light: host: { class: 'theme-light' }.
+// Tokeni imaju ista imena kao gore, pa globalne klase same dobijaju nove boje; ostale stranice
+// ostaju tamne.
+:root:has(.theme-light) {
+  color-scheme: light;
+
+  // Pozadine i površine
+  --color-bg: #eff3f0;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f7faf8;
+  --color-surface-hover: #e3ede6;
+  --color-border: #c9d5cb;
+  --color-border-field: #c9d5cb;
+  --color-border-dashed: #9dbfa8;
+
+  // Tekst
+  --color-text: #0a2016;
+  --color-text-strong: #0a2016;
+  --color-text-soft: #4a6156;
+  --color-text-muted: #4a6156;
+  --color-text-subtle: #4a6156;
+  --color-text-disabled: #4a6156;
+  --color-text-placeholder: #4a6156;
+
+  // Phthalo zelena: izabrani filteri, okviri, zaglavlje. Postoji samo u ovoj temi.
+  --color-primary: #123524;
+  --color-primary-light: #1f5139;
+  --color-primary-dark: #0a2318;
+  --color-primary-text: #ffffff;
+  --color-chip-edge: #b4c7ba; // donja ivica belog dugmeta
+  --color-map: #d3e0d7; // kopno na svetlim kartama
+
+  // Mesing: glavna akcija, putanja, izabrana tura. Nikad kao tekst na svetloj pozadini,
+  // zato su linkovi zeleni.
+  --color-accent: #c08f3a;
+  --color-accent-hover: #cba25b; // i mesing kao tekst na zelenoj
+  --color-accent-dark: #9f7730; // pritisnuto; postoji samo u ovoj temi
+  --color-accent-edge: #8a6424; // donja ivica mesinganog dugmeta
+  --color-accent-text: #0a2016;
+  --color-accent-ink: #123524;
+  --color-accent-ink-hover: #1f5139;
+  --color-accent-bg: #f0e4d0;
+  --color-accent-soft: #f0e4d0;
+  --color-link: #123524;
+  --color-link-hover: #1f5139;
+  --color-secondary-hover: #e3ede6;
+  --color-secondary-text: #123524;
+
+  // Stanja: taman tekst na svetloj podlozi iste boje
+  --color-success: #1b6b43;
+  --color-success-bg: #dcefe3;
+  --color-success-border: #8fc3a5;
+  --color-warning: #6f4e08;
+  --color-warning-bg: #f7ebc9;
+  --color-danger: #9c2b2b;
+  --color-danger-bg: #fbe6e4;
+  --color-danger-border: #dfa3a0;
+  --color-info: #22507e;
+  --color-info-bg: #e2ecf7;
+  --color-error: #9c2b2b;
+  --color-error-bg: #fbe6e4;
+  --color-error-border: #dfa3a0;
+  --color-error-strong: #9c2b2b;
+  --color-error-strong-bg: #f6d2cf;
+  --color-field-error-border: #9c2b2b;
+  --color-alert-success: #1b6b43;
+  --color-alert-info-bg: #e2ecf7;
+  --color-alert-info-border: #22507e;
+  --color-state-published: #1b6b43;
+  --color-state-published-bg: #dcefe3;
+  --color-state-draft: #6f4e08;
+  --color-state-draft-bg: #f7ebc9;
+  --color-difficulty-hard: #8f2450;
+  --color-difficulty-hard-bg: #f9e0ea;
+  --color-secret: #6b4a16;
+  --color-secret-bg: #f8f0e2;
+  --color-secret-border: #c9a566;
+
+  // Zaobljenja: polje 12px, dugme i slika 16px, veliki panel 24px
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-lg: 1.5rem;
+
+  // Senke u boji teksta
+  --shadow-sm: 0 1px 2px rgb(10 32 22 / 0.12);
+  --shadow-md: 0 8px 18px rgb(10 32 22 / 0.18);
+
+  // Figtree za sve; Shantell Sans samo za rukopisne oznake do četiri reči
+  --font-family: 'Figtree', system-ui, sans-serif;
+  --font-family-heading: 'Figtree', system-ui, sans-serif;
+  --font-family-hand: 'Shantell Sans', cursive;
+  --font-weight-display: 800;
+
+  // Pokret (DESIGN.md, odeljak 7)
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+
+  --header-height: 4.25rem;
+}
+
+@media (max-width: 64rem) {
+  :root:has(.theme-light) {
+    --header-height: 3.75rem;
+  }
 }

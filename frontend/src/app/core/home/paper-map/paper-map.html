@@ -1,0 +1,67 @@
+<section class="scene" data-scene="map">
+  <div class="pinned">
+    <app-scenery name="mapForest" kind="forest" data-forest="map" />
+    <!-- The home page's path enters here and goes around the map -->
+    <svg class="around" data-around aria-hidden="true">
+      <path class="ahead" />
+      <path class="done" />
+      <g>
+        <circle class="glow" r="18" />
+        <circle class="tip" r="9.5" />
+      </g>
+    </svg>
+
+    <div class="front table">
+      <div class="text">
+        <h2>Samo ti i mapa</h2>
+        <p class="lead">
+          Za prave avanturiste: odštampaj turu, telefon ostavi u rancu i traži put po papiru.
+        </p>
+      </div>
+      <div
+        class="sheet"
+        data-sheet
+        role="img"
+        aria-label="Odštampana mapa ture na Fruškoj gori, sa četiri manastira"
+        (mousemove)="moveLens($event)"
+        (mouseleave)="lens.set(null)"
+      >
+        <div class="folded" data-fold>
+          <div class="part part--1">
+            <div class="print">
+              <svg viewBox="-62 -62 124 124" aria-hidden="true">
+                <g class="needle" [style.transform]="needle()">
+                  <path class="south" d="M0 -58L10 0L0 58L-10 0Z" />
+                  <path class="north" d="M0 -58L10 0H-10Z" />
+                  <circle r="4" />
+                </g>
+              </svg>
+            </div>
+            <div class="shade"></div>
+            <div class="part part--2">
+              <div class="print"></div>
+              <div class="shade"></div>
+              <div class="part part--3">
+                <div class="print"></div>
+                <div class="shade"></div>
+                <div class="part part--4">
+                  <div class="print"></div>
+                  <div class="shade"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        @if (lens(); as glass) {
+          <div
+            class="lens"
+            [style.left.px]="glass.x"
+            [style.top.px]="glass.y"
+            [style.background-size]="lensSize(glass)"
+            [style.background-position]="lensPosition(glass)"
+          ></div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

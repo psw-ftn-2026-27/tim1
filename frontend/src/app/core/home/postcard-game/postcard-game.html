@@ -1,0 +1,52 @@
+<section data-scene="game">
+  <app-scenery name="gameHills" />
+  <div class="front row columns">
+    <div class="text">
+      <h2>Svaka tura je i igra</h2>
+      <p class="lead">Probaj odmah: okreći delove dok se razglednica ne sklopi.</p>
+    </div>
+
+    <div class="details">
+      <dl>
+        <dt>Na turi</dt>
+        <dd>zadaci koji te čekaju na tačkama</dd>
+        <dt>Svaki dan</dt>
+        <dd>novi dnevni izazov</dd>
+        <dt>Kod kuće</dt>
+        <dd>mini igre između dve ture</dd>
+      </dl>
+      <p class="score" aria-live="polite">
+        {{ done() ? 'Sklopljeno, broj poteza: ' + moves() : 'Na mestu: ' + inPlace() + ' od 6' }}
+      </p>
+      <a class="action action--big" [class.action--accent]="done()" routerLink="/games">
+        Zaigraj i ti
+      </a>
+    </div>
+
+    <div class="game" data-game>
+      <div class="postcard" [class.done]="done()">
+        <div class="pieces">
+          @for (turn of turns(); track $index) {
+            <button
+              type="button"
+              [attr.aria-label]="
+                'Deo ' + ($index + 1) + (turn % 4 === 0 ? ', na mestu' : ', okreni')
+              "
+              [style.background-position]="position($index)"
+              [style.transform]="'rotate(' + turn * 90 + 'deg)'"
+              (click)="play($index)"
+            ></button>
+          }
+        </div>
+        <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="paper" cx="60" cy="60" r="56" />
+          <circle class="inner" cx="60" cy="60" r="46" />
+          <path d="M37 62L53 78L84 44" />
+        </svg>
+      </div>
+      <svg class="hand" [class]="hint()" viewBox="0 0 30 34" aria-hidden="true">
+        <path d="M3 2L26 19L15.5 20.5L21 31L16 33.2L11 22.5L3.5 29.5Z" />
+      </svg>
+    </div>
+  </div>
+</section>

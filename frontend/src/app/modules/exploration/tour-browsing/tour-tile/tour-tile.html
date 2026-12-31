@@ -1,0 +1,26 @@
+<a class="tile" [attr.data-tour-card]="tour().id" [routerLink]="['/exploration/tour', tour().id]">
+  <span class="picture" [style.background-image]="image()"></span>
+  <span class="shade"></span>
+  <span class="name">{{ tour().name }}</span>
+  <span class="nearby">{{ nearby() }}</span>
+  <span class="bottom">{{ bottom() }}</span>
+  <span class="facts">
+    @if (time(); as travel) {
+      <svg viewBox="0 0 24 24" role="img" [attr.aria-label]="transportLabels[travel.transport]">
+        <path [attr.d]="transportIcons[travel.transport]" />
+      </svg>
+    }
+    @if (tour().length > 0) {
+      <span class="fact"
+        ><b>{{ formatLength(tour().length) }}</b
+        ><span>km</span></span
+      >
+    }
+    @if (time(); as travel) {
+      <span class="fact"
+        ><b>{{ formatHours(travel.minutes) }}</b
+        ><span>h</span></span
+      >
+    }
+  </span>
+</a>

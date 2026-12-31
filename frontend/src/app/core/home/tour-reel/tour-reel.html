@@ -1,0 +1,106 @@
+<section aria-labelledby="reel-title">
+  <!-- The lower edge of the intro: flat at rest, and it starts to wave with the scroll -->
+  <svg class="wave" viewBox="0 0 1600 150" aria-hidden="true">
+    <path d="M-20 150H1620V320H-20Z" />
+  </svg>
+
+  <div class="front row columns">
+    <div class="text">
+      <h2 id="reel-title">Istraži Srbiju na uzbudljiv način</h2>
+      <p class="lead">Izaberi mesto, kreni putem i otkrivaj ga tačku po tačku.</p>
+      <button class="action" type="button" (click)="next()">Sledeća tura</button>
+    </div>
+
+    <div class="reel" [attr.data-phase]="phase()">
+      <div class="pill" aria-hidden="true"></div>
+      <div class="window" aria-hidden="true">
+        <div class="strip">
+          @for (place of places; track $index) {
+            <div class="place">{{ place }}</div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <img [src]="'/images/home/redesign/' + tour().image" alt="" />
+        <div class="scrim" [style.background]="scrim()"></div>
+        <div class="content on-dark">
+          <div class="top">
+            <div class="names">
+              <h3>{{ tour().place }}</h3>
+              <p>{{ tour().name }}</p>
+            </div>
+            <div class="facts">
+              <div class="fact">
+                <span>
+                  @if (tour().byBike) {
+                    <svg viewBox="0 0 24 24" role="img" aria-label="Biciklom">
+                      <circle cx="5.5" cy="16.5" r="4" />
+                      <circle cx="18.5" cy="16.5" r="4" />
+                      <path
+                        d="M5.5 16.5L9 9.5H15.5L12 16.5H5.5M9 9.5L12 16.5M7.4 7H10M8 7L9 9.5M18.5 16.5L14.8 6H17.4"
+                      />
+                    </svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" role="img" aria-label="Peške">
+                      <circle cx="13" cy="3.8" r="1.9" />
+                      <path
+                        d="M12.4 8.2L10.6 13.6L13.6 16.2L14.4 21.5M10.6 13.6L9.8 17L7 21.5M12.4 8.2L15 11.4L18 12.2M12.4 8.2L8.6 9.8L7.4 13M18.4 9.6V21.5"
+                      />
+                    </svg>
+                  }
+                </span>
+              </div>
+              <div class="fact">
+                <span
+                  ><b>{{ tour().distanceKm }}</b> <small>km</small></span
+                >
+              </div>
+              <div class="fact">
+                <span
+                  ><b>{{ tour().time }}</b> <small>{{ tour().timeUnit }}</small></span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="route" aria-hidden="true">
+            <svg viewBox="0 0 600 170" preserveAspectRatio="none">
+              <path class="under" [attr.d]="tour().path" />
+              <path class="ahead" [attr.d]="tour().path" />
+              <path class="line" [attr.d]="tour().path" />
+            </svg>
+            @for (stop of tour().stops; track stop.name) {
+              <div
+                class="stop"
+                [class]="edge(stop.x)"
+                [class.above]="stop.labelAbove"
+                [style.left.%]="stop.x"
+                [style.top.%]="stop.y"
+                [style.--delay]="2.3 + $index * 0.55 + 's'"
+              >
+                <svg viewBox="0 0 30 40">
+                  <path
+                    d="M15 38C12 30 2.5 24.5 2.5 14.5A12.5 12.5 0 0 1 27.5 14.5C27.5 24.5 18 30 15 38Z"
+                  />
+                  <circle cx="15" cy="14.5" r="4.4" />
+                </svg>
+                <span>{{ stop.name }}</span>
+              </div>
+            }
+          </div>
+
+          <a class="action action--accent action--big" routerLink="/exploration">Pogledaj ture</a>
+        </div>
+      </div>
+
+      <div class="cursor" aria-hidden="true">
+        <span></span>
+        <svg viewBox="0 0 32 40">
+          <path d="M3 2L3 30L10.5 23.5L15.5 36L21 33.7L16 21.5L26 21Z" />
+        </svg>
+      </div>
+      <p class="example">Primer ture</p>
+    </div>
+  </div>
+</section>

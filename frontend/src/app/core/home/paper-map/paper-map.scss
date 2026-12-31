@@ -1,0 +1,220 @@
+@use '../segment';
+@include segment.base;
+@include segment.sticky-scene(2.8);
+
+.scene {
+  background: linear-gradient(
+    180deg,
+    var(--color-primary-dark) 0,
+    var(--color-primary) 40%,
+    var(--color-primary-light) calc(100% - 276px),
+    #0e2c1e calc(100% - 275px)
+  );
+  color: var(--color-primary-text);
+  padding-bottom: 270px;
+}
+
+h2 {
+  color: inherit;
+}
+
+.around {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+
+  path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-linecap: round;
+  }
+
+  .ahead {
+    stroke-dasharray: 1 13;
+    stroke-opacity: 0.32;
+    stroke-width: 3;
+  }
+
+  .done {
+    stroke-width: 5;
+  }
+
+  .glow {
+    fill: var(--color-accent);
+    fill-opacity: 0.28;
+  }
+
+  .tip {
+    fill: var(--color-surface);
+    stroke: var(--color-accent);
+    stroke-width: 7;
+  }
+}
+
+.table {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 7vh, 62px);
+  height: 100%;
+  justify-content: center;
+  padding: 24px 24px 54px;
+}
+
+.text {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+
+  .lead {
+    max-width: 46ch;
+  }
+}
+
+.sheet {
+  aspect-ratio: 10 / 7;
+  perspective: 1700px;
+  position: relative;
+  width: min(100%, 820px, calc((var(--vh, 100vh) - 370px) * 1.43));
+}
+
+// --angle, --shift and --shade come from the scroll
+.folded {
+  inset: 0;
+  position: absolute;
+  transform: translateX(var(--shift, 0%)) rotate(-1.6deg);
+  transform-style: preserve-3d;
+}
+
+.part {
+  height: 100%;
+  left: 100%;
+  position: absolute;
+  top: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  width: 100%;
+}
+
+.part--1 {
+  left: 0;
+  transform: rotateY(var(--angle, 6deg));
+  width: 25%;
+}
+
+.part--2,
+.part--4 {
+  transform: rotateY(calc(var(--angle, 6deg) * -2));
+}
+
+.part--3 {
+  transform: rotateY(calc(var(--angle, 6deg) * 2));
+}
+
+.print,
+.shade {
+  inset: 0 -0.5px 0 0;
+  position: absolute;
+}
+
+.print {
+  background-image: url('/images/home/redesign/paper-map-no-needle.jpg');
+  background-size: 400% 100%;
+
+  svg {
+    height: auto;
+    left: 20%;
+    overflow: visible;
+    position: absolute;
+    top: 75.14%;
+    width: 49.6%;
+  }
+}
+
+.part--2 > .print {
+  background-position: 33.333% 0;
+}
+
+.part--3 > .print {
+  background-position: 66.667% 0;
+}
+
+.part--4 > .print {
+  background-position: 100% 0;
+}
+
+.shade {
+  background: linear-gradient(
+    90deg,
+    rgb(10 32 22 / 0.4),
+    rgb(10 32 22 / 0.08) 70%,
+    rgb(255 255 255 / 0.16)
+  );
+  opacity: var(--shade, 0.4);
+}
+
+.needle {
+  transition: transform 2.2s cubic-bezier(0.2, 0.9, 0.25, 1.12);
+
+  path {
+    stroke: var(--color-primary);
+    stroke-width: 2;
+  }
+
+  .south {
+    fill: #ede8d6;
+  }
+
+  .north {
+    fill: #a8701c;
+  }
+
+  circle {
+    fill: var(--color-primary);
+  }
+}
+
+.lens {
+  background: #ede8d6 url('/images/home/redesign/paper-map.jpg') no-repeat;
+  border: 9px solid var(--color-accent);
+  border-radius: 50%;
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 0.4),
+    inset 0 0 0 2px rgb(10 32 22 / 0.35);
+  height: 190px;
+  margin: -95px 0 0 -95px;
+  pointer-events: none;
+  position: absolute;
+  width: 190px;
+
+  &::after {
+    background: var(--color-accent);
+    border-radius: 9px;
+    content: '';
+    height: 18px;
+    left: 86%;
+    position: absolute;
+    top: 86%;
+    transform: rotate(45deg);
+    transform-origin: 0 50%;
+    width: 84px;
+  }
+}
+
+@media (max-width: 860px) {
+  .lens {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    transition: none;
+  }
+}

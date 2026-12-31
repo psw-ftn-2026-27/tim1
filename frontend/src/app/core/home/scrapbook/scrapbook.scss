@@ -1,0 +1,69 @@
+@use '../segment';
+@include segment.base;
+
+section {
+  background: var(--color-map);
+  padding: clamp(4rem, 7vw, 6rem) var(--space-5) calc(clamp(4.5rem, 7vw, 6.25rem) + 80px);
+  position: relative;
+}
+
+.river {
+  bottom: calc(100% - 2px);
+  height: auto;
+  left: 50%;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  width: max(100%, 1150px);
+
+  path {
+    fill: none;
+  }
+  .land {
+    fill: var(--color-map);
+  }
+  .shore {
+    stroke: #bfd3c6;
+    stroke-width: 112;
+  }
+  .water {
+    stroke: #8db9b0;
+    stroke-width: 82;
+  }
+  .middle {
+    stroke: #9fc7bf;
+    stroke-width: 50;
+  }
+  .wavelet {
+    stroke: rgb(255 255 255 / 0.5);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+}
+
+.intro {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 72px;
+  justify-content: space-between;
+
+  h2 {
+    flex: 1 1 400px;
+    max-width: 14ch;
+  }
+  .lead {
+    flex: 0 1 420px;
+  }
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(56px, 7.5vw, 100px);
+}
+
+app-memory-book {
+  margin-top: clamp(40px, 5vw, 72px);
+}

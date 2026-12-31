@@ -59,6 +59,7 @@ Tamna zeleno-narandžasta paleta, kao na naslovnoj stranici, u nijansama iz diza
 | `--color-accent` | `#f08a3c` narandžasta | **primarna**: primarna dugmad, fokus, broj na tabu |
 | `--color-accent-hover` | `#f59b55` | primarna na hover |
 | `--color-accent-text` | `#1e1206` | tekst na primarnoj boji (**tamni**, ne beli) |
+| `--color-accent-ink` | `#f08a3c` | akcenat kao tekst na pozadini stranice; u svetloj temi zelena |
 | `--color-accent-bg` | narandžasta 14 % | blaga podloga: aktivni meni, bedž `--accent` |
 | `--color-link` / `-hover` | `#f5a262` / `#ffc08e` | narandžasta kao tekst: linkovi |
 | `--color-secondary` / `-hover` / `-text` | providna / narandžasta 10 % / `#f5a262` | sekundarno (obrubljeno) dugme |
@@ -110,6 +111,22 @@ uključuju slova č, ć, đ, š, ž).
 | `--radius-sm` / `--radius` / `--radius-lg` / `--radius-pill` | 0.25 / 0.75rem (dugme, polje) / 1.25rem (kartica) / potpuno zaobljeno (bedž) |
 | `--control-height` | 2.75rem (44px): najmanja visina dugmeta i polja |
 | `--shadow-sm` / `--shadow-md` | senka kartice / izraženija, na hover (jače nego na svetloj temi, inače se ne vide) |
+
+## Svetla tema (redizajn)
+
+Početna, lista tura i izabrana tura prelaze na svetlu temu iz `DESIGN.md` (koren repoa).
+Stranica je uključuje klasom na svojoj komponenti:
+
+```ts
+@Component({ host: { class: 'theme-light' }, … })
+```
+
+Dok je takva stranica na ekranu, pravilo `:root:has(.theme-light)` u `_tokens.scss` menja
+vrednosti istih tokena, pa svetlu temu dobijaju i zaglavlje i globalne klase. Kad se pređe na
+drugu stranicu, vraća se tamna. Zato i ovde važi: boja uvek preko tokena.
+
+`--color-primary*`, `--color-map`, `--color-accent-dark` i `--font-family-hand` postoje samo u
+svetloj temi. Mesing (`--color-accent`) se ne koristi za tekst na svetloj pozadini.
 
 ## Katalog klasa
 

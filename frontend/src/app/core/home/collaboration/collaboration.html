@@ -1,0 +1,27 @@
+<section data-scene="end">
+  <app-scenery name="collaborationHills" />
+  <div class="front row columns">
+    <div class="part">
+      <h2>Znaš put koji drugi ne znaju?</h2>
+      <p>Napravi svoju turu, odredi cenu i zaradi kad je neko kupi.</p>
+      <a
+        class="action action--outline"
+        data-path-end
+        [class.reached]="reached()"
+        [routerLink]="authorTarget()"
+      >
+        Postani autor
+      </a>
+    </div>
+    <div class="part">
+      <h2>Neka tura prođe i kroz tvoj objekat</h2>
+      <p>Restoran, kafana, smeštaj ili vinarija: ostavi kontakt i dogovorićemo saradnju.</p>
+      <a class="action action--accent" routerLink="/hospitality/apply">Prijavi objekat</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <app-scenery name="footerHills" />
+  <div class="front row"><span>© Explorer</span><span>Ture biciklom i peške po Srbiji</span></div>
+</footer>
