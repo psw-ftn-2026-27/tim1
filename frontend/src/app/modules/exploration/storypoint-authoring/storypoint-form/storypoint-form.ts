@@ -1,7 +1,7 @@
 import { Component, WritableSignal, computed, input, output } from '@angular/core';
 import { FormField, form, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { Map, type MapPin } from '../../../../shared/ui/map/map';
+import { Map, type MapPin, type MapPinKind } from '../../../../shared/ui/map/map';
 import {
   CoordinateDto,
   KeypointDto,
@@ -99,19 +99,21 @@ export class StorypointForm {
   }));
 
   // The place chosen for this storypoint is the last pin. While the radius is not valid, it has
-  // no circle.
+  // no circle. It has no label, so a click on it still moves it a little; its name is in the form.
   protected readonly mapPins = computed<MapPin[]>(() => {
     const pins: MapPin[] = [
       ...this.keypoints().map((keypoint, index) => ({
         ...keypoint.location,
         kind: 'keypoint' as const,
         number: index + 1,
+        label: keypoint.name,
       })),
-      ...this.otherStorypoints().map((storypoint) => ({
+      ...this.otherStorypoints().map((storypoint): MapPin => ({
         ...storypoint.location,
-        kind: 'storypoint' as const,
+        kind: this.pinKind(storypoint.kind),
         number: this.keypointNumber(storypoint.keypointId),
-        emphasis: 'faded' as const,
+        label: `${storypoint.name} · ${storypoint.kind === 'AtKeypoint' ? 'At the keypoint' : 'On the way to the keypoint'}`,
+        emphasis: 'faded',
       })),
     ];
     const location = this.fields().location().value();
@@ -122,12 +124,16 @@ export class StorypointForm {
     const radiusMeters = radius.valid() ? radius.value() : null;
     const chosen: MapPin = {
       ...location,
-      kind: 'storypoint',
+      kind: this.pinKind(this.fields().kind().value()),
       emphasis: 'highlighted',
       number: this.keypointNumber(this.fields().keypointId().value()),
     };
     return [...pins, radiusMeters === null ? chosen : { ...chosen, radiusMeters }];
   });
+
+  private pinKind(kind: StorypointKind): MapPinKind {
+    return kind === 'AtKeypoint' ? 'storypoint' : 'way-storypoint';
+  }
 
   // The number of the keypoint in the list and on the map; a storypoint pin shows it too.
   private keypointNumber(keypointId: string): number {

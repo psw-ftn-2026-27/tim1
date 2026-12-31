@@ -96,9 +96,9 @@ export class EditTour {
     return this.keypoints.hasValue()
       ? [
           ...this.pins(),
-          ...storypoints.map((storypoint) => ({
+          ...storypoints.map((storypoint): MapPin => ({
             ...storypoint.location,
-            kind: 'storypoint' as const,
+            kind: storypoint.kind === 'AtKeypoint' ? 'storypoint' : 'way-storypoint',
             number: keypointIds.indexOf(storypoint.keypointId) + 1,
             label: `${storypoint.name} · ${storypoint.kind === 'AtKeypoint' ? 'At the keypoint' : 'On the way to the keypoint'}`,
             radiusMeters: storypoint.radiusMeters,

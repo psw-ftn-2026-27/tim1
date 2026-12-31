@@ -33,22 +33,29 @@ import { AddressLookup } from './address-lookup';
 import { MapRouting } from './map-routing';
 
 // What a pin marks: an ordinary place, a tour's keypoint, the tourist's position, or a storypoint
-// before and after it is discovered. Every kind has its own shape, not only its own color.
-export type MapPinKind = 'default' | 'keypoint' | 'position' | 'storypoint' | 'discovered-storypoint';
+// before and after it is discovered. A map that tells storypoints apart uses 'way-storypoint' for
+// those on the way to a keypoint. Every kind has its own shape, not only its own color.
+export type MapPinKind =
+  | 'default'
+  | 'keypoint'
+  | 'position'
+  | 'storypoint'
+  | 'way-storypoint'
+  | 'discovered-storypoint';
 
 export interface MapPin {
   latitude: number;
   longitude: number;
   // Without a kind the pin is 'default'.
   kind?: MapPinKind;
-  // The number written on a 'keypoint' pin, or on a 'storypoint' pin instead of its dot; the other
-  // kinds do not show it.
+  // The number written on a 'keypoint' pin, or on a 'storypoint' or 'way-storypoint' pin instead of
+  // its dot; the other kinds do not show it.
   number?: number;
   // Text shown when the pin is hovered, tapped or focused. A click on a pin with a label does not
   // go through to the map.
   label?: string;
   // Makes one pin stand out: a highlighted pin is above the others, and a faded one is pale. A
-  // highlighted 'storypoint' pin is also larger.
+  // highlighted 'storypoint' or 'way-storypoint' pin is also larger.
   emphasis?: 'highlighted' | 'faded';
   // Draws a circle of this radius around the pin; without it there is no circle.
   radiusMeters?: number;
@@ -100,6 +107,17 @@ function storypointIcon(number: number | undefined, highlighted: boolean): DivIc
   );
 }
 
+// A triangle with a dot, or with the number of the keypoint it leads to
+function wayStorypointIcon(number: number | undefined, highlighted: boolean): DivIcon {
+  return drawnIcon(
+    '<path d="M14 2 27 25H1z" style="fill: var(--color-accent); stroke: var(--color-accent-text); stroke-width: 2; stroke-linejoin: round" />' +
+      (number === undefined
+        ? '<circle cx="14" cy="17.5" r="3.5" style="fill: var(--color-accent-text)" />'
+        : `<text x="14" y="22" text-anchor="middle" style="fill: var(--color-accent-text); font-size: 12px; font-weight: 700">${number}</text>`),
+    highlighted ? 40 : 28,
+  );
+}
+
 // Leaflet reads a string as HTML, so the label goes in as plain text: people write these names.
 function labelContent(label: string): HTMLElement {
   const content = document.createElement('span');
@@ -110,10 +128,11 @@ function labelContent(label: string): HTMLElement {
 function iconOf(kind: MapPinKind, number: number | undefined, highlighted: boolean): Icon | DivIcon {
   if (kind === 'keypoint') return keypointIcon(number);
   if (kind === 'storypoint') return storypointIcon(number, highlighted);
+  if (kind === 'way-storypoint') return wayStorypointIcon(number, highlighted);
   return pinIcons[kind];
 }
 
-const pinIcons: Record<Exclude<MapPinKind, 'keypoint' | 'storypoint'>, Icon | DivIcon> = {
+const pinIcons: Record<Exclude<MapPinKind, 'keypoint' | 'storypoint' | 'way-storypoint'>, Icon | DivIcon> = {
   default: pinIcon,
   // A round dot with a ring
   position: drawnIcon(
