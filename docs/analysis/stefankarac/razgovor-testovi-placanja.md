@@ -7,6 +7,7 @@ Analizirana je grana `payment/nagrade-autora`, komit `591effa`.
 ## Prilozi
 
 - [ANALIZA.md](prilozi/ANALIZA.md): izveštaj sa svim nalazima
+- [test-m2.patch](prilozi/test-m2.patch): jedinični test za M2. Primenjuje se posle `test-m1.patch`; na ovoj grani je već primenjen.
 - [test-m1.patch](prilozi/test-m1.patch): test za M1, početni podaci i izmena produkcionog koda. Primenjuje se iz korena sa `git apply` na komit `591effa`; na ovoj grani je već primenjen.
 
 ## Sadržaj
@@ -351,3 +352,24 @@ dodaj jedinični test za plaćanje celog salda i proveri ga mutacijom M2
 ### Odgovor
 
 *U zapisu sesije nema odgovora na ovu poruku.*
+
+### Pitanje
+
+Dodaj jedinični test za plaćanje tačno celog salda. Pokaži da prolazi na
+ispravnom kodu, da pada uz M2 (> postaje >= u Wallet.cs) i vrati kod.
+Dopiši rezultat u ANALIZA.md (i kopiju u prilozima) i ovu razmenu u
+odeljak 6 razgovora. Zatim komituj i pushuj.
+
+### Odgovor
+
+Test prolazi na ispravnom kodu (500/500), a uz M2 pada samo on (499/500). Kod je vraćen. Sada dopisujem analizu.
+
+Dodat je jedinični test `Payment_of_the_whole_available_balance_is_accepted` u `Unit/Wallets/WalletTests.cs`: novčanik ima 4000 raspoloživo i 1000 rezervisano, a plaća se 4000.
+
+| Provera | Rezultat |
+|---|---|
+| Ispravan kod | Payment 500/500 |
+| M2 (`price > AvailableBalance` → `>=`) | 499/500, pada samo novi test: `DomainException: A payment cannot exceed the available balance.` |
+| Posle vraćanja `Wallet.cs` | Payment 500/500 |
+
+Pušten je ceo `Payment.Tests`, a ne celo rešenje. Povlačenje celog salda i dalje nije testirano.

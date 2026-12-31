@@ -1,0 +1,26 @@
+diff --git a/backend/Modules/Payment/Payment.Tests/Unit/Wallets/WalletTests.cs b/backend/Modules/Payment/Payment.Tests/Unit/Wallets/WalletTests.cs
+index 98ee565..4c662be 100644
+--- a/backend/Modules/Payment/Payment.Tests/Unit/Wallets/WalletTests.cs
++++ b/backend/Modules/Payment/Payment.Tests/Unit/Wallets/WalletTests.cs
+@@ -188,6 +188,21 @@ public class WalletTests
+             && transaction.Reference == CreatePaidProduct());
+     }
+ 
++    [Fact]
++    public void Payment_of_the_whole_available_balance_is_accepted()
++    {
++        var wallet = CreateWalletWithReservedFunds();
++
++        wallet.PayFor(CreatePaidProduct(), PaidProductName, 4000m, Seller);
++
++        wallet.AvailableBalance.Should().Be(0m);
++        wallet.ReservedBalance.Should().Be(1000m);
++        wallet.Transactions.Should().ContainSingle(transaction =>
++            transaction.Type == TransactionType.Purchase
++            && transaction.Amount == 4000m
++            && transaction.BalanceAfter == 0m);
++    }
++
+     [Fact]
+     public void Payment_above_the_available_balance_is_refused()
+     {
