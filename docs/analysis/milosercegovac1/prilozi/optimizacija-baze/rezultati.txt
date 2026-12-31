@@ -1,0 +1,31 @@
+Izlaz merenje-kupljene-ture.py
+now = postojeci kod, one-call = probna-izmena.patch; medijana (najduze)
+
+purchased tours=100, no index {'queries': 102, 'rows': 20, 'now': '730 ms (max 4079)', 'one-call': '47 ms (max 102)'}
+purchased tours=100, index BuyerId {'queries': 102, 'rows': 20, 'now': '83 ms (max 224)', 'one-call': '5 ms (max 6)'}
+purchased tours=1000, no index {'queries': 1002, 'rows': 20, 'now': '2740 ms (max 2869)', 'one-call': '6 ms (max 6)'}
+purchased tours=1000, index BuyerId {'queries': 1002, 'rows': 20, 'now': '250 ms (max 265)', 'one-call': '2 ms (max 3)'}
+purchased tours=5000, no index {'queries': 5002, 'rows': 20, 'now': '12276 ms (max 12506)', 'one-call': '4 ms (max 5)'}
+purchased tours=5000, index BuyerId {'queries': 5002, 'rows': 20, 'now': '1288 ms (max 1345)', 'one-call': '2 ms (max 2)'}
+Seq Scan on "Purchases"  (cost=0.00..2178.00 rows=18 width=4) (actual time=0.017..4.471 rows=20 loops=1)
+  Filter: (("BuyerId" = '20000000-0000-0000-0000-000000000001'::uuid) AND (("Reference_EntityType")::text = 'Tour'::text))
+  Rows Removed by Filter: 49980
+  Buffers: shared hit=1428
+Planning:
+  Buffers: shared hit=71
+Planning Time: 1.139 ms
+Execution Time: 4.484 ms
+
+Izlaz merenje-ostali-tokovi.py (slucaj sa 100 tura je ponovljen jer je prvo merenje bilo nestabilno)
+
+RERUN tours=100 no index {'queries': 102, 'rows': 20, 'now': '315 ms (max 417)', 'one-call': '5 ms (max 29)'}
+RERUN tours=100 index {'queries': 102, 'rows': 20, 'now': '30 ms (max 52)', 'one-call': '13 ms (max 25)'}
+premium venues=10 {'queries': 12, 'rows': 0, 'now': '5 ms (max 33)'}
+premium venues=100 {'queries': 102, 'rows': 0, 'now': '25 ms (max 50)'}
+premium venues=500 {'queries': 502, 'rows': 0, 'now': '114 ms (max 139)'}
+publish blog, followers=10 {'queries': 35, 'now': '15 ms (max 23)'}
+ notifications stored 70
+publish blog, followers=100 {'queries': 305, 'now': '90 ms (max 91)'}
+ notifications stored 700
+publish blog, followers=500 {'queries': 1505, 'now': '398 ms (max 411)'}
+ notifications stored 3500

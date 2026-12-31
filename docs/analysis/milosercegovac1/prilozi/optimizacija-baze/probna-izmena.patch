@@ -1,0 +1,22 @@
+diff --git a/backend/Modules/Exploration/Exploration.Application/TourExecuting/TourExecutingQueries.cs b/backend/Modules/Exploration/Exploration.Application/TourExecuting/TourExecutingQueries.cs
+index 4124685..e19f966 100644
+--- a/backend/Modules/Exploration/Exploration.Application/TourExecuting/TourExecutingQueries.cs
++++ b/backend/Modules/Exploration/Exploration.Application/TourExecuting/TourExecutingQueries.cs
+@@ -92,16 +92,7 @@ public sealed class TourExecutingQueries
+     // Compromise until Payment offers a list of a user's purchases: one contract call per published tour.
+     public async Task<List<PurchasedTourDto>> GetMyPurchasedToursAsync(Guid touristId)
+     {
+-        var publishedIds = await _tourReadRepository.GetPublishedIdsAsync();
+-
+-        var purchasedIds = new List<Guid>();
+-        foreach (var tourId in publishedIds)
+-        {
+-            if (await _paymentApi.HasPurchasedAsync(touristId, ProductType.Tour, tourId))
+-            {
+-                purchasedIds.Add(tourId);
+-            }
+-        }
++        var purchasedIds = await _paymentApi.GetPurchasedEntityIdsAsync(touristId, ProductType.Tour);
+ 
+         return await _executionReadRepository.GetPurchasedToursAsync(touristId, purchasedIds);
+     }
