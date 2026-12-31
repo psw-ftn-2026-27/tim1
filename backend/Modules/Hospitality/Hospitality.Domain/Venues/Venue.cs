@@ -16,6 +16,13 @@ public sealed class Venue : AggregateRoot
     public string Address { get; private set; }
     public GeoLocation Location { get; private set; }
     public string Phone { get; private set; }
+
+    /// <summary>
+    /// How many tour guests the venue takes per hour. Null means the owner has not entered it,
+    /// zero that the venue currently takes no tour guests.
+    /// </summary>
+    public int? HourlyCapacity { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     private Venue()
@@ -40,5 +47,15 @@ public sealed class Venue : AggregateRoot
         Location = new GeoLocation(application.Location.Latitude, application.Location.Longitude);
         Phone = application.Phone;
         CreatedAt = DateTime.UtcNow;
+    }
+
+    public void ChangeHourlyCapacity(int hourlyCapacity)
+    {
+        if (hourlyCapacity < 0)
+        {
+            throw new DomainException("The hourly capacity cannot be negative.");
+        }
+
+        HourlyCapacity = hourlyCapacity;
     }
 }

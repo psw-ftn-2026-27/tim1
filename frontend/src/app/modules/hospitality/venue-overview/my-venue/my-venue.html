@@ -19,6 +19,14 @@
       <p><strong>Telefon:</strong> {{ details.phone }}</p>
       <app-map [pins]="pins()" />
     </section>
+    <app-venue-capacity
+      [capacity]="details.hourlyCapacity"
+      [editing]="editingCapacity()"
+      [error]="capacityError()"
+      [pending]="capacityPending()"
+      (editingChange)="changeEditing($event)"
+      (saved)="changeHourlyCapacity($event)"
+    />
   } @else {
     <p class="empty empty--boxed" role="status">Učitavamo objekat…</p>
   }

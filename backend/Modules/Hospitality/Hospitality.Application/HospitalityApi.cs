@@ -35,7 +35,8 @@ public sealed class HospitalityApi : IHospitalityApi
     private static VenueInfoDto ToContract(VenueDto venue)
     {
         return new VenueInfoDto(
-            venue.Id, venue.OwnerId, venue.Name, ToContractType(venue.Type), venue.Address, venue.Latitude, venue.Longitude);
+            venue.Id, venue.OwnerId, venue.Name, ToContractType(venue.Type), venue.Address, venue.Latitude, venue.Longitude,
+            venue.HourlyCapacity);
     }
 
     private static ContractVenueType ToContractType(DomainVenueType type)

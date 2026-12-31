@@ -58,4 +58,9 @@ export interface VenueDto {
   latitude: number;
   longitude: number;
   phone: string;
+  hourlyCapacity: number | null;
+}
+
+export interface ChangeHourlyCapacityDto {
+  hourlyCapacity: number;
 }

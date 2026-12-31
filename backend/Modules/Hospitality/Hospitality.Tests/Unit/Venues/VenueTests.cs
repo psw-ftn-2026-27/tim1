@@ -19,4 +19,34 @@ public class VenueTests
 
         open.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Capacity_of_zero_is_accepted_and_stored()
+    {
+        var venue = CreateVenue();
+
+        venue.ChangeHourlyCapacity(0);
+
+        venue.HourlyCapacity.Should().Be(0);
+    }
+
+    [Fact]
+    public void Negative_capacity_is_rejected_and_the_previous_capacity_stays()
+    {
+        var venue = CreateVenue();
+        venue.ChangeHourlyCapacity(20);
+
+        var change = () => venue.ChangeHourlyCapacity(-1);
+
+        change.Should().Throw<DomainException>();
+        venue.HourlyCapacity.Should().Be(20);
+    }
+
+    private static Venue CreateVenue()
+    {
+        var application = new PartnershipApplication(
+            "Dunav", VenueType.Restaurant, "Dunavska 5", new GeoLocation(45, 19), "Mira", "dunav@test.com", "021", null);
+        application.Accept(Guid.NewGuid(), DateTime.UtcNow);
+        return new Venue(application, Guid.NewGuid());
+    }
 }

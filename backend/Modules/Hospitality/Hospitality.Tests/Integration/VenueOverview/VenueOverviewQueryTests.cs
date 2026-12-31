@@ -24,6 +24,7 @@ public class VenueOverviewQueryTests : BaseIntegrationTest
         venue!.Id.Should().Be(VenueSeed.Vidikovac.Id);
         venue.Name.Should().Be(VenueSeed.Vidikovac.Name);
         venue.Latitude.Should().Be(VenueSeed.Vidikovac.Location.Latitude);
+        venue.HourlyCapacity.Should().Be(VenueSeed.Vidikovac.HourlyCapacity);
     }
 
     [Fact]

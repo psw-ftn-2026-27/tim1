@@ -16,7 +16,8 @@ public class HospitalityApiTests : BaseIntegrationTest
         VenueType.Restaurant,
         VenueSeed.Vidikovac.Address,
         VenueSeed.Vidikovac.Location.Latitude,
-        VenueSeed.Vidikovac.Location.Longitude);
+        VenueSeed.Vidikovac.Location.Longitude,
+        VenueSeed.Vidikovac.HourlyCapacity);
 
     public HospitalityApiTests(HospitalityApiFactory factory) : base(factory) { }
 

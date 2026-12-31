@@ -10,4 +10,5 @@ public sealed record VenueDto(
     string Address,
     double Latitude,
     double Longitude,
-    string Phone);
+    string Phone,
+    int? HourlyCapacity);
