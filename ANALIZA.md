@@ -3,7 +3,7 @@
 Stanje: grana `payment/nagrade-autora`, commit `591effa`, 30.12.2026.
 Polazno pokretanje: **498/498 testova prolazi** (59 s). Brojevi linija u nalazima odnose se na ovaj commit.
 
-**Posle analize zatvorena je rupa M1** (vidi „Rešenje za M1“); izmene su komitovane na grani `payment/test-automatskog-odobravanja`.
+**Posle analize zatvorene su rupe M1 i M2** (vidi „Rešenje za M1“ i „Rešenje za M2“); izmene su komitovane na grani `payment/test-automatskog-odobravanja`.
 
 Kriterijumi 2–7 provereni su čitanjem. Kriterijum 1 proveren je sa pet ručnih mutacija (M1–M5): **3 uhvaćene, 2 preživele**.
 
@@ -67,6 +67,18 @@ Ostaje otvoreno:
 Kupac čiji je saldo jednak ceni ne može da kupi. `Unit/Wallets/WalletTests.cs:192-199` proverava samo iznos veći od salda (5000 na 4000), a nijedan test ne plaća tačno ceo saldo.
 
 Predlog testa: novčanik sa 1200, `PayFor` od 1200, saldo je 0.
+
+### Rešenje za M2
+
+Dodat je jedinični test `Payment_of_the_whole_available_balance_is_accepted` (`Unit/Wallets/WalletTests.cs`). Novčanik ima 4000 raspoloživo i 1000 rezervisano, a plaća se 4000. Test proverava da je raspoloživi saldo 0, da je rezervisani ostao 1000 i da postoji tačno jedna transakcija `Purchase` od 4000. Produkcioni kod nije menjan.
+
+| Provera (31.12.2026.) | Rezultat |
+|---|---|
+| Ispravan kod | Payment 500/500, novi test prolazi |
+| M2 (`>` → `>=` u `Wallet.PayFor`) | 499/500, pada samo novi test: „A payment cannot exceed the available balance.“ |
+| Posle vraćanja koda | Payment 500/500 |
+
+Povlačenje celog raspoloživog iznosa (`ReserveForWithdrawal`) i dalje nije testirano.
 
 ### M3: uhvaćena (2 pada)
 
@@ -139,7 +151,7 @@ Većina kontrolera ima `[Authorize]` na klasi, pa jedan test uloge čuva atribut
 
 | Ozb. | Mesto | Netestirana granica | Predlog |
 |---|---|---|---|
-| Visoka | `Unit/Wallets/WalletTests.cs:192-199`; `Wallet.cs:81, 43` | Plaćanje i povlačenje **celog** raspoloživog iznosa (za poklon karticu i pretplatu test postoji). | Dva testa: iznos jednak saldu prolazi. |
+| Visoka | `Unit/Wallets/WalletTests.cs:192-199`; `Wallet.cs:81, 43` | Povlačenje **celog** raspoloživog iznosa (za plaćanje, poklon karticu i pretplatu test postoji). | Test: iznos jednak saldu prolazi. |
 | Srednja | `Unit/Wallets/WalletTests.cs`; `Wallet.cs:27, 61, 108` | Isplata i vraćanje preko rezervisanog iznosa, kao i uplata nule, nisu testirani. | Po jedan test odbijanja. |
 | Srednja | `Unit/Coupons/CouponTests.cs:34-37`; `Unit/ScratchRewards/ScratchCalendarTests.cs:30-31`; `Coupon.cs:93` | Sam trenutak isteka kupona. Test ide do 22:59:00, a kupon ističe u 22:59:59. | `StatusAt(ExpiresAt)` je `Valid`, a otkucaj posle `Expired`. |
 | Srednja | `Unit/Requests/WalletRequestRiskAssessorTests.cs:53-90`; `WalletRequestRiskAssessor.cs:15-17` | Pragovi rizika (odnos iznosa 1 i 5, 30 dana) nisu vezani ni za jedan jedinični test, a od rizika zavisi automatsko odobravanje. | `[Theory]` za doprinos na 1, 5 i 30 dana. |
@@ -170,7 +182,7 @@ Većina kontrolera ima `[Authorize]` na klasi, pa jedan test uloge čuva atribut
 ## Predloženi redosled popravki
 
 1. ~~Automatsko odobravanje dopune, integracioni test (M1).~~ Urađeno.
-2. Plaćanje celog salda, jedinični test (M2).
+2. ~~Plaćanje celog salda, jedinični test (M2).~~ Urađeno.
 3. Seed `ExpiredCoupon`.
 4. Obaveštenja posle odluke administratora.
 5. Testovi upita za nagrade autora i potražnju.

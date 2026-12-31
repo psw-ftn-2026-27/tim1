@@ -189,6 +189,21 @@ public class WalletTests
     }
 
     [Fact]
+    public void Payment_of_the_whole_available_balance_is_accepted()
+    {
+        var wallet = CreateWalletWithReservedFunds();
+
+        wallet.PayFor(CreatePaidProduct(), PaidProductName, 4000m, Seller);
+
+        wallet.AvailableBalance.Should().Be(0m);
+        wallet.ReservedBalance.Should().Be(1000m);
+        wallet.Transactions.Should().ContainSingle(transaction =>
+            transaction.Type == TransactionType.Purchase
+            && transaction.Amount == 4000m
+            && transaction.BalanceAfter == 0m);
+    }
+
+    [Fact]
     public void Payment_above_the_available_balance_is_refused()
     {
         var wallet = CreateWalletWithReservedFunds();
